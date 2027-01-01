@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-doppler-passby-pitch-shift-foley-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-doppler-passby-pitch-shift-foley-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Doppler Shift Engine in Studio Editor",
+  "secondaryCtaPath": "/app/pitch-shift",
+  "secondaryCtaLabel": "Open Audio Pitch Shift Tool",
+  "title": "Audio Cinematic Doppler Shift & Vehicle Pass-By Foley Offline | ClipSafe",
+  "description": "Create realistic highway vehicle pass-bys, trailer transition whooshes, and overhead jet flyovers with fractional delay-line Doppler pitch shifting directly in your browser—zero uploads.",
+  "h1": "Audio Cinematic Doppler Shift & Vehicle Pass-By Foley Offline",
+  "subtitle": "Synthesize physically modeled Doppler pitch sweeps, inverse-distance rolloff, and stereo trajectories inside ClipSafe's Studio Editor (/editor)—100% locally with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and select a Doppler Shift & Distance Air-Absorption preset—Highway Car Pass-By, Trailer Transition Whoosh, Jet Flyover Overhead, or Stereo Orbit Foley—or dial Source Speed (0–120 m/s), Closest Distance (1–50 m), Pass-By Sweep Position (0–100%), and Mix (0–100%). All fractional delay-line Doppler DSP runs 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Foley Recordings, Engine SFX, Whoosh Layers, or Dialogue Clips (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Cinematic Doppler-Shifted Stereo Pass-By Audio With Soft-Knee Ceiling <= 0.99 (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Physically Modeled Delay-Line Doppler vs. Static Pitch Automation",
+      "from": "Manual pitch-bend keyframes that sound robotic and disconnect pitch shift from distance loudness rolloff",
+      "to": "Deterministic fractional linear-interpolated delay-line Doppler (c = 343 m/s) coupled directly to d(t) = sqrt(dMin^2 + (v*(t-t0))^2)"
+    },
+    {
+      "aspect": "Inverse-Distance Gain & Ceiling Protection vs. Clipping Peaks",
+      "from": "Uncompensated approach boosts that clip at the pass-by apex and require manual limiting",
+      "to": "Closest-approach normalized inverse-distance gain with Float32-safe soft-knee limiting strictly <= 0.99"
+    },
+    {
+      "aspect": "100% Client-Side Browser DSP vs. Paid Desktop Foley Plugins",
+      "from": "Expensive subscription sound-design suites or cloud audio processors that upload raw stems",
+      "to": "Zero-upload, zero-watermark, deterministic offline browser engine with FFmpeg filtergraph export"
+    }
+  ],
+  "pitfalls": [
+    "Keep Closest Distance between 2.0 m and 4.5 m for aggressive trailer whooshes and highway pass-bys; increase to 10–15 m for wide overhead jet flyovers.",
+    "Adjust Pass-By Sweep Position (0–100%) to align the exact apex of the Doppler pitch drop with your visual cut or transition frame.",
+    "Avoid stacking excessive source speed (>100 m/s) on sustained harmonic dialogue unless aiming for sci-fi time-warp sound design.",
+    "Pair Doppler Shift in /editor with ClipSafe's standalone Pitch Shift (/app/pitch-shift) or Echo (/app/echo) tools for layered foley textures."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Audio or Video Clip",
+      "text": "Launch /editor and drop your MP4, MOV, WAV, or MP3 foley clip onto the timeline. Every byte stays private in local browser memory."
+    },
+    {
+      "name": "Expand Doppler Shift & Distance Air-Absorption in Audio Mixer",
+      "text": "Open the Audio Mixer panel and locate the Doppler Shift & Distance Air-Absorption section."
+    },
+    {
+      "name": "Select a Cinematic Pass-By Preset or Tune Trajectory Sliders",
+      "text": "Click Highway Car Pass-By, Trailer Transition Whoosh, Jet Flyover Overhead, or Stereo Orbit Foley, then fine-tune Source Speed, Closest Distance, Sweep Position, and Mix."
+    },
+    {
+      "name": "Render Offline With Deterministic FFmpeg Filtergraph",
+      "text": "Review the live Doppler telemetry readout and export your finished stereo mix locally with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's Audio Doppler Shift engine compute realistic pitch drops?",
+      "answer": "ClipSafe evaluates a smooth pass-by distance trajectory d(t) = sqrt(dMin^2 + (v * (t - t0))^2) across the audio buffer and drives a fractional linear-interpolated delay line using the speed of sound (343 m/s), producing natural approach pitch rise and recession pitch drop."
+    },
+    {
+      "question": "What pass-by trajectory modes are included?",
+      "answer": "ClipSafe includes 4 switch-validated modes and studio presets: Vehicle Pass-By, Cinematic Whoosh, Flyover Arc, and Pendulum Orbit."
+    },
+    {
+      "question": "Is the bypass mode bit-identical and non-mutating?",
+      "answer": "Yes. When Bypass is selected or Mix is set to 0%, the engine returns fresh bit-identical Float32Array copies without mutating the source buffers."
+    },
+    {
+      "question": "Does ClipSafe upload my audio stems to apply Doppler foley?",
+      "answer": "Never. All Float32 stereo DSP, telemetry analysis, and FFmpeg.wasm rendering execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/pitch-shift",
+    "/app/stereo-widen",
+    "/app/audio-delay"
+  ]
+}

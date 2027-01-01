@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-scale-2x-lanczos-spline-upscale-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-scale-2x-lanczos-spline-upscale-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/scale-2x",
+  "ctaLabel": "Open Scale 2x / Upscale Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Video Scale 2x & Lanczos / Spline Upscale Presets Offline | ClipSafe",
+  "description": "Upscale 720p and 1080p videos by 1.5x, 2x, or 3x using crisp Lanczos, balanced Bicubic, or smooth Spline interpolation with post-scale sharpening—100% private in your browser.",
+  "h1": "Video Scale 2x & Lanczos / Spline Upscale Presets Offline",
+  "subtitle": "Enlarge video resolution by 1.5×, 2×, or 3× with 4 studio presets, live output dimension telemetry, and even-pixel safety inside ClipSafe's Scale 2x tool (/app/scale-2x)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Scale 2x / Upscale tool (/app/scale-2x), drop your local video, and pick one of 4 studio presets—1.5× Gentle Boost (Bicubic), 2× Crisp Lanczos, 2× Smooth Spline, or 3× Max Detail—or customize Scale Multiplier (1.5×–3×), Scaling Algorithm, and Post-Scale Sharpening (0–2.0). All FFmpeg.wasm scaling runs 100% offline in your browser with live output W×H readout.",
+  "sourceFormat": "720p, 1080p, or Legacy SD Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Upscaled Even-Pixel HD / 4K Video With Lanczos or Spline Resampling (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Lanczos & Spline Studio Presets vs. Soft Default Resizers",
+      "from": "Generic online resizers that blur fine text and edges using basic bilinear scaling",
+      "to": "4 calibrated presets pairing Lanczos, Bicubic, and Spline kernels with tuned unsharp detail recovery"
+    },
+    {
+      "aspect": "Even-Pixel Dimension Safety vs. H.264 Codec Errors",
+      "from": "Odd-pixel scaled resolutions that trigger yuv420p encoding failures on mobile and web players",
+      "to": "Automatic even-pixel truncation with live output W×H telemetry before you render"
+    },
+    {
+      "aspect": "Zero-Upload Browser Upscaling vs. Cloud Queue Limits",
+      "from": "Slow cloud upscalers with file-size caps, login walls, and trial watermarks",
+      "to": "100% local FFmpeg.wasm execution in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose 2× Crisp Lanczos for screen recordings, UI demos, and sharp text; switch to 2× Smooth Spline for faces and soft cinematic gradients to avoid ringing halos.",
+    "Keep Post-Scale Sharpening at 0.1–0.4 for clean modern footage, and reserve 0.8 sharpening (3× Max Detail) for soft legacy SD captures.",
+    "Remember that 3× upscaling increases pixel count 9-fold—test a short clip first on memory-constrained devices.",
+    "Pair /app/scale-2x with ClipSafe's Sharpen (/app/sharpen) or Studio Editor (/editor) when preparing multi-resolution timelines."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Scale 2x / Upscale Tool",
+      "text": "Navigate to /app/scale-2x and load your local MP4, MOV, or WebM file. Nothing is ever uploaded to external servers."
+    },
+    {
+      "name": "Choose a Studio Upscale Preset",
+      "text": "Select 1.5× Gentle Boost, 2× Crisp Lanczos, 2× Smooth Spline, or 3× Max Detail based on your footage type."
+    },
+    {
+      "name": "Verify Live Output Resolution & Sharpening Telemetry",
+      "text": "Check the live status readout to confirm exact even-pixel output dimensions (for example 1920×1080 or 3840×2160), algorithm, and unsharp amount."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Click export to upscale your video locally with FFmpeg.wasm and download a watermark-free file immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which scaling algorithm should I pick: Lanczos, Bicubic, or Spline?",
+      "answer": "Lanczos delivers maximum edge sharpness for tutorials and 1080p-to-4K lifts, Bicubic provides a balanced 1.5× web boost, and Spline preserves smooth skin tones and gradients with minimal haloing."
+    },
+    {
+      "question": "Does Scale 2x show the exact output resolution before exporting?",
+      "answer": "Yes. The live status readout computes exact even-pixel output width and height from your loaded video's dimensions and chosen scale multiplier."
+    },
+    {
+      "question": "Can I turn off post-scale sharpening?",
+      "answer": "Yes. Setting Post-Scale Sharpening to 0 disables the unsharp filter stage completely while keeping Lanczos, Bicubic, or Spline scaling active."
+    },
+    {
+      "question": "Is my video uploaded anywhere when using Scale 2x?",
+      "answer": "No. ClipSafe executes all FFmpeg scaling and encoding 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/scale-2x",
+    "/editor",
+    "/app/sharpen",
+    "/app/freeze-frame"
+  ]
+}

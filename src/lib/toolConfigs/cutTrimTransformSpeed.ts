@@ -137,6 +137,24 @@ const TIMELAPSE_AUDIO_LABELS: ReadonlyMap<string, string> = new Map<string, stri
   ['mute', 'muted'],
 ]);
 
+const SCALE_2X_FACTOR_MAP: ReadonlyMap<string, number> = new Map<string, number>([
+  ['1.5', 1.5],
+  ['2', 2],
+  ['3', 3],
+]);
+
+const SCALE_2X_ALGORITHM_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['lanczos', 'Lanczos'],
+  ['bicubic', 'Bicubic'],
+  ['spline', 'Spline'],
+]);
+
+const FREEZE_FRAME_FPS_MAP: ReadonlyMap<string, number> = new Map<string, number>([
+  ['24', 24],
+  ['30', 30],
+  ['60', 60],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -718,27 +736,37 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '1.5× Gentle Boost', values: { factor: '1.5', algorithm: 'bicubic', sharpen: 0.2 } },
-      { label: '2× Crisp Lanczos', values: { factor: '2', algorithm: 'lanczos', sharpen: 0.4 } },
-      { label: '2× Smooth Spline', values: { factor: '2', algorithm: 'spline', sharpen: 0.1 } },
-      { label: '3× Max Detail', values: { factor: '3', algorithm: 'lanczos', sharpen: 0.8 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '1.5× Gentle Boost',
+        description:
+          'Balanced 1.5× Bicubic resolution lift with subtle 0.2 sharpening for clean 720p-to-1080p web upscales.',
+        values: { factor: '1.5', algorithm: 'bicubic', sharpen: 0.2 },
+      },
+      {
+        label: '2× Crisp Lanczos',
+        description:
+          'Sharp 2× Lanczos resampling with 0.4 detail recovery for crisp screen recordings, tutorials, and 1080p-to-4K delivery.',
+        values: { factor: '2', algorithm: 'lanczos', sharpen: 0.4 },
+      },
+      {
+        label: '2× Smooth Spline',
+        description:
+          'Artifact-free 2× Spline interpolation with gentle 0.1 sharpening to preserve natural skin tones and soft gradients.',
+        values: { factor: '2', algorithm: 'spline', sharpen: 0.1 },
+      },
+      {
+        label: '3× Max Detail',
+        description:
+          'High-magnification 3× Lanczos upscale with 0.8 unsharp clarity for legacy SD clips, retro captures, and pixel detail.',
+        values: { factor: '3', algorithm: 'lanczos', sharpen: 0.8 },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const factorKey = sanitizeOption(p.factor, ['1.5', '2', '3'] as const, '2');
-      const factorMap = new Map<string, number>([
-        ['1.5', 1.5],
-        ['2', 2],
-        ['3', 3],
-      ]);
-      const factor = factorMap.get(factorKey) ?? 2;
+      const factor = SCALE_2X_FACTOR_MAP.get(factorKey) ?? 2;
       const algKey = sanitizeOption(p.algorithm, ['lanczos', 'bicubic', 'spline'] as const, 'lanczos');
-      const algLabels = new Map<string, string>([
-        ['lanczos', 'Lanczos'],
-        ['bicubic', 'Bicubic'],
-        ['spline', 'Spline'],
-      ]);
-      const algName = algLabels.get(algKey) ?? 'Lanczos';
+      const algName = SCALE_2X_ALGORITHM_LABELS.get(algKey) ?? 'Lanczos';
       const sharp = clampNum(p.sharpen, 0.4, 0, 2, 1);
       const sharpLabel = sharp > 0 ? `${sharp.toFixed(1)} sharpen` : 'No sharpen';
       if (ctx.width > 0 && ctx.height > 0) {
@@ -1103,22 +1131,37 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Quick Pause (2s)', values: { duration: 2, fps: '30' } },
-      { label: 'Cinema Hold (3s / 24fps)', values: { duration: 3, fps: '24' } },
-      { label: 'Title Card (5s / 30fps)', values: { duration: 5, fps: '30' } },
-      { label: 'Smooth 60fps Hold (4s)', values: { duration: 4, fps: '60' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick Pause (2s)',
+        description:
+          'Snappy 2.0-second 30 fps still-frame hold ideal for comic beats, tutorial callouts, and reaction pauses.',
+        values: { duration: 2, fps: '30' },
+      },
+      {
+        label: 'Cinema Hold (3s / 24fps)',
+        description:
+          'Filmic 3.0-second hold rendered at 24 fps to match narrative cinema timelines and dramatic freeze endings.',
+        values: { duration: 3, fps: '24' },
+      },
+      {
+        label: 'Title Card (5s / 30fps)',
+        description:
+          'Extended 5.0-second 30 fps still backdrop with ample reading time for chapter titles, lower thirds, and end-screen CTAs.',
+        values: { duration: 5, fps: '30' },
+      },
+      {
+        label: 'Smooth 60fps Hold (4s)',
+        description:
+          'High-frame-rate 4.0-second 60 fps freeze clip engineered for seamless splicing into 60 fps gameplay and sports edits.',
+        values: { duration: 4, fps: '60' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const t = clampNum(p.time, 1, 0, 3600, 1);
       const dur = clampNum(p.duration, 3, 0.5, 15, 1);
       const fpsKey = sanitizeOption(p.fps, ['24', '30', '60'] as const, '30');
-      const fpsMap = new Map<string, number>([
-        ['24', 24],
-        ['30', 30],
-        ['60', 60],
-      ]);
-      const fps = fpsMap.get(fpsKey) ?? 30;
+      const fps = FREEZE_FRAME_FPS_MAP.get(fpsKey) ?? 30;
       const frames = Math.max(1, Math.round(dur * fps));
       return `Freeze @ ${t.toFixed(1)}s · Hold ${dur.toFixed(1)}s · ${fps} fps (${frames} frames · muted)`;
     },

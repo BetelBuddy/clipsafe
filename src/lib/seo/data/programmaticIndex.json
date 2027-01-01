@@ -6026,5 +6026,49 @@
     "subtitle": "Extract high-impact frames with 4 studio Social Thumbnail presets (YouTube HD 16:9, Full HD 1080p PNG, Reels / Shorts 9:16, Square Post 1:1) and optional pop enhancement—100% offline.",
     "sourceFormat": "YouTube Videos, Podcasts, Reels, TikToks, Webinars, or Product Demos (MP4, MOV, WebM, MKV)",
     "targetFormat": "Platform-Sized JPEG (Under 2 MB) or Lossless 1080p PNG Video Thumbnail (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-doppler-passby-pitch-shift-foley-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-doppler-passby-pitch-shift-foley-offline-browser",
+    "title": "Audio Cinematic Doppler Shift & Vehicle Pass-By Foley Offline | ClipSafe",
+    "description": "Create realistic highway vehicle pass-bys, trailer transition whooshes, and overhead jet flyovers with fractional delay-line Doppler pitch shifting directly in your browser—zero uploads.",
+    "h1": "Audio Cinematic Doppler Shift & Vehicle Pass-By Foley Offline",
+    "subtitle": "Synthesize physically modeled Doppler pitch sweeps, inverse-distance rolloff, and stereo trajectories inside ClipSafe's Studio Editor (/editor)—100% locally with zero uploads.",
+    "sourceFormat": "Foley Recordings, Engine SFX, Whoosh Layers, or Dialogue Clips (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Cinematic Doppler-Shifted Stereo Pass-By Audio With Soft-Knee Ceiling <= 0.99 (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-distance-air-absorption-stereo-pan-trajectory-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-distance-air-absorption-stereo-pan-trajectory-offline-browser",
+    "title": "Audio Distance Air-Absorption & Stereo Pan Trajectory Offline | ClipSafe",
+    "description": "Simulate natural atmospheric high-frequency air absorption and constant-power left-to-right stereo panning trajectories for moving sound sources offline in your browser.",
+    "h1": "Audio Distance Air-Absorption & Stereo Pan Trajectory Offline",
+    "subtitle": "Shape realistic acoustic depth with distance-dependent one-pole air-absorption damping and constant-power stereo pan trajectories inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Stereo or Mono SFX, Foley, Ambient Soundscapes, or Video Audio Tracks (WAV, MP3, MP4, MOV)",
+    "targetFormat": "Depth-Sculpted Stereo Pan-Trajectory Audio With Atmospheric Air Damping (100% Offline)"
+  },
+  {
+    "path": "/guides/video-scale-2x-lanczos-spline-upscale-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-scale-2x-lanczos-spline-upscale-presets-offline-browser",
+    "title": "Video Scale 2x & Lanczos / Spline Upscale Presets Offline | ClipSafe",
+    "description": "Upscale 720p and 1080p videos by 1.5x, 2x, or 3x using crisp Lanczos, balanced Bicubic, or smooth Spline interpolation with post-scale sharpening—100% private in your browser.",
+    "h1": "Video Scale 2x & Lanczos / Spline Upscale Presets Offline",
+    "subtitle": "Enlarge video resolution by 1.5×, 2×, or 3× with 4 studio presets, live output dimension telemetry, and even-pixel safety inside ClipSafe's Scale 2x tool (/app/scale-2x)—zero uploads.",
+    "sourceFormat": "720p, 1080p, or Legacy SD Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Upscaled Even-Pixel HD / 4K Video With Lanczos or Spline Resampling (100% Offline)"
+  },
+  {
+    "path": "/guides/video-freeze-frame-hold-24fps-60fps-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-freeze-frame-hold-24fps-60fps-presets-offline-browser",
+    "title": "Video Freeze Frame Hold & 24fps / 60fps Presets Offline | ClipSafe",
+    "description": "Capture an exact single video frame at any timestamp and hold it as a smooth 24fps, 30fps, or 60fps MP4/WebM clip offline in your browser with zero uploads.",
+    "h1": "Video Freeze Frame Hold & 24fps / 60fps Presets Offline",
+    "subtitle": "Turn any exact timestamp into a crisp still-frame hold clip with 4 studio presets and live frame-count telemetry inside ClipSafe's Freeze Frame tool (/app/freeze-frame)—100% offline.",
+    "sourceFormat": "Any Local Video Clip (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Smooth Muted Still-Frame Hold Video Clip at 24, 30, or 60 fps (100% Offline)"
   }
 ]

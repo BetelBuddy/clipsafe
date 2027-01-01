@@ -383,6 +383,18 @@ import {
   type AudioDialogueDeboxerClarityMode,
   type AudioDialogueDeboxerClarityPresetId,
 } from '@/lib/audioDialogueDeboxerClarityEngine';
+import {
+  AUDIO_DOPPLER_DISTANCE_MODES,
+  AUDIO_DOPPLER_DISTANCE_PRESETS,
+  createBypassAudioDopplerDistanceConfig,
+  getAudioDopplerDistanceModeLabel,
+  getAudioDopplerDistancePresetById,
+  sanitizeAudioDopplerDistanceConfig,
+  summarizeAudioDopplerDistanceConfig,
+  type AudioDopplerDistanceConfig,
+  type AudioDopplerDistanceMode,
+  type AudioDopplerDistancePresetId,
+} from '@/lib/audioDopplerDistanceEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -526,6 +538,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDialogueDeboxerClarityConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Cinematic Doppler Shift, Distance Air-Absorption & Stereo Pan-Trajectory config updates. */
+  onAudioDopplerDistanceChange?: (
+    config: Readonly<AudioDopplerDistanceConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -564,6 +581,7 @@ export function AudioMixerPanel({
   onAudioSubOctaveShimmerChange,
   onAudioMultibandTubeExciterChange,
   onAudioDialogueDeboxerClarityChange,
+  onAudioDopplerDistanceChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2450,6 +2468,69 @@ export function AudioMixerPanel({
 
   const handleResetAudioDialogueDeboxerClarityConfig = () => {
     commitAudioDialogueDeboxerClarityConfig(createBypassAudioDialogueDeboxerClarityConfig(), null);
+  };
+
+  const [audioDopplerDistanceExpanded, setAudioDopplerDistanceExpanded] = useState<boolean>(true);
+  const [audioDopplerDistancePresetId, setAudioDopplerDistancePresetId] =
+    useState<AudioDopplerDistancePresetId | null>(null);
+  const [audioDopplerDistanceConfig, setAudioDopplerDistanceConfig] = useState<
+    Readonly<AudioDopplerDistanceConfig>
+  >(() => createBypassAudioDopplerDistanceConfig());
+
+  const audioDopplerDistanceSummary = useMemo(
+    () => summarizeAudioDopplerDistanceConfig(audioDopplerDistanceConfig),
+    [audioDopplerDistanceConfig],
+  );
+
+  const commitAudioDopplerDistanceConfig = (
+    nextConfig: Partial<AudioDopplerDistanceConfig>,
+    nextPresetId: AudioDopplerDistancePresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioDopplerDistanceConfig(nextConfig);
+    setAudioDopplerDistancePresetId(nextPresetId);
+    setAudioDopplerDistanceConfig(sanitized);
+    onAudioDopplerDistanceChange?.(sanitized, summarizeAudioDopplerDistanceConfig(sanitized));
+  };
+
+  const handleSelectAudioDopplerDistancePreset = (presetId: AudioDopplerDistancePresetId) => {
+    const preset = getAudioDopplerDistancePresetById(presetId);
+    if (!preset) return;
+    commitAudioDopplerDistanceConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioDopplerDistanceMode = (mode: AudioDopplerDistanceMode) => {
+    const nextMix = audioDopplerDistanceConfig.mix <= 0 ? 85 : audioDopplerDistanceConfig.mix;
+    commitAudioDopplerDistanceConfig(
+      {
+        ...audioDopplerDistanceConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioDopplerDistanceConfig = (patch: Partial<AudioDopplerDistanceConfig>) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioDopplerDistanceConfig.mix <= 0
+          ? 85
+          : audioDopplerDistanceConfig.mix;
+    commitAudioDopplerDistanceConfig(
+      {
+        ...audioDopplerDistanceConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioDopplerDistanceConfig = () => {
+    commitAudioDopplerDistanceConfig(createBypassAudioDopplerDistanceConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -9910,6 +9991,262 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioDialogueDeboxerClaritySummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 107: Audio Cinematic Doppler Shift, Distance Air-Absorption & Stereo Pan-Trajectory (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-doppler-distance-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-doppler-distance-toggle"
+              aria-expanded={audioDopplerDistanceExpanded}
+              onClick={() => setAudioDopplerDistanceExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioDopplerDistanceExpanded ? '▾' : '▸'} Doppler Shift & Distance Air-Absorption
+            </Button>
+            <Badge
+              variant={
+                audioDopplerDistanceConfig.enabled && audioDopplerDistanceConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioDopplerDistanceConfig.enabled && audioDopplerDistanceConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-doppler-distance-reset"
+            onClick={handleResetAudioDopplerDistanceConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioDopplerDistanceExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Doppler & Distance presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DOPPLER_DISTANCE_PRESETS.map((preset) => {
+                const active = audioDopplerDistancePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-doppler-distance-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioDopplerDistancePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Doppler & Distance modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DOPPLER_DISTANCE_MODES.map((mode) => {
+                const active =
+                  audioDopplerDistanceConfig.enabled &&
+                  audioDopplerDistanceConfig.mix > 0 &&
+                  audioDopplerDistanceConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-doppler-distance-mode-${mode}`}
+                    onClick={() => handleSelectAudioDopplerDistanceMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioDopplerDistanceModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Source Speed (m/s)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDopplerDistanceConfig.speedMps.toFixed(1)} m/s
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Doppler Source Speed (m/s)"
+                  data-testid="audio-doppler-distance-speed-slider"
+                  min={0}
+                  max={120}
+                  step={1}
+                  value={[audioDopplerDistanceConfig.speedMps]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDopplerDistanceConfig({ speedMps: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Closest Distance (m)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDopplerDistanceConfig.closestDistanceM.toFixed(1)} m
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Doppler Closest Distance (m)"
+                  data-testid="audio-doppler-distance-closest-slider"
+                  min={1}
+                  max={50}
+                  step={0.5}
+                  value={[audioDopplerDistanceConfig.closestDistanceM]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDopplerDistanceConfig({ closestDistanceM: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Air Absorption (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDopplerDistanceConfig.airAbsorption)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Doppler Air Absorption (%)"
+                  data-testid="audio-doppler-distance-air-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDopplerDistanceConfig.airAbsorption]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDopplerDistanceConfig({ airAbsorption: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Pan Span (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDopplerDistanceConfig.panSpan)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Doppler Stereo Pan Span (%)"
+                  data-testid="audio-doppler-distance-pan-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDopplerDistanceConfig.panSpan]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDopplerDistanceConfig({ panSpan: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Pass-By Sweep Position (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDopplerDistanceConfig.sweepPosition)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Doppler Pass-By Sweep Position (%)"
+                  data-testid="audio-doppler-distance-sweep-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDopplerDistanceConfig.sweepPosition]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDopplerDistanceConfig({ sweepPosition: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDopplerDistanceConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Doppler Shift Mix (%)"
+                  data-testid="audio-doppler-distance-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDopplerDistanceConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDopplerDistanceConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-doppler-distance-status"
+              className="text-3xs font-mono"
+            >
+              {audioDopplerDistanceSummary}
             </Text>
           </VStack>
         )}
