@@ -5850,5 +5850,49 @@
     "subtitle": "Create vintage newsprint and pop-art CMYK halftone dot screens in ClipSafe's Halftone Print tool (/app/halftone)—100% offline.",
     "sourceFormat": "Music Videos, Lyric Edits, Motion Graphics, or Social Reels (MP4, MOV, WebM)",
     "targetFormat": "Stylized Retro Newspaper or Color CMYK Comic Halftone Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-multiband-stereo-exciter-tube-harmonics-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-multiband-stereo-exciter-tube-harmonics-offline-browser",
+    "title": "Audio Multiband Stereo Exciter & Tube Presence Harmonics Offline | ClipSafe",
+    "description": "Add asymmetric triode 2nd-order warmth, symmetric tape 3rd-order presence, and phase-coherent multiband stereo excitation locally in your browser with zero uploads.",
+    "h1": "Audio Multiband Stereo Exciter & Tube Presence Harmonics Offline",
+    "subtitle": "Sculpt analog tube harmonics and upper-midrange presence above an 800–8,000 Hz crossover inside ClipSafe's Studio Editor (/editor) with soft-knee ceiling protection—100% offline.",
+    "sourceFormat": "Dialogue Tracks, Podcast Voiceovers, Vocal Stems, or Full Stereo Mixes (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Harmonically Enriched Stereo Audio With Clean Low-End Fundamentals and Clip-Safe Headroom (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-high-frequency-air-sculptor-vocal-sheen-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-high-frequency-air-sculptor-vocal-sheen-offline-browser",
+    "title": "High-Frequency Air Sculptor & Stereo Vocal Sheen Offline | ClipSafe",
+    "description": "Add silky >10 kHz air shelf lift and Mid/Side stereo high-band sheen to podcasts, vocals, and masters locally in your browser with zero uploads and zero watermarks.",
+    "h1": "High-Frequency Air Sculptor & Stereo Vocal Sheen Offline",
+    "subtitle": "Lift >10 kHz breathiness and widen upper-band stereo shimmer without muddying low frequencies inside ClipSafe's Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Podcast Dialogue, Vocal Tracks, Acoustic Instruments, or Stereo Mixdowns (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Airy, Wide Stereo Audio With >10 kHz Presence and Mono-Safe Low End (100% Offline)"
+  },
+  {
+    "path": "/guides/video-mirror-symmetry-kaleidoscope-quad-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-mirror-symmetry-kaleidoscope-quad-presets-offline-browser",
+    "title": "Video Mirror Symmetry & 4-Way Kaleidoscope Quad Presets Offline | ClipSafe",
+    "description": "Create bilateral left/right reflections, top/bottom water mirrors, and crisp 4-way kaleidoscope quad video symmetry locally in your browser with zero uploads.",
+    "h1": "Video Mirror Symmetry & 4-Way Kaleidoscope Quad Presets Offline",
+    "subtitle": "Apply 4 studio Mirror Symmetry presets (Left → Right Mirror, Top → Bottom Reflection, 4-Way Kaleidoscope, Crisp Master Quad) with live telemetry—100% offline in your browser.",
+    "sourceFormat": "Music Visuals, Drone Landscapes, Dance Reels, or Creative B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Symmetrical Mirrored or 4-Way Kaleidoscope Video With Even-Pixel Precision (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-3d-emboss-relief-sculpted-stone-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-3d-emboss-relief-sculpted-stone-presets-offline-browser",
+    "title": "Video 3D Emboss Relief & Sculpted Stone Convolution Presets Offline | ClipSafe",
+    "description": "Transform video into 3D bas-relief, color bevels, or chiseled monochrome stone carvings using 4 studio convolution presets locally in your browser with zero uploads.",
+    "h1": "Video 3D Emboss Relief & Sculpted Stone Convolution Presets Offline",
+    "subtitle": "Apply 4 studio Emboss Relief presets (Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, Deep Sculpted B&W) with live telemetry—100% offline.",
+    "sourceFormat": "Title Backgrounds, Architectural Footage, Music Videos, or Motion Graphics (MP4, MOV, WebM, MKV)",
+    "targetFormat": "3D Sculpted Emboss Relief Video in Color or Monochrome Stone (MP4, WebM, MOV — 100% Offline)"
   }
 ]

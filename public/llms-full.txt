@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 744 static SEO/AEO routes (203 tools across 15 categories + 532 local workflow guides)
+Prerendered Coverage: 748 static SEO/AEO routes (203 tools across 15 categories + 536 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2262,6 +2262,22 @@ Open ClipSafe's Night Vision tool (/app/night-vision), drop your video clip, and
 ### Halftone Print & Comic Book Dot Screen Video Effect Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-halftone-print-comic-dot-screen-offline-browser
 Open ClipSafe's Halftone Print tool (/app/halftone), drop your video clip, and pick one of 4 deeply frozen studio presets—Fine Newspaper Print, Classic Halftone, Bold Comic Screen, or Heavy Pop-Art Dots—or customize Dot Coarseness (2–20 px), Ink Contrast (1.0×–2.5×), and B&W Newspaper vs. Color CMYK Screen mode with live telemetry and zero uploads.
+
+### Audio Multiband Stereo Exciter & Tube Presence Harmonics Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-multiband-stereo-exciter-tube-harmonics-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Multiband Stereo Exciter & Air Sculptor panel inside the Audio Mixer, and select Broadcast Vocal Sheen, Warm Tube Master, Crispy Podcast Air, or Analog Mid Presence—or dial Crossover (800–8,000 Hz), Even Harmonics, Odd Harmonics, Air Boost, Stereo Sheen, and Mix manually. ClipSafe splits your audio with a complementary crossover so low fundamentals stay clean while exciting upper harmonics locally in your browser with zero uploads.
+
+### High-Frequency Air Sculptor & Stereo Vocal Sheen Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-high-frequency-air-sculptor-vocal-sheen-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Multiband Stereo Exciter & Air Sculptor panel inside the Audio Mixer, and select Crispy Podcast Air or Broadcast Vocal Sheen—or raise Air Boost (0–12 dB above 10 kHz) and Stereo Sheen (0–100% M/S width) with Mix control. ClipSafe sculpts high-frequency air and stereo sheen strictly on the excited high band while keeping low-end mono stability intact locally in your browser.
+
+### Video Mirror Symmetry & 4-Way Kaleidoscope Quad Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-mirror-symmetry-kaleidoscope-quad-presets-offline-browser
+Open ClipSafe's Mirror Symmetry tool (/app/mirror), drop your video locally, and pick one of 4 studio presets—Left → Right Mirror, Top → Bottom Reflection, 4-Way Kaleidoscope, or Crisp Master Quad (CRF 18)—while reviewing the live symmetry status readout. ClipSafe crops even-pixel axes and stacks mirrored FFmpeg.wasm streams directly on your device with zero server uploads and zero watermarks.
+
+### Video 3D Emboss Relief & Sculpted Stone Convolution Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-3d-emboss-relief-sculpted-stone-presets-offline-browser
+Open ClipSafe's Emboss Relief tool (/app/emboss), load your video locally, and select Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, or Deep Sculpted B&W (CRF 18)—or customize Emboss Depth and Grayscale Stone Look while watching the live status readout. ClipSafe applies deterministic 3×3 directional convolution kernels via FFmpeg.wasm directly on your device with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

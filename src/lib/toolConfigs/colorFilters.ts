@@ -116,6 +116,23 @@ const HALFTONE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['color', 'Color CMYK Screen'],
 ]);
 
+const MIRROR_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['left-right', 'Left → Right Mirror'],
+  ['top-bottom', 'Top → Bottom Mirror'],
+  ['quad', '4-Way Kaleidoscope Quad'],
+]);
+
+const EMBOSS_DEPTH_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Relief'],
+  ['medium', 'Standard 3D'],
+  ['strong', 'Deep Sculpted'],
+]);
+
+const EMBOSS_TONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gray', 'Grayscale Stone'],
+  ['color', 'Color Relief'],
+]);
+
 const VIGNETTE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['forward', 'Darken Edges'],
   ['backward', 'Brighten Edges'],
@@ -626,21 +643,36 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Left → Right Mirror', values: { direction: 'left-right', crf: 22 } },
-      { label: 'Top → Bottom Reflection', values: { direction: 'top-bottom', crf: 22 } },
-      { label: '4-Way Kaleidoscope', values: { direction: 'quad', crf: 22 } },
-      { label: 'Crisp Master Quad', values: { direction: 'quad', crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Left → Right Mirror',
+        description:
+          'Classic horizontal bilateral reflection mirroring the left half cleanly across the vertical center axis.',
+        values: { direction: 'left-right', crf: 22 },
+      },
+      {
+        label: 'Top → Bottom Reflection',
+        description:
+          'Water-surface vertical reflection mirroring the upper frame smoothly across the horizontal horizon line.',
+        values: { direction: 'top-bottom', crf: 22 },
+      },
+      {
+        label: '4-Way Kaleidoscope',
+        description:
+          'Balanced four-quadrant geometric symmetry reflecting the top-left quadrant horizontally and vertically.',
+        values: { direction: 'quad', crf: 22 },
+      },
+      {
+        label: 'Crisp Master Quad',
+        description:
+          'High-bitrate CRF 18 four-way kaleidoscope master export preserving sharp diagonal seams and motion detail.',
+        values: { direction: 'quad', crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const dir = sanitizeOption(p.direction, ['left-right', 'top-bottom', 'quad'] as const, 'left-right');
       const crf = Math.round(clampNum(p.crf, 22, 16, 35, 0));
-      const dirLabels = new Map<string, string>([
-        ['left-right', 'Left → Right Mirror'],
-        ['top-bottom', 'Top → Bottom Mirror'],
-        ['quad', '4-Way Kaleidoscope Quad'],
-      ]);
-      const dirLabel = dirLabels.get(dir) ?? 'Left → Right Mirror';
+      const dirLabel = MIRROR_DIRECTION_LABELS.get(dir) ?? 'Left → Right Mirror';
       return `Mirror Symmetry · ${dirLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -1180,21 +1212,36 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Color Relief', values: { strength: 'subtle', grayscale: false, crf: 20 } },
-      { label: 'Classic 3D Emboss', values: { strength: 'medium', grayscale: false, crf: 20 } },
-      { label: 'Stone Carving B&W', values: { strength: 'medium', grayscale: true, crf: 19 } },
-      { label: 'Deep Sculpted B&W', values: { strength: 'strong', grayscale: true, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Color Relief',
+        description:
+          'Delicate 3×3 directional emboss highlighting fine contours while retaining full original color saturation.',
+        values: { strength: 'subtle', grayscale: false, crf: 20 },
+      },
+      {
+        label: 'Classic 3D Emboss',
+        description:
+          'Balanced bas-relief convolution depth that raises edges with crisp shadow-and-highlight bevels in color.',
+        values: { strength: 'medium', grayscale: false, crf: 20 },
+      },
+      {
+        label: 'Stone Carving B&W',
+        description:
+          'Monochrome chiseled stone relief converting luminance to matte grayscale before applying standard 3D emboss.',
+        values: { strength: 'medium', grayscale: true, crf: 19 },
+      },
+      {
+        label: 'Deep Sculpted B&W',
+        description:
+          'High-contrast deep-relief sculptural convolution in crisp CRF 18 grayscale for bold metallic and stone textures.',
+        values: { strength: 'strong', grayscale: true, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const strength = sanitizeOption(p.strength, ['subtle', 'medium', 'strong'] as const, 'medium');
-      const depthLabels = new Map<string, string>([
-        ['subtle', 'Subtle Relief'],
-        ['medium', 'Standard 3D'],
-        ['strong', 'Deep Sculpted'],
-      ]);
-      const depthLabel = depthLabels.get(strength) ?? 'Standard 3D';
-      const toneLabel = p.grayscale ? 'Grayscale Stone' : 'Color Relief';
+      const depthLabel = EMBOSS_DEPTH_LABELS.get(strength) ?? 'Standard 3D';
+      const toneLabel = EMBOSS_TONE_LABELS.get(p.grayscale ? 'gray' : 'color') ?? 'Color Relief';
       const crf = clampNum(p.crf, 20, 14, 35, 0);
       return `Emboss Relief · ${depthLabel} · ${toneLabel} · Quality CRF ${crf}`;
     },

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-3d-emboss-relief-sculpted-stone-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-3d-emboss-relief-sculpted-stone-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/emboss",
+  "ctaLabel": "Launch Emboss Relief Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Video 3D Emboss Relief & Sculpted Stone Convolution Presets Offline | ClipSafe",
+  "description": "Transform video into 3D bas-relief, color bevels, or chiseled monochrome stone carvings using 4 studio convolution presets locally in your browser with zero uploads.",
+  "h1": "Video 3D Emboss Relief & Sculpted Stone Convolution Presets Offline",
+  "subtitle": "Apply 4 studio Emboss Relief presets (Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, Deep Sculpted B&W) with live telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Emboss Relief tool (/app/emboss), load your video locally, and select Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, or Deep Sculpted B&W (CRF 18)—or customize Emboss Depth and Grayscale Stone Look while watching the live status readout. ClipSafe applies deterministic 3×3 directional convolution kernels via FFmpeg.wasm directly on your device with zero uploads.",
+  "sourceFormat": "Title Backgrounds, Architectural Footage, Music Videos, or Motion Graphics (MP4, MOV, WebM, MKV)",
+  "targetFormat": "3D Sculpted Emboss Relief Video in Color or Monochrome Stone (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Studio Convolution Presets vs. Raw Matrix Editing",
+      "from": "Manually authoring 3×3 FFmpeg convolution matrices and pixel-format conversions just to test relief depth",
+      "to": "One-click Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, and Deep Sculpted B&W presets with live depth and tone telemetry"
+    },
+    {
+      "aspect": "Color Relief & Grayscale Stone Modes vs. Flat Edge Filters",
+      "from": "Basic edge filters strip directional light-and-shadow depth, producing flat outlines",
+      "to": "Directional 3×3 emboss kernels carve raised highlights and recessed shadows in either rich color or matte chiseled stone"
+    },
+    {
+      "aspect": "100% Client-Side FFmpeg.wasm vs. Cloud Stylization Apps",
+      "from": "Uploading private clips to slow cloud video stylizers with watermarks and export caps",
+      "to": "Instant, private, zero-upload browser processing with full CRF quality control and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Deep Sculpted B&W (CRF 18) for title cards and metallic textures where crisp high-contrast bevels matter most.",
+    "Use Subtle Color Relief when you want gentle tactile texture without losing your subject's original skin tones or color palette.",
+    "Pair Stone Carving B&W with high-contrast architectural or portrait footage for dramatic sculptural bas-relief results.",
+    "Need to layer embossed clips with blend modes, audio design, or multi-track edits? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Emboss Relief Tool",
+      "text": "Go to /app/emboss and drop your local video file into the browser. Zero bytes are uploaded."
+    },
+    {
+      "name": "Select a 3D Emboss Studio Preset",
+      "text": "Click Subtle Color Relief, Classic 3D Emboss, Stone Carving B&W, or Deep Sculpted B&W and review the live status readout."
+    },
+    {
+      "name": "Customize Depth, Tone & Quality",
+      "text": "Toggle Grayscale Stone Look, switch between Subtle/Standard/Deep relief kernels, and dial Quality CRF."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Export your 3D embossed video locally via FFmpeg.wasm with zero accounts and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe create the 3D sculpted emboss look?",
+      "answer": "ClipSafe applies directional 3×3 convolution kernels across each frame to emphasize bright leading edges and shadowed trailing edges, creating realistic bas-relief depth."
+    },
+    {
+      "question": "When should I enable Grayscale Stone Look?",
+      "answer": "Enable Grayscale Stone Look (or choose Stone Carving B&W / Deep Sculpted B&W) to convert luminance to monochrome before convolution for a classic chiseled stone or brushed metal aesthetic."
+    },
+    {
+      "question": "Does Emboss Relief work with high-resolution MP4 and MOV files?",
+      "answer": "Yes. ClipSafe ensures even-pixel dimensions and encodes locally via FFmpeg.wasm with adjustable CRF quality."
+    },
+    {
+      "question": "Do my videos ever leave my computer?",
+      "answer": "Never. All video decoding, convolution filtering, and encoding happen 100% inside your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/emboss",
+    "/editor",
+    "/app/mirror",
+    "/guides/video-mirror-symmetry-kaleidoscope-quad-presets-offline-browser"
+  ]
+}

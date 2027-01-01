@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-multiband-stereo-exciter-tube-harmonics-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-multiband-stereo-exciter-tube-harmonics-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Tube Exciter",
+  "secondaryCtaPath": "/app/treble-boost",
+  "secondaryCtaLabel": "Launch Treble Boost Tool",
+  "title": "Audio Multiband Stereo Exciter & Tube Presence Harmonics Offline | ClipSafe",
+  "description": "Add asymmetric triode 2nd-order warmth, symmetric tape 3rd-order presence, and phase-coherent multiband stereo excitation locally in your browser with zero uploads.",
+  "h1": "Audio Multiband Stereo Exciter & Tube Presence Harmonics Offline",
+  "subtitle": "Sculpt analog tube harmonics and upper-midrange presence above an 800–8,000 Hz crossover inside ClipSafe's Studio Editor (/editor) with soft-knee ceiling protection—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Multiband Stereo Exciter & Air Sculptor panel inside the Audio Mixer, and select Broadcast Vocal Sheen, Warm Tube Master, Crispy Podcast Air, or Analog Mid Presence—or dial Crossover (800–8,000 Hz), Even Harmonics, Odd Harmonics, Air Boost, Stereo Sheen, and Mix manually. ClipSafe splits your audio with a complementary crossover so low fundamentals stay clean while exciting upper harmonics locally in your browser with zero uploads.",
+  "sourceFormat": "Dialogue Tracks, Podcast Voiceovers, Vocal Stems, or Full Stereo Mixes (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Harmonically Enriched Stereo Audio With Clean Low-End Fundamentals and Clip-Safe Headroom (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Multiband Complementary Crossover vs. Full-Band Saturation",
+      "from": "Full-band saturation distorts sub-bass fundamentals and introduces intermodulation mud across the entire mix",
+      "to": "Complementary 800–8,000 Hz crossover keeps low-end fundamentals untouched while generating DC-blocked triode even and tape odd harmonics on upper bands"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & 4 Modes vs. Paid Exciter Plugins",
+      "from": "Installing paid DAW harmonic exciters just to bring dull voiceovers or acoustic stems forward in a mix",
+      "to": "One-click Broadcast Vocal Sheen, Warm Tube Master, Crispy Podcast Air, and Analog Mid Presence presets with instant bit-identical Bypass"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Mastering Sites",
+      "from": "Uploading client dialogue or unreleased tracks to remote cloud processors with size limits and wait queues",
+      "to": "Zero-upload planar Float32 stereo DSP and deterministic FFmpeg.wasm aexciter/treble/stereotools/alimiter export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Set Crossover between 2,400–3,600 Hz for spoken dialogue so chest resonances stay clean while vocal consonants gain effortless presence.",
+    "Balance Even Harmonics (triode warmth) higher than Odd Harmonics (tape edge) when processing sibilant or bright condenser microphones.",
+    "Always click Bypass to A/B level-matched headroom and confirm the high band adds clarity rather than listening fatigue.",
+    "Need quick single-band high-frequency lift without multiband harmonic synthesis? Launch ClipSafe's standalone Treble Boost tool (/app/treble-boost)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Import Your Media",
+      "text": "Launch /editor and load your video or audio track locally. All decoding and multiband tube excitation stay strictly on your device."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Multiband Stereo Exciter",
+      "text": "Open the Audio Mixer panel and locate the collapsible Multiband Stereo Exciter & Air Sculptor section to access studio presets, modes, and sliders."
+    },
+    {
+      "name": "Select a Tube Exciter Preset or Tune Harmonics",
+      "text": "Click Broadcast Vocal Sheen or Analog Mid Presence, or dial Crossover (800–8,000 Hz), Even Harmonics, Odd Harmonics, Air Boost, Stereo Sheen, and Mix."
+    },
+    {
+      "name": "Export Privately With Clip-Safe Limiting",
+      "text": "Export your finished video or audio via FFmpeg.wasm locally with deterministic soft-knee limiting, zero uploads, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Even Harmonics and Odd Harmonics in ClipSafe's tube exciter?",
+      "answer": "Even Harmonics synthesize DC-blocked 2nd-order asymmetric triode warmth for silky fullness, while Odd Harmonics generate symmetric 3rd-order tape and pentode tanh presence for forward upper-midrange articulation."
+    },
+    {
+      "question": "Does the multiband crossover affect bass frequencies?",
+      "answer": "No. ClipSafe uses a phase-coherent complementary crossover between 800 Hz and 8,000 Hz so frequencies below the crossover bypass harmonic saturation and remain clean and punchy."
+    },
+    {
+      "question": "Is Bypass truly bit-identical?",
+      "answer": "Yes. Clicking Bypass or setting Mix to 0% returns exact bit-identical Float32 stereo copies without mutating the source buffers."
+    },
+    {
+      "question": "Are my audio or video files uploaded to a server?",
+      "answer": "Never. ClipSafe executes 100% locally inside your browser with zero server uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/treble-boost",
+    "/app/stereo-widen",
+    "/guides/audio-high-frequency-air-sculptor-vocal-sheen-offline-browser"
+  ]
+}

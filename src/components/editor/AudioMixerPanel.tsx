@@ -359,6 +359,18 @@ import {
   type AudioSubOctaveShimmerMode,
   type AudioSubOctaveShimmerPresetId,
 } from '@/lib/audioSubOctaveShimmerEngine';
+import {
+  AUDIO_MULTIBAND_TUBE_EXCITER_MODES,
+  AUDIO_MULTIBAND_TUBE_EXCITER_PRESETS,
+  createBypassAudioMultibandTubeExciterConfig,
+  getAudioMultibandTubeExciterModeLabel,
+  getAudioMultibandTubeExciterPresetById,
+  sanitizeAudioMultibandTubeExciterConfig,
+  summarizeAudioMultibandTubeExciterConfig,
+  type AudioMultibandTubeExciterConfig,
+  type AudioMultibandTubeExciterMode,
+  type AudioMultibandTubeExciterPresetId,
+} from '@/lib/audioMultibandTubeExciterEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -492,6 +504,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioSubOctaveShimmerConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Multiband Stereo Exciter, Tube Presence Harmonics & High-Frequency Air Sculptor config updates. */
+  onAudioMultibandTubeExciterChange?: (
+    config: Readonly<AudioMultibandTubeExciterConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -528,6 +545,7 @@ export function AudioMixerPanel({
   onAudioEnvelopeFilterWahChange,
   onAudioParallelBusGlueChange,
   onAudioSubOctaveShimmerChange,
+  onAudioMultibandTubeExciterChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2268,6 +2286,78 @@ export function AudioMixerPanel({
 
   const handleResetAudioSubOctaveShimmerConfig = () => {
     commitAudioSubOctaveShimmerConfig(createBypassAudioSubOctaveShimmerConfig(), null);
+  };
+
+  const [audioMultibandTubeExciterExpanded, setAudioMultibandTubeExciterExpanded] =
+    useState<boolean>(true);
+  const [audioMultibandTubeExciterPresetId, setAudioMultibandTubeExciterPresetId] =
+    useState<AudioMultibandTubeExciterPresetId | null>(null);
+  const [audioMultibandTubeExciterConfig, setAudioMultibandTubeExciterConfig] = useState<
+    Readonly<AudioMultibandTubeExciterConfig>
+  >(() => createBypassAudioMultibandTubeExciterConfig());
+
+  const audioMultibandTubeExciterSummary = useMemo(
+    () => summarizeAudioMultibandTubeExciterConfig(audioMultibandTubeExciterConfig),
+    [audioMultibandTubeExciterConfig],
+  );
+
+  const commitAudioMultibandTubeExciterConfig = (
+    nextConfig: Partial<AudioMultibandTubeExciterConfig>,
+    nextPresetId: AudioMultibandTubeExciterPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioMultibandTubeExciterConfig(nextConfig);
+    setAudioMultibandTubeExciterPresetId(nextPresetId);
+    setAudioMultibandTubeExciterConfig(sanitized);
+    onAudioMultibandTubeExciterChange?.(
+      sanitized,
+      summarizeAudioMultibandTubeExciterConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioMultibandTubeExciterPreset = (
+    presetId: AudioMultibandTubeExciterPresetId,
+  ) => {
+    const preset = getAudioMultibandTubeExciterPresetById(presetId);
+    if (!preset) return;
+    commitAudioMultibandTubeExciterConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioMultibandTubeExciterMode = (mode: AudioMultibandTubeExciterMode) => {
+    const nextMix =
+      audioMultibandTubeExciterConfig.mix <= 0 ? 50 : audioMultibandTubeExciterConfig.mix;
+    commitAudioMultibandTubeExciterConfig(
+      {
+        ...audioMultibandTubeExciterConfig,
+        mode,
+        enabled: true,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioMultibandTubeExciterConfig = (
+    patch: Partial<AudioMultibandTubeExciterConfig>,
+  ) => {
+    const nextMix =
+      patch.mix !== undefined
+        ? patch.mix
+        : audioMultibandTubeExciterConfig.mix <= 0
+          ? 50
+          : audioMultibandTubeExciterConfig.mix;
+    commitAudioMultibandTubeExciterConfig(
+      {
+        ...audioMultibandTubeExciterConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        mix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioMultibandTubeExciterConfig = () => {
+    commitAudioMultibandTubeExciterConfig(createBypassAudioMultibandTubeExciterConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -9193,6 +9283,260 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioSubOctaveShimmerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 103: Audio Multiband Stereo Exciter, Tube Presence Harmonics & High-Frequency Air Sculptor (100% Astryx UI) */}
+      <VStack
+        data-testid="audio-multiband-tube-exciter-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-multiband-tube-exciter-toggle"
+              aria-expanded={audioMultibandTubeExciterExpanded}
+              onClick={() => setAudioMultibandTubeExciterExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioMultibandTubeExciterExpanded ? '▾' : '▸'} Multiband Stereo Exciter & Air
+              Sculptor
+            </Button>
+            <Badge
+              variant={
+                audioMultibandTubeExciterConfig.enabled && audioMultibandTubeExciterConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioMultibandTubeExciterConfig.enabled && audioMultibandTubeExciterConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-multiband-tube-exciter-reset"
+            onClick={handleResetAudioMultibandTubeExciterConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioMultibandTubeExciterExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Multiband Tube Exciter presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_MULTIBAND_TUBE_EXCITER_PRESETS.map((preset) => {
+                const active = audioMultibandTubeExciterPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-multiband-tube-exciter-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioMultibandTubeExciterPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Multiband Tube Exciter modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_MULTIBAND_TUBE_EXCITER_MODES.map((mode) => {
+                const active = audioMultibandTubeExciterConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-multiband-tube-exciter-mode-${mode}`}
+                    onClick={() => handleSelectAudioMultibandTubeExciterMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioMultibandTubeExciterModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Crossover (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioMultibandTubeExciterConfig.crossoverHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Exciter Crossover (Hz)"
+                  data-testid="audio-multiband-tube-exciter-crossover-slider"
+                  min={800}
+                  max={8000}
+                  step={50}
+                  value={[audioMultibandTubeExciterConfig.crossoverHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioMultibandTubeExciterConfig({ crossoverHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Even Harmonics (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioMultibandTubeExciterConfig.evenHarmonics)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Even Harmonics (%)"
+                  data-testid="audio-multiband-tube-exciter-even-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioMultibandTubeExciterConfig.evenHarmonics]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioMultibandTubeExciterConfig({ evenHarmonics: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Odd Harmonics (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioMultibandTubeExciterConfig.oddHarmonics)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Odd Harmonics (%)"
+                  data-testid="audio-multiband-tube-exciter-odd-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioMultibandTubeExciterConfig.oddHarmonics]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioMultibandTubeExciterConfig({ oddHarmonics: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Air Boost (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    +{audioMultibandTubeExciterConfig.airBoostDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Air Boost (dB)"
+                  data-testid="audio-multiband-tube-exciter-air-slider"
+                  min={0}
+                  max={12}
+                  step={0.5}
+                  value={[audioMultibandTubeExciterConfig.airBoostDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioMultibandTubeExciterConfig({ airBoostDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Sheen (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioMultibandTubeExciterConfig.stereoSheen)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Stereo Sheen (%)"
+                  data-testid="audio-multiband-tube-exciter-sheen-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioMultibandTubeExciterConfig.stereoSheen]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioMultibandTubeExciterConfig({ stereoSheen: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioMultibandTubeExciterConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Multiband Tube Exciter Mix (%)"
+                  data-testid="audio-multiband-tube-exciter-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioMultibandTubeExciterConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioMultibandTubeExciterConfig({ mix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-multiband-tube-exciter-status"
+              className="text-3xs font-mono"
+            >
+              {audioMultibandTubeExciterSummary}
             </Text>
           </VStack>
         )}
