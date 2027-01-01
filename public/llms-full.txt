@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 776 static SEO/AEO routes (203 tools across 15 categories + 564 local workflow guides)
+Prerendered Coverage: 780 static SEO/AEO routes (203 tools across 15 categories + 568 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2390,6 +2390,22 @@ Open ClipSafe's Image Overlay tool (/app/image-overlay), load your video and PNG
 ### Add Countdown Timer Overlay to Video (Stream, Workout & Quiz) Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-countdown-timer-overlay-stream-workout-offline-browser
 Open ClipSafe's Countdown Timer tool (/app/countdown-timer), load your video, and click one of 4 deeply frozen studio presets—10s Stream Intro, 30s Workout Interval, 60s Quiz Timer, or 5s Rapid Cue—or set any custom start duration from 1 to 3,600 seconds. Live telemetry confirms duration, placement, font size, dark box opacity, and CRF before FFmpeg.wasm burns the timer 100% locally.
+
+### Remove Room Echo & Reverb From Dialogue Audio Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-spectral-dereverb-room-echo-removal-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Spectral De-Reverb & Dialogue Dryness panel inside the Audio Mixer, and select Interview Echo Clean or Podcast Dry Booth. The dual-envelope stereo DSP separates direct speech transients from diffuse room tails across low, mid, and high bands while preserving natural vocal presence and enforcing a safe 0.99 Float32 ceiling—100% offline in your browser with zero uploads.
+
+### Podcast Dialogue Dryness & Conference Hall Tail Suppressor Offline
+URL: https://clipsafe-edit.vercel.app/guides/podcast-dialogue-dryness-hall-tail-suppressor-offline-browser
+Open ClipSafe's Studio Editor (/editor) and expand Spectral De-Reverb & Dialogue Dryness inside the Audio Mixer. Select Conference Room Rescue (Hall Tail Clamp mode, 84% depth, 580 ms tail decay, 72% high-frequency damping) to rescue echoey auditoriums and glass boardrooms, or choose Subtle Tail Tighten (Broadcast Proximity Focus mode) for transparent studio podcast dryness—processed 100% locally in your browser with zero uploads.
+
+### Burn Custom Text Watermarks & Title Overlays Onto Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-text-overlay-watermark-title-presets-offline-browser
+Open ClipSafe's Text Overlay tool (/app/text-overlay), load your video locally, enter your custom text, and pick one of 4 deeply frozen studio presets: Lower-Third Tag (44px bottom-left with 65% dark pill box), Center Title Banner (76px bold centered headline), Corner Watermark (28px discreet top-right handle), or Minimal Credit (32px bottom-center). Preview placement live and export MP4 or WebM 100% offline with zero uploads.
+
+### Burn HH:MM:SS Timecode & Running Timestamp Onto Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-timestamp-timecode-burn-in-presets-offline-browser
+Open ClipSafe's Timestamp / Timecode Burn-In tool (/app/timestamp), load your video locally, and select one of 4 studio presets: Broadcast Top-Left (32px, 65% dark backing box, CRF 18), Security Cam Top-Right (28px high-contrast 75% strip), Client Review Center (40px bottom-center for frame notes), or Clean Minimal TC (24px transparent bottom-right). Export your timecoded MP4 or WebM 100% offline in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

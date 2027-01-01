@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-timestamp-timecode-burn-in-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-timestamp-timecode-burn-in-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/timestamp",
+  "ctaLabel": "Open Timestamp Burn-In Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Burn HH:MM:SS Timecode & Running Timestamp Onto Video Offline | ClipSafe",
+  "description": "Stamp a live running HH:MM:SS timecode onto editorial dailies, client review cuts, dashcam clips, or security footage with 4 studio presets—100% offline in your browser.",
+  "h1": "Burn HH:MM:SS Timecode & Running Timestamp Onto Video Offline",
+  "subtitle": "Add accurate running HH:MM:SS timecode burn-in with 4 studio presets (Broadcast Top-Left, Security Cam Top-Right, Client Review Center, Clean Minimal TC) inside /app/timestamp—zero uploads.",
+  "directAnswer": "Open ClipSafe's Timestamp / Timecode Burn-In tool (/app/timestamp), load your video locally, and select one of 4 studio presets: Broadcast Top-Left (32px, 65% dark backing box, CRF 18), Security Cam Top-Right (28px high-contrast 75% strip), Client Review Center (40px bottom-center for frame notes), or Clean Minimal TC (24px transparent bottom-right). Export your timecoded MP4 or WebM 100% offline in your browser with zero uploads.",
+  "sourceFormat": "Client Review Rough Cuts, Editorial Dailies, Dashcam Clips, or Usability Tests (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Accurate Burned-In Running HH:MM:SS Timecode (MP4 or WebM, 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Automatic Frame-Synced %{pts:hms} Timecode vs. Manual Subtitle Clocks",
+      "from": "Typing manual SRT timestamps or fighting mismatched frame clocks in spreadsheet scripts",
+      "to": "Hardware-accurate FFmpeg presentation-timestamp (HH:MM:SS) burn-in synced directly to every video frame"
+    },
+    {
+      "aspect": "4 Editorial & Review Presets vs. Repetitive Manual Setup",
+      "from": "Re-entering font size, backing box opacity, and corner margins on every client rough cut",
+      "to": "Instant Broadcast Top-Left, Security Cam Top-Right, Client Review Center, and Clean Minimal TC presets"
+    },
+    {
+      "aspect": "Zero-Upload Confidentiality vs. Cloud Review Portals",
+      "from": "Uploading unreleased commercials, legal evidence, or UX research sessions to remote servers",
+      "to": "100% browser-local FFmpeg.wasm timecode burn-in—footage never leaves your computer"
+    }
+  ],
+  "pitfalls": [
+    "Use Client Review Center (40px bottom-center with 60% dark backing box) when sending rough cuts to stakeholders so notes cite exact seconds.",
+    "Keep Dark Backing Box enabled for Broadcast Top-Left and Security Cam Top-Right so white digits stay readable across bright camera pans.",
+    "Choose CRF 18 for high-detail editorial dailies or CRF 22 for compact client-review screeners that email quickly.",
+    "Need a ticking countdown instead of an elapsed HH:MM:SS clock? Use ClipSafe's standalone Countdown Timer tool (/app/countdown-timer)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Into Timestamp Burn-In (/app/timestamp)",
+      "text": "Open /app/timestamp and drop your MP4, MOV, WebM, or MKV file. All encoding happens locally on your machine."
+    },
+    {
+      "name": "Pick One of the 4 Studio Timecode Presets",
+      "text": "Click Broadcast Top-Left, Security Cam Top-Right, Client Review Center, or Clean Minimal TC to configure size, corner, and backing box in one click."
+    },
+    {
+      "name": "Adjust Size, Outline & Backing Opacity",
+      "text": "Refine font size (14–96px), text color, outline width, and dark backing opacity while checking the live status summary."
+    },
+    {
+      "name": "Export Your Timecoded Video Offline",
+      "text": "Render locally via FFmpeg.wasm and download your ready-to-review video with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What timecode format does ClipSafe's Timestamp Burn-In tool display?",
+      "answer": "It burns a live running HH:MM:SS clock driven directly by each frame's exact FFmpeg presentation timestamp (PTS) so audio and video stay perfectly aligned."
+    },
+    {
+      "question": "Which preset is best for sending rough cuts to clients for timestamped feedback?",
+      "answer": "Client Review Center (40px bottom-center with a 60% dark backing box and 2px outline) gives reviewers a large, unmistakable timecode readout."
+    },
+    {
+      "question": "Can I render a transparent timecode with no dark background box?",
+      "answer": "Yes. Select Clean Minimal TC or toggle Dark Backing Box off to display a clean outlined timecode directly over your footage."
+    },
+    {
+      "question": "Are confidential dailies or security videos uploaded to a server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/timestamp",
+    "/app/countdown-timer",
+    "/app/text-overlay",
+    "/editor"
+  ]
+}

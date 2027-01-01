@@ -407,6 +407,18 @@ import {
   type AudioTapeWowFlutterMode,
   type AudioTapeWowFlutterPresetId,
 } from '@/lib/audioTapeWowFlutterEngine';
+import {
+  AUDIO_SPECTRAL_DEREVERB_MODES,
+  AUDIO_SPECTRAL_DEREVERB_PRESETS,
+  createBypassAudioSpectralDereverbConfig,
+  getAudioSpectralDereverbModeLabel,
+  getAudioSpectralDereverbPresetById,
+  sanitizeAudioSpectralDereverbConfig,
+  summarizeAudioSpectralDereverbConfig,
+  type AudioSpectralDereverbConfig,
+  type AudioSpectralDereverbMode,
+  type AudioSpectralDereverbPresetId,
+} from '@/lib/audioSpectralDereverbEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -560,6 +572,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioTapeWowFlutterConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Stereo Spectral De-Reverb, Room Tail Suppressor & Dialogue Dryness config updates. */
+  onAudioSpectralDereverbChange?: (
+    config: Readonly<AudioSpectralDereverbConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -600,6 +617,7 @@ export function AudioMixerPanel({
   onAudioDialogueDeboxerClarityChange,
   onAudioDopplerDistanceChange,
   onAudioTapeWowFlutterChange,
+  onAudioSpectralDereverbChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2612,6 +2630,85 @@ export function AudioMixerPanel({
 
   const handleResetAudioTapeWowFlutterConfig = () => {
     commitAudioTapeWowFlutterConfig(createBypassAudioTapeWowFlutterConfig(), null);
+  };
+
+  const [audioSpectralDereverbExpanded, setAudioSpectralDereverbExpanded] =
+    useState<boolean>(true);
+  const [audioSpectralDereverbPresetId, setAudioSpectralDereverbPresetId] =
+    useState<AudioSpectralDereverbPresetId | null>(null);
+  const [audioSpectralDereverbConfig, setAudioSpectralDereverbConfig] = useState<
+    Readonly<AudioSpectralDereverbConfig>
+  >(() => createBypassAudioSpectralDereverbConfig());
+
+  const audioSpectralDereverbSummary = useMemo(
+    () => summarizeAudioSpectralDereverbConfig(audioSpectralDereverbConfig),
+    [audioSpectralDereverbConfig],
+  );
+
+  const commitAudioSpectralDereverbConfig = (
+    nextConfig: Partial<AudioSpectralDereverbConfig>,
+    nextPresetId: AudioSpectralDereverbPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioSpectralDereverbConfig(nextConfig);
+    setAudioSpectralDereverbPresetId(nextPresetId);
+    setAudioSpectralDereverbConfig(sanitized);
+    onAudioSpectralDereverbChange?.(sanitized, summarizeAudioSpectralDereverbConfig(sanitized));
+  };
+
+  const handleSelectAudioSpectralDereverbPreset = (presetId: AudioSpectralDereverbPresetId) => {
+    const preset = getAudioSpectralDereverbPresetById(presetId);
+    if (!preset) return;
+    commitAudioSpectralDereverbConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioSpectralDereverbMode = (mode: AudioSpectralDereverbMode) => {
+    const nextMix =
+      audioSpectralDereverbConfig.dryWetMix <= 0 ? 0.85 : audioSpectralDereverbConfig.dryWetMix;
+    const nextDepth =
+      audioSpectralDereverbConfig.reductionDepth <= 0
+        ? 0.55
+        : audioSpectralDereverbConfig.reductionDepth;
+    commitAudioSpectralDereverbConfig(
+      {
+        ...audioSpectralDereverbConfig,
+        mode,
+        enabled: true,
+        dryWetMix: nextMix,
+        reductionDepth: nextDepth,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioSpectralDereverbConfig = (
+    patch: Partial<AudioSpectralDereverbConfig>,
+  ) => {
+    const nextMix =
+      patch.dryWetMix !== undefined
+        ? patch.dryWetMix
+        : audioSpectralDereverbConfig.dryWetMix <= 0
+          ? 0.85
+          : audioSpectralDereverbConfig.dryWetMix;
+    const nextDepth =
+      patch.reductionDepth !== undefined
+        ? patch.reductionDepth
+        : audioSpectralDereverbConfig.reductionDepth <= 0
+          ? 0.55
+          : audioSpectralDereverbConfig.reductionDepth;
+    commitAudioSpectralDereverbConfig(
+      {
+        ...audioSpectralDereverbConfig,
+        ...patch,
+        enabled: nextMix > 0 && nextDepth > 0,
+        dryWetMix: nextMix,
+        reductionDepth: nextDepth,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioSpectralDereverbConfig = () => {
+    commitAudioSpectralDereverbConfig(createBypassAudioSpectralDereverbConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -10607,6 +10704,291 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioTapeWowFlutterSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 111 — Audio Stereo Spectral De-Reverb, Room Tail Suppressor & Dialogue Dryness */}
+      <VStack
+        data-testid="audio-spectral-dereverb-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-spectral-dereverb-toggle"
+              aria-expanded={audioSpectralDereverbExpanded}
+              onClick={() => setAudioSpectralDereverbExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioSpectralDereverbExpanded ? '▾' : '▸'} Spectral De-Reverb & Dialogue Dryness
+            </Button>
+            <Badge
+              variant={
+                audioSpectralDereverbConfig.enabled &&
+                audioSpectralDereverbConfig.dryWetMix > 0 &&
+                audioSpectralDereverbConfig.reductionDepth > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioSpectralDereverbConfig.enabled &&
+                audioSpectralDereverbConfig.dryWetMix > 0 &&
+                audioSpectralDereverbConfig.reductionDepth > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="audio-spectral-dereverb-reset"
+            onClick={handleResetAudioSpectralDereverbConfig}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {audioSpectralDereverbExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Audio Spectral De-Reverb presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_SPECTRAL_DEREVERB_PRESETS.map((preset) => {
+                const active = audioSpectralDereverbPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-spectral-dereverb-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioSpectralDereverbPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Audio Spectral De-Reverb modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_SPECTRAL_DEREVERB_MODES.map((mode) => {
+                const active =
+                  audioSpectralDereverbConfig.enabled &&
+                  audioSpectralDereverbConfig.dryWetMix > 0 &&
+                  audioSpectralDereverbConfig.reductionDepth > 0 &&
+                  audioSpectralDereverbConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-spectral-dereverb-mode-${mode}`}
+                    onClick={() => handleSelectAudioSpectralDereverbMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioSpectralDereverbModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Reduction Depth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioSpectralDereverbConfig.reductionDepth * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="De-Reverb Reduction Depth (%)"
+                  data-testid="audio-spectral-dereverb-reduction-depth-slider"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={[audioSpectralDereverbConfig.reductionDepth]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSpectralDereverbConfig({ reductionDepth: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Tail Decay Window (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioSpectralDereverbConfig.tailDecayMs)} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Room Tail Decay Window (ms)"
+                  data-testid="audio-spectral-dereverb-tail-decay-slider"
+                  min={40}
+                  max={1200}
+                  step={10}
+                  value={[audioSpectralDereverbConfig.tailDecayMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSpectralDereverbConfig({ tailDecayMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    High-Freq Damping (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioSpectralDereverbConfig.highFreqDamping * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="High-Frequency Tail Damping (%)"
+                  data-testid="audio-spectral-dereverb-hf-damping-slider"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={[audioSpectralDereverbConfig.highFreqDamping]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSpectralDereverbConfig({ highFreqDamping: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Low-Cut Rumble Filter (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioSpectralDereverbConfig.lowCutHz)} Hz
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Low-Cut Rumble Filter (Hz)"
+                  data-testid="audio-spectral-dereverb-low-cut-slider"
+                  min={20}
+                  max={250}
+                  step={5}
+                  value={[audioSpectralDereverbConfig.lowCutHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSpectralDereverbConfig({ lowCutHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Presence Recovery (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioSpectralDereverbConfig.presenceRecovery * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dialogue Presence Recovery (%)"
+                  data-testid="audio-spectral-dereverb-presence-slider"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={[audioSpectralDereverbConfig.presenceRecovery]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSpectralDereverbConfig({ presenceRecovery: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioSpectralDereverbConfig.dryWetMix * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Spectral De-Reverb Dry/Wet Mix (%)"
+                  data-testid="audio-spectral-dereverb-mix-slider"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={[audioSpectralDereverbConfig.dryWetMix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSpectralDereverbConfig({ dryWetMix: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Output Trim (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioSpectralDereverbConfig.outputTrimDb >= 0 ? '+' : ''}
+                    {audioSpectralDereverbConfig.outputTrimDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Spectral De-Reverb Output Trim (dB)"
+                  data-testid="audio-spectral-dereverb-trim-slider"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={[audioSpectralDereverbConfig.outputTrimDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioSpectralDereverbConfig({ outputTrimDb: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-spectral-dereverb-status"
+              className="text-3xs font-mono"
+            >
+              {audioSpectralDereverbSummary}
             </Text>
           </VStack>
         )}

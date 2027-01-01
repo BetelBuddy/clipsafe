@@ -6202,5 +6202,49 @@
     "subtitle": "Burn crisp ticking countdown timers onto livestreams, HIIT workout videos, and quiz reels with 4 studio presets inside /app/countdown-timer—zero uploads.",
     "sourceFormat": "Livestream Intros, HIIT Workout Clips, Trivia Reels, or Product Reveal Videos (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Crisp Burned-In Ticking Countdown Overlay (MP4 or WebM, 100% Offline)"
+  },
+  {
+    "path": "/guides/audio-spectral-dereverb-room-echo-removal-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-spectral-dereverb-room-echo-removal-offline-browser",
+    "title": "Remove Room Echo & Reverb From Dialogue Audio Offline in Browser | ClipSafe",
+    "description": "Suppress distracting room echo, slapback reflections, and boxy reverb tails in video or podcast dialogue with dual-envelope stereo spectral de-reverb—100% locally in your browser.",
+    "h1": "Remove Room Echo & Reverb From Dialogue Audio Offline in Browser",
+    "subtitle": "Clean up untreated bedrooms, glass offices, and echoey interviews with ClipSafe's Stereo Spectral De-Reverb & Dialogue Dryness engine inside /editor—zero uploads.",
+    "sourceFormat": "Echoey Interviews, Untreated Room Recordings, Lavalier Audio, or Podcast Tracks (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Tight, Dry Studio-Grade Dialogue Audio With Suppressed Room Tail (100% Offline)"
+  },
+  {
+    "path": "/guides/podcast-dialogue-dryness-hall-tail-suppressor-offline-browser",
+    "routeType": "guides",
+    "slug": "podcast-dialogue-dryness-hall-tail-suppressor-offline-browser",
+    "title": "Podcast Dialogue Dryness & Conference Hall Tail Suppressor Offline | ClipSafe",
+    "description": "Rescue reverberant conference hall recordings and tighten podcast dialogue dryness with Hall Tail Clamp and Broadcast Proximity Focus modes—100% offline in your browser.",
+    "h1": "Podcast Dialogue Dryness & Conference Hall Tail Suppressor Offline",
+    "subtitle": "Clamp long auditorium and boardroom reverb tails or add tight broadcast booth proximity to podcast voices inside ClipSafe's Audio Mixer (/editor)—zero uploads.",
+    "sourceFormat": "Conference Talks, Webinar Replays, Boardroom Panels, or Multi-Host Podcasts (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Dry, Intelligible Broadcast-Ready Podcast & Conference Dialogue (100% Offline)"
+  },
+  {
+    "path": "/guides/video-text-overlay-watermark-title-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-text-overlay-watermark-title-presets-offline-browser",
+    "title": "Burn Custom Text Watermarks & Title Overlays Onto Video Offline | ClipSafe",
+    "description": "Add burned-in text watermarks, speaker lower-thirds, center title banners, or minimal credits onto MP4, MOV, and WebM videos with 4 studio presets—100% offline in your browser.",
+    "h1": "Burn Custom Text Watermarks & Title Overlays Onto Video Offline",
+    "subtitle": "Style crisp bundled-TTF text overlays with 4 studio presets (Lower-Third Tag, Center Title Banner, Corner Watermark, Minimal Credit) and live telemetry inside /app/text-overlay—zero uploads.",
+    "sourceFormat": "Tutorials, Interviews, Social Clips, Client Previews, or Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Crisp Burned-In TTF Text Overlay or Watermark (MP4 or WebM, 100% Offline)"
+  },
+  {
+    "path": "/guides/video-timestamp-timecode-burn-in-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-timestamp-timecode-burn-in-presets-offline-browser",
+    "title": "Burn HH:MM:SS Timecode & Running Timestamp Onto Video Offline | ClipSafe",
+    "description": "Stamp a live running HH:MM:SS timecode onto editorial dailies, client review cuts, dashcam clips, or security footage with 4 studio presets—100% offline in your browser.",
+    "h1": "Burn HH:MM:SS Timecode & Running Timestamp Onto Video Offline",
+    "subtitle": "Add accurate running HH:MM:SS timecode burn-in with 4 studio presets (Broadcast Top-Left, Security Cam Top-Right, Client Review Center, Clean Minimal TC) inside /app/timestamp—zero uploads.",
+    "sourceFormat": "Client Review Rough Cuts, Editorial Dailies, Dashcam Clips, or Usability Tests (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Accurate Burned-In Running HH:MM:SS Timecode (MP4 or WebM, 100% Offline)"
   }
 ]

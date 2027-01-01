@@ -97,6 +97,26 @@ const COUNTDOWN_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
   ['bottom-right', 'Bottom-Right'],
 ]);
 
+const TEXT_OVERLAY_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
+const TIMESTAMP_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -125,26 +145,37 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Lower-Third Tag', values: { size: 44, position: 'bottom-left', borderW: 2, box: true, boxOpacity: 0.65, crf: 20 } },
-      { label: 'Center Title Banner', values: { size: 76, position: 'center', borderW: 4, box: false, boxOpacity: 0.6, crf: 18 } },
-      { label: 'Corner Watermark', values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.45, crf: 20 } },
-      { label: 'Minimal Credit', values: { size: 32, position: 'bottom-center', borderW: 1, box: false, boxOpacity: 0.5, crf: 22 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Lower-Third Tag',
+        description:
+          'Clean 44px bottom-left speaker nameplate over a 65% dark pill box with crisp 2px outline for interviews and tutorials.',
+        values: { size: 44, position: 'bottom-left', borderW: 2, box: true, boxOpacity: 0.65, crf: 20 },
+      },
+      {
+        label: 'Center Title Banner',
+        description:
+          'Bold 76px centered headline with 4px outline and CRF 18 clarity for chapter openers, hooks, and intro title cards.',
+        values: { size: 76, position: 'center', borderW: 4, box: false, boxOpacity: 0.6, crf: 18 },
+      },
+      {
+        label: 'Corner Watermark',
+        description:
+          'Discreet 28px top-right creator handle backed by a soft 45% pill box to protect clips without distracting viewers.',
+        values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.45, crf: 20 },
+      },
+      {
+        label: 'Minimal Credit',
+        description:
+          'Understated 32px bottom-center credit line with a subtle 1px edge outline and no box for cinematic reels.',
+        values: { size: 32, position: 'bottom-center', borderW: 1, box: false, boxOpacity: 0.5, crf: 22 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 48, 14, 140));
       const borderW = Math.round(sanitizeNumber(p.borderW, 2, 0, 12));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const posLabel = TEXT_OVERLAY_POSITION_LABELS.get(String(p.position)) ?? 'Bottom-Center';
       const boxState = p.box ? `Pill Box ${Math.round(sanitizeNumber(p.boxOpacity, 0.6, 0.2, 1) * 100)}%` : 'No Box';
       return `${posLabel} · ${sz}px · ${borderW}px outline · ${boxState} · CRF ${crf}`;
     },
@@ -185,25 +216,36 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Broadcast Top-Left', values: { size: 32, position: 'top-left', borderW: 1, box: true, boxOpacity: 0.65, crf: 18 } },
-      { label: 'Security Cam Top-Right', values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.75, crf: 22 } },
-      { label: 'Client Review Center', values: { size: 40, position: 'bottom-center', borderW: 2, box: true, boxOpacity: 0.6, crf: 20 } },
-      { label: 'Clean Minimal TC', values: { size: 24, position: 'bottom-right', borderW: 2, box: false, boxOpacity: 0.4, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Broadcast Top-Left',
+        description:
+          'Standard 32px top-left HH:MM:SS timecode inside a 65% dark backing box at CRF 18 for editorial review dailies.',
+        values: { size: 32, position: 'top-left', borderW: 1, box: true, boxOpacity: 0.65, crf: 18 },
+      },
+      {
+        label: 'Security Cam Top-Right',
+        description:
+          'Compact 28px top-right dashcam and CCTV-style running clock over a high-contrast 75% dark backing strip.',
+        values: { size: 28, position: 'top-right', borderW: 1, box: true, boxOpacity: 0.75, crf: 22 },
+      },
+      {
+        label: 'Client Review Center',
+        description:
+          'Large 40px bottom-center timecode readout with 2px outline and 60% backing box for unambiguous frame feedback.',
+        values: { size: 40, position: 'bottom-center', borderW: 2, box: true, boxOpacity: 0.6, crf: 20 },
+      },
+      {
+        label: 'Clean Minimal TC',
+        description:
+          'Unobtrusive 24px transparent bottom-right timecode with 2px edge outline and no dark box for polished demos.',
+        values: { size: 24, position: 'bottom-right', borderW: 2, box: false, boxOpacity: 0.4, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 32, 14, 96));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Top-Left';
+      const posLabel = TIMESTAMP_POSITION_LABELS.get(String(p.position)) ?? 'Top-Left';
       const boxState = p.box ? `Backing Box ${Math.round(sanitizeNumber(p.boxOpacity, 0.55, 0.2, 1) * 100)}%` : 'Transparent';
       return `HH:MM:SS · ${posLabel} · ${sz}px · ${boxState} · CRF ${crf}`;
     },
