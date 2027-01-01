@@ -151,6 +151,26 @@ const CAPTION_FADE_IN_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
   ['bottom-right', 'Bottom-Right'],
 ]);
 
+const CAPTION_OUTLINE_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
+const CAPTION_SHADOW_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
 function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   return Object.freeze(
     presets.map((preset) =>
@@ -854,26 +874,38 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'YouTube Bold', values: { size: 56, position: 'bottom-center', borderw: 5, color: '#ffffff', bordercolor: '#000000', crf: 20 } },
-      { label: 'Shorts Impact', values: { size: 68, position: 'center', borderw: 7, color: '#ffff00', bordercolor: '#000000', crf: 18 } },
-      { label: 'Broadcast Clean', values: { size: 42, position: 'bottom-center', borderw: 3, color: '#ffffff', bordercolor: '#111111', crf: 18 } },
-      { label: 'Subtle Thin Edge', values: { size: 36, position: 'top-center', borderw: 2, color: '#f8fafc', bordercolor: '#0f172a', crf: 22 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'YouTube Bold',
+        description:
+          'High-legibility 56px crisp white caption with a bold 5px black outline anchored at bottom-center for tutorials and vlogs.',
+        values: { size: 56, position: 'bottom-center', borderw: 5, color: '#ffffff', bordercolor: '#000000', crf: 20 },
+      },
+      {
+        label: 'Shorts Impact',
+        description:
+          'Attention-grabbing 68px vivid yellow center caption with a heavy 7px black stroke at CRF 18 for TikTok, Reels, and Shorts.',
+        values: { size: 68, position: 'center', borderw: 7, color: '#ffff00', bordercolor: '#000000', crf: 18 },
+      },
+      {
+        label: 'Broadcast Clean',
+        description:
+          'Balanced 42px white subtitle with a refined 3px charcoal border at CRF 18 for documentaries, webinars, and interviews.',
+        values: { size: 42, position: 'bottom-center', borderw: 3, color: '#ffffff', bordercolor: '#111111', crf: 18 },
+      },
+      {
+        label: 'Subtle Thin Edge',
+        description:
+          'Compact 36px icy-white top-center annotation with a clean 2px slate outline for lightweight commentary and lower-key scenes.',
+        values: { size: 36, position: 'top-center', borderw: 2, color: '#f8fafc', bordercolor: '#0f172a', crf: 22 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 52, 18, 120));
       const bw = Math.round(sanitizeNumber(p.borderw, 4, 1, 16));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const posLabel =
+        CAPTION_OUTLINE_POSITION_LABELS.get(String(p.position ?? 'bottom-center')) ?? 'Bottom-Center';
       return `${posLabel} · ${sz}px · ${bw}px outline · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
@@ -912,27 +944,39 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Cinema Soft Drop', values: { size: 48, position: 'bottom-center', shadowx: 4, shadowy: 4, color: '#ffffff', shadowcolor: '#000000', crf: 18 } },
-      { label: 'Deep Dramatic', values: { size: 60, position: 'center', shadowx: 8, shadowy: 8, color: '#ffffff', shadowcolor: '#000000', crf: 18 } },
-      { label: 'Subtle Broadcast', values: { size: 40, position: 'bottom-center', shadowx: 2, shadowy: 3, color: '#f8fafc', shadowcolor: '#111111', crf: 20 } },
-      { label: 'Retro Offset Left', values: { size: 52, position: 'top-center', shadowx: -6, shadowy: 6, color: '#fde047', shadowcolor: '#000000', crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Cinema Soft Drop',
+        description:
+          'Classic 48px white bottom-center subtitle with balanced (+4px, +4px) soft black shadow at CRF 18 for narrative and film edits.',
+        values: { size: 48, position: 'bottom-center', shadowx: 4, shadowy: 4, color: '#ffffff', shadowcolor: '#000000', crf: 18 },
+      },
+      {
+        label: 'Deep Dramatic',
+        description:
+          'Bold 60px center-screen title with a deep (+8px, +8px) high-contrast drop shadow at CRF 18 for trailers and chapter cards.',
+        values: { size: 60, position: 'center', shadowx: 8, shadowy: 8, color: '#ffffff', shadowcolor: '#000000', crf: 18 },
+      },
+      {
+        label: 'Subtle Broadcast',
+        description:
+          'Refined 40px ivory bottom-center caption with a tight (+2px, +3px) charcoal shadow for clean documentary and news overlays.',
+        values: { size: 40, position: 'bottom-center', shadowx: 2, shadowy: 3, color: '#f8fafc', shadowcolor: '#111111', crf: 20 },
+      },
+      {
+        label: 'Retro Offset Left',
+        description:
+          'Stylized 52px warm yellow top-center caption with an angled (-6px, +6px) leftward drop shadow for retro and creator hooks.',
+        values: { size: 52, position: 'top-center', shadowx: -6, shadowy: 6, color: '#fde047', shadowcolor: '#000000', crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
       const sx = Math.round(sanitizeNumber(p.shadowx, 4, -16, 16));
       const sy = Math.round(sanitizeNumber(p.shadowy, 4, -16, 16));
       const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
+      const posLabel =
+        CAPTION_SHADOW_POSITION_LABELS.get(String(p.position ?? 'bottom-center')) ?? 'Bottom-Center';
       const sxLabel = `${sx >= 0 ? '+' : ''}${sx}px`;
       const syLabel = `${sy >= 0 ? '+' : ''}${sy}px`;
       return `${posLabel} · ${sz}px · shadow (${sxLabel}, ${syLabel}) · CRF ${crf}`;

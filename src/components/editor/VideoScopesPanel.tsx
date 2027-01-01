@@ -449,6 +449,18 @@ import {
   type VideoAnamorphicDesqueezeMatteMode,
   type VideoAnamorphicDesqueezeMattePresetId,
 } from '@/lib/videoAnamorphicDesqueezeMatteEngine';
+import {
+  VIDEO_CROSS_PROCESS_SLIDE_MODES,
+  VIDEO_CROSS_PROCESS_SLIDE_PRESETS,
+  createBypassVideoCrossProcessSlideConfig,
+  getVideoCrossProcessSlideModeLabel,
+  getVideoCrossProcessSlidePresetById,
+  sanitizeVideoCrossProcessSlideConfig,
+  summarizeVideoCrossProcessSlideConfig,
+  type VideoCrossProcessSlideConfig,
+  type VideoCrossProcessSlideMode,
+  type VideoCrossProcessSlidePresetId,
+} from '@/lib/videoCrossProcessSlideEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -620,6 +632,11 @@ export interface VideoScopesPanelProps {
     config: VideoAnamorphicDesqueezeMatteConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Film Bleach-Bypass, Cross-Process Color Shift & Vintage Slide Emulsion settings change. */
+  onVideoCrossProcessSlideChange?: (
+    config: VideoCrossProcessSlideConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -757,6 +774,7 @@ export function VideoScopesPanel({
   onVideoLensBreathingBokehChange,
   onVideoInfraredEmulsionGlowChange,
   onVideoAnamorphicDesqueezeMatteChange,
+  onVideoCrossProcessSlideChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1010,6 +1028,11 @@ export function VideoScopesPanel({
     useState<VideoAnamorphicDesqueezeMatteConfig>(() =>
       createBypassVideoAnamorphicDesqueezeMatteConfig(),
     );
+  const [videoCrossProcessSlideExpanded, setVideoCrossProcessSlideExpanded] = useState(true);
+  const [activeVideoCrossProcessSlidePresetId, setActiveVideoCrossProcessSlidePresetId] =
+    useState<VideoCrossProcessSlidePresetId | null>(null);
+  const [videoCrossProcessSlideConfig, setVideoCrossProcessSlideConfig] =
+    useState<VideoCrossProcessSlideConfig>(() => createBypassVideoCrossProcessSlideConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1221,6 +1244,10 @@ export function VideoScopesPanel({
   const videoAnamorphicDesqueezeMatteSummary = useMemo(
     () => summarizeVideoAnamorphicDesqueezeMatteConfig(videoAnamorphicDesqueezeMatteConfig),
     [videoAnamorphicDesqueezeMatteConfig],
+  );
+  const videoCrossProcessSlideSummary = useMemo(
+    () => summarizeVideoCrossProcessSlideConfig(videoCrossProcessSlideConfig),
+    [videoCrossProcessSlideConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2196,6 +2223,26 @@ export function VideoScopesPanel({
       createBypassVideoAnamorphicDesqueezeMatteConfig(),
       null,
     );
+  };
+
+  const commitVideoCrossProcessSlideConfig = (
+    nextConfig: Partial<VideoCrossProcessSlideConfig>,
+    presetId: VideoCrossProcessSlidePresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoCrossProcessSlideConfig(nextConfig);
+    setVideoCrossProcessSlideConfig(sanitized);
+    setActiveVideoCrossProcessSlidePresetId(presetId);
+    onVideoCrossProcessSlideChange?.(sanitized, summarizeVideoCrossProcessSlideConfig(sanitized));
+  };
+
+  const handleSelectVideoCrossProcessSlidePreset = (presetId: VideoCrossProcessSlidePresetId) => {
+    const preset = getVideoCrossProcessSlidePresetById(presetId);
+    if (!preset) return;
+    commitVideoCrossProcessSlideConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoCrossProcessSlide = () => {
+    commitVideoCrossProcessSlideConfig(createBypassVideoCrossProcessSlideConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -13019,6 +13066,345 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoAnamorphicDesqueezeMatteSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-cross-process-slide-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-cross-process-slide-toggle"
+              aria-expanded={videoCrossProcessSlideExpanded}
+              onClick={() => setVideoCrossProcessSlideExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoCrossProcessSlideExpanded ? '▾' : '▸'} Film Bleach-Bypass &amp; Cross-Process
+              Slide
+            </Button>
+            <Badge
+              variant={
+                videoCrossProcessSlideConfig.enabled && videoCrossProcessSlideConfig.mix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                videoCrossProcessSlideConfig.enabled && videoCrossProcessSlideConfig.mix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-cross-process-slide-reset"
+            onClick={handleResetVideoCrossProcessSlide}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoCrossProcessSlideExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Film Bleach-Bypass & Cross-Process Slide presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_CROSS_PROCESS_SLIDE_PRESETS.map((preset) => {
+                const isActive = activeVideoCrossProcessSlidePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-cross-process-slide-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoCrossProcessSlidePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Film Bleach-Bypass & Cross-Process Slide modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_CROSS_PROCESS_SLIDE_MODES.map((slideMode: VideoCrossProcessSlideMode) => {
+                const isActive = videoCrossProcessSlideConfig.mode === slideMode;
+                return (
+                  <Button
+                    key={slideMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-cross-process-slide-mode-${slideMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoCrossProcessSlideConfig(
+                        {
+                          ...videoCrossProcessSlideConfig,
+                          enabled: true,
+                          mode: slideMode,
+                          mix: Math.max(85, videoCrossProcessSlideConfig.mix),
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoCrossProcessSlideModeLabel(slideMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Bleach Strength (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCrossProcessSlideConfig.bleachStrength)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Bleach Strength (%)"
+                  data-testid="video-cross-process-slide-bleach-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCrossProcessSlideConfig.bleachStrength]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCrossProcessSlideConfig(
+                      {
+                        ...videoCrossProcessSlideConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoCrossProcessSlideConfig.mix),
+                        bleachStrength: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Shadow Silver Density (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCrossProcessSlideConfig.shadowSilverDensity)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Shadow Silver Density (%)"
+                  data-testid="video-cross-process-slide-silver-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCrossProcessSlideConfig.shadowSilverDensity]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCrossProcessSlideConfig(
+                      {
+                        ...videoCrossProcessSlideConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoCrossProcessSlideConfig.mix),
+                        shadowSilverDensity: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Cross-Process Shift (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCrossProcessSlideConfig.crossProcessShift)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Cross-Process Shift (%)"
+                  data-testid="video-cross-process-slide-shift-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCrossProcessSlideConfig.crossProcessShift]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCrossProcessSlideConfig(
+                      {
+                        ...videoCrossProcessSlideConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoCrossProcessSlideConfig.mix),
+                        crossProcessShift: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Emulsion Saturation (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCrossProcessSlideConfig.emulsionSaturation)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Emulsion Saturation (%)"
+                  data-testid="video-cross-process-slide-saturation-slider"
+                  min={0}
+                  max={200}
+                  step={1}
+                  value={[videoCrossProcessSlideConfig.emulsionSaturation]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCrossProcessSlideConfig(
+                      {
+                        ...videoCrossProcessSlideConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoCrossProcessSlideConfig.mix),
+                        emulsionSaturation: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Tonal Split-Balance
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoCrossProcessSlideConfig.splitBalance > 0 ? '+' : ''}
+                    {Math.round(videoCrossProcessSlideConfig.splitBalance)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Tonal Split-Balance"
+                  data-testid="video-cross-process-slide-split-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={[videoCrossProcessSlideConfig.splitBalance]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCrossProcessSlideConfig(
+                      {
+                        ...videoCrossProcessSlideConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoCrossProcessSlideConfig.mix),
+                        splitBalance: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Highlight Roll-Off (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCrossProcessSlideConfig.highlightRolloff)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Highlight Roll-Off (%)"
+                  data-testid="video-cross-process-slide-rolloff-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCrossProcessSlideConfig.highlightRolloff]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCrossProcessSlideConfig(
+                      {
+                        ...videoCrossProcessSlideConfig,
+                        enabled: true,
+                        mix: Math.max(85, videoCrossProcessSlideConfig.mix),
+                        highlightRolloff: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoCrossProcessSlideConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Film Bleach-Bypass & Cross-Process Mix (%)"
+                  data-testid="video-cross-process-slide-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoCrossProcessSlideConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoCrossProcessSlideConfig(
+                      {
+                        ...videoCrossProcessSlideConfig,
+                        enabled: value > 0,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-cross-process-slide-status"
+              className="text-3xs font-mono"
+            >
+              {videoCrossProcessSlideSummary}
             </Text>
           </VStack>
         )}

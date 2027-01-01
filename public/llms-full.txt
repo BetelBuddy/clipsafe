@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 788 static SEO/AEO routes (203 tools across 15 categories + 576 local workflow guides)
+Prerendered Coverage: 792 static SEO/AEO routes (203 tools across 15 categories + 580 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2438,6 +2438,22 @@ Open ClipSafe's Animated Progress Bar tool (/app/progress-bar), drop your video,
 ### Add Smooth Fade-In Captions & Title Reveals to Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-caption-fade-in-alpha-animation-presets-offline-browser
 Open ClipSafe's Caption Fade In tool (/app/caption-fade-in), drop your video, enter your caption text, and pick one of 4 studio presets—Subtle Bottom Fade, Fast Hook Reveal, Cinematic Slow Title, or Top-Center Info Cue. ClipSafe burns frame-accurate alpha-animated text into your video locally via FFmpeg.wasm with live telemetry and zero watermarks.
+
+### Grade Video With Film Bleach-Bypass & Silver Retention Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-film-bleach-bypass-silver-retention-grading-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Film Bleach-Bypass & Cross-Process Slide panel inside Video Scopes, and pick the Bleach Bypass Noir preset or dial Bleach Strength (0–100%), Shadow Silver Density (0–100%), Highlight Roll-Off, and Mix. ClipSafe blends deterministic silver-retention luma contrast with real-time RGBA processing and FFmpeg filtergraph export—100% offline in your browser.
+
+### Apply Cross-Process (E-6 / C-41) & Vintage Slide Film Look Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-cross-process-e6-c41-vintage-slide-emulsion-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Film Bleach-Bypass & Cross-Process Slide panel inside Video Scopes, and choose E-6 to C-41 Slide, C-41 to E-6 Print, or Vintage Kodachrome Punch. ClipSafe applies per-channel RGB S-curves, chromatic matrix shifts, highlight-protected emulsion saturation, and filmic shoulder roll-off—100% locally in your browser.
+
+### Add Bold Outlined Video Captions With Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-outline-bold-border-presets-offline-browser
+Open ClipSafe's Caption Outline tool (/app/caption-outline), drop your video, enter your caption text, and pick one of 4 studio presets—YouTube Bold, Shorts Impact, Broadcast Clean, or Subtle Thin Edge. ClipSafe renders crisp FFmpeg.wasm drawtext strokes (1–16 px outline width) with custom fill/border colors and live status telemetry—100% locally in your browser.
+
+### Add Cinematic Drop Shadow Video Captions With Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-drop-shadow-offset-presets-offline-browser
+Open ClipSafe's Caption Drop Shadow tool (/app/caption-shadow), drop your video, enter your caption text, and pick one of 4 studio presets—Cinema Soft Drop, Deep Dramatic, Subtle Broadcast, or Retro Offset Left. ClipSafe renders clean FFmpeg.wasm drop shadows with signed X/Y pixel offsets (-16 to +16 px) and live status telemetry—100% offline in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

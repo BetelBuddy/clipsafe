@@ -6334,5 +6334,49 @@
     "subtitle": "Create polished intro hooks, narration subtitles, and chapter cues with ClipSafe's standalone Caption Fade In tool (/app/caption-fade-in)—zero uploads, zero watermarks.",
     "sourceFormat": "Talking-Head Clips, Reels Hooks, Documentary Intros, or Tutorials (MP4, MOV, WebM)",
     "targetFormat": "Video With Smooth Alpha Fade-In Burned Captions or Titles (100% Offline)"
+  },
+  {
+    "path": "/guides/video-film-bleach-bypass-silver-retention-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-film-bleach-bypass-silver-retention-grading-offline-browser",
+    "title": "Grade Video With Film Bleach-Bypass & Silver Retention Offline | ClipSafe",
+    "description": "Apply authentic silver-retention bleach-bypass contrast, deep shadow silver density, muted chroma, and filmic highlight roll-off to video—100% locally in your browser.",
+    "h1": "Grade Video With Film Bleach-Bypass & Silver Retention Offline",
+    "subtitle": "Recreate gritty 35mm skip-bleach cinema prints with adjustable bleach strength, shadow silver density, and dry/wet mix inside ClipSafe's /editor—zero uploads, zero watermarks.",
+    "sourceFormat": "Cinema Log Footage, Action Scenes, Music Videos, Documentaries, or Noir Shorts (MP4, MOV, WebM)",
+    "targetFormat": "High-Contrast Silver-Retention Bleach-Bypass Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-cross-process-e6-c41-vintage-slide-emulsion-offline-browser",
+    "routeType": "guides",
+    "slug": "video-cross-process-e6-c41-vintage-slide-emulsion-offline-browser",
+    "title": "Apply Cross-Process (E-6 / C-41) & Vintage Slide Film Look Offline | ClipSafe",
+    "description": "Transform digital video with authentic E-6-in-C-41 and C-41-in-E-6 cross-process RGB S-curves, cyan/green shadows, warm highlights, and vintage slide emulsion punch—100% offline.",
+    "h1": "Apply Cross-Process (E-6 / C-41) & Vintage Slide Film Look Offline",
+    "subtitle": "Grade stylized music videos, fashion reels, and archival travel edits with ClipSafe's Cross-Process & Vintage Slide Emulsion engine inside /editor—zero uploads, zero watermarks.",
+    "sourceFormat": "Music Videos, Fashion Reels, Travel Vlogs, Indie Shorts, or Retro Edits (MP4, MOV, WebM)",
+    "targetFormat": "Cross-Processed E-6/C-41 or Vintage Kodachrome Slide Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-outline-bold-border-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-outline-bold-border-presets-offline-browser",
+    "title": "Add Bold Outlined Video Captions With Presets Offline | ClipSafe",
+    "description": "Burn crisp high-contrast outlined captions into MP4, MOV, or WebM videos using 4 studio presets—YouTube Bold, Shorts Impact, Broadcast Clean, and Subtle Thin Edge—100% offline.",
+    "h1": "Add Bold Outlined Video Captions With Presets Offline",
+    "subtitle": "Keep subtitles legible over bright skies, fast action, and dark scenes using ClipSafe's standalone Caption Outline tool (/app/caption-outline)—zero uploads, zero watermarks.",
+    "sourceFormat": "Talking-Head Videos, YouTube Tutorials, TikToks, Reels, or Interviews (MP4, MOV, WebM)",
+    "targetFormat": "Video With High-Contrast Outlined Burned Captions (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-drop-shadow-offset-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-drop-shadow-offset-presets-offline-browser",
+    "title": "Add Cinematic Drop Shadow Video Captions With Presets Offline | ClipSafe",
+    "description": "Burn cinematic drop-shadow captions into MP4, MOV, or WebM videos with custom X/Y shadow offsets and 4 studio presets—100% locally in your browser.",
+    "h1": "Add Cinematic Drop Shadow Video Captions With Presets Offline",
+    "subtitle": "Lift subtitles cleanly off complex footage without heavy borders using ClipSafe's standalone Caption Drop Shadow tool (/app/caption-shadow)—zero uploads, zero watermarks.",
+    "sourceFormat": "Short Films, Documentaries, Trailers, YouTube Essays, or Reels (MP4, MOV, WebM)",
+    "targetFormat": "Video With Cinematic Drop-Shadow Burned Captions (100% Offline)"
   }
 ]

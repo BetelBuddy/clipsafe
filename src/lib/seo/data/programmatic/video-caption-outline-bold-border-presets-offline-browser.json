@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-outline-bold-border-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-outline-bold-border-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-outline",
+  "ctaLabel": "Open Caption Outline Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Bold Outlined Video Captions With Presets Offline | ClipSafe",
+  "description": "Burn crisp high-contrast outlined captions into MP4, MOV, or WebM videos using 4 studio presets—YouTube Bold, Shorts Impact, Broadcast Clean, and Subtle Thin Edge—100% offline.",
+  "h1": "Add Bold Outlined Video Captions With Presets Offline",
+  "subtitle": "Keep subtitles legible over bright skies, fast action, and dark scenes using ClipSafe's standalone Caption Outline tool (/app/caption-outline)—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Caption Outline tool (/app/caption-outline), drop your video, enter your caption text, and pick one of 4 studio presets—YouTube Bold, Shorts Impact, Broadcast Clean, or Subtle Thin Edge. ClipSafe renders crisp FFmpeg.wasm drawtext strokes (1–16 px outline width) with custom fill/border colors and live status telemetry—100% locally in your browser.",
+  "sourceFormat": "Talking-Head Videos, YouTube Tutorials, TikToks, Reels, or Interviews (MP4, MOV, WebM)",
+  "targetFormat": "Video With High-Contrast Outlined Burned Captions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Curated Outline Presets vs. Trial-and-Error Styling",
+      "from": "Manually guessing font size, stroke thickness, and CRF export settings for every video platform",
+      "to": "4 deeply frozen studio presets (YouTube Bold, Shorts Impact, Broadcast Clean, Subtle Thin Edge) with instant live telemetry"
+    },
+    {
+      "aspect": "Readable Over Any Luminance vs. Flat Unstroked Text",
+      "from": "Plain white subtitles that vanish against bright backgrounds, snow, or sunlit highlights",
+      "to": "Adjustable 1–16 px outline borders with independent text and border color pickers across 7 frame anchors"
+    },
+    {
+      "aspect": "100% Local Processing vs. Cloud Subtitle Burners",
+      "from": "Uploading private footage to cloud caption tools with file-size limits, queues, or watermarks",
+      "to": "Private in-browser FFmpeg.wasm rendering with configurable CRF (14–35) and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid overly thick borders on small font sizes; keep outline width around 8–12% of the font size for clean letterforms.",
+    "Use Shorts Impact (68px yellow with 7px black outline) for vertical short-form hooks and Broadcast Clean (42px, 3px border) for long-form documentaries.",
+    "Check caption anchor placement (Top-Center, Center, or Bottom-Center) so mobile platform UI buttons never cover your text.",
+    "Export at CRF 18–20 to keep caption stroke edges razor-sharp without mosquito noise or compression halos."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Caption Outline Tool (/app/caption-outline)",
+      "text": "Launch the standalone Caption Outline tool and drop your MP4, MOV, or WebM clip directly into the browser."
+    },
+    {
+      "name": "Choose One of 4 Studio Outline Presets",
+      "text": "Click YouTube Bold, Shorts Impact, Broadcast Clean, or Subtle Thin Edge to load tuned font size, outline width, colors, and CRF."
+    },
+    {
+      "name": "Customize Text, Stroke Width & Anchor Position",
+      "text": "Edit your caption text, fine-tune Outline Width (1–16 px) and Font Size (18–120 px), and confirm settings in the live status readout."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Export locally via FFmpeg.wasm with zero server uploads, zero sign-up, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why are outlined captions better than plain white text for social video?",
+      "answer": "A dark outline around bright text creates immediate edge contrast, keeping words effortlessly readable even when the underlying video shifts from dark shadows to bright highlights."
+    },
+    {
+      "question": "Which preset works best for TikTok, Instagram Reels, and YouTube Shorts?",
+      "answer": "Shorts Impact uses 68px vivid yellow text centered on screen with a 7px black outline at CRF 18, maximizing mobile legibility in fast-scrolling feeds."
+    },
+    {
+      "question": "Can I change the text and outline colors to match my brand palette?",
+      "answer": "Yes. Both Text Color and Outline Color accept any custom hex color while preserving your chosen font size, position, and outline thickness."
+    },
+    {
+      "question": "Are my videos uploaded to a server when burning outlined captions?",
+      "answer": "Never. ClipSafe executes FFmpeg.wasm 100% locally inside your browser so your video files never leave your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-outline",
+    "/app/caption-shadow",
+    "/app/caption-fade-in",
+    "/editor"
+  ]
+}

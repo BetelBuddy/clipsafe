@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-film-bleach-bypass-silver-retention-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-film-bleach-bypass-silver-retention-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Try Standalone Vintage Film Tool",
+  "title": "Grade Video With Film Bleach-Bypass & Silver Retention Offline | ClipSafe",
+  "description": "Apply authentic silver-retention bleach-bypass contrast, deep shadow silver density, muted chroma, and filmic highlight roll-off to video—100% locally in your browser.",
+  "h1": "Grade Video With Film Bleach-Bypass & Silver Retention Offline",
+  "subtitle": "Recreate gritty 35mm skip-bleach cinema prints with adjustable bleach strength, shadow silver density, and dry/wet mix inside ClipSafe's /editor—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Film Bleach-Bypass & Cross-Process Slide panel inside Video Scopes, and pick the Bleach Bypass Noir preset or dial Bleach Strength (0–100%), Shadow Silver Density (0–100%), Highlight Roll-Off, and Mix. ClipSafe blends deterministic silver-retention luma contrast with real-time RGBA processing and FFmpeg filtergraph export—100% offline in your browser.",
+  "sourceFormat": "Cinema Log Footage, Action Scenes, Music Videos, Documentaries, or Noir Shorts (MP4, MOV, WebM)",
+  "targetFormat": "High-Contrast Silver-Retention Bleach-Bypass Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Silver-Retention Luma Blend vs. Simple Desaturation",
+      "from": "Lowering saturation and cranking generic contrast, which clips highlights and crushes shadow detail harshly",
+      "to": "Soft-light silver-retention luma blending with dedicated Shadow Silver Density and smooth filmic Highlight Roll-Off"
+    },
+    {
+      "aspect": "Parallel Dry/Wet Mix & Studio Presets vs. Destructive LUTs",
+      "from": "Baking fixed third-party LUTs with no way to tune bleach intensity or shadow density per shot",
+      "to": "4 deeply frozen presets (Bleach Bypass Noir, E-6 to C-41 Slide, C-41 to E-6 Print, Vintage Kodachrome Punch) plus 0–100% dry/wet Mix"
+    },
+    {
+      "aspect": "100% Local Browser Grading vs. Cloud Color Platforms",
+      "from": "Uploading multi-gigabyte camera originals to subscription cloud editors",
+      "to": "Private in-browser RGBA preview and deterministic FFmpeg.wasm export with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Bleach Strength and Shadow Silver Density both to 100% on already underexposed footage; blend Mix between 65% and 85% to retain shadow detail.",
+    "Pair Bleach Bypass with 45–65% Highlight Roll-Off so bright speculars compress smoothly like silver-halide film stock.",
+    "Use subtle Tonal Split-Balance (-10 to -20) to add a cool steel-cyan cinema shadow tint without overwhelming skin tones.",
+    "Always verify exposure on ClipSafe's Rec.709 Luma Waveform before final export to ensure blacks and highlights stay within broadcast headroom."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor) & Load Your Clip",
+      "text": "Import your MP4, MOV, or WebM footage locally into the timeline and open the Video Scopes & Color panel."
+    },
+    {
+      "name": "Select the Bleach Bypass Noir Preset",
+      "text": "Expand Film Bleach-Bypass & Cross-Process Slide and click Bleach Bypass Noir for an instant 35mm skip-bleach cinema look."
+    },
+    {
+      "name": "Dial Bleach Strength, Shadow Silver Density & Highlight Roll-Off",
+      "text": "Fine-tune Bleach Strength, Shadow Silver Density, Emulsion Saturation, and Highlight Roll-Off while checking the live scope telemetry."
+    },
+    {
+      "name": "Blend Mix & Export Locally",
+      "text": "Use the 0–100% Mix slider to balance the silver-retention grade against the original clip and export 100% offline."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is film bleach-bypass (skip-bleach) grading?",
+      "answer": "Bleach-bypass is a classic photochemical lab process that skips the bleaching step during color film development, leaving metallic silver in the emulsion for heightened contrast, deeper shadows, and muted saturation."
+    },
+    {
+      "question": "How does Shadow Silver Density affect the image?",
+      "answer": "Shadow Silver Density weights silver-halide contrast and desaturation specifically toward darker luma regions, creating rich, anchored noir shadows while keeping midtone skin tones natural."
+    },
+    {
+      "question": "Can I combine bleach-bypass with subtle cross-process color shifts?",
+      "answer": "Yes. You can keep Bleach Strength active while nudging Cross-Process Shift or Tonal Split-Balance to blend skip-bleach contrast with cool steel shadows or warm highlights."
+    },
+    {
+      "question": "Does ClipSafe upload my footage during bleach-bypass grading?",
+      "answer": "Never. Both the real-time RGBA emulsion engine and FFmpeg.wasm export run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/app/split-tone",
+    "/app/cinematic-orange-teal"
+  ]
+}
