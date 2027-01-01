@@ -3631,6 +3631,30 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/audio-dynamic-de-harsher-resonance-suppressor-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/audio-spectral-boxiness-sibilance-smoothness-sculptor-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-caption-stroke-thick-outline-presets-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-animated-caption-slide-entrance-presets-offline-browser</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://clipsafe-edit.vercel.app/app/trim</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>

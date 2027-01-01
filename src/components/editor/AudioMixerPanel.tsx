@@ -455,6 +455,21 @@ import {
   type AudioPlateSpringReverbPresetId,
   type AudioPlateSpringReverbTopology,
 } from '@/lib/audioPlateSpringReverbEngine';
+import {
+  AUDIO_DYNAMIC_RESONANCE_PRESETS,
+  AUDIO_DYNAMIC_RESONANCE_PROCESSING_MODES,
+  AUDIO_DYNAMIC_RESONANCE_STEREO_LINK_MODES,
+  createBypassAudioDynamicResonanceConfig,
+  getAudioDynamicResonanceModeLabel,
+  getAudioDynamicResonancePresetById,
+  getAudioDynamicResonanceStereoLinkLabel,
+  sanitizeAudioDynamicResonanceConfig,
+  summarizeAudioDynamicResonanceConfig,
+  type AudioDynamicResonanceConfig,
+  type AudioDynamicResonancePresetId,
+  type AudioDynamicResonanceProcessingMode,
+  type AudioDynamicResonanceStereoLinkMode,
+} from '@/lib/audioDynamicResonanceSuppressorEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -628,6 +643,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioPlateSpringReverbConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Multiband Stereo Dynamic De-Harsher & Resonance Suppressor config updates. */
+  onAudioDynamicResonanceChange?: (
+    config: Readonly<AudioDynamicResonanceConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -672,6 +692,7 @@ export function AudioMixerPanel({
   onAudioPhaseAlignedSubSculptorChange,
   onAudioDialogueIntelligibilityChange,
   onAudioPlateSpringReverbChange,
+  onAudioDynamicResonanceChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -2992,6 +3013,115 @@ export function AudioMixerPanel({
 
   const handleResetAudioPlateSpringReverbConfig = () => {
     commitAudioPlateSpringReverbConfig(createBypassAudioPlateSpringReverbConfig(), null);
+  };
+
+  const [audioDynamicResonanceExpanded, setAudioDynamicResonanceExpanded] =
+    useState<boolean>(true);
+  const [audioDynamicResonancePresetId, setAudioDynamicResonancePresetId] =
+    useState<AudioDynamicResonancePresetId | null>(null);
+  const [audioDynamicResonanceConfig, setAudioDynamicResonanceConfig] = useState<
+    Readonly<AudioDynamicResonanceConfig>
+  >(() => createBypassAudioDynamicResonanceConfig());
+
+  const audioDynamicResonanceSummary = useMemo(
+    () => summarizeAudioDynamicResonanceConfig(audioDynamicResonanceConfig),
+    [audioDynamicResonanceConfig],
+  );
+
+  const commitAudioDynamicResonanceConfig = (
+    nextConfig: Partial<AudioDynamicResonanceConfig>,
+    nextPresetId: AudioDynamicResonancePresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioDynamicResonanceConfig(nextConfig);
+    setAudioDynamicResonancePresetId(nextPresetId);
+    setAudioDynamicResonanceConfig(sanitized);
+    onAudioDynamicResonanceChange?.(
+      sanitized,
+      summarizeAudioDynamicResonanceConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioDynamicResonancePreset = (
+    presetId: AudioDynamicResonancePresetId,
+  ) => {
+    const preset = getAudioDynamicResonancePresetById(presetId);
+    if (!preset) return;
+    commitAudioDynamicResonanceConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioDynamicResonanceProcessingMode = (
+    processingMode: AudioDynamicResonanceProcessingMode,
+  ) => {
+    const nextMix =
+      audioDynamicResonanceConfig.mixPct <= 0 ? 100 : audioDynamicResonanceConfig.mixPct;
+    commitAudioDynamicResonanceConfig(
+      {
+        ...audioDynamicResonanceConfig,
+        processingMode,
+        enabled: true,
+        mixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleSelectAudioDynamicResonanceStereoLinkMode = (
+    stereoLinkMode: AudioDynamicResonanceStereoLinkMode,
+  ) => {
+    const nextMix =
+      audioDynamicResonanceConfig.mixPct <= 0 ? 100 : audioDynamicResonanceConfig.mixPct;
+    commitAudioDynamicResonanceConfig(
+      {
+        ...audioDynamicResonanceConfig,
+        stereoLinkMode,
+        enabled: true,
+        mixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleToggleAudioDynamicResonanceDeltaAudition = () => {
+    const nextDelta = !audioDynamicResonanceConfig.deltaAudition;
+    const nextMix =
+      audioDynamicResonanceConfig.mixPct <= 0 ? 100 : audioDynamicResonanceConfig.mixPct;
+    commitAudioDynamicResonanceConfig(
+      {
+        ...audioDynamicResonanceConfig,
+        deltaAudition: nextDelta,
+        enabled: nextDelta || nextMix > 0,
+        mixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioDynamicResonanceConfig = (
+    patch: Partial<AudioDynamicResonanceConfig>,
+  ) => {
+    const nextMix =
+      patch.mixPct !== undefined
+        ? patch.mixPct
+        : audioDynamicResonanceConfig.mixPct <= 0
+          ? 100
+          : audioDynamicResonanceConfig.mixPct;
+    const nextDelta =
+      patch.deltaAudition !== undefined
+        ? patch.deltaAudition
+        : audioDynamicResonanceConfig.deltaAudition;
+    commitAudioDynamicResonanceConfig(
+      {
+        ...audioDynamicResonanceConfig,
+        ...patch,
+        enabled: nextMix > 0 || nextDelta,
+        mixPct: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioDynamicResonanceConfig = () => {
+    commitAudioDynamicResonanceConfig(createBypassAudioDynamicResonanceConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -12145,6 +12275,380 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioPlateSpringReverbSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 119 — Audio Multiband Stereo Dynamic De-Harsher, Resonance Suppressor & Smoothness Sculptor */}
+      <VStack
+        data-testid="audio-dynamic-resonance-suppressor-panel"
+        gap={1.5}
+        className="rounded border border-border/60 bg-background/60 p-2"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-dynamic-resonance-toggle"
+              aria-expanded={audioDynamicResonanceExpanded}
+              onClick={() => setAudioDynamicResonanceExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioDynamicResonanceExpanded ? '▾' : '▸'} Dynamic De-Harsher &amp; Resonance
+              Suppressor
+            </Button>
+            <Badge
+              variant={
+                audioDynamicResonanceConfig.enabled &&
+                (audioDynamicResonanceConfig.mixPct > 0 ||
+                  audioDynamicResonanceConfig.deltaAudition)
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioDynamicResonanceConfig.enabled &&
+                (audioDynamicResonanceConfig.mixPct > 0 ||
+                  audioDynamicResonanceConfig.deltaAudition)
+                  ? audioDynamicResonanceConfig.deltaAudition
+                    ? 'Delta'
+                    : 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant={audioDynamicResonanceConfig.deltaAudition ? 'secondary' : 'ghost'}
+              size="sm"
+              aria-pressed={audioDynamicResonanceConfig.deltaAudition}
+              data-testid="audio-dynamic-resonance-delta-toggle"
+              onClick={handleToggleAudioDynamicResonanceDeltaAudition}
+              className="h-6 px-2 text-3xs"
+            >
+              Delta
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-dynamic-resonance-reset"
+              onClick={handleResetAudioDynamicResonanceConfig}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {audioDynamicResonanceExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Dynamic Resonance Suppressor studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_DYNAMIC_RESONANCE_PRESETS.map((preset) => {
+                const active = audioDynamicResonancePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-dynamic-resonance-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioDynamicResonancePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+              <HStack
+                role="group"
+                aria-label="Dynamic Resonance Suppressor processing mode"
+                align="center"
+                gap={1}
+              >
+                {AUDIO_DYNAMIC_RESONANCE_PROCESSING_MODES.map((mode) => {
+                  const active =
+                    audioDynamicResonanceConfig.enabled &&
+                    audioDynamicResonanceConfig.processingMode === mode;
+                  return (
+                    <Button
+                      key={mode}
+                      type="button"
+                      variant={active ? 'secondary' : 'ghost'}
+                      size="sm"
+                      aria-pressed={active}
+                      data-testid={`audio-dynamic-resonance-mode-${mode}`}
+                      onClick={() => handleSelectAudioDynamicResonanceProcessingMode(mode)}
+                      className="h-6 px-2 text-3xs"
+                    >
+                      {getAudioDynamicResonanceModeLabel(mode)}
+                    </Button>
+                  );
+                })}
+              </HStack>
+
+              <HStack
+                role="group"
+                aria-label="Dynamic Resonance Suppressor stereo link mode"
+                align="center"
+                gap={1}
+              >
+                {AUDIO_DYNAMIC_RESONANCE_STEREO_LINK_MODES.map((linkMode) => {
+                  const active =
+                    audioDynamicResonanceConfig.enabled &&
+                    audioDynamicResonanceConfig.stereoLinkMode === linkMode;
+                  return (
+                    <Button
+                      key={linkMode}
+                      type="button"
+                      variant={active ? 'secondary' : 'ghost'}
+                      size="sm"
+                      aria-pressed={active}
+                      data-testid={`audio-dynamic-resonance-link-${linkMode}`}
+                      onClick={() => handleSelectAudioDynamicResonanceStereoLinkMode(linkMode)}
+                      className="h-6 px-2 text-3xs"
+                    >
+                      {getAudioDynamicResonanceStereoLinkLabel(linkMode)}
+                    </Button>
+                  );
+                })}
+              </HStack>
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Boxiness / Nasal 0.7–2.2 kHz (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    -{audioDynamicResonanceConfig.boxinessSuppressionDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Boxiness Suppression (dB)"
+                  data-testid="audio-dynamic-resonance-boxiness-slider"
+                  min={0}
+                  max={18}
+                  step={0.5}
+                  value={[audioDynamicResonanceConfig.boxinessSuppressionDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ boxinessSuppressionDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Harshness / Presence 2.5–6.5 kHz (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    -{audioDynamicResonanceConfig.harshnessSuppressionDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Harshness Suppression (dB)"
+                  data-testid="audio-dynamic-resonance-harshness-slider"
+                  min={0}
+                  max={18}
+                  step={0.5}
+                  value={[audioDynamicResonanceConfig.harshnessSuppressionDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ harshnessSuppressionDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sibilance / Air 6.5–12 kHz (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    -{audioDynamicResonanceConfig.sibilanceAirSuppressionDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Sibilance and Air Suppression (dB)"
+                  data-testid="audio-dynamic-resonance-sibilance-slider"
+                  min={0}
+                  max={18}
+                  step={0.5}
+                  value={[audioDynamicResonanceConfig.sibilanceAirSuppressionDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({
+                        sibilanceAirSuppressionDb: value,
+                      });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Depth / Sensitivity (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDynamicResonanceConfig.depthDb.toFixed(1)} dB
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Depth and Sensitivity (dB)"
+                  data-testid="audio-dynamic-resonance-depth-slider"
+                  min={0}
+                  max={24}
+                  step={0.5}
+                  value={[audioDynamicResonanceConfig.depthDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ depthDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sharpness / Q Factor
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    Q {audioDynamicResonanceConfig.sharpnessQ.toFixed(1)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Sharpness Q Factor"
+                  data-testid="audio-dynamic-resonance-sharpness-slider"
+                  min={1}
+                  max={12}
+                  step={0.1}
+                  value={[audioDynamicResonanceConfig.sharpnessQ]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ sharpnessQ: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Link (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDynamicResonanceConfig.stereoLinkPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Stereo Link (%)"
+                  data-testid="audio-dynamic-resonance-stereolink-slider"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={[audioDynamicResonanceConfig.stereoLinkPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ stereoLinkPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Attack Ballistics (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioDynamicResonanceConfig.attackMs.toFixed(1)} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Attack Ballistics (ms)"
+                  data-testid="audio-dynamic-resonance-attack-slider"
+                  min={0.5}
+                  max={50}
+                  step={0.5}
+                  value={[audioDynamicResonanceConfig.attackMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ attackMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Release Ballistics (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDynamicResonanceConfig.releaseMs)} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Release Ballistics (ms)"
+                  data-testid="audio-dynamic-resonance-release-slider"
+                  min={15}
+                  max={400}
+                  step={5}
+                  value={[audioDynamicResonanceConfig.releaseMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ releaseMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioDynamicResonanceConfig.mixPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Dynamic Resonance Dry/Wet Mix (%)"
+                  data-testid="audio-dynamic-resonance-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioDynamicResonanceConfig.mixPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioDynamicResonanceConfig({ mixPct: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-dynamic-resonance-suppressor-status"
+              className="text-3xs font-mono"
+            >
+              {audioDynamicResonanceSummary}
             </Text>
           </VStack>
         )}

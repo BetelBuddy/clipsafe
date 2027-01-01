@@ -6554,5 +6554,49 @@
     "subtitle": "Control line count, font size, vertical line spacing density, and text color in one click inside ClipSafe's Multi-Line Stacked Captions tool—zero uploads, zero watermarks.",
     "sourceFormat": "Tutorials, Interviews, Bilingual Subtitles, Reels, or Documentary Clips (MP4, MOV, WebM)",
     "targetFormat": "Video With Clean 2-Line or 3-Line Stacked Captions & Controlled Line Spacing (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-dynamic-de-harsher-resonance-suppressor-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-dynamic-de-harsher-resonance-suppressor-offline-browser",
+    "title": "Dynamic De-Harsher & Resonance Suppressor for Video Audio Offline | ClipSafe",
+    "description": "Tame piercing 2.5–6.5 kHz mic harshness and metallic resonances dynamically in real time with soft/hard knee ballistics and Delta audition—100% locally in your browser.",
+    "h1": "Dynamic De-Harsher & Resonance Suppressor for Video Audio Offline",
+    "subtitle": "Suppress harsh upper-mid vocal spikes and resonant room reflections inside ClipSafe's /editor Audio Mixer with multiband dynamic detection—zero uploads, zero plugins.",
+    "sourceFormat": "Dialogue, Lav/Shotgun Voice, Podcast, or Music Video Audio (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Smooth, Fatigue-Free Broadcast & Creator Audio With Dynamic Resonance Control (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-spectral-boxiness-sibilance-smoothness-sculptor-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-spectral-boxiness-sibilance-smoothness-sculptor-offline-browser",
+    "title": "Remove Podcast Room Boxiness & Sibilance Glare Offline | ClipSafe",
+    "description": "Sculpt hollow 700 Hz–2.2 kHz room boxiness and brittle 6.5–12 kHz sibilance/air spikes using ClipSafe's multiband stereo smoothness sculptor—100% offline.",
+    "h1": "Remove Podcast Room Boxiness & Sibilance Glare Offline",
+    "subtitle": "Clean untreated room honk and bright cymbal or vocal sibilance with independent multiband suppression and M/S delta-link inside ClipSafe's /editor—zero uploads.",
+    "sourceFormat": "Untreated Room Podcasts, Acoustic Recordings, Cymbals, or Voiceovers (MP4, MOV, WAV)",
+    "targetFormat": "Clean, Balanced Vocal & Acoustic Audio Free of Room Boxiness and Sibilance Glare (100% Offline)"
+  },
+  {
+    "path": "/guides/video-caption-stroke-thick-outline-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-caption-stroke-thick-outline-presets-offline-browser",
+    "title": "Add Heavy Caption Stroke & Thick Text Outlines to Video Offline | ClipSafe",
+    "description": "Burn bold YouTube-thumbnail and Shorts-style thick caption strokes (2–20px) into MP4, MOV, or WebM videos with 4 studio presets—100% offline in your browser.",
+    "h1": "Add Heavy Caption Stroke & Thick Text Outlines to Video Offline",
+    "subtitle": "Make titles and viral hooks pop over busy footage using YouTube Thumbnail Bold, Shorts Yellow Punch, Clean Subtitle Stroke, and Comic Poster Heavy presets—zero uploads.",
+    "sourceFormat": "Talking-Head, Gaming, Vlog, or Social Video (MP4, MOV, WebM)",
+    "targetFormat": "High-Contrast Burned-In Thick-Stroke Captioned Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-animated-caption-slide-entrance-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-animated-caption-slide-entrance-presets-offline-browser",
+    "title": "Add Animated Sliding Caption Entrances to Video Offline | ClipSafe",
+    "description": "Animate captions smoothly sliding into frame from the left, right, or bottom edge with 4 speed-calibrated studio presets (150–1800 px/s)—100% offline in your browser.",
+    "h1": "Add Animated Sliding Caption Entrances to Video Offline",
+    "subtitle": "Create broadcast lower-third reveals and snappy social whip-in titles using Smooth Left Reveal, Snappy Right Whip, Lower-Third Rise, and Dramatic Slow Glide—zero uploads.",
+    "sourceFormat": "Explainer, Interview, Trailer, or Short-Form Video (MP4, MOV, WebM)",
+    "targetFormat": "Video With Smooth Kinetic Sliding Caption Entrances (100% Offline)"
   }
 ]

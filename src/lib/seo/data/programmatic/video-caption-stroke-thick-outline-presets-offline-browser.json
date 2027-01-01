@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-stroke-thick-outline-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-stroke-thick-outline-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-stroke",
+  "ctaLabel": "Open Heavy Caption Stroke Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Add Heavy Caption Stroke & Thick Text Outlines to Video Offline | ClipSafe",
+  "description": "Burn bold YouTube-thumbnail and Shorts-style thick caption strokes (2–20px) into MP4, MOV, or WebM videos with 4 studio presets—100% offline in your browser.",
+  "h1": "Add Heavy Caption Stroke & Thick Text Outlines to Video Offline",
+  "subtitle": "Make titles and viral hooks pop over busy footage using YouTube Thumbnail Bold, Shorts Yellow Punch, Clean Subtitle Stroke, and Comic Poster Heavy presets—zero uploads.",
+  "directAnswer": "Open ClipSafe's Heavy Caption Stroke tool (/app/caption-stroke), drop your MP4, MOV, or WebM video locally, and pick one of 4 studio presets—YouTube Thumbnail Bold (9px), Shorts Yellow Punch (10px), Clean Subtitle Stroke (4px), or Comic Poster Heavy (14px). Fine-tune font size (20–130px), stroke thickness (2–20px), fill/stroke colors, and position with live telemetry—100% offline.",
+  "sourceFormat": "Talking-Head, Gaming, Vlog, or Social Video (MP4, MOV, WebM)",
+  "targetFormat": "High-Contrast Burned-In Thick-Stroke Captioned Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated 2–20px Heavy Stroke Presets vs. Thin Unreadable Text",
+      "from": "Default 1–2px subtitle borders that disappear over bright skies, gaming HUDs, or fast camera pans",
+      "to": "4 curated stroke presets from Clean (4px) and Bold (9–10px) up to Comic Poster Heavy (14px) with customizable fill and border hex colors"
+    },
+    {
+      "aspect": "Live Stroke Weight & Position Telemetry vs. Blind Re-Encoding",
+      "from": "Guessing whether a 12px border fits your font size and waiting for cloud renders to check readability",
+      "to": "Instant live status readout showing position, pixel size, stroke weight tier (Clean/Bold/Heavy), border hex color, and CRF quality"
+    },
+    {
+      "aspect": "100% Local FFmpeg.wasm Burn-In vs. Watermarked Online Captioners",
+      "from": "Uploading vertical clips to web tools that stamp logos or cap resolution at 720p",
+      "to": "Direct browser-side FFmpeg drawtext encoding at full resolution with CRF 18–22 quality and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Pairing a 14px heavy stroke with a small 28px font can cause letter counters to fill in; keep Stroke Thickness around 12–18% of Font Size for clean edges.",
+    "Use dark charcoal (#111827) or pure black (#000000) strokes behind white or yellow fill text so captions pass high-contrast mobile legibility.",
+    "Place Shorts and Reels hooks at Center or Bottom-Center well above platform UI overlays to avoid clipping by captions or like buttons.",
+    "Choose CRF 18–19 when burning sharp text strokes onto 1080p/4K footage to prevent mosquito-noise compression halos around bold borders."
+  ],
+  "howTo": [
+    {
+      "name": "Open Heavy Caption Stroke (/app/caption-stroke) & Load Video",
+      "text": "Drag your MP4, MOV, or WebM clip into ClipSafe; it stays 100% on your device with zero cloud upload."
+    },
+    {
+      "name": "Select a Curated Studio Stroke Preset",
+      "text": "Click YouTube Thumbnail Bold, Shorts Yellow Punch, Clean Subtitle Stroke, or Comic Poster Heavy to apply balanced typography and border weight."
+    },
+    {
+      "name": "Customize Caption Text, Fill Color & Stroke Thickness",
+      "text": "Enter your hook text and fine-tune Font Size (20–130px), Stroke Thickness (2–20px), Position, and Stroke Color while watching live status telemetry."
+    },
+    {
+      "name": "Export High-Contrast Captioned Video Offline",
+      "text": "Pick MP4 or WebM output and CRF quality, then render locally in your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What stroke thickness works best for YouTube Shorts and TikTok hooks?",
+      "answer": "A 9–10px dark stroke around 62–68px bold white or yellow lettering (included in our YouTube Thumbnail Bold and Shorts Yellow Punch presets) delivers crisp mobile legibility."
+    },
+    {
+      "question": "Can I customize both the text fill color and the outer stroke color?",
+      "answer": "Yes. Heavy Caption Stroke includes independent Fill Color and Stroke Color pickers so you can match brand palettes or classic high-contrast black outlines."
+    },
+    {
+      "question": "How thick can the caption stroke go?",
+      "answer": "You can dial Stroke Thickness continuously from 2px up to 20px, with live telemetry classifying borders into Clean, Bold, and Heavy weight tiers."
+    },
+    {
+      "question": "Does ClipSafe upload my video when burning heavy caption strokes?",
+      "answer": "No. All video decoding, FFmpeg drawtext border rendering, and encoding happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-stroke",
+    "/app/caption-outline",
+    "/app/uppercase-captions",
+    "/editor"
+  ]
+}

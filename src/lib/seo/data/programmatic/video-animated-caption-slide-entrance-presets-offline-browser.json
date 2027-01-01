@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-animated-caption-slide-entrance-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-animated-caption-slide-entrance-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/animated-caption-slide",
+  "ctaLabel": "Open Animated Sliding Caption Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Add Animated Sliding Caption Entrances to Video Offline | ClipSafe",
+  "description": "Animate captions smoothly sliding into frame from the left, right, or bottom edge with 4 speed-calibrated studio presets (150–1800 px/s)—100% offline in your browser.",
+  "h1": "Add Animated Sliding Caption Entrances to Video Offline",
+  "subtitle": "Create broadcast lower-third reveals and snappy social whip-in titles using Smooth Left Reveal, Snappy Right Whip, Lower-Third Rise, and Dramatic Slow Glide—zero uploads.",
+  "directAnswer": "Open ClipSafe's Animated Sliding Caption tool (/app/animated-caption-slide), drop your video locally, and choose from 4 studio presets—Smooth Left Reveal (600 px/s), Snappy Right Whip (1200 px/s), Lower-Third Rise (450 px/s), or Dramatic Slow Glide (250 px/s). Tune slide direction (left, right, or up), entrance speed (150–1800 px/s), font size, outline, and CRF quality—100% offline.",
+  "sourceFormat": "Explainer, Interview, Trailer, or Short-Form Video (MP4, MOV, WebM)",
+  "targetFormat": "Video With Smooth Kinetic Sliding Caption Entrances (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Kinetic Entrance Speeds vs. Static Pop-In Captions",
+      "from": "Abruptly snapping titles on screen with no motion cue to guide viewer eye movement",
+      "to": "Smooth time-evaluated FFmpeg drawtext motion from Left, Right, or Bottom edge at 150–1800 px/s with Slow Glide, Smooth, and Snappy pace tiers"
+    },
+    {
+      "aspect": "4 Ready-Made Motion Presets vs. Manual Keyframe Timelines",
+      "from": "Building position keyframes by hand in complex motion-graphics apps just for a clean lower-third slide",
+      "to": "One-click Smooth Left Reveal, Snappy Right Whip, Lower-Third Rise, and Dramatic Slow Glide presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Local Browser Rendering vs. Subscription Cloud Templates",
+      "from": "Uploading client interviews or product demos to cloud template editors with export queues",
+      "to": "Instant local FFmpeg.wasm animated text rendering at full resolution with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Using very slow speeds (150–250 px/s) on 3-second vertical clips may prevent the title from reaching center before the clip ends; use Smooth (450–650 px/s) or Snappy (1000–1400 px/s) for short hooks.",
+    "Match slide direction to your shot composition—slide in from the left when the speaker stands on the right, or use Lower-Third Rise from the bottom for centered talking heads.",
+    "Keep a 2–4px dark outline on moving white or yellow captions so letters remain readable while gliding across bright highlights.",
+    "Encode kinetic typography at CRF 18–20 to keep moving text edges crisp without temporal smearing."
+  ],
+  "howTo": [
+    {
+      "name": "Open Animated Sliding Caption (/app/animated-caption-slide)",
+      "text": "Load your MP4, MOV, or WebM video locally in your browser with zero file uploads."
+    },
+    {
+      "name": "Pick One of 4 Motion-Calibrated Studio Presets",
+      "text": "Select Smooth Left Reveal, Snappy Right Whip, Lower-Third Rise, or Dramatic Slow Glide to set direction, speed, size, and outline automatically."
+    },
+    {
+      "name": "Tune Entrance Speed, Direction & Typography",
+      "text": "Adjust Slide Direction (Left, Right, Up), Entrance Speed (150–1800 px/s), Font Size (18–120px), Outline Width (0–10px), and Text Color."
+    },
+    {
+      "name": "Render Animated Captioned Video 100% Offline",
+      "text": "Verify the live telemetry readout (direction, px/s pace tier, size, outline, CRF) and export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which directions can the animated caption slide from?",
+      "answer": "You can slide captions in from the left edge, in from the right edge, or up from the bottom edge as a classic lower-third reveal."
+    },
+    {
+      "question": "How fast should an animated caption entrance be?",
+      "answer": "Use 450–600 px/s (Smooth) for interviews and lower-thirds, 1000–1400 px/s (Snappy) for energetic Shorts and Reels hooks, and 200–300 px/s (Slow Glide) for cinematic trailers."
+    },
+    {
+      "question": "Does the caption stop cleanly at its resting position?",
+      "answer": "Yes. The deterministic FFmpeg drawtext motion expression clamps cleanly at the centered lower-third resting coordinate once the slide completes."
+    },
+    {
+      "question": "Are my videos uploaded to render sliding captions?",
+      "answer": "No. ClipSafe encodes animated sliding captions 100% locally in your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/animated-caption-slide",
+    "/app/caption-fade-in",
+    "/app/caption-stroke",
+    "/editor"
+  ]
+}

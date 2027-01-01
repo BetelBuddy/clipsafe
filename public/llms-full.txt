@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 808 static SEO/AEO routes (203 tools across 15 categories + 596 local workflow guides)
+Prerendered Coverage: 812 static SEO/AEO routes (203 tools across 15 categories + 600 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2518,6 +2518,22 @@ Open ClipSafe's Uppercase Impact Captions tool (/app/uppercase-captions), load y
 ### Create Multi-Line Stacked Video Captions With Spacing Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-multi-line-stacked-captions-presets-offline-browser
 Open ClipSafe's Multi-Line Stacked Captions tool (/app/multi-line-captions), load your video locally, enter up to 3 stacked caption lines, and choose from 4 studio presets: Standard 2-Line Stack (40px, 14px spacing), Compact 3-Line Subtitle (30px, 10px spacing), Bold Yellow Hook Stack (56px, 18px spacing), or Airy Editorial Stack (44px, 26px spacing). ClipSafe renders crisp multi-line drawtext filters 100% locally in your browser.
+
+### Dynamic De-Harsher & Resonance Suppressor for Video Audio Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-dynamic-de-harsher-resonance-suppressor-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Dynamic De-Harsher & Resonance Suppressor in the Audio Mixer, and select Harsh Dialogue Tamer or Broadcast Master Spectral Polish. Tune Harshness 2.5–6.5 kHz (0–18 dB), Depth/Sensitivity (0–24 dB), Sharpness Q (1.0–12.0), Attack/Release ballistics, and toggle Delta audition to solo removed resonances—100% offline in your browser.
+
+### Remove Podcast Room Boxiness & Sibilance Glare Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-spectral-boxiness-sibilance-smoothness-sculptor-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Dynamic De-Harsher & Resonance Suppressor in the Audio Mixer, and select Podcast Room Boxiness Cleaner or Bright Cymbal & Acoustic Smoothness. Independently dial Boxiness 0.7–2.2 kHz (0–18 dB) and Sibilance/Air 6.5–12 kHz (0–18 dB) with Q sharpness and M/S Delta stereo coupling for smooth, studio-grade vocal clarity—100% offline.
+
+### Add Heavy Caption Stroke & Thick Text Outlines to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-caption-stroke-thick-outline-presets-offline-browser
+Open ClipSafe's Heavy Caption Stroke tool (/app/caption-stroke), drop your MP4, MOV, or WebM video locally, and pick one of 4 studio presets—YouTube Thumbnail Bold (9px), Shorts Yellow Punch (10px), Clean Subtitle Stroke (4px), or Comic Poster Heavy (14px). Fine-tune font size (20–130px), stroke thickness (2–20px), fill/stroke colors, and position with live telemetry—100% offline.
+
+### Add Animated Sliding Caption Entrances to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-animated-caption-slide-entrance-presets-offline-browser
+Open ClipSafe's Animated Sliding Caption tool (/app/animated-caption-slide), drop your video locally, and choose from 4 studio presets—Smooth Left Reveal (600 px/s), Snappy Right Whip (1200 px/s), Lower-Third Rise (450 px/s), or Dramatic Slow Glide (250 px/s). Tune slide direction (left, right, or up), entrance speed (150–1800 px/s), font size, outline, and CRF quality—100% offline.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -275,6 +275,34 @@ const MULTILINE_CAPTIONS_DENSITY_LABELS: ReadonlyMap<string, string> = new Map([
   ['airy', 'Airy'],
 ]);
 
+const CAPTION_STROKE_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['top-left', 'Top-Left'],
+  ['top-center', 'Top-Center'],
+  ['top-right', 'Top-Right'],
+  ['center', 'Center'],
+  ['bottom-left', 'Bottom-Left'],
+  ['bottom-center', 'Bottom-Center'],
+  ['bottom-right', 'Bottom-Right'],
+]);
+
+const CAPTION_STROKE_WEIGHT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['clean', 'Clean'],
+  ['bold', 'Bold'],
+  ['heavy', 'Heavy'],
+]);
+
+const ANIMATED_CAPTION_SLIDE_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['left', 'Slide In From Left'],
+  ['right', 'Slide In From Right'],
+  ['up', 'Slide Up From Bottom'],
+]);
+
+const ANIMATED_CAPTION_SLIDE_PACE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['slow', 'Slow Glide'],
+  ['smooth', 'Smooth'],
+  ['snappy', 'Snappy'],
+]);
+
 const CAPTION_SIZE_POSITION_LABELS: ReadonlyMap<string, string> = new Map([
   ['top-left', 'Top-Left'],
   ['top-center', 'Top-Center'],
@@ -1640,46 +1668,40 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       {
         label: 'YouTube Thumbnail Bold',
+        description:
+          'High-impact 68px bottom-center white headline wrapped in a crisp 9px black stroke at CRF 18 for YouTube hooks and thumbnails.',
         values: { size: 68, position: 'bottom-center', borderw: 9, color: '#ffffff', bordercolor: '#000000', crf: 18 },
       },
       {
         label: 'Shorts Yellow Punch',
+        description:
+          'Centered 62px vibrant yellow caption with a thick 10px charcoal outline engineered for Shorts, Reels, and TikTok retention.',
         values: { size: 62, position: 'center', borderw: 10, color: '#facc15', bordercolor: '#111827', crf: 19 },
       },
       {
         label: 'Clean Subtitle Stroke',
+        description:
+          'Legible 42px bottom-center off-white subtitle with a balanced 4px slate stroke for tutorials, interviews, and courses.',
         values: { size: 42, position: 'bottom-center', borderw: 4, color: '#f8fafc', bordercolor: '#0f172a', crf: 22 },
       },
       {
         label: 'Comic Poster Heavy',
+        description:
+          'Oversized 84px top-center sky-blue display text with an ultra-thick 14px jet-black poster border for bold callouts.',
         values: { size: 84, position: 'top-center', borderw: 14, color: '#38bdf8', bordercolor: '#09090b', crf: 18 },
       },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const sz = Math.round(sanitizeNumber(p.size, 56, 20, 130));
       const bw = Math.round(sanitizeNumber(p.borderw, 7, 2, 20));
       const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
       const strokeHex = hexToCss(String(p.bordercolor || '#111827'));
-      const posLabels: ReadonlyMap<string, string> = new Map([
-        ['top-left', 'Top-Left'],
-        ['top-center', 'Top-Center'],
-        ['top-right', 'Top-Right'],
-        ['center', 'Center'],
-        ['bottom-left', 'Bottom-Left'],
-        ['bottom-center', 'Bottom-Center'],
-        ['bottom-right', 'Bottom-Right'],
-      ]);
       const weightKey = bw >= 12 ? 'heavy' : bw >= 6 ? 'bold' : 'clean';
-      const weightLabels: ReadonlyMap<string, string> = new Map([
-        ['clean', 'Clean'],
-        ['bold', 'Bold'],
-        ['heavy', 'Heavy'],
-      ]);
-      const posLabel = posLabels.get(String(p.position)) ?? 'Bottom-Center';
-      const weightLabel = weightLabels.get(weightKey) ?? 'Bold';
+      const posLabel = CAPTION_STROKE_POSITION_LABELS.get(String(p.position)) ?? 'Bottom-Center';
+      const weightLabel = CAPTION_STROKE_WEIGHT_LABELS.get(weightKey) ?? 'Bold';
       return `${posLabel} · ${sz}px · ${bw}px ${weightLabel} stroke (${strokeHex}) · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
@@ -1721,42 +1743,41 @@ export const TEXT_CAPTIONS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       {
         label: 'Smooth Left Reveal',
+        description:
+          'Balanced 600 px/s left-edge slide-in with clean 48px white lettering and 2px outline for explainers and lower-third intros.',
         values: { direction: 'left', speed: 600, size: 48, borderW: 2, color: '#ffffff', crf: 20 },
       },
       {
         label: 'Snappy Right Whip',
+        description:
+          'High-energy 1200 px/s right-edge kinetic whip entrance in 56px bold yellow with 4px outline for fast-paced social hooks.',
         values: { direction: 'right', speed: 1200, size: 56, borderW: 4, color: '#facc15', crf: 18 },
       },
       {
         label: 'Lower-Third Rise',
+        description:
+          'Subtle 450 px/s upward entrance from the bottom edge in crisp 42px slate-white for speaker IDs and documentary titles.',
         values: { direction: 'up', speed: 450, size: 42, borderW: 2, color: '#f8fafc', crf: 20 },
       },
       {
         label: 'Dramatic Slow Glide',
+        description:
+          'Cinematic 250 px/s slow horizontal glide in 52px silver-white with 3px border at CRF 18 for trailers and editorial reels.',
         values: { direction: 'left', speed: 250, size: 52, borderW: 3, color: '#e2e8f0', crf: 18 },
       },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const spd = Math.round(sanitizeNumber(p.speed, 600, 150, 1800));
       const sz = Math.round(sanitizeNumber(p.size, 48, 18, 120));
       const bw = Math.round(sanitizeNumber(p.borderW, 2, 0, 10));
       const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
-      const dirLabels: ReadonlyMap<string, string> = new Map([
-        ['left', 'Slide In From Left'],
-        ['right', 'Slide In From Right'],
-        ['up', 'Slide Up From Bottom'],
-      ]);
       const paceKey = spd >= 1000 ? 'snappy' : spd >= 450 ? 'smooth' : 'slow';
-      const paceLabels: ReadonlyMap<string, string> = new Map([
-        ['slow', 'Slow Glide'],
-        ['smooth', 'Smooth'],
-        ['snappy', 'Snappy'],
-      ]);
-      const dirLabel = dirLabels.get(String(p.direction)) ?? 'Slide In From Left';
-      const paceLabel = paceLabels.get(paceKey) ?? 'Smooth';
+      const dirLabel =
+        ANIMATED_CAPTION_SLIDE_DIRECTION_LABELS.get(String(p.direction)) ?? 'Slide In From Left';
+      const paceLabel = ANIMATED_CAPTION_SLIDE_PACE_LABELS.get(paceKey) ?? 'Smooth';
       return `${dirLabel} · ${spd} px/s (${paceLabel}) · ${sz}px · ${bw}px outline · CRF ${crf}`;
     },
     validate: (p) => (!String(p.text || '').trim() ? 'Caption text cannot be empty.' : null),
