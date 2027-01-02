@@ -1720,10 +1720,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Highlight Invert', values: { threshold: 176, saturation: 1.0, crf: 20 } },
-      { label: 'Classic Sabattier', values: { threshold: 128, saturation: 1.2, crf: 20 } },
-      { label: 'Neon Acid Pop', values: { threshold: 112, saturation: 1.8, crf: 19 } },
-      { label: 'Deep Shadow Flip', values: { threshold: 64, saturation: 1.5, crf: 18 } },
+      {
+        label: 'Subtle Highlight Invert',
+        description:
+          'Gentle high-threshold 176 luminance fold that solarizes only specular highlights while keeping midtones intact.',
+        values: { threshold: 176, saturation: 1.0, crf: 20 },
+      },
+      {
+        label: 'Classic Sabattier',
+        description:
+          'Balanced darkroom Sabattier 128 mid-tone inversion with crisp metallic edge reversals and 1.2× color saturation.',
+        values: { threshold: 128, saturation: 1.2, crf: 20 },
+      },
+      {
+        label: 'Neon Acid Pop',
+        description:
+          'Punchy 112-threshold psychedelic solarization boosted to 1.8× saturation for music videos and bold title cards.',
+        values: { threshold: 112, saturation: 1.8, crf: 19 },
+      },
+      {
+        label: 'Deep Shadow Flip',
+        description:
+          'Aggressive low-threshold 64 shadow-to-midtone reversal with 1.5× color punch and high-detail CRF 18 encoding.',
+        values: { threshold: 64, saturation: 1.5, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const threshold = Math.round(clampNum(p.threshold, 128, 32, 224, 0));
@@ -1871,10 +1891,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Cyber Neon', values: { preset: 'cyber', contrast: 1.35 } },
-      { label: 'Sunset Poster', values: { preset: 'sunset', contrast: 1.3 } },
-      { label: 'Emerald Gold', values: { preset: 'emerald', contrast: 1.25 } },
-      { label: 'Crimson Print', values: { preset: 'crimson', contrast: 1.45 } },
+      {
+        label: 'Cyber Neon',
+        description:
+          'Electric purple shadows paired with glowing cyan highlights at 1.35× tonal contrast for synthwave and promo reels.',
+        values: { preset: 'cyber', contrast: 1.35 },
+      },
+      {
+        label: 'Sunset Poster',
+        description:
+          'Deep twilight navy shadows and warm tangerine highlights at 1.30× contrast inspired by Spotify playlist cover art.',
+        values: { preset: 'sunset', contrast: 1.3 },
+      },
+      {
+        label: 'Emerald Gold',
+        description:
+          'Rich forest-emerald low tones balanced against luminous champagne-gold highlights at refined 1.25× editorial contrast.',
+        values: { preset: 'emerald', contrast: 1.25 },
+      },
+      {
+        label: 'Crimson Print',
+        description:
+          'High-impact crimson ink shadows and warm cream highlights pushed to 1.45× contrast for bold screenprint visuals.',
+        values: { preset: 'crimson', contrast: 1.45 },
+      },
     ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(

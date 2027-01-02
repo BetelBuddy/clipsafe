@@ -8094,5 +8094,49 @@
     "subtitle": "Create FLIR-style infrared visuals, music-video heat maps, and colorblind-safe Viridis luminance visualizations in ClipSafe (/app/thermal) completely offline.",
     "sourceFormat": "Music Videos, Sci-Fi Cuts, Sports Highlights, Drone Clips, or Technical Demos (MP4, MOV, WebM, MKV)",
     "targetFormat": "Thermal False-Color Heat-Map MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-petzval-swirl-field-curvature-astigmatism-offline-browser",
+    "routeType": "guides",
+    "slug": "video-petzval-swirl-field-curvature-astigmatism-offline-browser",
+    "title": "Add Petzval Swirl Field-Curvature & Portrait Tunnel Optics Offline | ClipSafe",
+    "description": "Emulate 1840 Joseph Petzval brass portrait lens field curvature, sharp central sweet-spot falloff, and tangential radial swirl in video directly in your browser—100% offline.",
+    "h1": "Add Petzval Swirl Field-Curvature & Portrait Tunnel Optics Offline",
+    "subtitle": "Keep your center subject crisp while curving the focal plane into classic tangential brass-lens swirl inside ClipSafe Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Digital Portrait, Narrative Cinema, Music Video, or Documentary Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Petzval Curved-Field Swirl & Brass Vignette Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-brass-lens-radial-astigmatism-chromatic-fringing-offline-browser",
+    "routeType": "guides",
+    "slug": "video-brass-lens-radial-astigmatism-chromatic-fringing-offline-browser",
+    "title": "Simulate Antique Brass-Lens Radial Astigmatism & Edge Fringing Offline | ClipSafe",
+    "description": "Add authentic antique uncoated brass-lens radial astigmatism, lateral R/B chromatic edge fringing, and warm golden flare tint to video locally in your browser—100% offline.",
+    "h1": "Simulate Antique Brass-Lens Radial Astigmatism & Edge Fringing Offline",
+    "subtitle": "Pair anisotropic brass-lens astigmatism with subtle lateral chromatic dispersion and uncoated glass flare inside ClipSafe Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Clean Digital Cinema, Period Drama, Indie Music Video, or Commercial Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Antique Brass-Lens Astigmatic & Chromatic-Fringed Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-solarize-sabattier-darkroom-threshold-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-solarize-sabattier-darkroom-threshold-presets-offline-browser",
+    "title": "Apply Sabattier Darkroom Solarize Video Presets Offline in Browser | ClipSafe",
+    "description": "Create classic Sabattier darkroom solarization, subtle highlight inversions, neon acid pop, or deep shadow flips on video locally in your browser with FFmpeg—100% offline.",
+    "h1": "Apply Sabattier Darkroom Solarize Video Presets Offline in Browser",
+    "subtitle": "Fold highlights and midtones with four calibrated Solarize presets in ClipSafe (/app/solarize)—zero uploads, zero watermarks, instant live telemetry.",
+    "sourceFormat": "Music Videos, Experimental Film Clips, Title Sequences, or Stylized Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Sabattier Solarized MP4 or WebM Video With Metallic Tone Reversal (100% Offline)"
+  },
+  {
+    "path": "/guides/video-duotone-spotify-poster-two-color-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-duotone-spotify-poster-two-color-presets-offline-browser",
+    "title": "Create Spotify-Style Duotone Two-Color Video Presets Offline | ClipSafe",
+    "description": "Map video shadows and highlights to bold Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print duotone palettes locally in your browser—100% offline with zero uploads.",
+    "h1": "Create Spotify-Style Duotone Two-Color Video Presets Offline",
+    "subtitle": "Transform everyday footage into bold graphic-design poster visuals with four studio Duotone presets in ClipSafe (/app/duotone)—zero uploads and zero watermarks.",
+    "sourceFormat": "Music Promos, Social Reels, Podcast Clips, Event Recaps, or Brand Teasers (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Duotone Two-Color Poster-Style MP4 or WebM Video (100% Offline)"
   }
 ]

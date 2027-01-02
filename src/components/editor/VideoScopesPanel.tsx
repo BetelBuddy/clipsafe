@@ -564,6 +564,7 @@ import type { VideoCatadioptricMirrorLensConfig } from '@/lib/videoCatadioptricM
 import type { VideoLithPrintSolarizationConfig } from '@/lib/videoLithPrintSolarizationEngine';
 import type { VideoTwoStripBipackConfig } from '@/lib/videoTwoStripBipackEmulsionEngine';
 import type { VideoAutochromeStarchPlateConfig } from '@/lib/videoAutochromeStarchPlateEngine';
+import type { VideoPetzvalSwirlAstigmatismConfig } from '@/lib/videoPetzvalSwirlAstigmatismEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -629,6 +630,12 @@ const LazyVideoTwoStripBipackEmulsionPanel = lazy(() =>
 const LazyVideoAutochromeStarchPlatePanel = lazy(() =>
   import('./VideoAutochromeStarchPlatePanel').then((mod) => ({
     default: mod.VideoAutochromeStarchPlatePanel,
+  })),
+);
+
+const LazyVideoPetzvalSwirlAstigmatismPanel = lazy(() =>
+  import('./VideoPetzvalSwirlAstigmatismPanel').then((mod) => ({
+    default: mod.VideoPetzvalSwirlAstigmatismPanel,
   })),
 );
 
@@ -898,6 +905,11 @@ export interface VideoScopesPanelProps {
     config: VideoAutochromeStarchPlateConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Cinema Petzval Swirl Field-Curvature & Brass-Lens Radial Astigmatism settings change. */
+  onVideoPetzvalSwirlAstigmatismChange?: (
+    config: VideoPetzvalSwirlAstigmatismConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -1055,6 +1067,7 @@ export function VideoScopesPanel({
   onVideoLithPrintSolarizationChange,
   onVideoTwoStripBipackChange,
   onVideoAutochromeStarchPlateChange,
+  onVideoPetzvalSwirlAstigmatismChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16639,6 +16652,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoAutochromeStarchPlatePanel
           onVideoAutochromeStarchPlateChange={onVideoAutochromeStarchPlateChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoPetzvalSwirlAstigmatismPanel
+          onVideoPetzvalSwirlAstigmatismChange={onVideoPetzvalSwirlAstigmatismChange}
         />
       </Suspense>
 

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-brass-lens-radial-astigmatism-chromatic-fringing-offline-browser",
+  "routeType": "guides",
+  "slug": "video-brass-lens-radial-astigmatism-chromatic-fringing-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/chromatic-aberration",
+  "secondaryCtaLabel": "Open Chromatic Aberration Tool",
+  "title": "Simulate Antique Brass-Lens Radial Astigmatism & Edge Fringing Offline | ClipSafe",
+  "description": "Add authentic antique uncoated brass-lens radial astigmatism, lateral R/B chromatic edge fringing, and warm golden flare tint to video locally in your browser—100% offline.",
+  "h1": "Simulate Antique Brass-Lens Radial Astigmatism & Edge Fringing Offline",
+  "subtitle": "Pair anisotropic brass-lens astigmatism with subtle lateral chromatic dispersion and uncoated glass flare inside ClipSafe Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand Petzval Swirl Field-Curvature & Brass Astigmatism in Video Scopes, and select Uncoated Brass Astigmatism or Anamorphic Curved Edge. Adjust Brass Chromatic Fringing (0–100%), Uncoated Brass Flare Tint (0–100%), and Tangential Swirl Strength while monitoring live Chromatic Dispersion (px) and Vignette (-EV) badges—100% offline.",
+  "sourceFormat": "Clean Digital Cinema, Period Drama, Indie Music Video, or Commercial Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Antique Brass-Lens Astigmatic & Chromatic-Fringed Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Radial Edge-Weighted Chromatic Fringing vs. Flat Global RGB Shift",
+      "from": "Global RGB channel shifts split colors across faces and text right in the center of the frame",
+      "to": "Radial edge-weighted dispersion keeps the center sweet spot clean while splitting red outward and blue inward near frame borders"
+    },
+    {
+      "aspect": "Anamorphic & Brass Astigmatism Modes vs. Single-Axis Motion Blur",
+      "from": "Linear directional blurs smear the whole image uniformly regardless of radial angle",
+      "to": "Four optical modes—Brass Astigmatism, 85mm Petzval Swirl, Portrait Tunnel, and Anamorphic Edge Curv—adapt anisotropy per pixel angle"
+    },
+    {
+      "aspect": "Deterministic Browser Optics vs. Heavy Cloud Rendering",
+      "from": "Uploading raw camera clips to remote servers or paying monthly subscriptions for vintage lens packs",
+      "to": "100% local deterministic TypeScript optical engine with bounded FFmpeg filtergraph parity and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Brass Chromatic Fringing between 20% and 48% for realistic antique optical dispersion; pushing above 75% works best for stylized dream sequences.",
+    "Pair Uncoated Brass Flare Tint (20–40%) with moderate Field Curvature to emulate vintage single-element veiling glare without washing out shadows.",
+    "Switch to Anamorphic Edge Curv mode on 2.39:1 widescreen timelines so peripheral astigmatism stretches naturally along horizontal edges.",
+    "Want quick standalone RGB channel offset without radial astigmatism? Open ClipSafe's Chromatic Aberration tool (/app/chromatic-aberration)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Import any local MP4, MOV, WebM, or MKV file directly in the browser with zero server upload."
+    },
+    {
+      "name": "Select Uncoated Brass Astigmatism or Anamorphic Curved Edge",
+      "text": "Open Video Scopes, expand Petzval Swirl Field-Curvature & Brass Astigmatism, and click a studio brass-lens preset."
+    },
+    {
+      "name": "Tune Lateral Chromatic Fringing & Brass Flare Tint",
+      "text": "Adjust Brass Chromatic Fringing (0–100%) and Uncoated Brass Flare Tint (0–100%) while tracking Dispersion (px) and Swirl telemetry."
+    },
+    {
+      "name": "Preview & Export Privately Offline",
+      "text": "Verify clean center sharpness with Sweet-Spot Mask, disable the overlay, and export your vintage-lens video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes radial astigmatism and chromatic fringing in antique brass lenses?",
+      "answer": "Early uncoated brass lenses lacked modern apochromatic multi-coatings and aspherical elements, causing off-axis light rays to focus at different tangential and sagittal distances while refracting red and blue wavelengths slightly apart near frame edges."
+    },
+    {
+      "question": "How is Anamorphic Edge Curv mode different from Brass Astigmatism mode?",
+      "answer": "Brass Astigmatism maximizes circular tangential-vs-sagittal swirl with warm amber flare, whereas Anamorphic Edge Curv widens the sweet spot horizontally and stretches peripheral curvature for widescreen cinema framing."
+    },
+    {
+      "question": "Does the engine use random noise or vary between renders?",
+      "answer": "No. ClipSafe's Petzval Swirl & Brass Astigmatism engine is 100% deterministic with zero Math.random() calls, guaranteeing frame-repeatable results."
+    },
+    {
+      "question": "Can I combine brass-lens astigmatism with other ClipSafe cinema tools?",
+      "answer": "Yes. Inside ClipSafe Studio Editor (/editor) you can pair Petzval & Brass Astigmatism with film grain, color wheels, curves, and LUTs completely offline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/guides/video-petzval-swirl-field-curvature-astigmatism-offline-browser"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 948 static SEO/AEO routes (203 tools across 15 categories + 736 local workflow guides)
+Prerendered Coverage: 952 static SEO/AEO routes (203 tools across 15 categories + 740 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -3078,6 +3078,22 @@ Open ClipSafe's Film Grain tool (/app/film-grain), drop in your video, and pick 
 ### Apply Thermal Infrared & Heat-Map Video Palettes Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-thermal-infrared-heat-map-inferno-magma-presets-offline-browser
 Open ClipSafe's Thermal / Heat Map tool (/app/thermal), load your video locally, and select Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis. ClipSafe maps frame luminance through perceptually uniform FFmpeg pseudocolor palettes with adjustable thermal contrast (0.6×–2.0×) 100% offline in your browser.
+
+### Add Petzval Swirl Field-Curvature & Portrait Tunnel Optics Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-petzval-swirl-field-curvature-astigmatism-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand Petzval Swirl Field-Curvature & Brass Astigmatism inside Video Scopes, and choose 85mm Brass Portrait or Dreamy Portrait Tunnel. Tune Tangential Swirl Strength (0–100%), Petzval Field Curvature (0–100%), Sweet-Spot Radius (15–75%), and Optical Barrel Vignette while previewing the Sweet-Spot Mask diagnostic—100% offline.
+
+### Simulate Antique Brass-Lens Radial Astigmatism & Edge Fringing Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-brass-lens-radial-astigmatism-chromatic-fringing-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand Petzval Swirl Field-Curvature & Brass Astigmatism in Video Scopes, and select Uncoated Brass Astigmatism or Anamorphic Curved Edge. Adjust Brass Chromatic Fringing (0–100%), Uncoated Brass Flare Tint (0–100%), and Tangential Swirl Strength while monitoring live Chromatic Dispersion (px) and Vignette (-EV) badges—100% offline.
+
+### Apply Sabattier Darkroom Solarize Video Presets Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-solarize-sabattier-darkroom-threshold-presets-offline-browser
+Open ClipSafe's Solarize tool (/app/solarize), load your video locally, and pick Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip. ClipSafe applies an FFmpeg lutrgb luminance fold at your chosen Inversion Threshold (32–224) and Color Intensity (0.5×–2.0×) 100% offline inside your browser without uploading footage.
+
+### Create Spotify-Style Duotone Two-Color Video Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-duotone-spotify-poster-two-color-presets-offline-browser
+Open ClipSafe's Duotone tool (/app/duotone), drop in your video, and pick Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print (or switch to Indigo & Pink). ClipSafe desaturates to clean luminance, applies tunable Tonal Contrast (0.8×–2.0×), and maps shadows and highlights to two contrasting inks via FFmpeg colorbalance 100% offline in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 
