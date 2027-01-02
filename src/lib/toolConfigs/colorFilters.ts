@@ -316,6 +316,18 @@ const POSTERIZE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['subtle', 'Subtle Banding'],
 ]);
 
+const PIXELATE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Mosaic'],
+  ['16bit', '16-Bit Arcade'],
+  ['8bit', '8-Bit Game'],
+  ['censor', 'Heavy Censor'],
+]);
+
+const PIXELATE_PALETTE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['retro', '8-Bit Palette On'],
+  ['full', 'Full Color'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -992,28 +1004,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Mosaic', values: { size: 8, retroPalette: false } },
-      { label: '16-Bit Arcade', values: { size: 12, retroPalette: true } },
-      { label: '8-Bit Game', values: { size: 16, retroPalette: true } },
-      { label: 'Heavy Censor', values: { size: 32, retroPalette: false } },
+      {
+        label: 'Subtle Mosaic',
+        description:
+          'Crisp 8 px nearest-neighbor mosaic with full 24-bit color preserved, ideal for stylized documentary transitions, abstract backdrops, and mild background anonymization.',
+        values: { size: 8, retroPalette: false },
+      },
+      {
+        label: '16-Bit Arcade',
+        description:
+          'Nostalgic 12 px chunky arcade pixel grid paired with quantized retro color banding crafted for gaming highlights, chiptune music videos, and SNES-era title cards.',
+        values: { size: 12, retroPalette: true },
+      },
+      {
+        label: '8-Bit Game',
+        description:
+          'Bold 16 px classic console pixel blocks with 6-level retro palette quantization that transforms live-action clips into punchy NES-inspired pixel art offline.',
+        values: { size: 16, retroPalette: true },
+      },
+      {
+        label: 'Heavy Censor',
+        description:
+          'Aggressive 32 px full-color privacy mosaic engineered to completely obscure faces, license plates, screens, and confidential badges without uploading sensitive footage.',
+        values: { size: 32, retroPalette: false },
+      },
     ]),
     getLiveStatus: (p) => {
       const size = Math.round(clampNum(p.size, 12, 2, 48, 0));
       const retroPalette = Boolean(p.retroPalette);
       const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
       const tierKey = size >= 26 ? 'censor' : size >= 14 ? '8bit' : size >= 10 ? '16bit' : 'subtle';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['subtle', 'Subtle Mosaic'],
-        ['16bit', '16-Bit Arcade'],
-        ['8bit', '8-Bit Game'],
-        ['censor', 'Heavy Censor'],
-      ]);
-      const paletteLabels: ReadonlyMap<string, string> = new Map([
-        ['retro', '8-Bit Palette On'],
-        ['full', 'Full Color'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? '16-Bit Arcade';
-      const paletteLabel = paletteLabels.get(retroPalette ? 'retro' : 'full') ?? 'Full Color';
+      const tierLabel = PIXELATE_TIER_LABELS.get(tierKey) ?? '16-Bit Arcade';
+      const paletteLabel = PIXELATE_PALETTE_LABELS.get(retroPalette ? 'retro' : 'full') ?? 'Full Color';
       return `Pixelate / Mosaic · ${tierLabel} · ${size}px blocks · ${paletteLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -1037,10 +1059,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'VHS Subtle', values: { offset: 5, noise: 10, contrast: 1.05, scanlines: true } },
-      { label: 'Cyberpunk', values: { offset: 14, noise: 18, contrast: 1.25, scanlines: true } },
-      { label: 'Arcade CRT', values: { offset: 8, noise: 6, contrast: 1.15, scanlines: true } },
-      { label: 'Corrupted Signal', values: { offset: 28, noise: 35, contrast: 1.4, scanlines: false } },
+      {
+        label: 'VHS Subtle',
+        description:
+          'Gentle 5 px horizontal RGB chroma drift with light 10-strength tape static, 1.05× contrast, and fine CRT scanlines for authentic 90s camcorder throwbacks and lo-fi vlogs.',
+        values: { offset: 5, noise: 10, contrast: 1.05, scanlines: true },
+      },
+      {
+        label: 'Cyberpunk',
+        description:
+          'Vibrant 14 px chromatic RGB separation paired with 18-strength digital static, punchy 1.25× neon contrast, and horizontal CRT scanlines for sci-fi trailers and synthwave edits.',
+        values: { offset: 14, noise: 18, contrast: 1.25, scanlines: true },
+      },
+      {
+        label: 'Arcade CRT',
+        description:
+          'Crisp 8 px RGB phosphor misalignment with clean 6-strength grain, 1.15× contrast, and classic CRT scanlines tailored for retro gaming intros and esports highlight reels.',
+        values: { offset: 8, noise: 6, contrast: 1.15, scanlines: true },
+      },
+      {
+        label: 'Corrupted Signal',
+        description:
+          'Extreme 28 px RGB channel tear with heavy 35-strength static noise and bold 1.40× contrast engineered for horror stingers, beat-drop transitions, and broadcast-failure sequences.',
+        values: { offset: 28, noise: 35, contrast: 1.4, scanlines: false },
+      },
     ]),
     getLiveStatus: (p) => {
       const offset = Math.round(clampNum(p.offset, 10, 2, 40, 0));

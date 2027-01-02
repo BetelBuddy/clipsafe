@@ -541,6 +541,7 @@ import type { AudioDeclipperRestorerConfig } from '@/lib/audioDeclipperRestorerE
 import type { AudioImpulseDeclickRestorerConfig } from '@/lib/audioImpulseDeclickRestorerEngine';
 import type { AudioAzimuthPhaseAlignConfig } from '@/lib/audioAzimuthPhaseAlignEngine';
 import type { AudioFletcherMunsonContourConfig } from '@/lib/audioFletcherMunsonContourEngine';
+import type { AudioOptoLevelingAmpConfig } from '@/lib/audioOptoLevelingAmpEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -595,6 +596,12 @@ const LazyAudioAzimuthPhaseAlignPanel = lazy(() =>
 const LazyAudioFletcherMunsonContourPanel = lazy(() =>
   import('./AudioFletcherMunsonContourPanel').then((mod) => ({
     default: mod.AudioFletcherMunsonContourPanel,
+  })),
+);
+
+const LazyAudioOptoLevelingAmpPanel = lazy(() =>
+  import('./AudioOptoLevelingAmpPanel').then((mod) => ({
+    default: mod.AudioOptoLevelingAmpPanel,
   })),
 );
 
@@ -843,6 +850,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioFletcherMunsonContourConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Optical T4B Opto-Cell Leveling Amplifier & Program-Dependent Release config updates. */
+  onAudioOptoLevelingAmpChange?: (
+    config: Readonly<AudioOptoLevelingAmpConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -902,6 +914,7 @@ export function AudioMixerPanel({
   onAudioImpulseDeclickRestorerChange,
   onAudioAzimuthPhaseAlignChange,
   onAudioFletcherMunsonContourChange,
+  onAudioOptoLevelingAmpChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -15027,6 +15040,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioFletcherMunsonContourPanel
           onAudioFletcherMunsonContourChange={onAudioFletcherMunsonContourChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioOptoLevelingAmpPanel
+          onAudioOptoLevelingAmpChange={onAudioOptoLevelingAmpChange}
         />
       </Suspense>
 

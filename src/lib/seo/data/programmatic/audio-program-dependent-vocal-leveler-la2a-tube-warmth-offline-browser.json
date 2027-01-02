@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-program-dependent-vocal-leveler-la2a-tube-warmth-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-program-dependent-vocal-leveler-la2a-tube-warmth-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Open Loudness Normalizer",
+  "title": "Apply Program-Dependent Vocal Leveling & LA-2A Tube Warmth Offline | ClipSafe",
+  "description": "Achieve radio-ready vocal consistency with program-dependent T4B optical release tails and even-order 12AX7/12BH7 tube warmth locally in your browser—zero uploads.",
+  "h1": "Apply Program-Dependent Vocal Leveling & LA-2A Tube Warmth Offline",
+  "subtitle": "Keep spoken dialogue effortless and warm with Broadcast Vocal Leveler, LA-2A Warm Bus Glue, and live gain-reduction telemetry inside ClipSafe (/editor).",
+  "directAnswer": "Use ClipSafe's Studio Editor (/editor) Audio Mixer to engage the Optical T4B Opto-Cell Leveling Amp with the Broadcast Vocal Leveler or LA-2A Warm Bus Glue preset. Program-dependent dual-stage release smooths quiet whispers and loud exclamations automatically, while adjustable even-order triode tube warmth adds rich analog presence—100% locally in your browser with zero uploads.",
+  "sourceFormat": "YouTube Voiceovers, Interviews, Podcasts, Narrative Dialogue, or Vocal Stems (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Consistent, Warm Broadcast-Ready Vocal Mixes (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Program-Dependent Vocal Leveling vs. Manual Volume Keyframing",
+      "from": "Spending hours riding faders on uneven talking-head dialogue or dealing with harsh brickwall pumping",
+      "to": "Automatic optical photo-cell leveling that responds gently to short transients and holds smoothly on sustained phrases"
+    },
+    {
+      "aspect": "Even-Order Triode Tube Warmth vs. Sterile Digital Gain",
+      "from": "Thin, brittle condenser recordings that sound clinical after basic digital gain boosting",
+      "to": "Calibrated asymmetric triode harmonic saturation paired with soft-ceiling headroom protection"
+    },
+    {
+      "aspect": "Parallel Optical Blending vs. Over-Squashed Speech",
+      "from": "Lifeless, over-compressed vocals with exaggerated breath noise between sentences",
+      "to": "Continuously variable Parallel Dry/Wet Mix (0–100%) to retain crisp vocal dynamics alongside optical density"
+    }
+  ],
+  "pitfalls": [
+    "Match Tube Make-Up Gain to your estimated Gain Reduction readout so bypassing the opto-cell lets you judge true tonal improvement without loudness bias.",
+    "Keep Tube-Stage Warmth between 20% and 48% for natural analog richness; higher settings add deliberate vintage coloration best suited to creative voiceovers or mix glue.",
+    "Use Dialog Fast Opto Limiter with a shorter 0.7 s slow release tail for rapid multi-speaker banter where long tails could pull down the next speaker's entrance.",
+    "Want to hit exact -14 LUFS or -16 LUFS streaming loudness targets after leveling? Follow up with ClipSafe's Loudness Normalizer (/app/loudnorm)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Dialogue or Vocal Clips in ClipSafe (/editor)",
+      "text": "Drag your video or audio files into the timeline—all media stays private on your own device."
+    },
+    {
+      "name": "Activate Broadcast Vocal Leveler or LA-2A Warm Bus Glue",
+      "text": "Open the Audio Mixer panel, expand Optical T4B Opto-Cell Leveling Amp, and click a studio preset."
+    },
+    {
+      "name": "Tailor Tube Warmth, Make-Up Gain & Parallel Mix",
+      "text": "Fine-tune Tube-Stage Warmth (0–100%), Make-Up Gain, and Dry/Wet Mix while checking live GR and tail badges."
+    },
+    {
+      "name": "Render Broadcast-Ready Exports Locally",
+      "text": "Export directly in your browser with deterministic FFmpeg processing and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does program-dependent release help podcast and YouTube dialogue?",
+      "answer": "Short consonant spikes recover rapidly (~60 ms) so speech stays lively, while sustained loud laughter or shouting engages the slower optical memory tail (0.5–5.0 s) for transparent, pump-free leveling."
+    },
+    {
+      "question": "Will the tube-stage warmth introduce harsh digital clipping?",
+      "answer": "No. The engine applies DC-normalized asymmetric triode soft saturation followed by a soft ceiling guard (<= 0.99 peak) to prevent harsh inter-sample digital clipping."
+    },
+    {
+      "question": "Can I use LA-2A Warm Bus Glue on a full stereo music and dialogue mix?",
+      "answer": "Yes. The LA-2A Warm Bus Glue preset uses a gentle 2.2:1 ratio, 100% stereo link, and 85% parallel blend specifically tuned to glue stereo buses without collapsing stereo imaging."
+    },
+    {
+      "question": "Are my vocal recordings sent to the cloud?",
+      "answer": "No. Every audio stage runs entirely client-side inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/guides/audio-optical-t4b-opto-cell-leveling-amp-offline-browser"
+  ]
+}

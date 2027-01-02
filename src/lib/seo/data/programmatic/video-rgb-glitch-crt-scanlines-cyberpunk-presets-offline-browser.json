@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-rgb-glitch-crt-scanlines-cyberpunk-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-rgb-glitch-crt-scanlines-cyberpunk-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/glitch",
+  "ctaLabel": "Open RGB Glitch & CRT Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add RGB Glitch, Cyberpunk Chromatic Shift & CRT Scanlines Offline | ClipSafe",
+  "description": "Create VHS chromatic drift, neon cyberpunk RGB splits, arcade CRT scanlines, or corrupted broadcast stingers with 4 studio presets—100% offline in your browser.",
+  "h1": "Add RGB Glitch, Cyberpunk Chromatic Shift & CRT Scanlines Offline",
+  "subtitle": "Switch between VHS Subtle, Cyberpunk, Arcade CRT, and Corrupted Signal with live RGB shift, static noise, and scanline telemetry in ClipSafe (/app/glitch).",
+  "directAnswer": "Open ClipSafe's RGB Glitch & CRT tool (/app/glitch), drop any MP4, MOV, WebM, or MKV clip, and pick one of 4 studio presets: VHS Subtle (5 px shift + scanlines), Cyberpunk (14 px neon RGB split + 1.25× contrast), Arcade CRT (8 px crisp phosphor drift), or Corrupted Signal (28 px heavy channel tear). All rgbashift, static noise, and CRT scanline filters render locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Music Videos, Gaming Intros, Sci-Fi Trailers, Synthwave Reels, or Social Hooks (MP4, MOV, WebM, MKV)",
+  "targetFormat": "RGB Glitch / Cyberpunk / CRT Scanline MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Glitch Presets vs. Random Over-Distorted Overlays",
+      "from": "Stock glitch overlays that obscure subjects with muddy compression artifacts and mismatched frame rates",
+      "to": "True per-channel FFmpeg rgbashift, temporal static noise, contrast punch, and crisp 4 px CRT scanlines"
+    },
+    {
+      "aspect": "Live Glitch Telemetry vs. Guessing Shift & Noise Intensity",
+      "from": "Waiting through full re-encodes just to discover RGB separation or static noise was too extreme",
+      "to": "Instant live status showing glitch profile, pixel shift offset, static noise level, contrast multiplier, scanlines, and CRF"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Watermarked Glitch Apps",
+      "from": "Uploading high-bitrate footage to online glitch generators with paywalled 1080p exports",
+      "to": "Private in-browser FFmpeg.wasm rendering with automatic even-dimension H.264 compatibility and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep RGB Shift Offset between 5–10 px on talking-head or text-heavy shots so titles remain readable while still delivering authentic VHS/CRT character.",
+    "Pair Corrupted Signal (28 px shift, 35 static noise) with short 0.5–1.5 s transition clips in the Studio Editor (/editor) for high-impact beat drops.",
+    "Use CRF 18–20 when Static Noise and CRT Scanlines are active so video compression preserves fine horizontal scanlines without shimmering.",
+    "Want to stack RGB glitch effects with multi-track audio stingers and timeline cuts? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip Into ClipSafe RGB Glitch & CRT (/app/glitch)",
+      "text": "Drop any MP4, MOV, WebM, or MKV clip into the browser—your footage never leaves your device."
+    },
+    {
+      "name": "Pick One of 4 Studio Glitch Presets",
+      "text": "Click VHS Subtle, Cyberpunk, Arcade CRT, or Corrupted Signal to load balanced RGB shift, noise, contrast, and scanlines."
+    },
+    {
+      "name": "Dial RGB Shift, Static Noise & CRT Scanlines",
+      "text": "Customize RGB Shift Offset (2–40 px), Static Noise (0–50), Glitch Contrast (0.8–1.8×), and CRT Scanlines with live status feedback."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Select MP4 or WebM and CRF quality, then render directly in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe generate the RGB glitch separation?",
+      "answer": "It uses FFmpeg's rgbashift filter to offset red and blue channels symmetrically along both horizontal and vertical axes, creating crisp chromatic tearing without blurring luma detail."
+    },
+    {
+      "question": "Can I turn off CRT scanlines while keeping RGB shift and static noise?",
+      "answer": "Yes. Toggle CRT Scanlines off (as in the Corrupted Signal preset) to apply pure chromatic channel splitting, contrast boost, and temporal static."
+    },
+    {
+      "question": "Will the glitch filter keep my original audio in sync?",
+      "answer": "Yes. Your original audio track is preserved in sync with the glitched video frames during local export."
+    },
+    {
+      "question": "Are my videos uploaded to external servers for glitch processing?",
+      "answer": "Never. All rendering executes 100% locally in your browser using FFmpeg WebAssembly."
+    }
+  ],
+  "relatedPaths": [
+    "/app/glitch",
+    "/editor",
+    "/guides/video-pixelate-mosaic-8bit-arcade-censor-presets-offline-browser"
+  ]
+}

@@ -7874,5 +7874,49 @@
     "subtitle": "Quantize per-channel RGB levels (2–16) and color boost (0.5–2.2×) with Bold Silkscreen, Pop Art, Comic Book, and Subtle Banding presets in ClipSafe (/app/posterize).",
     "sourceFormat": "Social Hooks, Music Videos, Title Cards, Concert Visuals, or Illustrated Reels (MP4, MOV, WebM, MKV)",
     "targetFormat": "Posterized Pop-Art / Graphic-Novel MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-optical-t4b-opto-cell-leveling-amp-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-optical-t4b-opto-cell-leveling-amp-offline-browser",
+    "title": "Level Broadcast Audio With Optical T4B Opto-Cell Amplifier Offline | ClipSafe",
+    "description": "Smooth vocals, dialogue, and stereo buses using ClipSafe's Optical T4B Opto-Cell Leveling Amplifier with dual-stage release, R37 emphasis, and tube warmth—100% offline.",
+    "h1": "Level Broadcast Audio With Optical T4B Opto-Cell Amplifier Offline",
+    "subtitle": "Model T4B photo-cell dual-stage recovery (~60 ms fast + 0.5–5 s slow memory tail), compress/limit curves, R37 sidechain pre-emphasis, and stereo-link in ClipSafe (/editor).",
+    "sourceFormat": "Broadcast Dialogue, Podcasts, Voiceovers, Stereo Mix Buses, or Acoustic Stems (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Broadcast-Leveled Stereo Audio & Video With T4B Optical Glue (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-program-dependent-vocal-leveler-la2a-tube-warmth-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-program-dependent-vocal-leveler-la2a-tube-warmth-offline-browser",
+    "title": "Apply Program-Dependent Vocal Leveling & LA-2A Tube Warmth Offline | ClipSafe",
+    "description": "Achieve radio-ready vocal consistency with program-dependent T4B optical release tails and even-order 12AX7/12BH7 tube warmth locally in your browser—zero uploads.",
+    "h1": "Apply Program-Dependent Vocal Leveling & LA-2A Tube Warmth Offline",
+    "subtitle": "Keep spoken dialogue effortless and warm with Broadcast Vocal Leveler, LA-2A Warm Bus Glue, and live gain-reduction telemetry inside ClipSafe (/editor).",
+    "sourceFormat": "YouTube Voiceovers, Interviews, Podcasts, Narrative Dialogue, or Vocal Stems (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Consistent, Warm Broadcast-Ready Vocal Mixes (100% Offline)"
+  },
+  {
+    "path": "/guides/video-pixelate-mosaic-8bit-arcade-censor-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-pixelate-mosaic-8bit-arcade-censor-presets-offline-browser",
+    "title": "Pixelate Video With 8-Bit Arcade, Mosaic & Privacy Censor Presets Offline | ClipSafe",
+    "description": "Apply crisp nearest-neighbor mosaic censorship or retro 8-bit and 16-bit arcade pixelation using 4 calibrated studio presets—100% offline in your browser.",
+    "h1": "Pixelate Video With 8-Bit Arcade, Mosaic & Privacy Censor Presets Offline",
+    "subtitle": "Switch between Subtle Mosaic, 16-Bit Arcade, 8-Bit Game, and Heavy Censor with live block-size and palette telemetry in ClipSafe (/app/pixelate).",
+    "sourceFormat": "Screen Recordings, Gaming Clips, Street Footage, Interviews, or Retro Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Pixelated 8-Bit / 16-Bit Arcade or Privacy-Censored MP4 / WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-rgb-glitch-crt-scanlines-cyberpunk-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-rgb-glitch-crt-scanlines-cyberpunk-presets-offline-browser",
+    "title": "Add RGB Glitch, Cyberpunk Chromatic Shift & CRT Scanlines Offline | ClipSafe",
+    "description": "Create VHS chromatic drift, neon cyberpunk RGB splits, arcade CRT scanlines, or corrupted broadcast stingers with 4 studio presets—100% offline in your browser.",
+    "h1": "Add RGB Glitch, Cyberpunk Chromatic Shift & CRT Scanlines Offline",
+    "subtitle": "Switch between VHS Subtle, Cyberpunk, Arcade CRT, and Corrupted Signal with live RGB shift, static noise, and scanline telemetry in ClipSafe (/app/glitch).",
+    "sourceFormat": "Music Videos, Gaming Intros, Sci-Fi Trailers, Synthwave Reels, or Social Hooks (MP4, MOV, WebM, MKV)",
+    "targetFormat": "RGB Glitch / Cyberpunk / CRT Scanline MP4 or WebM Video (100% Offline)"
   }
 ]

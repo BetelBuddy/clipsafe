@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 928 static SEO/AEO routes (203 tools across 15 categories + 716 local workflow guides)
+Prerendered Coverage: 932 static SEO/AEO routes (203 tools across 15 categories + 720 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2998,6 +2998,22 @@ Open ClipSafe's Edge Detect tool (/app/edge-detect), drop any MP4, MOV, WebM, or
 ### Posterize Video With Silkscreen, Pop Art & Comic Book Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-posterize-silkscreen-pop-art-comic-presets-offline-browser
 Open ClipSafe's Posterize tool (/app/posterize), drop your MP4, MOV, WebM, or MKV clip, and pick one of 4 studio presets: Bold Silkscreen (2 levels, 1.75× boost), Pop Art (3 levels, 1.50× boost), Comic Book (5 levels, 1.25× boost), or Subtle Banding (8 levels, 1.10× boost). ClipSafe applies exact RGB LUT quantization locally in your browser with live preview and zero uploads.
+
+### Level Broadcast Audio With Optical T4B Opto-Cell Amplifier Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-optical-t4b-opto-cell-leveling-amp-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Optical T4B Opto-Cell Leveling Amp. Select Broadcast Vocal Leveler, LA-2A Warm Bus Glue, Dialog Fast Opto Limiter, or Acoustic Transparent Level to apply deterministic dual-stage optical gain reduction (~60 ms fast recovery plus 0.5–5.0 s cadmium-sulfide memory tail), R37 high-pass sidechain pre-emphasis, and triode tube warmth completely offline in your browser.
+
+### Apply Program-Dependent Vocal Leveling & LA-2A Tube Warmth Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-program-dependent-vocal-leveler-la2a-tube-warmth-offline-browser
+Use ClipSafe's Studio Editor (/editor) Audio Mixer to engage the Optical T4B Opto-Cell Leveling Amp with the Broadcast Vocal Leveler or LA-2A Warm Bus Glue preset. Program-dependent dual-stage release smooths quiet whispers and loud exclamations automatically, while adjustable even-order triode tube warmth adds rich analog presence—100% locally in your browser with zero uploads.
+
+### Pixelate Video With 8-Bit Arcade, Mosaic & Privacy Censor Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-pixelate-mosaic-8bit-arcade-censor-presets-offline-browser
+Open ClipSafe's Pixelate / Mosaic tool (/app/pixelate), drop any MP4, MOV, WebM, or MKV clip, and choose one of 4 studio presets: Subtle Mosaic (8 px full color), 16-Bit Arcade (12 px retro palette), 8-Bit Game (16 px quantized palette), or Heavy Censor (32 px privacy mosaic). All nearest-neighbor scaling and optional 8-bit color quantization run locally via FFmpeg.wasm with zero cloud uploads.
+
+### Add RGB Glitch, Cyberpunk Chromatic Shift & CRT Scanlines Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-rgb-glitch-crt-scanlines-cyberpunk-presets-offline-browser
+Open ClipSafe's RGB Glitch & CRT tool (/app/glitch), drop any MP4, MOV, WebM, or MKV clip, and pick one of 4 studio presets: VHS Subtle (5 px shift + scanlines), Cyberpunk (14 px neon RGB split + 1.25× contrast), Arcade CRT (8 px crisp phosphor drift), or Corrupted Signal (28 px heavy channel tear). All rgbashift, static noise, and CRT scanline filters render locally via FFmpeg.wasm with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

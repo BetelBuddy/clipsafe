@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-pixelate-mosaic-8bit-arcade-censor-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-pixelate-mosaic-8bit-arcade-censor-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/pixelate",
+  "ctaLabel": "Open Pixelate / Mosaic Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Pixelate Video With 8-Bit Arcade, Mosaic & Privacy Censor Presets Offline | ClipSafe",
+  "description": "Apply crisp nearest-neighbor mosaic censorship or retro 8-bit and 16-bit arcade pixelation using 4 calibrated studio presets—100% offline in your browser.",
+  "h1": "Pixelate Video With 8-Bit Arcade, Mosaic & Privacy Censor Presets Offline",
+  "subtitle": "Switch between Subtle Mosaic, 16-Bit Arcade, 8-Bit Game, and Heavy Censor with live block-size and palette telemetry in ClipSafe (/app/pixelate).",
+  "directAnswer": "Open ClipSafe's Pixelate / Mosaic tool (/app/pixelate), drop any MP4, MOV, WebM, or MKV clip, and choose one of 4 studio presets: Subtle Mosaic (8 px full color), 16-Bit Arcade (12 px retro palette), 8-Bit Game (16 px quantized palette), or Heavy Censor (32 px privacy mosaic). All nearest-neighbor scaling and optional 8-bit color quantization run locally via FFmpeg.wasm with zero cloud uploads.",
+  "sourceFormat": "Screen Recordings, Gaming Clips, Street Footage, Interviews, or Retro Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Pixelated 8-Bit / 16-Bit Arcade or Privacy-Censored MP4 / WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Mosaic Presets vs. Blurry Downscaling",
+      "from": "Bilinear blur filters that leave sensitive text partially legible or wash out retro pixel edges",
+      "to": "Crisp nearest-neighbor pixel blocks (2–48 px) paired with optional 6-level 8-bit palette quantization"
+    },
+    {
+      "aspect": "Offline Privacy Censoring vs. Cloud Redaction Uploads",
+      "from": "Uploading confidential documents, faces, or license plates to external web servers just to censor them",
+      "to": "100% local in-browser redaction so sensitive frames never leave your machine"
+    },
+    {
+      "aspect": "Live Block & Palette Telemetry vs. Blind Re-Encoding",
+      "from": "Exporting repeatedly to verify pixel density and color quantization tier",
+      "to": "Instant live status showing tier (Subtle Mosaic to Heavy Censor), block size in px, palette state, and CRF quality"
+    }
+  ],
+  "pitfalls": [
+    "Use Heavy Censor (32 px blocks) when anonymizing faces, emails, or license plates in 1080p/4K recordings so details cannot be reconstructed.",
+    "Enable Quantize Colors (8-bit Look) with 12–16 px blocks for authentic NES/SNES arcade aesthetics; turn it off for clean full-color documentary mosaics.",
+    "Avoid overly high CRF values (keep CRF 18–22) on sharp nearest-neighbor pixel art so H.264 macroblocks do not smear crisp pixel edges.",
+    "Need to animate pixelation on specific time ranges or composite pixel effects with titles? Continue in ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video Into ClipSafe Pixelate (/app/pixelate)",
+      "text": "Select or drag any MP4, MOV, WebM, or MKV clip into the browser—zero files are uploaded."
+    },
+    {
+      "name": "Select One of 4 Studio Pixelate Presets",
+      "text": "Click Subtle Mosaic, 16-Bit Arcade, 8-Bit Game, or Heavy Censor to load calibrated block sizes and palette settings."
+    },
+    {
+      "name": "Fine-Tune Pixel Block Size & 8-Bit Quantization",
+      "text": "Adjust Pixel Block Size (2–48 px) and toggle Quantize Colors while verifying live status telemetry."
+    },
+    {
+      "name": "Export Locally With Even-Dimension Safety",
+      "text": "Choose MP4 or WebM and CRF quality, then render locally in your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does ClipSafe use nearest-neighbor scaling for pixelation?",
+      "answer": "Nearest-neighbor downscaling and upscaling preserves razor-sharp square mosaic tiles without introducing soft interpolation halos, delivering authentic 8-bit graphics and reliable privacy redaction."
+    },
+    {
+      "question": "What does the Quantize Colors (8-bit Look) toggle do?",
+      "answer": "It appends a calibrated 6-level RGB posterization pass after pixelation so smooth gradients snap into vintage console color bands."
+    },
+    {
+      "question": "Is it safe to censor confidential screen recordings in ClipSafe?",
+      "answer": "Yes. Everything runs 100% locally in your browser via FFmpeg WebAssembly—your video never touches a remote server."
+    },
+    {
+      "question": "Does pixelating a video preserve the original audio track?",
+      "answer": "Yes. Your original audio stream stays synchronized and intact during local export."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pixelate",
+    "/editor",
+    "/guides/video-rgb-glitch-crt-scanlines-cyberpunk-presets-offline-browser"
+  ]
+}
