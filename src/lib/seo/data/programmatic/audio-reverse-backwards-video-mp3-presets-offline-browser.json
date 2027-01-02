@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-reverse-backwards-video-mp3-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-reverse-backwards-video-mp3-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-reverse",
+  "ctaLabel": "Open Audio Reverse Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Reverse Audio Backwards or Export Reversed MP3 Presets Offline | ClipSafe",
+  "description": "Play video audio backwards with lossless video stream copy or export standalone reversed MP3 stems at 128k, 192k, or 320k using 4 studio presets—100% offline in your browser.",
+  "h1": "Reverse Audio Backwards or Export Reversed MP3 Presets Offline",
+  "subtitle": "Pick Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k) presets with FFmpeg areverse processing in ClipSafe (/app/audio-reverse).",
+  "directAnswer": "Open ClipSafe's Audio Reverse tool (/app/audio-reverse), drop your video or audio file, and click one of the 4 studio presets—Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k). ClipSafe runs FFmpeg's areverse filter locally in your browser, either copying your video stream losslessly or exporting a standalone reversed MP3 with zero uploads.",
+  "sourceFormat": "Video Clips, Voice Memos, Music Stems, or Sound Effects (MP4, MOV, WebM, MP3, WAV)",
+  "targetFormat": "Reversed Audio Video (Stream-Copied) or Standalone Reversed MP3 (Offline)",
+  "comparison": [
+    {
+      "aspect": "Lossless Video Stream Copy vs. Full Video Re-Encoding",
+      "from": "Re-encoding H.264/HEVC video frames slowly just to reverse the soundtrack, causing generation loss",
+      "to": "Instant stream-copied video muxed with FFmpeg areverse audio at 192k or 320k AAC"
+    },
+    {
+      "aspect": "4 Studio Bitrate & Container Presets vs. Manual CLI Flags",
+      "from": "Remembering libmp3lame flags and audio bitrate switches for video-muxed vs. audio-only MP3 exports",
+      "to": "4 deeply frozen studio presets with live output mode, filter, and bitrate quality telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy vs. Cloud Audio Reversers",
+      "from": "Uploading private voice notes, unreleased beats, or client film audio to ad-heavy websites",
+      "to": "Zero-upload FFmpeg WebAssembly processing directly on your device with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Reversed MP3 (320k) when creating reverse cymbal swells, piano risers, or DJ transitions so high-frequency reverb tails stay artifact-free.",
+    "Use Video + Reversed (192k) for quick horror stingers or comedy edits where you want the original video frames untouched and fast export.",
+    "Trim very long recordings before reversing if you only need a 5–10 second riser, because areverse buffers the full audio stream in memory.",
+    "Check the live status badge before rendering to confirm whether you are exporting Video + Reversed Audio or a standalone MP3 file."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Audio Reverse (/app/audio-reverse)",
+      "text": "Drop any MP4, MOV, WebM, MP3, or WAV file into the browser workspace—nothing leaves your device."
+    },
+    {
+      "name": "Choose a Studio Output Preset",
+      "text": "Click Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k)."
+    },
+    {
+      "name": "Verify Output Format & Bitrate Telemetry",
+      "text": "Confirm the live status bar displays your target container (video-muxed or MP3) and bitrate quality."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Click Process to run local FFmpeg areverse and download your reversed video or MP3 immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Audio Reverse also reverse the video frames?",
+      "answer": "No. Audio Reverse flips only the audio track backwards using FFmpeg areverse while copying the original video stream losslessly, or exports a standalone reversed MP3."
+    },
+    {
+      "question": "Which preset is best for music production risers and cymbal swells?",
+      "answer": "Reversed MP3 (320k) delivers maximum-fidelity 320 kbps audio-only MP3 stems ideal for dropping straight into your DAW or ClipSafe Studio Editor."
+    },
+    {
+      "question": "Can I reverse an audio-only WAV or MP3 file without video?",
+      "answer": "Yes. Enable Export Audio Only (MP3) or click either Reversed MP3 preset to output a clean reversed_audio.mp3 file."
+    },
+    {
+      "question": "Is my audio uploaded to any cloud server?",
+      "answer": "Never. ClipSafe runs FFmpeg WebAssembly 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-reverse",
+    "/editor",
+    "/guides/audio-noise-gate-room-hum-podcast-presets-offline-browser"
+  ]
+}

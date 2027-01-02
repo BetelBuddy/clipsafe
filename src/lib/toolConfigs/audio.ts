@@ -837,10 +837,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Video + Reversed (192k)', values: { exportAudioOnly: false, bitrate: '192k' } },
-      { label: 'Video + Studio (320k)', values: { exportAudioOnly: false, bitrate: '320k' } },
-      { label: 'Reversed MP3 (128k)', values: { exportAudioOnly: true, bitrate: '128k' } },
-      { label: 'Reversed MP3 (320k)', values: { exportAudioOnly: true, bitrate: '320k' } },
+      {
+        label: 'Video + Reversed (192k)',
+        description:
+          'Reverses the full audio track at 192k AAC while stream-copying video untouched for creative transitions, horror stingers, and reverse sound design.',
+        values: { exportAudioOnly: false, bitrate: '192k' },
+      },
+      {
+        label: 'Video + Studio (320k)',
+        description:
+          'Exports reversed 320k studio-grade audio muxed onto the original video stream with zero video re-encoding for broadcast and film post-production.',
+        values: { exportAudioOnly: false, bitrate: '320k' },
+      },
+      {
+        label: 'Reversed MP3 (128k)',
+        description:
+          'Extracts a lightweight 128k reversed MP3 audio file ideal for quick voice-memo playback, social sound effects, and compact messaging shares.',
+        values: { exportAudioOnly: true, bitrate: '128k' },
+      },
+      {
+        label: 'Reversed MP3 (320k)',
+        description:
+          'Renders a maximum-fidelity 320k reversed MP3 stem tailored for music producers, DJ risers, cymbal swells, and sample-pack sound design.',
+        values: { exportAudioOnly: true, bitrate: '320k' },
+      },
     ]),
     getLiveStatus: (p) => {
       const audioOnly = Boolean(p.exportAudioOnly);
@@ -872,10 +892,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Light Room Hum', values: { threshold: -45, attack: 15, release: 250 } },
-      { label: 'Podcast Voice', values: { threshold: -35, attack: 10, release: 150 } },
-      { label: 'Heavy Background Noise', values: { threshold: -26, attack: 6, release: 110 } },
-      { label: 'Aggressive Clean', values: { threshold: -18, attack: 4, release: 80 } },
+      {
+        label: 'Light Room Hum',
+        description:
+          'Gentle -45 dB gate with smooth 15 ms attack and 250 ms release that mutes quiet HVAC hum and mic preamp hiss without clipping soft breaths.',
+        values: { threshold: -45, attack: 15, release: 250 },
+      },
+      {
+        label: 'Podcast Voice',
+        description:
+          'Balanced -35 dB spoken-word gate with 10 ms attack and 150 ms release tailored for studio podcasts, narration, and multi-host interviews.',
+        values: { threshold: -35, attack: 10, release: 150 },
+      },
+      {
+        label: 'Heavy Background Noise',
+        description:
+          'Firm -26 dB threshold with crisp 6 ms attack and 110 ms release built to clamp keyboard clatter, PC fans, and café chatter between sentences.',
+        values: { threshold: -26, attack: 6, release: 110 },
+      },
+      {
+        label: 'Aggressive Clean',
+        description:
+          'Tight -18 dB broadcast gate with ultra-fast 4 ms attack and 80 ms release for noisy field recordings, trade-show booths, and loud live streams.',
+        values: { threshold: -18, attack: 4, release: 80 },
+      },
     ]),
     getLiveStatus: (p) => {
       const threshDb = sanitizeNumber(p.threshold, -35, -60, -10);

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 904 static SEO/AEO routes (203 tools across 15 categories + 692 local workflow guides)
+Prerendered Coverage: 908 static SEO/AEO routes (203 tools across 15 categories + 696 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2902,6 +2902,22 @@ Open ClipSafe's Pitch Shift tool (/app/pitch-shift), drop your video or audio cl
 ### Widen or Focus Stereo Soundstage With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-stereo-widener-mid-side-presets-offline-browser
 Open ClipSafe's Stereo Widener tool (/app/stereo-widen), load your video or audio clip, and choose Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×). Adjust Stereo Width (0.2×–3.0×) and Left/Right Balance (-0.5 to +0.5) with live soundstage telemetry while ClipSafe copies the video stream untouched—100% locally in your browser.
+
+### Remove Vinyl Crackle, Dust Pops & Impulse Clicks Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vinyl-crackle-impulse-declick-restorer-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Vinyl Crackle, De-Click & Splice Restorer panel inside the Audio Mixer, and select Vinyl LP Archival or Broadcast Dialogue De-Click. ClipSafe runs deterministic multi-order Hermite/quintic impulse interpolation, adaptive crackle suppression, and isolated Delta Click auditioning locally in your browser with strict -0.09 dBTP ceiling protection and zero uploads.
+
+### Repair Analog Tape Splices & 78 RPM Shellac Archival Audio Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-tape-splice-archival-shellac-repair-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Vinyl Crackle, De-Click & Splice Restorer inside the Audio Mixer, and select Analog Tape Splice Heal or 78 RPM Shellac Rescue. ClipSafe pairs wide-window impulse interpolation (up to 12 ms) with configurable Hann splice crossfades (0.5–25 ms) and bounded FFmpeg adeclick export—100% offline in your browser.
+
+### Reverse Audio Backwards or Export Reversed MP3 Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-reverse-backwards-video-mp3-presets-offline-browser
+Open ClipSafe's Audio Reverse tool (/app/audio-reverse), drop your video or audio file, and click one of the 4 studio presets—Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k). ClipSafe runs FFmpeg's areverse filter locally in your browser, either copying your video stream losslessly or exporting a standalone reversed MP3 with zero uploads.
+
+### Silence Room Hum & Background Noise With Audio Noise Gate Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-noise-gate-room-hum-podcast-presets-offline-browser
+Open ClipSafe's Noise Gate tool (/app/noise-gate), drop your video or audio recording, and select one of the 4 studio presets—Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB). ClipSafe applies FFmpeg's agate dynamic threshold filter locally in your browser with lossless video stream copy and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

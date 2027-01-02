@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-tape-splice-archival-shellac-repair-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-tape-splice-archival-shellac-repair-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Tape Splice Restorer",
+  "secondaryCtaPath": "/app/audio-reverse",
+  "secondaryCtaLabel": "Open Audio Reverse Tool",
+  "title": "Repair Analog Tape Splices & 78 RPM Shellac Archival Audio Offline | ClipSafe",
+  "description": "Heal razor-cut magnetic tape splice ticks, oxide dropouts, and brittle 78 RPM shellac disc clicks with Hann boundary crossfades and high-order interpolation—100% offline.",
+  "h1": "Repair Analog Tape Splices & 78 RPM Shellac Archival Audio Offline",
+  "subtitle": "Reconstruct analog reel-to-reel splice discontinuities and vintage 78 RPM shellac surface impulses with zero uploads inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Vinyl Crackle, De-Click & Splice Restorer inside the Audio Mixer, and select Analog Tape Splice Heal or 78 RPM Shellac Rescue. ClipSafe pairs wide-window impulse interpolation (up to 12 ms) with configurable Hann splice crossfades (0.5–25 ms) and bounded FFmpeg adeclick export—100% offline in your browser.",
+  "sourceFormat": "Reel-to-Reel Tape Transfers, 78 RPM Shellac Discs, Cassette Archival Stems (WAV, FLAC, MP3, MP4, MOV)",
+  "targetFormat": "Splice-Healed & Archival-Restored Stereo Master (100% Local Browser Export)",
+  "comparison": [
+    {
+      "aspect": "Hann Splice Crossfades vs. Hard Sample Trimming",
+      "from": "Cutting out tape splice pops manually, which shortens the timeline and breaks musical tempo or video sync",
+      "to": "Sample-accurate in-place boundary reconstruction with 0.5–25 ms Hann crossfade smoothing that preserves exact clip length"
+    },
+    {
+      "aspect": "78 RPM Shellac High-Order Interpolation vs. Generic De-Noisers",
+      "from": "Broadband noise reduction that leaves behind metallic underwater artifacts around heavy shellac clicks",
+      "to": "Dedicated 78 RPM Shellac mode with 5th-order quintic interpolation, 5.5 ms click width tracking, and 45 Hz subsonic rumble guard"
+    },
+    {
+      "aspect": "Zero-Upload Archival Preservation vs. Cloud Audio Portals",
+      "from": "Uploading rare museum, radio, or family tape transfers to third-party web services",
+      "to": "100% client-side deterministic restoration with live SNR improvement and spectral preservation scoring"
+    }
+  ],
+  "pitfalls": [
+    "Set Splice Crossfade between 8 ms and 15 ms for physical reel-to-reel adhesive tape splices to eliminate low-frequency thumps at the edit seam.",
+    "For brittle 78 RPM shellac discs, start with the 78 RPM Shellac Rescue preset (Order 5, 5.5 ms width) and lower Crackle Suppression only if vintage room ambience sounds overly dry.",
+    "Keep Dry/Wet Mix at 100% during primary splice healing, or blend to 80%–90% when preserving authentic lo-fi vinyl texture for hip-hop and film soundtracks.",
+    "Never normalize heavily clicked transfers before de-clicking; remove impulse spikes first so loudness normalization targets true program peaks."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Archival Tape or 78 RPM Transfer (/editor)",
+      "text": "Drop your digitized WAV, MP3, or video file into ClipSafe's Studio Editor—all processing stays offline in your browser."
+    },
+    {
+      "name": "Select Analog Tape Splice Heal or 78 RPM Shellac Rescue",
+      "text": "Expand Vinyl Crackle, De-Click & Splice Restorer in the Audio Mixer and click the matching archival preset."
+    },
+    {
+      "name": "Dial Click Width, Interpolation Order & Splice Crossfade",
+      "text": "Tune Click Width (up to 12 ms) and Splice Crossfade (up to 25 ms) while monitoring the live Peak dBTP and SNR badges."
+    },
+    {
+      "name": "Export Your Restored Master Locally",
+      "text": "Render your clean stereo master with exact original duration, strict 0.99 ceiling protection, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does repairing tape splices change the duration or sync of my video?",
+      "answer": "No. ClipSafe reconstructs damaged samples in place using surrounding waveform anchors and Hann crossfades, so total duration and A/V lip-sync remain bit-exact."
+    },
+    {
+      "question": "What is the difference between Analog Tape Splice Heal and 78 RPM Shellac Rescue?",
+      "answer": "Analog Tape Splice Heal prioritizes wider 12 ms Hann splice crossfades with light crackle suppression (28%) to keep tape transients crisp, while 78 RPM Shellac Rescue uses Order-5 interpolation and 78% crackle suppression for heavy disc wear."
+    },
+    {
+      "question": "Can I inspect the exact removed clicks before exporting?",
+      "answer": "Yes. Click Audition Delta Clicks to solo the dry-minus-wet residual signal and confirm only splice ticks and shellac pops are being removed."
+    },
+    {
+      "question": "Does ClipSafe require any plugins or uploads for archival audio restoration?",
+      "answer": "No. The entire zero-dependency TypeScript DSP engine and FFmpeg WebAssembly pipeline run locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-reverse",
+    "/guides/audio-vinyl-crackle-impulse-declick-restorer-offline-browser"
+  ]
+}

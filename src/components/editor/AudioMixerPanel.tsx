@@ -538,6 +538,7 @@ import type { AudioAnalogVocoderBankConfig } from '@/lib/audioAnalogVocoderBankE
 import type { AudioTapeDelaySpringMatrixConfig } from '@/lib/audioTapeDelaySpringMatrixEngine';
 import type { AudioMasteringSoftClipperConfig } from '@/lib/audioMasteringSoftClipperEngine';
 import type { AudioDeclipperRestorerConfig } from '@/lib/audioDeclipperRestorerEngine';
+import type { AudioImpulseDeclickRestorerConfig } from '@/lib/audioImpulseDeclickRestorerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -574,6 +575,12 @@ const LazyAudioMasteringSoftClipperPanel = lazy(() =>
 const LazyAudioDeclipperRestorerPanel = lazy(() =>
   import('./AudioDeclipperRestorerPanel').then((mod) => ({
     default: mod.AudioDeclipperRestorerPanel,
+  })),
+);
+
+const LazyAudioImpulseDeclickRestorerPanel = lazy(() =>
+  import('./AudioImpulseDeclickRestorerPanel').then((mod) => ({
+    default: mod.AudioImpulseDeclickRestorerPanel,
   })),
 );
 
@@ -807,6 +814,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioDeclipperRestorerConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Vinyl Crackle, Impulse De-Click & Tape Splice Restorer config updates. */
+  onAudioImpulseDeclickRestorerChange?: (
+    config: Readonly<AudioImpulseDeclickRestorerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -863,6 +875,7 @@ export function AudioMixerPanel({
   onAudioTapeDelaySpringMatrixChange,
   onAudioMasteringSoftClipperChange,
   onAudioDeclipperRestorerChange,
+  onAudioImpulseDeclickRestorerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14964,6 +14977,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioDeclipperRestorerPanel
           onAudioDeclipperRestorerChange={onAudioDeclipperRestorerChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioImpulseDeclickRestorerPanel
+          onAudioImpulseDeclickRestorerChange={onAudioImpulseDeclickRestorerChange}
         />
       </Suspense>
 

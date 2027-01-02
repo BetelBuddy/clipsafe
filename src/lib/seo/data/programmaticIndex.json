@@ -7610,5 +7610,49 @@
     "subtitle": "Shape Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×) stereo width while copying video streams losslessly in ClipSafe (/app/stereo-widen).",
     "sourceFormat": "Stereo Video, Podcast Mix, Vlog Soundtrack, or Music File (MP4, MOV, WebM, MP3, WAV)",
     "targetFormat": "Stereo-Widened or Focused Video/Audio With Lossless Video Copy (Offline)"
+  },
+  {
+    "path": "/guides/audio-vinyl-crackle-impulse-declick-restorer-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vinyl-crackle-impulse-declick-restorer-offline-browser",
+    "title": "Remove Vinyl Crackle, Dust Pops & Impulse Clicks Offline | ClipSafe",
+    "description": "Restore 33/45 RPM vinyl transfers and noisy broadcasts with deterministic polynomial impulse de-clicking, crackle suppression, and delta click auditioning—100% offline in your browser.",
+    "h1": "Remove Vinyl Crackle, Dust Pops & Impulse Clicks Offline",
+    "subtitle": "Eliminate surface dust pops, static crackle, and microphone handling ticks while preserving high-frequency air and consonants inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Vinyl LP Digitizations, Archival Interviews, Podcasts, or Broadcast Stems (WAV, FLAC, MP3, MP4, MOV)",
+    "targetFormat": "De-Clicked & Crackle-Restored Broadcast Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-tape-splice-archival-shellac-repair-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-tape-splice-archival-shellac-repair-offline-browser",
+    "title": "Repair Analog Tape Splices & 78 RPM Shellac Archival Audio Offline | ClipSafe",
+    "description": "Heal razor-cut magnetic tape splice ticks, oxide dropouts, and brittle 78 RPM shellac disc clicks with Hann boundary crossfades and high-order interpolation—100% offline.",
+    "h1": "Repair Analog Tape Splices & 78 RPM Shellac Archival Audio Offline",
+    "subtitle": "Reconstruct analog reel-to-reel splice discontinuities and vintage 78 RPM shellac surface impulses with zero uploads inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Reel-to-Reel Tape Transfers, 78 RPM Shellac Discs, Cassette Archival Stems (WAV, FLAC, MP3, MP4, MOV)",
+    "targetFormat": "Splice-Healed & Archival-Restored Stereo Master (100% Local Browser Export)"
+  },
+  {
+    "path": "/guides/audio-reverse-backwards-video-mp3-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-reverse-backwards-video-mp3-presets-offline-browser",
+    "title": "Reverse Audio Backwards or Export Reversed MP3 Presets Offline | ClipSafe",
+    "description": "Play video audio backwards with lossless video stream copy or export standalone reversed MP3 stems at 128k, 192k, or 320k using 4 studio presets—100% offline in your browser.",
+    "h1": "Reverse Audio Backwards or Export Reversed MP3 Presets Offline",
+    "subtitle": "Pick Video + Reversed (192k), Video + Studio (320k), Reversed MP3 (128k), or Reversed MP3 (320k) presets with FFmpeg areverse processing in ClipSafe (/app/audio-reverse).",
+    "sourceFormat": "Video Clips, Voice Memos, Music Stems, or Sound Effects (MP4, MOV, WebM, MP3, WAV)",
+    "targetFormat": "Reversed Audio Video (Stream-Copied) or Standalone Reversed MP3 (Offline)"
+  },
+  {
+    "path": "/guides/audio-noise-gate-room-hum-podcast-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-noise-gate-room-hum-podcast-presets-offline-browser",
+    "title": "Silence Room Hum & Background Noise With Audio Noise Gate Presets Offline | ClipSafe",
+    "description": "Clamp background hiss, PC fan hum, and keyboard clatter between spoken phrases using 4 studio Noise Gate presets with attack/release controls—100% offline in your browser.",
+    "h1": "Silence Room Hum & Background Noise With Audio Noise Gate Presets Offline",
+    "subtitle": "Apply Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB) FFmpeg agate presets in ClipSafe (/app/noise-gate).",
+    "sourceFormat": "Podcasts, YouTube Voiceovers, Zoom Recordings, Gaming Streams, or Field Interviews (MP4, MOV, WebM, MP3, WAV)",
+    "targetFormat": "Noise-Gated Video or Audio With Lossless Video Copy (100% Offline)"
   }
 ]
