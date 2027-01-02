@@ -7786,5 +7786,49 @@
     "subtitle": "Guide viewer attention with classic darkened cinema edges or airy reverse bright-halo framing using FFmpeg vignette presets in ClipSafe (/app/vignette).",
     "sourceFormat": "Interviews, Product Reels, Wedding Highlights, Documentary Shots, or Music Videos (MP4, MOV, WebM, MKV)",
     "targetFormat": "Cinematic Vignetted MP4/WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-fletcher-munson-equal-loudness-contour-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-fletcher-munson-equal-loudness-contour-offline-browser",
+    "title": "Apply ISO 226 Fletcher-Munson Equal-Loudness Contour Offline | ClipSafe",
+    "description": "Compensate for human ear Fletcher-Munson bass and treble roll-off during quiet late-night mixing or laptop playback using deterministic ISO 226 biquad shelves—100% offline in your browser.",
+    "h1": "Apply ISO 226 Fletcher-Munson Equal-Loudness Contour Offline",
+    "subtitle": "Keep low-end weight and vocal air accurately balanced at 60 dB late-night listening levels with Late-Night 60 dB Contour and Laptop Speaker Translate presets in ClipSafe (/editor).",
+    "sourceFormat": "Podcasts, Broadcast Mixes, YouTube Dialogue, Cinema Stems, or Music Masters (WAV, FLAC, MP3, MP4, MOV)",
+    "targetFormat": "Equal-Loudness Calibrated Broadcast Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-reference-monitor-calibration-room-boundary-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-reference-monitor-calibration-room-boundary-offline-browser",
+    "title": "Calibrate Studio Reference Monitors & Room Boundary Bass Trim Offline | ClipSafe",
+    "description": "Tame nearfield desk/wall boundary bass buildup, calibrate tweeter axis tilt, and check 79 dB / 85 dB SMPTE broadcast translation locally in your browser with zero uploads.",
+    "h1": "Calibrate Studio Reference Monitors & Room Boundary Bass Trim Offline",
+    "subtitle": "Shape accurate nearfield room-boundary bass trim (-12 to +6 dB), tweeter axis tilt, and 3 kHz dialogue focus with Studio 79 dB Nearfield and Cinema 85 dB Reference presets in ClipSafe (/editor).",
+    "sourceFormat": "Nearfield Mixes, Broadcast Dialogue, Cinema Trailers, or Stereo Masters (WAV, FLAC, MP3, MP4, MOV)",
+    "targetFormat": "Reference-Calibrated Broadcast Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/video-vintage-super8-vhs-scanlines-studio-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-vintage-super8-vhs-scanlines-studio-presets-offline-browser",
+    "title": "Add Vintage Super 8 Film & 80s VHS Scanlines Presets to Video Offline | ClipSafe",
+    "description": "Transform modern footage into retro analog cinema using 4 calibrated studio presets—70s Super 8, 80s VHS Tape, Soft Nostalgia, and Faded Polaroid—100% offline in your browser.",
+    "h1": "Add Vintage Super 8 Film & 80s VHS Scanlines Presets to Video Offline",
+    "subtitle": "Combine warm analog color balance, organic film grain, corner vignetting, and optional CRT scanlines with live preview in ClipSafe (/app/vintage).",
+    "sourceFormat": "Travel Reels, Music Videos, Wedding Highlights, Throwback Edits, or Vlogs (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Vintage Super 8 / 80s VHS Graded MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-black-and-white-noir-silver-halide-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-black-and-white-noir-silver-halide-presets-offline-browser",
+    "title": "Convert Video to Black & White With Noir & Silver Halide Presets Offline | ClipSafe",
+    "description": "Grade monochrome cinema locally in your browser using 4 calibrated studio presets—Clean Classic, Noir High Contrast, Silver Halide, and Soft Documentary—with zero uploads.",
+    "h1": "Convert Video to Black & White With Noir & Silver Halide Presets Offline",
+    "subtitle": "Control monochrome contrast (0.5–2.2×), brightness exposure lift, and authentic 35mm Tri-X grain with instant live preview in ClipSafe (/app/bw).",
+    "sourceFormat": "Interviews, Street Cinema, Music Videos, Documentaries, or Editorial Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Monochrome Noir / Silver Halide MP4 or WebM Video (100% Offline)"
   }
 ]

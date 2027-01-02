@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 920 static SEO/AEO routes (203 tools across 15 categories + 708 local workflow guides)
+Prerendered Coverage: 924 static SEO/AEO routes (203 tools across 15 categories + 712 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2966,6 +2966,22 @@ Open ClipSafe's Denoise Video tool (/app/denoise), drop your noisy MP4, MOV, or 
 ### Add Cinematic Video Vignette & Bright Halo Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-vignette-cinema-focus-bright-halo-presets-offline-browser
 Open ClipSafe's Vignette tool (/app/vignette), drop your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Subtle Film (0.35 rad forward), Cinema Focus (0.60 rad forward), Dramatic (0.85 rad forward), or Bright Halo (0.50 rad backward). Check the live status readout for angle and mode, then export locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Apply ISO 226 Fletcher-Munson Equal-Loudness Contour Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-fletcher-munson-equal-loudness-contour-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Fletcher-Munson Contour & Monitor Cal inside the Audio Mixer, and select Late-Night 60 dB Contour or Laptop Speaker Translate. ClipSafe calculates the exact SPL delta between your 85 dB reference and actual listening SPL, applying deterministic ISO 226 low-bass and high-presence biquad shelves plus -0.09 dBTP soft-ceiling protection locally in your browser with zero uploads.
+
+### Calibrate Studio Reference Monitors & Room Boundary Bass Trim Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-reference-monitor-calibration-room-boundary-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Fletcher-Munson Contour & Monitor Cal in the Audio Mixer, and select Studio 79 dB Nearfield or Cinema 85 dB Reference. ClipSafe combines room-boundary low-frequency trim (-12 to +6 dB), high-frequency tweeter axis tilt (-6 to +6 dB), and 3 kHz ear-canal presence control in a deterministic zero-upload stereo DSP chain with bounded FFmpeg export.
+
+### Add Vintage Super 8 Film & 80s VHS Scanlines Presets to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-vintage-super8-vhs-scanlines-studio-presets-offline-browser
+Open ClipSafe's Vintage Film / VHS tool (/app/vintage), drop your MP4, MOV, WebM, or MKV clip, and pick one of 4 studio presets: 70s Super 8 (85% warmth, grain 22), 80s VHS Tape (grain 26 + CRT scanlines), Soft Nostalgia (50% warmth), or Faded Polaroid (90% warmth). Everything renders locally in your browser via FFmpeg WebAssembly with live status telemetry and zero uploads.
+
+### Convert Video to Black & White With Noir & Silver Halide Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-black-and-white-noir-silver-halide-presets-offline-browser
+Open ClipSafe's Black & White tool (/app/bw), load your MP4, MOV, WebM, or MKV clip, and select Clean Classic, Noir High Contrast (1.55× contrast, grain 12), Silver Halide (1.30× contrast, grain 18), or Soft Documentary (0.95× contrast). ClipSafe desaturates and grades your video 100% locally in your browser via FFmpeg WebAssembly with live telemetry and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

@@ -540,6 +540,7 @@ import type { AudioMasteringSoftClipperConfig } from '@/lib/audioMasteringSoftCl
 import type { AudioDeclipperRestorerConfig } from '@/lib/audioDeclipperRestorerEngine';
 import type { AudioImpulseDeclickRestorerConfig } from '@/lib/audioImpulseDeclickRestorerEngine';
 import type { AudioAzimuthPhaseAlignConfig } from '@/lib/audioAzimuthPhaseAlignEngine';
+import type { AudioFletcherMunsonContourConfig } from '@/lib/audioFletcherMunsonContourEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -588,6 +589,12 @@ const LazyAudioImpulseDeclickRestorerPanel = lazy(() =>
 const LazyAudioAzimuthPhaseAlignPanel = lazy(() =>
   import('./AudioAzimuthPhaseAlignPanel').then((mod) => ({
     default: mod.AudioAzimuthPhaseAlignPanel,
+  })),
+);
+
+const LazyAudioFletcherMunsonContourPanel = lazy(() =>
+  import('./AudioFletcherMunsonContourPanel').then((mod) => ({
+    default: mod.AudioFletcherMunsonContourPanel,
   })),
 );
 
@@ -831,6 +838,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioAzimuthPhaseAlignConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Fletcher-Munson Equal-Loudness Contour & Reference Monitor Calibration config updates. */
+  onAudioFletcherMunsonContourChange?: (
+    config: Readonly<AudioFletcherMunsonContourConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -889,6 +901,7 @@ export function AudioMixerPanel({
   onAudioDeclipperRestorerChange,
   onAudioImpulseDeclickRestorerChange,
   onAudioAzimuthPhaseAlignChange,
+  onAudioFletcherMunsonContourChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -15006,6 +15019,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioAzimuthPhaseAlignPanel
           onAudioAzimuthPhaseAlignChange={onAudioAzimuthPhaseAlignChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioFletcherMunsonContourPanel
+          onAudioFletcherMunsonContourChange={onAudioFletcherMunsonContourChange}
         />
       </Suspense>
 

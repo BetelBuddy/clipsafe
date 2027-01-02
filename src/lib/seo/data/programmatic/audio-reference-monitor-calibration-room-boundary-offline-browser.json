@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-reference-monitor-calibration-room-boundary-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-reference-monitor-calibration-room-boundary-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Reference Monitor Calibrator",
+  "secondaryCtaPath": "/app/volume-normalize",
+  "secondaryCtaLabel": "Open Volume Normalizer",
+  "title": "Calibrate Studio Reference Monitors & Room Boundary Bass Trim Offline | ClipSafe",
+  "description": "Tame nearfield desk/wall boundary bass buildup, calibrate tweeter axis tilt, and check 79 dB / 85 dB SMPTE broadcast translation locally in your browser with zero uploads.",
+  "h1": "Calibrate Studio Reference Monitors & Room Boundary Bass Trim Offline",
+  "subtitle": "Shape accurate nearfield room-boundary bass trim (-12 to +6 dB), tweeter axis tilt, and 3 kHz dialogue focus with Studio 79 dB Nearfield and Cinema 85 dB Reference presets in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Fletcher-Munson Contour & Monitor Cal in the Audio Mixer, and select Studio 79 dB Nearfield or Cinema 85 dB Reference. ClipSafe combines room-boundary low-frequency trim (-12 to +6 dB), high-frequency tweeter axis tilt (-6 to +6 dB), and 3 kHz ear-canal presence control in a deterministic zero-upload stereo DSP chain with bounded FFmpeg export.",
+  "sourceFormat": "Nearfield Mixes, Broadcast Dialogue, Cinema Trailers, or Stereo Masters (WAV, FLAC, MP3, MP4, MOV)",
+  "targetFormat": "Reference-Calibrated Broadcast Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dedicated Room-Boundary Trim & Tweeter Tilt vs. Untreated Nearfield Monitoring",
+      "from": "Desk reflections and close back-wall placement inflating 80–120 Hz bass by 3–6 dB, tricking editors into exporting thin mixes",
+      "to": "Calibrated -12 to +6 dB Room Boundary Bass Trim paired with -6 to +6 dB Tweeter Axis Tilt and live net Low/High gain badges"
+    },
+    {
+      "aspect": "79 dB Nearfield & 85 dB Cinema Modes vs. Guessing Playback Translation",
+      "from": "Exporting mixes that sound balanced in a small bedroom studio but turn harsh or bass-shy on broadcast television and cinema systems",
+      "to": "Dedicated Nearfield Monitor Cal (79 dB) and Broadcast 85 dB Ref modes with tailored shelf frequencies and 3 kHz presence focus"
+    },
+    {
+      "aspect": "Zero-Upload Browser Workflow vs. Hardware Calibration Boxes",
+      "from": "Carrying external DSP monitor controllers or relying on cloud mastering previews when editing on the road",
+      "to": "Instant 100% offline browser calibration with exact bit-identical bypass and deterministic Float32 headroom protection"
+    }
+  ],
+  "pitfalls": [
+    "If your nearfield monitors sit within 30 cm of a wall or directly on a desk, start with Studio 79 dB Nearfield (-2.5 dB boundary trim) to counteract boundary bass coupling.",
+    "Use gentle Tweeter Axis Tilt adjustments (-0.5 to +1.0 dB) when compensating for bright untreated rooms or off-axis monitor placement.",
+    "Verify loudness targets after calibration by running your final bounce through ClipSafe's Volume Normalizer (/app/volume-normalize) for consistent EBU R128 / YouTube LUFS.",
+    "Always watch the Headroom badge—keeping estimated headroom above 4 dB ensures clean transient response before the -0.09 dBTP safety ceiling."
+  ],
+  "howTo": [
+    {
+      "name": "Open Your Project in ClipSafe Studio Editor (/editor)",
+      "text": "Import your audio or video tracks into the multi-track timeline—all DSP processing runs locally in your browser."
+    },
+    {
+      "name": "Select a Reference Monitor Preset",
+      "text": "Expand Fletcher-Munson Contour & Monitor Cal in the Audio Mixer and click Studio 79 dB Nearfield or Cinema 85 dB Reference."
+    },
+    {
+      "name": "Dial Room Boundary Trim, Tweeter Tilt & 3 kHz Presence",
+      "text": "Adjust Room Boundary Bass Trim (-12 to +6 dB), Tweeter Axis Tilt (-6 to +6 dB), and 3 kHz Ear Presence (-4 to +4 dB) to match your room."
+    },
+    {
+      "name": "A/B Bypass & Export Locally",
+      "text": "Check the live Low, High, and Headroom telemetry badges, toggle Bypass to verify translation, and export offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do nearfield studios calibrate around 79 dB SPL instead of 85 dB SPL?",
+      "answer": "Large cinema dubbing stages calibrate to 85 dB SPL per channel, whereas smaller nearfield control rooms use 79 dB SPL to avoid ear fatigue while preserving reliable tonal translation."
+    },
+    {
+      "question": "How does Room Boundary Bass Trim differ from a standard bass knob?",
+      "answer": "Room Boundary Bass Trim specifically targets the low-shelf region (80–110 Hz) where desk reflections and nearby walls create acoustic bass coupling, summing cleanly with the ISO 226 SPL contour."
+    },
+    {
+      "question": "Can I export the calibrated curve directly into my video or audio file?",
+      "answer": "Yes. ClipSafe builds a bounded numeric FFmpeg filtergraph (lowshelf, equalizer, highshelf, and alimiter) so offline exports match your DSP settings deterministically."
+    },
+    {
+      "question": "Does ClipSafe upload any audio to external servers?",
+      "answer": "No. Every sample is processed locally in your browser with zero cloud uploads, no account required, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/volume-normalize",
+    "/guides/audio-fletcher-munson-equal-loudness-contour-offline-browser"
+  ]
+}

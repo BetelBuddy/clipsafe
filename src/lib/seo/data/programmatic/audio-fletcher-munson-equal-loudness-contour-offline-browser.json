@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-fletcher-munson-equal-loudness-contour-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-fletcher-munson-equal-loudness-contour-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Fletcher-Munson Contour Engine",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Open Audio Equalizer",
+  "title": "Apply ISO 226 Fletcher-Munson Equal-Loudness Contour Offline | ClipSafe",
+  "description": "Compensate for human ear Fletcher-Munson bass and treble roll-off during quiet late-night mixing or laptop playback using deterministic ISO 226 biquad shelves—100% offline in your browser.",
+  "h1": "Apply ISO 226 Fletcher-Munson Equal-Loudness Contour Offline",
+  "subtitle": "Keep low-end weight and vocal air accurately balanced at 60 dB late-night listening levels with Late-Night 60 dB Contour and Laptop Speaker Translate presets in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Fletcher-Munson Contour & Monitor Cal inside the Audio Mixer, and select Late-Night 60 dB Contour or Laptop Speaker Translate. ClipSafe calculates the exact SPL delta between your 85 dB reference and actual listening SPL, applying deterministic ISO 226 low-bass and high-presence biquad shelves plus -0.09 dBTP soft-ceiling protection locally in your browser with zero uploads.",
+  "sourceFormat": "Podcasts, Broadcast Mixes, YouTube Dialogue, Cinema Stems, or Music Masters (WAV, FLAC, MP3, MP4, MOV)",
+  "targetFormat": "Equal-Loudness Calibrated Broadcast Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "ISO 226 SPL-Delta Compensation vs. Manual Bass Boosting",
+      "from": "Over-boosting sub-bass by ear at quiet late-night volumes, causing muddy, booming mixes when played back at full club or cinema SPL",
+      "to": "Calibrated Reference SPL vs. Listening SPL delta curves that automatically scale 85 Hz low-shelf and 8.5 kHz presence-shelf gains"
+    },
+    {
+      "aspect": "Parallel Dry/Wet Mix & Soft-Knee Safety Ceiling vs. Harsh Digital Clipping",
+      "from": "Stacked EQ boosts pushing hot masters past 0 dBFS and introducing harsh inter-sample clipping",
+      "to": "Continuous 0–100% parallel blend with deterministic 0.99 (-0.09 dBTP) soft-knee ceiling and bounded FFmpeg alimiter export"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy vs. Paid Monitor-Controller Plugins",
+      "from": "Installing kernel-level audio drivers or uploading unreleased mixes to external mastering services",
+      "to": "Zero-dependency client-side Float32 stereo DSP and local FFmpeg WebAssembly export with zero watermarks or sign-up"
+    }
+  ],
+  "pitfalls": [
+    "Set Reference SPL to 85 dB (broadcast/cinema) or 79 dB (small room) and match Listening SPL to your actual playback level so the contour curve stays physically accurate.",
+    "Use Late-Night 60 dB Contour while editing at quiet bedroom volumes, then click Bypass before final master export if you only wanted monitoring compensation.",
+    "Keep Contour Strength between 70% and 95% on dense pop masters to preserve midrange punch without excessive sub-bass lift.",
+    "Pair Fletcher-Munson contour shaping with ClipSafe's standalone Audio Equalizer (/app/equalizer) when you need surgical fixed-band tone cuts."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Audio or Video Track in ClipSafe (/editor)",
+      "text": "Drop your WAV, FLAC, MP3, MP4, or MOV media onto the Studio Editor timeline—everything stays 100% local in your browser."
+    },
+    {
+      "name": "Expand Fletcher-Munson Contour & Monitor Cal",
+      "text": "Inside the Audio Mixer panel, open Fletcher-Munson Contour & Monitor Cal and choose Late-Night 60 dB Contour or Laptop Speaker Translate."
+    },
+    {
+      "name": "Dial Reference SPL, Listening SPL & Contour Strength",
+      "text": "Set your reference level (60–100 dB) and listening level (45–95 dB), then inspect the live ΔSPL, Low, High, and Headroom badges."
+    },
+    {
+      "name": "Blend Parallel Mix & Export Locally",
+      "text": "Fine-tune Parallel Dry/Wet Mix (0–100%) or toggle Bypass to A/B the tonal balance, then export offline with deterministic soft-ceiling safety."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the Fletcher-Munson / ISO 226 equal-loudness contour?",
+      "answer": "Human hearing is most sensitive around 2–4 kHz and significantly less sensitive to deep bass and ultra-high treble at low playback volumes. Equal-loudness contours compensate for that perceptual roll-off when monitoring quietly."
+    },
+    {
+      "question": "Should I leave Late-Night 60 dB Contour enabled on final broadcast exports?",
+      "answer": "Use it as a listening/monitoring aid during quiet sessions—or intentionally bake in a subtle 20–40% blend if your audience watches primarily on quiet phones and laptops."
+    },
+    {
+      "question": "Does the engine modify my audio when bypassed?",
+      "answer": "No. When bypassed or when Parallel Dry/Wet Mix is set to 0%, ClipSafe returns a bit-identical non-mutating copy of the input stereo buffers and emits 'anull' in FFmpeg."
+    },
+    {
+      "question": "Are my audio stems or video projects uploaded to a server?",
+      "answer": "Never. Both the real-time planar Float32 stereo biquad DSP and FFmpeg WebAssembly export run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/guides/audio-reference-monitor-calibration-room-boundary-offline-browser"
+  ]
+}

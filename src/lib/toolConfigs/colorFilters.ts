@@ -245,6 +245,13 @@ const BLACK_WHITE_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
   ['classic', 'Clean Classic'],
 ]);
 
+const VINTAGE_ERA_LABELS: ReadonlyMap<string, string> = new Map([
+  ['vhs', '80s VHS Tape'],
+  ['polaroid', 'Faded Polaroid'],
+  ['super8', '70s Super 8'],
+  ['nostalgia', 'Soft Nostalgia'],
+]);
+
 const INVERT_MODE_LABELS: ReadonlyMap<string, string> = new Map([
   ['all', 'Full Color Negative'],
   ['gray', 'Grayscale Negative'],
@@ -662,10 +669,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: '70s Super 8', values: { intensity: 0.85, grain: 22, vignette: 0.65, vhsScanlines: false } },
-      { label: '80s VHS Tape', values: { intensity: 0.75, grain: 26, vignette: 0.55, vhsScanlines: true } },
-      { label: 'Soft Nostalgia', values: { intensity: 0.5, grain: 8, vignette: 0.3, vhsScanlines: false } },
-      { label: 'Faded Polaroid', values: { intensity: 0.9, grain: 14, vignette: 0.5, vhsScanlines: false } },
+      {
+        label: '70s Super 8',
+        description:
+          'Rich 85% amber warmth with organic 22-strength 8mm film grain and 0.65 rad corner vignette crafted for nostalgic travel reels, home-movie tributes, and indie music videos.',
+        values: { intensity: 0.85, grain: 22, vignette: 0.65, vhsScanlines: false },
+      },
+      {
+        label: '80s VHS Tape',
+        description:
+          'Authentic 75% retro warmth paired with heavy 26-strength tape noise, 0.55 rad edge falloff, and horizontal CRT scanlines for lo-fi synthwave edits and camcorder throwbacks.',
+        values: { intensity: 0.75, grain: 26, vignette: 0.55, vhsScanlines: true },
+      },
+      {
+        label: 'Soft Nostalgia',
+        description:
+          'Subtle 50% golden warmth with light 8-strength grain and gentle 0.30 rad vignette that adds timeless analog character to weddings and lifestyle vlogs without muddying skin tones.',
+        values: { intensity: 0.5, grain: 8, vignette: 0.3, vhsScanlines: false },
+      },
+      {
+        label: 'Faded Polaroid',
+        description:
+          'High 90% faded instant-film warmth with balanced 14-strength grain and 0.50 rad vignette evoking sun-bleached prints, dreamy flashbacks, and editorial portrait montages.',
+        values: { intensity: 0.9, grain: 14, vignette: 0.5, vhsScanlines: false },
+      },
     ]),
     getLiveStatus: (p) => {
       const warmth = clampNum(p.intensity, 0.7, 0.1, 1, 2);
@@ -680,13 +707,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
           : warmth >= 0.75
             ? 'super8'
             : 'nostalgia';
-      const eraLabels: ReadonlyMap<string, string> = new Map([
-        ['vhs', '80s VHS Tape'],
-        ['polaroid', 'Faded Polaroid'],
-        ['super8', '70s Super 8'],
-        ['nostalgia', 'Soft Nostalgia'],
-      ]);
-      const eraLabel = eraLabels.get(eraKey) ?? '70s Super 8';
+      const eraLabel = VINTAGE_ERA_LABELS.get(eraKey) ?? '70s Super 8';
       const scanlineLabel = scanlines ? 'VHS Scanlines On' : 'Film Clean';
       return `Vintage Film / VHS · ${eraLabel} · Warmth ${Math.round(warmth * 100)}% · Grain ${grain} · Vignette ${vignette.toFixed(2)} · ${scanlineLabel} · Quality CRF ${crf}`;
     },
@@ -722,10 +743,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Clean Classic', values: { contrast: 1.1, brightness: 0, grain: 0 } },
-      { label: 'Noir High Contrast', values: { contrast: 1.55, brightness: -0.04, grain: 12 } },
-      { label: 'Silver Halide', values: { contrast: 1.3, brightness: 0.02, grain: 18 } },
-      { label: 'Soft Documentary', values: { contrast: 0.95, brightness: 0.04, grain: 6 } },
+      {
+        label: 'Clean Classic',
+        description:
+          'Balanced 1.10× monochrome contrast with neutral brightness and zero artificial grain for crisp corporate interviews, architectural reels, and timeless editorial portraits.',
+        values: { contrast: 1.1, brightness: 0, grain: 0 },
+      },
+      {
+        label: 'Noir High Contrast',
+        description:
+          'Dramatic 1.55× crushed-shadow contrast with -0.04 brightness lift and 12-strength film grain tailored for moody detective cinema, stage performances, and bold street visuals.',
+        values: { contrast: 1.55, brightness: -0.04, grain: 12 },
+      },
+      {
+        label: 'Silver Halide',
+        description:
+          'Tactile 1.30× darkroom silver-gelatin contrast paired with +0.02 highlight sheen and pronounced 18-strength monochrome grain modeled after classic 35mm Tri-X stock.',
+        values: { contrast: 1.3, brightness: 0.02, grain: 18 },
+      },
+      {
+        label: 'Soft Documentary',
+        description:
+          'Gentle 0.95× low-contrast tonal curve with +0.04 shadow lift and subtle 6-strength grain that preserves highlight rolloff and midtone skin detail in candid documentary footage.',
+        values: { contrast: 0.95, brightness: 0.04, grain: 6 },
+      },
     ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.15, 0.5, 2.2, 2);
