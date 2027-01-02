@@ -412,10 +412,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: '2383 Cinema Print', values: { contrast: 1.12, saturation: 1.1, grain: 10, crf: 20 } },
-      { label: 'Clean Kodak Stock', values: { contrast: 1.08, saturation: 1.05, grain: 4, crf: 18 } },
-      { label: 'Gritty Indie 35mm', values: { contrast: 1.24, saturation: 1.15, grain: 22, crf: 20 } },
-      { label: 'Faded Archival Print', values: { contrast: 0.96, saturation: 0.85, grain: 16, crf: 21 } },
+      {
+        label: '2383 Cinema Print',
+        description:
+          'Balanced Kodak 2383 theatrical print S-curve with 1.12 contrast, 1.10 rich dye saturation, and classic 35mm fine grain.',
+        values: { contrast: 1.12, saturation: 1.1, grain: 10, crf: 20 },
+      },
+      {
+        label: 'Clean Kodak Stock',
+        description:
+          'Crisp near-lossless CRF 18 studio film emulation with gentle 1.08 print contrast and ultra-fine grain for commercial delivery.',
+        values: { contrast: 1.08, saturation: 1.05, grain: 4, crf: 18 },
+      },
+      {
+        label: 'Gritty Indie 35mm',
+        description:
+          'High-contrast 1.24 independent cinema print look with 1.15 punchy color dye response and textured 22-strength 35mm grain.',
+        values: { contrast: 1.24, saturation: 1.15, grain: 22, crf: 20 },
+      },
+      {
+        label: 'Faded Archival Print',
+        description:
+          'Soft 0.96 low-contrast vintage print emulation with 0.85 muted archival dyes and organic 16-strength nostalgia film grain.',
+        values: { contrast: 0.96, saturation: 0.85, grain: 16, crf: 21 },
+      },
     ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.12, 0.85, 1.6, 2);
@@ -454,10 +474,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Warm Editorial 400', values: { warmth: 0.12, saturation: 1.06, grain: 8, crf: 20 } },
-      { label: 'Soft Pastel Daylight', values: { warmth: 0.08, saturation: 0.98, grain: 6, crf: 19 } },
-      { label: 'Golden Hour Portrait', values: { warmth: 0.18, saturation: 1.1, grain: 8, crf: 20 } },
-      { label: 'Rich Sunset Glow', values: { warmth: 0.26, saturation: 1.18, grain: 12, crf: 20 } },
+      {
+        label: 'Warm Editorial 400',
+        description:
+          'Signature Portra 400 editorial warmth (+0.12) with flattering 1.06 skin-tone saturation and subtle 8-strength analog fine grain.',
+        values: { warmth: 0.12, saturation: 1.06, grain: 8, crf: 20 },
+      },
+      {
+        label: 'Soft Pastel Daylight',
+        description:
+          'Airy outdoor pastel daylight look at CRF 19 with restrained 0.98 saturation, gentle +0.08 warmth, and whisper-fine grain.',
+        values: { warmth: 0.08, saturation: 0.98, grain: 6, crf: 19 },
+      },
+      {
+        label: 'Golden Hour Portrait',
+        description:
+          'Sun-kissed +0.18 golden-hour portrait grade with 1.10 warm skin radiance and balanced Portra 400 fine grain.',
+        values: { warmth: 0.18, saturation: 1.1, grain: 8, crf: 20 },
+      },
+      {
+        label: 'Rich Sunset Glow',
+        description:
+          'Deep +0.26 amber sunset warmth paired with 1.18 lush color richness and textured 12-strength medium-format analog grain.',
+        values: { warmth: 0.26, saturation: 1.18, grain: 12, crf: 20 },
+      },
     ]),
     getLiveStatus: (p) => {
       const warmth = clampNum(p.warmth, 0.12, 0, 0.35, 2);

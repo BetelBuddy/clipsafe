@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-cinema-halation-streak-anamorphic-cat-eye-bokeh-offline-browser",
+  "routeType": "guides",
+  "slug": "video-cinema-halation-streak-anamorphic-cat-eye-bokeh-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/film-print",
+  "secondaryCtaLabel": "Open 35mm Film Print Tool",
+  "title": "Add Cinema Red-Layer Halation Streaks & Anamorphic Cat-Eye Bokeh Offline | ClipSafe",
+  "description": "Emulate 35mm tungsten anti-halation backing scatter, horizontal anamorphic highlight streaks, and elliptical cat-eye corner bokeh directly in your browser—100% offline.",
+  "h1": "Add Cinema Red-Layer Halation Streaks & Anamorphic Cat-Eye Bokeh Offline",
+  "subtitle": "Give crisp digital camera footage authentic 35mm crimson highlight halation and widescreen 2x anamorphic mechanical cat-eye vignetting inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Cinema Halation, Cat-Eye Bokeh & Swirl Vignette panel inside Video Scopes, and select Anamorphic Scope Streak or Vision3 Red Halation. Tune Red-Layer Halation Streak (0–100%), Highlight Threshold (40–98%), Streak Radius (1–16 px), Anamorphic Cat-Eye Squeeze (0–100%), and Dry/Wet Mix while monitoring live Glow Energy and Cat-Eye Squeeze telemetry—100% locally in your browser.",
+  "sourceFormat": "Digital Cinema, Mirrorless, Log, or Rec.709 Video Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cinema Halation & Anamorphic Cat-Eye Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Specular Red-Layer Halation Scatter vs. Generic Glow Filters",
+      "from": "Flat white bloom filters that wash out midtones and skin highlights indiscriminately",
+      "to": "Thresholded Rec.709 specular extraction with anisotropic red-orange anti-halation backing scatter that preserves crisp midtone contrast"
+    },
+    {
+      "aspect": "Anamorphic Cat-Eye Mechanical Vignetting vs. Simple Circular Vignettes",
+      "from": "Uniform corner darkening that lacks vintage glass optical character",
+      "to": "Elliptical corner cat-eye squeeze paired with Petzval tangential edge swirl and real-time Glow Energy / Cat-Eye factor telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local Deterministic RGBA Optics vs. Paid NLE Plugins",
+      "from": "Expensive GPU-locked halation plugins or uploading private dailies to cloud grading suites",
+      "to": "Zero-upload, deterministic, non-mutating browser-side RGBA optical processing with exact bit-identical bypass"
+    }
+  ],
+  "pitfalls": [
+    "Set Highlight Threshold between 66% and 78% so halation streaks bloom around practical lamps, neon signs, and window rims without muddying skin tones.",
+    "Use Anamorphic Scope Streak mode for wide 2.39:1 horizontal specular streaks, or Vision3 Red Halation for authentic 35mm tungsten crimson-amber highlight rings.",
+    "Pair subtle Emulsion Warmth Shift (60–85%) with moderate Optical Edge Vignette (25–45%) to emulate vintage cinema prime lenses naturally.",
+    "Toggle Bypass to A/B compare your halation intensity against the original frame before committing your final export."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Load your MP4, MOV, WebM, or MKV footage locally—zero files ever leave your browser."
+    },
+    {
+      "name": "Expand Cinema Halation, Cat-Eye Bokeh & Swirl Vignette",
+      "text": "In the Video Scopes dock, expand the Cinema Halation, Cat-Eye Bokeh & Swirl Vignette panel."
+    },
+    {
+      "name": "Pick a Cinema Preset or Dial In Custom Optics",
+      "text": "Click Anamorphic Scope Streak or Vision3 Red Halation, then fine-tune Halation Streak, Highlight Threshold, Streak Radius, Cat-Eye Squeeze, and Dry/Wet Mix."
+    },
+    {
+      "name": "Inspect Telemetry & Export Offline",
+      "text": "Verify live Glow Energy, Cat-Eye Squeeze Factor, and Highlight Bloom Coverage badges, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes real 35mm film halation on motion-picture stock?",
+      "answer": "In 35mm motion-picture film, intense specular light passes through the emulsion layers, reflects off the film base, and re-exposes the red-sensitive layer from behind—creating a warm crimson-orange halo around bright edges."
+    },
+    {
+      "question": "How does Anamorphic Cat-Eye mode differ from Cinema Red Halation mode?",
+      "answer": "Anamorphic Cat-Eye emphasizes 2x horizontal specular streak anisotropy and elliptical corner cat-eye mechanical vignetting, while Cinema Red Halation prioritizes strong crimson-amber highlight scatter with gentler edge falloff."
+    },
+    {
+      "question": "Does enabling the halation engine alter transparent alpha channels?",
+      "answer": "No. ClipSafe's pure RGBA optical processor preserves the source alpha channel verbatim and guarantees an exact bit-identical copy whenever bypassed."
+    },
+    {
+      "question": "Are my video clips uploaded to a server to render halation and bokeh?",
+      "answer": "Never. All RGBA optical frame processing and FFmpeg.wasm exports execute 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-print",
+    "/app/vignette",
+    "/guides/video-petzval-swirl-bokeh-edge-vignette-optics-offline-browser"
+  ]
+}

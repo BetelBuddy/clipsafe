@@ -7214,5 +7214,49 @@
     "subtitle": "Push shadows toward cool cinematic teal and highlights toward flattering warm orange directly in your browser using ClipSafe's Cinematic Orange & Teal tool (/app/cinematic-orange-teal)—zero uploads and zero watermarks.",
     "sourceFormat": "Narrative Footage, Action B-Roll, Night Street Clips, or Travel Video (MP4, MOV, WebM, MKV)",
     "targetFormat": "Cinematic Orange & Teal Graded Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-cinema-halation-streak-anamorphic-cat-eye-bokeh-offline-browser",
+    "routeType": "guides",
+    "slug": "video-cinema-halation-streak-anamorphic-cat-eye-bokeh-offline-browser",
+    "title": "Add Cinema Red-Layer Halation Streaks & Anamorphic Cat-Eye Bokeh Offline | ClipSafe",
+    "description": "Emulate 35mm tungsten anti-halation backing scatter, horizontal anamorphic highlight streaks, and elliptical cat-eye corner bokeh directly in your browser—100% offline.",
+    "h1": "Add Cinema Red-Layer Halation Streaks & Anamorphic Cat-Eye Bokeh Offline",
+    "subtitle": "Give crisp digital camera footage authentic 35mm crimson highlight halation and widescreen 2x anamorphic mechanical cat-eye vignetting inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Digital Cinema, Mirrorless, Log, or Rec.709 Video Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cinema Halation & Anamorphic Cat-Eye Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-petzval-swirl-bokeh-edge-vignette-optics-offline-browser",
+    "routeType": "guides",
+    "slug": "video-petzval-swirl-bokeh-edge-vignette-optics-offline-browser",
+    "title": "Create Petzval Swirl Bokeh & Vintage Helios Edge Vignette Optics Offline | ClipSafe",
+    "description": "Add classic 19th-century Petzval tangential peripheral bokeh swirl and vintage Helios-44 mechanical barrel vignetting to video directly in your browser—100% offline.",
+    "h1": "Create Petzval Swirl Bokeh & Vintage Helios Edge Vignette Optics Offline",
+    "subtitle": "Keep your center subject tack-sharp while swirling peripheral out-of-focus backgrounds with ClipSafe's Studio Editor (/editor) Petzval & Helios optical engine—zero uploads and zero plugins.",
+    "sourceFormat": "Portrait Interviews, Music Videos, Narrative Cinema, or B-Roll Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Petzval Swirl Bokeh & Vintage Vignette Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-35mm-film-print-2383-studio-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-35mm-film-print-2383-studio-presets-offline-browser",
+    "title": "Grade Video With 35mm Film Print 2383 Studio Presets & Grain Offline | ClipSafe",
+    "description": "Emulate Kodak 2383 theatrical film print S-curves, rich dye saturation, and organic 35mm grain with 4 curated studio presets—100% offline in your browser.",
+    "h1": "Grade Video With 35mm Film Print 2383 Studio Presets & Grain Offline",
+    "subtitle": "Transform flat digital footage into rich 2383 cinema print stock using ClipSafe's 35mm Film Print tool (/app/film-print) with 4 studio presets and live telemetry—zero uploads and zero watermarks.",
+    "sourceFormat": "Rec.709 Digital Footage, Indie Film Dailies, or Music Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "35mm Film Print 2383 Graded Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-kodak-portra-400-editorial-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-kodak-portra-400-editorial-presets-offline-browser",
+    "title": "Grade Video With Kodak Portra 400 Editorial & Golden Hour Presets Offline | ClipSafe",
+    "description": "Add flattering Portra 400 golden highlights, soft pastel contrast, and fine medium-format grain using 4 curated studio presets—100% offline in your browser.",
+    "h1": "Grade Video With Kodak Portra 400 Editorial & Golden Hour Presets Offline",
+    "subtitle": "Give portraits, weddings, and travel films timeless pastel warmth and natural skin-tone glow using ClipSafe's Kodak Portra 400 tool (/app/kodak-portra)—zero uploads and zero watermarks.",
+    "sourceFormat": "Portrait Video, Wedding Films, Lifestyle Vlogs, or Travel Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Kodak Portra 400 Graded Video (MP4, WebM, MOV — 100% Offline)"
   }
 ]

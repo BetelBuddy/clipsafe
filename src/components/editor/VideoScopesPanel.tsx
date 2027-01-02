@@ -554,11 +554,18 @@ import {
 import { VideoStarburstApertureGlarePanel } from './VideoStarburstApertureGlarePanel';
 import type { VideoStarburstApertureGlareConfig } from '@/lib/videoStarburstApertureGlareEngine';
 import type { VideoHeatHazeRefractionConfig } from '@/lib/videoHeatHazeRefractionEngine';
+import type { VideoHalationBokehSwirlConfig } from '@/lib/videoHalationBokehSwirlEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
   import('./VideoHeatHazeRefractionPanel').then((mod) => ({
     default: mod.VideoHeatHazeRefractionPanel,
+  })),
+);
+
+const LazyVideoHalationBokehSwirlPanel = lazy(() =>
+  import('./VideoHalationBokehSwirlPanel').then((mod) => ({
+    default: mod.VideoHalationBokehSwirlPanel,
   })),
 );
 
@@ -778,6 +785,11 @@ export interface VideoScopesPanelProps {
     config: VideoHeatHazeRefractionConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Cinema Halation Streak, Anamorphic Bokeh Cat-Eye & Edge Swirl Vignette settings change. */
+  onVideoHalationBokehSwirlChange?: (
+    config: VideoHalationBokehSwirlConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -925,6 +937,7 @@ export function VideoScopesPanel({
   onVideoOpticalPrismCausticsChange,
   onVideoStarburstApertureGlareChange,
   onVideoHeatHazeRefractionChange,
+  onVideoHalationBokehSwirlChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16429,6 +16442,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoHeatHazeRefractionPanel
           onVideoHeatHazeRefractionChange={onVideoHeatHazeRefractionChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoHalationBokehSwirlPanel
+          onVideoHalationBokehSwirlChange={onVideoHalationBokehSwirlChange}
         />
       </Suspense>
 

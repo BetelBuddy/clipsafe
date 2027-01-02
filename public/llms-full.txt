@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 868 static SEO/AEO routes (203 tools across 15 categories + 656 local workflow guides)
+Prerendered Coverage: 872 static SEO/AEO routes (203 tools across 15 categories + 660 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2758,6 +2758,22 @@ Open ClipSafe's LUT Import (.cube) tool (/app/lut-import), drop your video and o
 ### Grade Video With Cinematic Orange & Teal Blockbuster Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-cinematic-orange-teal-blockbuster-presets-offline-browser
 Open ClipSafe's Cinematic Orange & Teal tool (/app/cinematic-orange-teal), drop your video, and click Subtle Cinema, Action Blockbuster, Neon Night, or Golden Desert Teal. Fine-tune Teal Shadows (0.00–0.40), Orange Highlights (0.00–0.40), Filmic Contrast (0.80–1.60), and Quality CRF (18–20) with instant live status telemetry—100% offline.
+
+### Add Cinema Red-Layer Halation Streaks & Anamorphic Cat-Eye Bokeh Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-cinema-halation-streak-anamorphic-cat-eye-bokeh-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Cinema Halation, Cat-Eye Bokeh & Swirl Vignette panel inside Video Scopes, and select Anamorphic Scope Streak or Vision3 Red Halation. Tune Red-Layer Halation Streak (0–100%), Highlight Threshold (40–98%), Streak Radius (1–16 px), Anamorphic Cat-Eye Squeeze (0–100%), and Dry/Wet Mix while monitoring live Glow Energy and Cat-Eye Squeeze telemetry—100% locally in your browser.
+
+### Create Petzval Swirl Bokeh & Vintage Helios Edge Vignette Optics Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-petzval-swirl-bokeh-edge-vignette-optics-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand Cinema Halation, Cat-Eye Bokeh & Swirl Vignette inside Video Scopes, and select Petzval 85mm Swirl or Helios-44 Dreamy Edge. Adjust Petzval Swirl Bokeh (0–100%), Anamorphic Cat-Eye Squeeze (0–100%), Optical Edge Vignette (0–100%), and Dry/Wet Mix while tracking live Petzval Swirl Eccentricity and Vignette telemetry—100% offline.
+
+### Grade Video With 35mm Film Print 2383 Studio Presets & Grain Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-35mm-film-print-2383-studio-presets-offline-browser
+Open ClipSafe's 35mm Film Print tool (/app/film-print), drop your video clip, and pick from 4 studio presets: 2383 Cinema Print, Clean Kodak Stock, Gritty Indie 35mm, or Faded Archival Print. Fine-tune Print Contrast (0.85–1.60), Dye Saturation (0.60–1.60), and 35mm Grain (0–35) while reading live tone and grain telemetry, then export locally via FFmpeg.wasm at CRF 18–21.
+
+### Grade Video With Kodak Portra 400 Editorial & Golden Hour Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-kodak-portra-400-editorial-presets-offline-browser
+Open ClipSafe's Kodak Portra 400 tool (/app/kodak-portra), drop your clip, and select Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow. Adjust Golden Warmth (0.00–0.35), Color Richness (0.70–1.50), and Fine Grain (0–25) with live warmth and grain tier telemetry, then export locally at CRF 19–20 completely offline.
 
 ## Complete Tool Catalog (203 Tools)
 
