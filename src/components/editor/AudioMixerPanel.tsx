@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Divider } from '@astryxdesign/core/Divider';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -532,8 +532,15 @@ import {
   type AudioRhythmicDuckingDelayMode,
   type AudioRhythmicDuckingDelayPresetId,
 } from '@/lib/audioRhythmicDuckingDelayEngine';
+import type { AudioVinylRiaaMasteringConfig } from '@/lib/audioVinylRiaaMasteringEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
+
+const LazyAudioVinylRiaaMasteringPanel = lazy(() =>
+  import('./AudioVinylRiaaMasteringPanel').then((mod) => ({
+    default: mod.AudioVinylRiaaMasteringPanel,
+  })),
+);
 
 export interface AudioMixerPanelProps {
   /** Optional explicit initial track ID to focus. */
@@ -735,6 +742,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioRhythmicDuckingDelayConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Vinyl Mastering RIAA Curve, Elliptical Low-End Monoizer & Groove Sibilance Limiter config updates. */
+  onAudioVinylRiaaMasteringChange?: (
+    config: Readonly<AudioVinylRiaaMasteringConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -785,6 +797,7 @@ export function AudioMixerPanel({
   onAudioAcousticWorldizerChange,
   onAudioFormantTimbreMorpherChange,
   onAudioRhythmicDuckingDelayChange,
+  onAudioVinylRiaaMasteringChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14840,6 +14853,14 @@ export function AudioMixerPanel({
           </VStack>
         )}
       </VStack>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioVinylRiaaMasteringPanel
+          onAudioVinylRiaaMasteringChange={onAudioVinylRiaaMasteringChange}
+        />
+      </Suspense>
 
       <Divider variant="subtle" />
 

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vinyl-riaa-mastering-elliptical-monoizer-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vinyl-riaa-mastering-elliptical-monoizer-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Open Loudness Normalize Tool",
+  "title": "Apply Vinyl RIAA Mastering Curves & Elliptical Low-End Monoizer Offline | ClipSafe",
+  "description": "Shape vinyl lacquer-cutting RIAA pre-emphasis and de-emphasis curves, collapse sub-bass vertical excursion with an elliptical monoizer, and preview groove headroom—100% offline in your browser.",
+  "h1": "Apply Vinyl RIAA Mastering Curves & Elliptical Low-End Monoizer Offline",
+  "subtitle": "Prepare tracks, DJ mixes, and video soundtracks for lacquer cutting or authentic vinyl playback inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Vinyl Mastering RIAA & Groove Limiter panel inside Audio Mixer, and select Standard 1955 RIAA, Neumann Cutting Head, Warm 70s Dubplate, or Club 12\" 45 RPM. Tune RIAA Curve Intensity (0–100%), Elliptical Low-End Mono Cutoff (20–400 Hz), 33⅓ or 45 RPM platter speed, and Parallel Dry/Wet Mix completely offline with zero uploads.",
+  "sourceFormat": "Stereo Masters, Podcast Music Beds, DJ Sets, or Video Soundtracks (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Vinyl-Ready RIAA & Elliptical-Monoized Master (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Elliptical Mid/Side Low-End Monoizer vs. Full-Band Mono Collapse",
+      "from": "Collapsing the entire mix to mono, destroying wide stereo synths, reverbs, and vocal harmonies",
+      "to": "High-passing only the Side (S) channel below 120–180 Hz to eliminate vertical stylus excursion while keeping upper stereo width intact"
+    },
+    {
+      "aspect": "Canonical 1955 RIAA & Neumann 4th-Pole Curves vs. Generic Tilt EQ",
+      "from": "Guessing with generic bass/treble tone knobs that miss the 3180 µs / 318 µs / 75 µs RIAA turnover frequencies",
+      "to": "Exact analytical RIAA pre-emphasis, de-emphasis, Neumann SX-74 HF compensation, 70s dubplate, and 45 RPM club profiles normalized at 1 kHz"
+    },
+    {
+      "aspect": "100% Browser-Local DSP vs. Paid Cloud Mastering Services",
+      "from": "Uploading unreleased album stems to third-party cloud mastering servers with per-track fees",
+      "to": "Zero-upload local stereo DSP and bounded FFmpeg.wasm filtergraph rendering right inside your browser"
+    }
+  ],
+  "pitfalls": [
+    "Set Elliptical Low-End Mono Cutoff between 120 Hz and 160 Hz for 33⅓ RPM LPs so out-of-phase sub-bass cannot lift the cutting stylus out of the lacquer.",
+    "Choose 45 RPM 12\" mode for bass-heavy club tracks to gain roughly 3.2 dB of extra linear groove velocity and groove-width headroom.",
+    "Avoid stacking RIAA Pre-Emphasis twice on already pre-emphasized masters—use RIAA De-Emphasis when auditing raw pre-emphasized archival transfers.",
+    "Keep Output Trim at -0.5 dB or lower alongside your Loudness Normalize pass so inter-sample peaks stay safely below 0 dBFS."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Audio or Video Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your stereo master or video track onto the timeline—every sample remains 100% local on your machine."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Vinyl Mastering RIAA",
+      "text": "Expand the Vinyl Mastering RIAA & Groove Limiter panel and pick Standard 1955 RIAA, Neumann Cutting Head, Warm 70s Dubplate, or Club 12\" 45 RPM."
+    },
+    {
+      "name": "Dial Elliptical Mono Cutoff, Curve Intensity & RPM Speed",
+      "text": "Adjust Elliptical Low-End Mono Cutoff (20–400 Hz), RIAA Curve Intensity, and 33⅓ vs. 45 RPM while monitoring live 100 Hz / 10 kHz curve and headroom badges."
+    },
+    {
+      "name": "Export Locally via FFmpeg.wasm",
+      "text": "Render your mastered track or video offline with zero accounts, zero server queues, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do vinyl masters require an elliptical low-end monoizer?",
+      "answer": "Out-of-phase stereo bass drives vertical stylus excursion that can cause groove overcutting or turntable skips. High-passing the Side channel below 120–180 Hz locks sub-bass into safe lateral motion."
+    },
+    {
+      "question": "What time constants does ClipSafe's RIAA curve engine use?",
+      "answer": "ClipSafe evaluates the standard 1955 RIAA network (3180 µs / 50.05 Hz, 318 µs / 500.5 Hz, and 75 µs / 2122 Hz) normalized to 0 dB at 1 kHz, plus the optional 3.18 µs Neumann 4th pole."
+    },
+    {
+      "question": "Does 45 RPM really provide more groove headroom than 33⅓ RPM?",
+      "answer": "Yes. Spinning 35% faster increases linear groove velocity, providing roughly 3.2 dB more groove-width headroom and lower inner-groove high-frequency loss at the cost of shorter side duration."
+    },
+    {
+      "question": "Is my unreleased music uploaded to any server during vinyl mastering?",
+      "answer": "No. Both real-time stereo DSP previewing and FFmpeg.wasm export execute 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/app/volume-normalize",
+    "/app/equalizer"
+  ]
+}

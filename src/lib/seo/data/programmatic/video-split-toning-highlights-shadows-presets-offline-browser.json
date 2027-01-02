@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-split-toning-highlights-shadows-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-split-toning-highlights-shadows-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/split-tone",
+  "ctaLabel": "Open Split Toning Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Apply Video Split Toning to Highlights & Shadows With Presets Offline | ClipSafe",
+  "description": "Tint video highlights and shadows independently with 4 deeply frozen Split Toning studio presets (Gold & Indigo, Mint & Peach, Reverse Cool/Warm, Subtle Editorial Split)—100% offline in your browser.",
+  "h1": "Apply Video Split Toning to Highlights & Shadows With Presets Offline",
+  "subtitle": "Create cohesive cinema color separation between warm highlights and cool shadows—or stylized twilight inversions—in ClipSafe (/app/split-tone) with zero uploads.",
+  "directAnswer": "Open ClipSafe's Split Toning tool (/app/split-tone), load any MP4, MOV, WebM, or MKV clip locally, and click Gold & Indigo, Mint & Peach, Reverse Cool/Warm, or Subtle Editorial Split. Fine-tune Highlight Warmth (-0.4 to +0.4), Shadow Coolness (-0.4 to +0.4), Overall Saturation (0.5–1.6), and CRF quality completely offline with live FFmpeg colorbalance telemetry.",
+  "sourceFormat": "Interviews, Music Videos, Travel Vlogs, or Narrative Cinema (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Split-Toned Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Independent Highlight/Shadow Color Balance vs. Global Tint Sliders",
+      "from": "Applying a single global warmth or coolness filter that washes out blacks and skews skin tones",
+      "to": "Dual-range FFmpeg colorbalance tinting highlights (rh/bh) and shadows (rs/bs) independently for natural cinema separation"
+    },
+    {
+      "aspect": "4 Studio Split-Tone Presets vs. Trial-and-Error Grading",
+      "from": "Manually balancing opposing RGB highlight and shadow wheels from scratch on every clip",
+      "to": "4 deeply frozen studio presets (Gold & Indigo, Mint & Peach, Reverse Cool/Warm, Subtle Editorial Split) with live status telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm Export vs. Cloud Color Grading Apps",
+      "from": "Uploading multi-gigabyte camera files to web grading platforms with watermarks or subscription gates",
+      "to": "Zero-upload local processing with even-dimension protection and CRF 18–20 master quality"
+    }
+  ],
+  "pitfalls": [
+    "Start with Subtle Editorial Split (+0.10 highlights / +0.10 shadows) on interview footage so skin tones stay natural while shadows gain crisp separation.",
+    "Use Gold & Indigo (+0.22 / +0.20) on golden-hour exteriors and narrative b-roll to accentuate sunlit highlights against deep blue shadows.",
+    "Try Reverse Cool/Warm (-0.18 / -0.15) for stylized sci-fi, neon nightscapes, or moody twilight aesthetics.",
+    "Check your split-toned grade in Waveform Monitor (/app/waveform-monitor) or RGB Parade (/app/rgb-parade) to verify highlights stay unclipped."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Footage in Split Toning (/app/split-tone)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into ClipSafe—every frame stays 100% private on your device."
+    },
+    {
+      "name": "Pick One of 4 Deeply Frozen Studio Presets",
+      "text": "Click Gold & Indigo, Mint & Peach, Reverse Cool/Warm, or Subtle Editorial Split to set balanced highlight, shadow, and saturation targets."
+    },
+    {
+      "name": "Refine Highlight Warmth, Shadow Coolness & Saturation",
+      "text": "Adjust Highlight Warmth, Shadow Coolness, and Overall Saturation sliders while inspecting the live Split Toning status readout."
+    },
+    {
+      "name": "Export Your Graded Video Locally",
+      "text": "Render offline via FFmpeg.wasm with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's Split Toning filter separate highlights from shadows?",
+      "answer": "ClipSafe builds a bounded FFmpeg colorbalance filtergraph that shifts red/blue balance independently in highlights (rh/bh) and shadows (rs/bs), followed by clean saturation control."
+    },
+    {
+      "question": "Can I invert split toning for cool highlights and warm shadows?",
+      "answer": "Yes. Select the Reverse Cool/Warm preset or slide Highlight Warmth and Shadow Coolness into negative values for cool cyan highlights and warm amber shadows."
+    },
+    {
+      "question": "Which preset works best for documentary or corporate interviews?",
+      "answer": "Subtle Editorial Split (+0.10 highlight warmth, +0.10 shadow coolness, 1.04 saturation, CRF 18) adds polished depth without distorting skin tones."
+    },
+    {
+      "question": "Does Split Toning upload my video to a cloud server?",
+      "answer": "No. Preview styling and final FFmpeg.wasm encoding run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/split-tone",
+    "/app/waveform-monitor",
+    "/app/film-print",
+    "/editor"
+  ]
+}

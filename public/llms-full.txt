@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 856 static SEO/AEO routes (203 tools across 15 categories + 644 local workflow guides)
+Prerendered Coverage: 860 static SEO/AEO routes (203 tools across 15 categories + 648 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2710,6 +2710,22 @@ Open ClipSafe's RGB Parade Scope tool (/app/rgb-parade), load your video, and cl
 ### Render Broadcast Color Vectorscope Overlays & Skin-Tone QC Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-broadcast-vectorscope-skin-tone-presets-offline-browser
 Open ClipSafe's Vectorscope tool (/app/vectorscope), load your footage, and select Vivid Corner Overlay, Balanced Corner Overlay, Full-Screen Vivid Scope, or Grayscale Trace Full-Screen. ClipSafe renders an FFmpeg chrominance vectorscope (Color 3, Color 2, or Grayscale trace) completely offline in your browser with live ReadonlyMap telemetry and zero uploads.
+
+### Apply Vinyl RIAA Mastering Curves & Elliptical Low-End Monoizer Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vinyl-riaa-mastering-elliptical-monoizer-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Vinyl Mastering RIAA & Groove Limiter panel inside Audio Mixer, and select Standard 1955 RIAA, Neumann Cutting Head, Warm 70s Dubplate, or Club 12" 45 RPM. Tune RIAA Curve Intensity (0–100%), Elliptical Low-End Mono Cutoff (20–400 Hz), 33⅓ or 45 RPM platter speed, and Parallel Dry/Wet Mix completely offline with zero uploads.
+
+### Control Vinyl Groove Sibilance & Inner-Groove Velocity Loss Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vinyl-groove-sibilance-limiter-inner-groove-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Vinyl Mastering RIAA & Groove Limiter in Audio Mixer, and adjust Groove Sibilance Threshold (-30 to -2 dBFS), Groove Sibilance Ceiling (-18 to 0 dBFS), and Inner-Groove Velocity Loss Comp (0–100%). ClipSafe attenuates only high-frequency sibilant peaks above 5.2 kHz while compensating for inner-radius HF loss—100% offline.
+
+### Render Video Waveform Monitor Luma Scopes & Exposure Overlays Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-waveform-monitor-luma-scope-presets-offline-browser
+Open ClipSafe's Waveform Monitor tool (/app/waveform-monitor), load any MP4, MOV, WebM, or MKV video locally, and pick one of 4 studio presets: Column Luma Overlay (360×200 PiP), Row Scan Overlay, Full-Screen Column Scope (CRF 18), or Full-Screen Row Scan (CRF 19). ClipSafe renders an FFmpeg.wasm luminance waveform overlay or full-frame scope 100% offline with zero uploads.
+
+### Apply Video Split Toning to Highlights & Shadows With Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-split-toning-highlights-shadows-presets-offline-browser
+Open ClipSafe's Split Toning tool (/app/split-tone), load any MP4, MOV, WebM, or MKV clip locally, and click Gold & Indigo, Mint & Peach, Reverse Cool/Warm, or Subtle Editorial Split. Fine-tune Highlight Warmth (-0.4 to +0.4), Shadow Coolness (-0.4 to +0.4), Overall Saturation (0.5–1.6), and CRF quality completely offline with live FFmpeg colorbalance telemetry.
 
 ## Complete Tool Catalog (203 Tools)
 

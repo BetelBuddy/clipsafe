@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vinyl-groove-sibilance-limiter-inner-groove-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vinyl-groove-sibilance-limiter-inner-groove-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Control Vinyl Groove Sibilance & Inner-Groove Velocity Loss Offline | ClipSafe",
+  "description": "Tame harsh vocal sibilance and high-frequency groove pinching with a dedicated HF sibilance limiter and inner-groove radius velocity loss compensator—100% offline in your browser.",
+  "h1": "Control Vinyl Groove Sibilance & Inner-Groove Velocity Loss Offline",
+  "subtitle": "Protect cutting-head coils and keep inner-track vocals clean without dulling your mix inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Vinyl Mastering RIAA & Groove Limiter in Audio Mixer, and adjust Groove Sibilance Threshold (-30 to -2 dBFS), Groove Sibilance Ceiling (-18 to 0 dBFS), and Inner-Groove Velocity Loss Comp (0–100%). ClipSafe attenuates only high-frequency sibilant peaks above 5.2 kHz while compensating for inner-radius HF loss—100% offline.",
+  "sourceFormat": "Vocal Masters, Acoustic Tracks, Podcasts, or Concert Videos (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Sibilance-Protected Inner-Groove Ready Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dedicated HF Groove Sibilance Limiter vs. Broadband Peak Limiting",
+      "from": "Broadband brickwall limiters that pump the entire mix whenever an 'S' or hi-hat transient spikes",
+      "to": "Band-split HF detector above 5.2 kHz that catches sharp sibilance toward your ceiling while leaving lows and midranges untouched"
+    },
+    {
+      "aspect": "Inner-Groove Velocity Loss Compensation vs. Static High-Shelf Cut",
+      "from": "Applying a heavy static treble cut across an entire record that makes outer tracks sound muffled",
+      "to": "Continuous Inner-Groove Ratio (0–100%) scaling HF contour and ultrasonic lowpass guard specifically for inner-radius track positions"
+    },
+    {
+      "aspect": "100% Browser-Local Mastering vs. Expensive Lacquer Test-Cut Revisions",
+      "from": "Discovering sibilance distortion only after paying for a test pressing or cloud mastering revision",
+      "to": "Instant deterministic local preview of sibilance guard margin, headroom, and FFmpeg.wasm deesser/alimiter export"
+    }
+  ],
+  "pitfalls": [
+    "Set Groove Sibilance Threshold between -18 dBFS and -14 dBFS on bright vocal tracks so sharp 'S' and 'T' transients are caught before RIAA HF boost exaggerates them.",
+    "Increase Inner-Groove Velocity Loss Comp to 55%–75% for tracks sequenced at the end of a 20-minute 33⅓ RPM vinyl side.",
+    "Avoid pushing Parallel Dry/Wet Mix below 75% when relying on sibilance protection for real lacquer cutting, as dry transients can bypass the HF ceiling.",
+    "Always verify stereo correlation stays positive so high-frequency stereo cymbals do not create phase-cancelled vertical groove pinch."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Mix in ClipSafe Studio Editor (/editor)",
+      "text": "Load your stereo audio or video master onto the timeline—processing runs locally with zero file uploads."
+    },
+    {
+      "name": "Start From Neumann Cutting Head or Warm 70s Dubplate",
+      "text": "Open Audio Mixer, expand Vinyl Mastering RIAA & Groove Limiter, and click Neumann Cutting Head or Warm 70s Dubplate for calibrated sibilance protection."
+    },
+    {
+      "name": "Tune Sibilance Threshold, Ceiling & Inner-Groove Ratio",
+      "text": "Dial Groove Sibilance Threshold (-30 to -2 dBFS), Ceiling (-18 to 0 dBFS), and Inner-Groove Comp (0–100%) to match your track's position on the record."
+    },
+    {
+      "name": "Render Offline With Bounded FFmpeg Filtergraph",
+      "text": "Export locally through ClipSafe's deterministic FFmpeg.wasm chain (highpass, lowpass, equalizer, extrastereo, deesser, alimiter) with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does sibilance distort more on vinyl than on digital streaming?",
+      "answer": "RIAA pre-emphasis boosts high frequencies by up to +19 dB during cutting, so strong 5–10 kHz vocal sibilance can exceed cutter-head acceleration limits and cause harsh playback distortion."
+    },
+    {
+      "question": "What is inner-groove distortion on a vinyl record?",
+      "answer": "As the stylus moves closer to the center label, linear groove velocity drops sharply, compressing high-frequency wavelengths and increasing tracing distortion unless HF energy is controlled."
+    },
+    {
+      "question": "Will the groove sibilance limiter affect bass punch or vocal warmth?",
+      "answer": "No. The sibilance detector isolates energy above 5.2 kHz and only applies smooth gain reduction to the high-frequency band when peaks cross your threshold."
+    },
+    {
+      "question": "Does ClipSafe require an account or upload audio for sibilance limiting?",
+      "answer": "No. All DSP analysis and FFmpeg.wasm export run 100% locally in your browser with zero uploads or accounts."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/app/loudnorm",
+    "/app/equalizer"
+  ]
+}

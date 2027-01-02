@@ -7082,5 +7082,49 @@
     "subtitle": "Audit hue accuracy, broadcast chroma saturation limits, and natural skin-tone I-line alignment with 4 one-click Vectorscope presets in ClipSafe (/app/vectorscope)—zero uploads.",
     "sourceFormat": "Interviews, Narrative Cinema, Commercials, or Color Grading Demos (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Broadcast Corner or Full-Screen Vectorscope (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vinyl-riaa-mastering-elliptical-monoizer-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vinyl-riaa-mastering-elliptical-monoizer-offline-browser",
+    "title": "Apply Vinyl RIAA Mastering Curves & Elliptical Low-End Monoizer Offline | ClipSafe",
+    "description": "Shape vinyl lacquer-cutting RIAA pre-emphasis and de-emphasis curves, collapse sub-bass vertical excursion with an elliptical monoizer, and preview groove headroom—100% offline in your browser.",
+    "h1": "Apply Vinyl RIAA Mastering Curves & Elliptical Low-End Monoizer Offline",
+    "subtitle": "Prepare tracks, DJ mixes, and video soundtracks for lacquer cutting or authentic vinyl playback inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+    "sourceFormat": "Stereo Masters, Podcast Music Beds, DJ Sets, or Video Soundtracks (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Vinyl-Ready RIAA & Elliptical-Monoized Master (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vinyl-groove-sibilance-limiter-inner-groove-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vinyl-groove-sibilance-limiter-inner-groove-offline-browser",
+    "title": "Control Vinyl Groove Sibilance & Inner-Groove Velocity Loss Offline | ClipSafe",
+    "description": "Tame harsh vocal sibilance and high-frequency groove pinching with a dedicated HF sibilance limiter and inner-groove radius velocity loss compensator—100% offline in your browser.",
+    "h1": "Control Vinyl Groove Sibilance & Inner-Groove Velocity Loss Offline",
+    "subtitle": "Protect cutting-head coils and keep inner-track vocals clean without dulling your mix inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Vocal Masters, Acoustic Tracks, Podcasts, or Concert Videos (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Sibilance-Protected Inner-Groove Ready Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/video-waveform-monitor-luma-scope-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-waveform-monitor-luma-scope-presets-offline-browser",
+    "title": "Render Video Waveform Monitor Luma Scopes & Exposure Overlays Offline | ClipSafe",
+    "description": "Burn in corner or full-screen FFmpeg luminance waveform monitors with 4 deeply frozen studio presets (Column Luma Overlay, Row Scan Overlay, Full-Screen Column Scope, Full-Screen Row Scan)—100% offline.",
+    "h1": "Render Video Waveform Monitor Luma Scopes & Exposure Overlays Offline",
+    "subtitle": "Audit highlight clipping, crushed shadows, and frame-wide IRE luminance exposure with 4 one-click Waveform Monitor presets in ClipSafe (/app/waveform-monitor)—zero uploads.",
+    "sourceFormat": "Camera Log Clips, Graded Masters, Tutorials, or Broadcast Dailies (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Corner or Full-Screen Luma Waveform Monitor (100% Offline)"
+  },
+  {
+    "path": "/guides/video-split-toning-highlights-shadows-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-split-toning-highlights-shadows-presets-offline-browser",
+    "title": "Apply Video Split Toning to Highlights & Shadows With Presets Offline | ClipSafe",
+    "description": "Tint video highlights and shadows independently with 4 deeply frozen Split Toning studio presets (Gold & Indigo, Mint & Peach, Reverse Cool/Warm, Subtle Editorial Split)—100% offline in your browser.",
+    "h1": "Apply Video Split Toning to Highlights & Shadows With Presets Offline",
+    "subtitle": "Create cohesive cinema color separation between warm highlights and cool shadows—or stylized twilight inversions—in ClipSafe (/app/split-tone) with zero uploads.",
+    "sourceFormat": "Interviews, Music Videos, Travel Vlogs, or Narrative Cinema (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Split-Toned Graded Video (100% Offline)"
   }
 ]
