@@ -525,6 +525,19 @@ import {
   type VideoSplitDiopterMode,
   type VideoSplitDiopterPresetId,
 } from '@/lib/videoSplitDiopterFocusEngine';
+import {
+  VIDEO_DAY_FOR_NIGHT_MODES,
+  VIDEO_DAY_FOR_NIGHT_PRESETS,
+  createBypassVideoDayForNightConfig,
+  getVideoDayForNightModeLabel,
+  getVideoDayForNightPresetById,
+  isVideoDayForNightBypassed,
+  sanitizeVideoDayForNightConfig,
+  summarizeVideoDayForNightConfig,
+  type VideoDayForNightConfig,
+  type VideoDayForNightMode,
+  type VideoDayForNightPresetId,
+} from '@/lib/videoDayForNightMoonlightEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -726,6 +739,8 @@ export interface VideoScopesPanelProps {
     config: VideoSplitDiopterFocusConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Cinema Day-for-Night, Moonlight Spectral Shift & Practical Highlight settings change. */
+  onVideoDayForNightChange?: (config: VideoDayForNightConfig, summary: string) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -869,6 +884,7 @@ export function VideoScopesPanel({
   onVideoDebandingDitherChange,
   onVideoTechnicolorDyeTransferChange,
   onVideoSplitDiopterFocusChange,
+  onVideoDayForNightChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1157,6 +1173,12 @@ export function VideoScopesPanel({
     useState<VideoSplitDiopterPresetId | null>(null);
   const [videoSplitDiopterFocusConfig, setVideoSplitDiopterFocusConfig] =
     useState<VideoSplitDiopterFocusConfig>(() => createBypassVideoSplitDiopterConfig());
+  const [videoDayForNightExpanded, setVideoDayForNightExpanded] = useState(true);
+  const [activeVideoDayForNightPresetId, setActiveVideoDayForNightPresetId] =
+    useState<VideoDayForNightPresetId | null>(null);
+  const [videoDayForNightConfig, setVideoDayForNightConfig] = useState<VideoDayForNightConfig>(() =>
+    createBypassVideoDayForNightConfig(),
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1392,6 +1414,10 @@ export function VideoScopesPanel({
   const videoSplitDiopterFocusSummary = useMemo(
     () => summarizeVideoSplitDiopterConfig(videoSplitDiopterFocusConfig),
     [videoSplitDiopterFocusConfig],
+  );
+  const videoDayForNightSummary = useMemo(
+    () => summarizeVideoDayForNightConfig(videoDayForNightConfig),
+    [videoDayForNightConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2497,6 +2523,26 @@ export function VideoScopesPanel({
 
   const handleResetVideoSplitDiopterFocus = () => {
     commitVideoSplitDiopterFocusConfig(createBypassVideoSplitDiopterConfig(), null);
+  };
+
+  const commitVideoDayForNightConfig = (
+    nextConfig: Partial<VideoDayForNightConfig>,
+    presetId: VideoDayForNightPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoDayForNightConfig(nextConfig);
+    setVideoDayForNightConfig(sanitized);
+    setActiveVideoDayForNightPresetId(presetId);
+    onVideoDayForNightChange?.(sanitized, summarizeVideoDayForNightConfig(sanitized));
+  };
+
+  const handleSelectVideoDayForNightPreset = (presetId: VideoDayForNightPresetId) => {
+    const preset = getVideoDayForNightPresetById(presetId);
+    if (!preset) return;
+    commitVideoDayForNightConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoDayForNight = () => {
+    commitVideoDayForNightConfig(createBypassVideoDayForNightConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -15538,6 +15584,381 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoSplitDiopterFocusSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-day-for-night-moonlight-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-day-for-night-moonlight-toggle"
+              aria-expanded={videoDayForNightExpanded}
+              onClick={() => setVideoDayForNightExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoDayForNightExpanded ? '▾' : '▸'} Day-for-Night Moonlight &amp; Practical Grade
+            </Button>
+            <Badge
+              variant={!isVideoDayForNightBypassed(videoDayForNightConfig) ? 'success' : 'neutral'}
+              label={!isVideoDayForNightBypassed(videoDayForNightConfig) ? 'Active' : 'Bypass'}
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-day-for-night-moonlight-reset"
+            onClick={handleResetVideoDayForNight}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoDayForNightExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Day-for-Night Moonlight studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_DAY_FOR_NIGHT_PRESETS.map((preset) => {
+                const isActive = activeVideoDayForNightPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-day-for-night-moonlight-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoDayForNightPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Day-for-Night Moonlight operating modes"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_DAY_FOR_NIGHT_MODES.map((dfnMode: VideoDayForNightMode) => {
+                const isActive = videoDayForNightConfig.mode === dfnMode;
+                return (
+                  <Button
+                    key={dfnMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-day-for-night-moonlight-mode-${dfnMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoDayForNightConfig(
+                        {
+                          ...videoDayForNightConfig,
+                          enabled: true,
+                          mode: dfnMode,
+                          exposureEv:
+                            videoDayForNightConfig.exposureEv < 0
+                              ? videoDayForNightConfig.exposureEv
+                              : -2.0,
+                          moonlightTintStrength:
+                            videoDayForNightConfig.moonlightTintStrength > 0
+                              ? videoDayForNightConfig.moonlightTintStrength
+                              : 64,
+                          dryWetMix:
+                            videoDayForNightConfig.dryWetMix > 0
+                              ? videoDayForNightConfig.dryWetMix
+                              : 92,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoDayForNightModeLabel(dfnMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Exposure (EV)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoDayForNightConfig.exposureEv.toFixed(1)} EV
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Day-for-Night Exposure (EV)"
+                  data-testid="video-day-for-night-moonlight-exposure-slider"
+                  min={-4}
+                  max={0}
+                  step={0.1}
+                  value={[videoDayForNightConfig.exposureEv]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: true,
+                        exposureEv: value,
+                        dryWetMix: Math.max(85, videoDayForNightConfig.dryWetMix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Moonlight Tint (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDayForNightConfig.moonlightTintStrength)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Moonlight Spectral Tint Strength (%)"
+                  data-testid="video-day-for-night-moonlight-tint-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDayForNightConfig.moonlightTintStrength]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: true,
+                        moonlightTintStrength: value,
+                        dryWetMix: Math.max(85, videoDayForNightConfig.dryWetMix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Sky Darken (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDayForNightConfig.skyDarkenPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Sky Luminance Suppression (%)"
+                  data-testid="video-day-for-night-moonlight-sky-darken-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDayForNightConfig.skyDarkenPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: true,
+                        skyDarkenPct: value,
+                        dryWetMix: Math.max(85, videoDayForNightConfig.dryWetMix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Shadow Crush (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDayForNightConfig.shadowCrushPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Deep Shadow Toe Compression (%)"
+                  data-testid="video-day-for-night-moonlight-shadow-crush-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDayForNightConfig.shadowCrushPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: true,
+                        shadowCrushPct: value,
+                        dryWetMix: Math.max(85, videoDayForNightConfig.dryWetMix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Practical Warmth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDayForNightConfig.practicalWarmthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Warm Practical Highlight Protection (%)"
+                  data-testid="video-day-for-night-moonlight-practical-warmth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDayForNightConfig.practicalWarmthPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: true,
+                        practicalWarmthPct: value,
+                        dryWetMix: Math.max(85, videoDayForNightConfig.dryWetMix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Scotopic Desat (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDayForNightConfig.desaturationPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Scotopic Color Desaturation (%)"
+                  data-testid="video-day-for-night-moonlight-desaturation-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDayForNightConfig.desaturationPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: true,
+                        desaturationPct: value,
+                        dryWetMix: Math.max(85, videoDayForNightConfig.dryWetMix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Contrast Boost (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDayForNightConfig.contrastBoostPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Moonlight Midtone & Specular Contrast (%)"
+                  data-testid="video-day-for-night-moonlight-contrast-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDayForNightConfig.contrastBoostPct]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: true,
+                        contrastBoostPct: value,
+                        dryWetMix: Math.max(85, videoDayForNightConfig.dryWetMix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoDayForNightConfig.dryWetMix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Day-for-Night Dry/Wet Mix (%)"
+                  data-testid="video-day-for-night-moonlight-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoDayForNightConfig.dryWetMix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoDayForNightConfig(
+                      {
+                        ...videoDayForNightConfig,
+                        enabled: value > 0,
+                        exposureEv:
+                          value > 0 && videoDayForNightConfig.exposureEv >= 0
+                            ? -2.0
+                            : videoDayForNightConfig.exposureEv,
+                        dryWetMix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-day-for-night-moonlight-status"
+              className="text-3xs font-mono"
+            >
+              {videoDayForNightSummary}
             </Text>
           </VStack>
         )}

@@ -6862,5 +6862,49 @@
     "subtitle": "Reveal your next scene with an expanding circular iris wipe between two clips—or animate a single-clip spotlight intro—using calibrated studio presets, live telemetry, and zero uploads.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Smooth FFmpeg xfade=circleopen Circular Iris Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-day-for-night-moonlight-cinema-grade-offline-browser",
+    "routeType": "guides",
+    "slug": "video-day-for-night-moonlight-cinema-grade-offline-browser",
+    "title": "Day-for-Night Moonlight Cinema Video Grading Offline in Browser | ClipSafe",
+    "description": "Transform daytime footage into believable cinema night scenes using Purkinje scotopic blue-cyan moonlight spectral shift, upper-frame blue sky darkening, shadow toe compression, and warm practical highlight preservation—100% offline.",
+    "h1": "Day-for-Night Moonlight Cinema Video Grading Offline in Browser",
+    "subtitle": "Convert daylight exteriors into theatrical moonlight cinema or arctic twilight grades with Purkinje scotopic desaturation, blue-sky suppression, and bounded FFmpeg filtergraph export—zero uploads and zero watermarks.",
+    "sourceFormat": "Daylight Exterior or Interior Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Day-for-Night Moonlight Cinema Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-noir-sodium-street-practical-highlights-offline-browser",
+    "routeType": "guides",
+    "slug": "video-noir-sodium-street-practical-highlights-offline-browser",
+    "title": "Noir Sodium Street & Horror Night Video Grading Offline | ClipSafe",
+    "description": "Grade deep indigo noir street nights with glowing warm sodium-vapor practical lamps—or high-contrast cold steel-green horror night exteriors—100% offline in your browser with zero uploads.",
+    "h1": "Noir Sodium Street & Horror Night Video Grading Offline",
+    "subtitle": "Preserve warm amber streetlamps, headlights, and lit windows against deep indigo night shadows—or crush shadows into stark horror moonlight—directly inside ClipSafe's browser Studio Editor.",
+    "sourceFormat": "Urban Street, Indie Film, or Thriller Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Noir Sodium Street or Horror Desat Night Graded Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-clock-wipe-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-clock-wipe-transition-xfade-presets-offline-browser",
+    "title": "Add Clock Wipe Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create smooth 360° FFmpeg xfade=radial clock-wipe transitions between two clips or single-clip radial reveals with 4 studio presets (Snappy Chrono 0.4s, Broadcast Clock Dial 1.0s, Time-Passage 2.0s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Clock Wipe Video Transitions With Studio Presets Offline",
+    "subtitle": "Sweep a crisp 360° radial clock-hand transition between two clips—or animate a single-clip chrono intro—using calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Smooth FFmpeg xfade=radial Clock Wipe Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-iris-in-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-iris-in-transition-xfade-presets-offline-browser",
+    "title": "Add Iris In Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create expanding circular FFmpeg xfade=circleopen iris-in transitions between two clips or single-clip pinhole intros with 4 studio presets (Snappy Pinhole 0.4s, Studio Aperture 1.0s, Classic Film Iris 2.0s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Iris In Video Transitions With Studio Presets Offline",
+    "subtitle": "Open your scene with a classic expanding circular iris reveal between two clips—or animate a single-clip pinhole intro—with calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Expanding FFmpeg xfade=circleopen Iris In Transition (100% Offline)"
   }
 ]

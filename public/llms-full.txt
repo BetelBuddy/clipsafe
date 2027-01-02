@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 836 static SEO/AEO routes (203 tools across 15 categories + 624 local workflow guides)
+Prerendered Coverage: 840 static SEO/AEO routes (203 tools across 15 categories + 628 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2630,6 +2630,22 @@ Open ClipSafe's Wipe Right Transition tool (/app/wipe-right-transition), load on
 ### Add Circle Wipe Video Transitions With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-circle-wipe-transition-xfade-presets-offline-browser
 Open ClipSafe's Circle Wipe Transition tool (/app/circle-wipe-transition), drop one video clip (for a single-clip circular iris intro) or two clips (for a true 2-clip FFmpeg xfade=circleopen transition), and select from 4 studio presets: Snappy Spotlight Iris (0.4s), Classic Cinema Circle (1.0s), Theatrical Slow Aperture (2.0s), or Vertical Shorts Circle Pop (0.5s). Export locally with zero uploads.
+
+### Day-for-Night Moonlight Cinema Video Grading Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/video-day-for-night-moonlight-cinema-grade-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Day-for-Night Moonlight & Practical Grade panel inside Video Scopes, and select Moonlight Cinema, Noir Sodium Street, Arctic Twilight Blue, or Horror Desat Night. Fine-tune Exposure EV (-4.0 to 0.0), Moonlight Tint, Sky Darken, Shadow Crush, Practical Warmth, Scotopic Desaturation, Contrast Boost, and Dry/Wet Mix completely offline with zero uploads.
+
+### Noir Sodium Street & Horror Night Video Grading Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-noir-sodium-street-practical-highlights-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Day-for-Night Moonlight & Practical Grade in Video Scopes, and choose Noir Sodium Street to pair deep indigo night shadows (-2.5 EV) with 86% warm practical highlight protection, or choose Horror Desat Night for high-contrast steel-green crushed shadows (-2.8 EV). Export locally with zero uploads.
+
+### Add Clock Wipe Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-clock-wipe-transition-xfade-presets-offline-browser
+Open ClipSafe's Clock Wipe Transition tool (/app/clock-wipe-transition), load one clip (for an animated single-clip radial intro) or two clips (for a true 2-clip FFmpeg xfade=radial clock sweep), and pick from 4 studio presets: Snappy Chrono Sweep (0.4s), Broadcast Clock Dial (1.0s), Cinematic Time-Passage Sweep (2.0s), or Vertical Reels Clock Flip (0.5s). Export locally with zero uploads.
+
+### Add Iris In Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-iris-in-transition-xfade-presets-offline-browser
+Open ClipSafe's Iris In Transition tool (/app/iris-in-transition), drop one video clip (for a single-clip expanding iris intro) or two clips (for a true 2-clip FFmpeg xfade=circleopen transition), and select from 4 studio presets: Snappy Pinhole Open (0.4s), Studio Aperture Reveal (1.0s), Classic Film Iris Open (2.0s), or Vertical Shorts Iris Open (0.5s). Export locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

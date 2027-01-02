@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-noir-sodium-street-practical-highlights-offline-browser",
+  "routeType": "guides",
+  "slug": "video-noir-sodium-street-practical-highlights-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/cinematic-orange-teal",
+  "secondaryCtaLabel": "Open Cinematic Orange & Teal Tool",
+  "title": "Noir Sodium Street & Horror Night Video Grading Offline | ClipSafe",
+  "description": "Grade deep indigo noir street nights with glowing warm sodium-vapor practical lamps—or high-contrast cold steel-green horror night exteriors—100% offline in your browser with zero uploads.",
+  "h1": "Noir Sodium Street & Horror Night Video Grading Offline",
+  "subtitle": "Preserve warm amber streetlamps, headlights, and lit windows against deep indigo night shadows—or crush shadows into stark horror moonlight—directly inside ClipSafe's browser Studio Editor.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Day-for-Night Moonlight & Practical Grade in Video Scopes, and choose Noir Sodium Street to pair deep indigo night shadows (-2.5 EV) with 86% warm practical highlight protection, or choose Horror Desat Night for high-contrast steel-green crushed shadows (-2.8 EV). Export locally with zero uploads.",
+  "sourceFormat": "Urban Street, Indie Film, or Thriller Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Noir Sodium Street or Horror Desat Night Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Selective Warm Practical Protection vs. Global Cool LUTs",
+      "from": "Global blue LUTs that turn warm streetlamps, neon signs, and car headlights into unnatural ice-blue blobs",
+      "to": "Hue-and-luma qualified Practical Warmth preservation that keeps warm amber highlights glowing against deep indigo shadows"
+    },
+    {
+      "aspect": "Dedicated Noir & Horror Spectral Profiles vs. Generic Dark Filters",
+      "from": "Muddy grey shadows with no specular punch or stylized cinema separation",
+      "to": "Mode-calibrated Noir Sodium Street (indigo/amber) and Horror Desat Night (steel-green/crushed toe) spectral profiles with bounded FFmpeg curves"
+    },
+    {
+      "aspect": "Offline Browser Studio vs. Subscription Desktop/Cloud Editors",
+      "from": "Heavy software installs or cloud upload queues for quick indie film look development",
+      "to": "Instant 100% client-side grading in your browser with zero uploads, zero sign-ups, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "In Noir Sodium Street mode, keep Practical Warmth above 70% when streetlamps or lit storefronts are present so amber practicals pop cleanly against indigo shadows.",
+    "For Horror Desat Night, combine Shadow Crush (60–75%) with Contrast Boost (55–70%) to carve dramatic silhouettes without clipping specular highlights.",
+    "Watch the Video Scopes blacks percentage so crushed shadow toes stay moody without losing critical foreground actor movement.",
+    "Use the Bypass button to A/B compare your noir or horror grade against the original daylight frame before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Import your exterior or street footage locally—all pixel analysis and rendering stay on your machine."
+    },
+    {
+      "name": "Select Noir Sodium Street or Horror Desat Night",
+      "text": "Open the Day-for-Night Moonlight & Practical Grade section in Video Scopes and click your target nocturnal preset."
+    },
+    {
+      "name": "Dial Practical Warmth, Shadow Crush & Contrast Boost",
+      "text": "Tune warm highlight retention for lamps and windows, tighten shadow toe compression, and shape midtone contrast."
+    },
+    {
+      "name": "Export Clean Watermark-Free Video Locally",
+      "text": "Render the graded timeline directly in your browser using FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Noir Sodium Street keep streetlamps warm while turning shadows deep indigo?",
+      "answer": "The engine evaluates pixel luminance and warm red-over-blue hue dominance to build a smooth practical highlight mask. Masked highlights resist EV darkening and cool tinting while retaining a warm sodium-vapor amber glow."
+    },
+    {
+      "question": "What makes Horror Desat Night different from Moonlight Cinema?",
+      "answer": "Horror Desat Night applies heavier shadow toe crush, higher scotopic desaturation, starker midtone contrast, and a cold steel-green spectral tint instead of classic blue-cyan moonlight."
+    },
+    {
+      "question": "Can I combine Day-for-Night grading with ClipSafe's Vignette or Orange & Teal tools?",
+      "answer": "Yes. You can grade in the Studio Editor or chain exports with standalone tools like Color Balance (/app/color-balance), Vignette (/app/vignette), and Cinematic Orange & Teal (/app/cinematic-orange-teal)."
+    },
+    {
+      "question": "Is my indie film or client footage kept private?",
+      "answer": "Yes. ClipSafe runs 100% locally in your browser with zero cloud uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/cinematic-orange-teal",
+    "/app/night-vision",
+    "/app/vignette"
+  ]
+}

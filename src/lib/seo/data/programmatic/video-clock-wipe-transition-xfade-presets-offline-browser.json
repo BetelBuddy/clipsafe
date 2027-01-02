@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-clock-wipe-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-clock-wipe-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/clock-wipe-transition",
+  "ctaLabel": "Open Clock Wipe Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Clock Wipe Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create smooth 360° FFmpeg xfade=radial clock-wipe transitions between two clips or single-clip radial reveals with 4 studio presets (Snappy Chrono 0.4s, Broadcast Clock Dial 1.0s, Time-Passage 2.0s, Vertical Reels 0.5s)—100% offline.",
+  "h1": "Add Clock Wipe Video Transitions With Studio Presets Offline",
+  "subtitle": "Sweep a crisp 360° radial clock-hand transition between two clips—or animate a single-clip chrono intro—using calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Clock Wipe Transition tool (/app/clock-wipe-transition), load one clip (for an animated single-clip radial intro) or two clips (for a true 2-clip FFmpeg xfade=radial clock sweep), and pick from 4 studio presets: Snappy Chrono Sweep (0.4s), Broadcast Clock Dial (1.0s), Cinematic Time-Passage Sweep (2.0s), or Vertical Reels Clock Flip (0.5s). Export locally with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade=radial Clock Wipe Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Radial FFmpeg xfade Clock Sweep vs. Static Hard Cuts",
+      "from": "Abrupt scene jumps during timelapses, day-to-night passages, and sports countdowns",
+      "to": "Smooth 360° radial clock-wipe transitions with automatic aspect-ratio scaling, padding, 30 fps sync, and yuv420p output"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Transition Setup",
+      "from": "Manually tweaking duration, resolution, canvas color, and CRF quality for every export",
+      "to": "One-click Snappy Chrono (0.4s), Broadcast Clock Dial (1.0s), Time-Passage (2.0s), and Vertical Reels (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Video Editors",
+      "from": "Uploading raw footage to third-party servers with slow render queues and forced watermarks",
+      "to": "Zero-upload FFmpeg.wasm rendering locally in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Transition Start Time (Offset) at least 0.5 seconds before Clip 1 finishes so the 360° clock hand completes its full sweep cleanly.",
+    "Use Snappy Chrono Sweep (0.4s) for fast timelapse hops, sports split-times, and energetic YouTube chapter cuts.",
+    "Choose Vertical Reels Clock Flip (0.5s) for native 9:16 TikTok glow-ups, Instagram Reels, and YouTube Shorts.",
+    "Check the live status readout to confirm Single-Clip Intro vs. 2-Clip xfade mode, duration pace, resolution, and CRF before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Clock Wipe Transition (/app/clock-wipe-transition)",
+      "text": "Drop your first video clip locally in your browser; optionally attach a second clip for a true 2-clip FFmpeg xfade=radial clock sweep."
+    },
+    {
+      "name": "Select One of the 4 Studio Presets",
+      "text": "Pick Snappy Chrono Sweep (0.4s), Broadcast Clock Dial (1.0s), Cinematic Time-Passage Sweep (2.0s), or Vertical Reels Clock Flip (0.5s)."
+    },
+    {
+      "name": "Confirm Offset, Resolution & Live Status Telemetry",
+      "text": "Verify clip mode, pace label, output resolution, canvas color, and CRF in the live status bar."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Run the FFmpeg xfade=radial filtergraph locally in WebAssembly and save your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Clock Wipe Transition work with only one video clip?",
+      "answer": "Yes. With one clip loaded, ClipSafe renders an animated radial clock-sweep intro from your chosen canvas color while keeping your original audio track."
+    },
+    {
+      "question": "What if my two clips have mismatched resolutions or frame rates?",
+      "answer": "ClipSafe automatically scales, pads to preserve aspect ratio, and normalizes both clips to 30 fps at your selected output resolution (720p, 1080p, or 9:16 Vertical) before running xfade=radial."
+    },
+    {
+      "question": "When should I use Clock Wipe instead of a linear Wipe or Slide transition?",
+      "answer": "Clock Wipe visually communicates time passing—making it ideal for timelapses, day-to-night edits, before/after timelines, and broadcast countdown segments."
+    },
+    {
+      "question": "Are my videos uploaded to any server during processing?",
+      "answer": "No. Every Clock Wipe transition executes 100% locally in your browser via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/clock-wipe-transition",
+    "/app/circle-wipe-transition",
+    "/app/spin-360-transition",
+    "/editor"
+  ]
+}

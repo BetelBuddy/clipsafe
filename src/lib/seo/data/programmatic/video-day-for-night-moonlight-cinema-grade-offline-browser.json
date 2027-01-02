@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-day-for-night-moonlight-cinema-grade-offline-browser",
+  "routeType": "guides",
+  "slug": "video-day-for-night-moonlight-cinema-grade-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Open Color Balance Tool",
+  "title": "Day-for-Night Moonlight Cinema Video Grading Offline in Browser | ClipSafe",
+  "description": "Transform daytime footage into believable cinema night scenes using Purkinje scotopic blue-cyan moonlight spectral shift, upper-frame blue sky darkening, shadow toe compression, and warm practical highlight preservation—100% offline.",
+  "h1": "Day-for-Night Moonlight Cinema Video Grading Offline in Browser",
+  "subtitle": "Convert daylight exteriors into theatrical moonlight cinema or arctic twilight grades with Purkinje scotopic desaturation, blue-sky suppression, and bounded FFmpeg filtergraph export—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Day-for-Night Moonlight & Practical Grade panel inside Video Scopes, and select Moonlight Cinema, Noir Sodium Street, Arctic Twilight Blue, or Horror Desat Night. Fine-tune Exposure EV (-4.0 to 0.0), Moonlight Tint, Sky Darken, Shadow Crush, Practical Warmth, Scotopic Desaturation, Contrast Boost, and Dry/Wet Mix completely offline with zero uploads.",
+  "sourceFormat": "Daylight Exterior or Interior Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Day-for-Night Moonlight Cinema Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Purkinje Scotopic Day-for-Night Engine vs. Simple Blue Tint",
+      "from": "Flat blue color washes that leave daytime skies glowing bright and crush practical lamps into muddy cyan",
+      "to": "Physically motivated Rec.709 + Purkinje scotopic desaturation, upper-frame blue-sky suppression, shadow toe compression, and warm practical highlight protection"
+    },
+    {
+      "aspect": "4 Calibrated Night Cinema Modes vs. Manual Curves Trial-and-Error",
+      "from": "Spending 30 minutes rebuilding exposure, curves, hue, and colorbalance chains for every exterior shot",
+      "to": "One-click Moonlight Cinema, Noir Sodium Street, Arctic Twilight Blue, and Horror Desat Night presets with real-time slider control and live status telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local Grading vs. Cloud Color Grading Suites",
+      "from": "Uploading multi-gigabyte camera dailies to remote servers with paywalls and export watermarks",
+      "to": "Zero-upload client-side processing in your browser with deterministic FFmpeg.wasm filtergraphs and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Exposure EV between -1.6 and -2.6 EV for natural moonlight exteriors; pushing all the way to -4.0 EV without shadow lift can bury midtone subject detail.",
+    "Increase Sky Darken (%) on bright blue-sky exteriors to pull down upper-frame sky luminance so daytime clouds read like a nocturnal horizon.",
+    "Use Practical Warmth (%) whenever lamps, car headlights, or lit windows appear in frame so warm highlights resist the cool moonlight shift.",
+    "Dial Dry/Wet Mix between 80% and 95% to retain subtle organic daylight color separation while still selling a convincing night scene."
+  ],
+  "howTo": [
+    {
+      "name": "Load Daylight Footage in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip locally onto the timeline—your footage never leaves your device."
+    },
+    {
+      "name": "Open Video Scopes & Select a Day-for-Night Preset",
+      "text": "Expand the Day-for-Night Moonlight & Practical Grade panel and click Moonlight Cinema, Noir Sodium Street, Arctic Twilight Blue, or Horror Desat Night."
+    },
+    {
+      "name": "Balance Sky Darken, Shadow Crush & Practical Warmth",
+      "text": "Adjust Exposure EV, Moonlight Tint, Sky Darken, Shadow Crush, and Practical Warmth while watching the Rec.709 waveform and live status readout."
+    },
+    {
+      "name": "Export Your Night-Graded Video Offline",
+      "text": "Render locally via FFmpeg.wasm with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does real day-for-night grading use Purkinje scotopic desaturation instead of just darkening?",
+      "answer": "In low light, human rod vision loses red sensitivity faster than blue-green sensitivity (the Purkinje shift). Modeling scotopic desaturation alongside a cool blue-cyan spectral tint sells moonlight far more convincingly than lowering brightness alone."
+    },
+    {
+      "question": "How does Sky Darken suppress daytime skies without ruining foreground subjects?",
+      "answer": "ClipSafe's Sky Darken stage targets blue-dominant mid-to-high luminance pixels weighted toward the upper frame, pulling bright daytime skies down into deep nocturnal navy while preserving darker foreground skin tones and foliage."
+    },
+    {
+      "question": "Can I switch between Moonlight Cinema and Arctic Twilight Blue non-destructively?",
+      "answer": "Yes. All presets, mode buttons, and sliders update non-destructively in real time, and clicking Bypass restores your original daylight footage bit-identically."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply day-for-night grading?",
+      "answer": "No. Every preview calculation and FFmpeg.wasm export runs 100% locally inside your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/app/cinematic-orange-teal",
+    "/app/vignette"
+  ]
+}
