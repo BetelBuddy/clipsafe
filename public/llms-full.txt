@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 864 static SEO/AEO routes (203 tools across 15 categories + 652 local workflow guides)
+Prerendered Coverage: 868 static SEO/AEO routes (203 tools across 15 categories + 656 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2742,6 +2742,22 @@ Open ClipSafe's Log to Rec.709 tool (/app/log-to-rec709), drop your flat camera 
 ### Fix Video White Balance, Tungsten & Fluorescent Color Casts Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-white-balance-temperature-tint-fix-presets-offline-browser
 Open ClipSafe's White Balance Fix tool (/app/white-balance-auto), drop your clip, and click one of 4 studio presets: Fix Tungsten (Cool Down), Fix Fluorescent (Add Magenta), Warm Daylight, or Neutral Studio Auto. Fine-tune Temperature (-0.4 to +0.4), Tint (-0.3 to +0.3), and Auto Gray-World Normalize while checking live telemetry—100% offline in your browser.
+
+### Add Rotary Speaker Cabinet & Dual-Rotor Doppler Modulation Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-rotary-speaker-cabinet-leslie-doppler-offline-browser
+Open ClipSafe's Studio Editor (/editor), open the Audio Mixer panel, expand Rotary Speaker Cabinet & Tube Preamp, and pick Hammond 122 Chorale, Gospel Fast Tremolo, Vintage Tube Cabinet, or Wide Ambient Rotor. Fine-tune Horn Rotor Rate (0.2–9.0 Hz), Drum Rotor Rate (0.2–7.5 Hz), Linkwitz-Riley Crossover (400–1600 Hz), Doppler Pitch Depth, Tube Preamp Overdrive, Stereo Mic Spread, Cabinet Resonance, Dry/Wet Mix, and Output Trim completely offline.
+
+### Add Warm Tube Preamp Overdrive & Vintage Wooden Cabinet Resonance Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-tube-preamp-overdrive-dual-rotor-organ-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Rotary Speaker Cabinet & Tube Preamp inside the Audio Mixer, and select Vintage Tube Cabinet or Gospel Fast Tremolo. Push Tube Preamp Overdrive (0–100%) for warm asymmetric tanh harmonics with automatic DC blocking, blend Cabinet Resonance (0–100%) for woody birch enclosure body, and trim Output Gain (-12 to +6 dB) under a 0.99 soft-knee ceiling—100% offline.
+
+### Apply 3D .cube & .3dl LUTs to Video With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-3d-cube-lut-import-color-grade-presets-offline-browser
+Open ClipSafe's LUT Import (.cube) tool (/app/lut-import), drop your video and optional .cube or .3dl LUT file, and choose Cinema Teal & Gold, Moody Nordic, Warm Blockbuster, or Clean Commercial. Select Tetrahedral, Trilinear, or Nearest 3D interpolation, fine-tune Contrast (0.70–1.60) and Saturation (0.50–1.80), and export at CRF 18–20 completely offline.
+
+### Grade Video With Cinematic Orange & Teal Blockbuster Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-cinematic-orange-teal-blockbuster-presets-offline-browser
+Open ClipSafe's Cinematic Orange & Teal tool (/app/cinematic-orange-teal), drop your video, and click Subtle Cinema, Action Blockbuster, Neon Night, or Golden Desert Teal. Fine-tune Teal Shadows (0.00–0.40), Orange Highlights (0.00–0.40), Filmic Contrast (0.80–1.60), and Quality CRF (18–20) with instant live status telemetry—100% offline.
 
 ## Complete Tool Catalog (203 Tools)
 

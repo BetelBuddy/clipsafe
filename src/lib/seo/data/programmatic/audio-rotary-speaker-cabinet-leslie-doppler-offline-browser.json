@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-rotary-speaker-cabinet-leslie-doppler-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-rotary-speaker-cabinet-leslie-doppler-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/echo",
+  "secondaryCtaLabel": "Open Audio Echo Tool",
+  "title": "Add Rotary Speaker Cabinet & Dual-Rotor Doppler Modulation Offline | ClipSafe",
+  "description": "Emulate classic dual-rotor horn and bass drum Leslie-style rotary speaker cabinets with quadrature Doppler pitch modulation and stereo mic spread—100% offline in your browser.",
+  "h1": "Add Rotary Speaker Cabinet & Dual-Rotor Doppler Modulation Offline",
+  "subtitle": "Shape vintage organ, guitar, synth, and soundtrack stems with independent horn and drum rotors directly inside ClipSafe's Studio Editor (/editor)—zero cloud uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), open the Audio Mixer panel, expand Rotary Speaker Cabinet & Tube Preamp, and pick Hammond 122 Chorale, Gospel Fast Tremolo, Vintage Tube Cabinet, or Wide Ambient Rotor. Fine-tune Horn Rotor Rate (0.2–9.0 Hz), Drum Rotor Rate (0.2–7.5 Hz), Linkwitz-Riley Crossover (400–1600 Hz), Doppler Pitch Depth, Tube Preamp Overdrive, Stereo Mic Spread, Cabinet Resonance, Dry/Wet Mix, and Output Trim completely offline.",
+  "sourceFormat": "Organ Stems, Electric Guitar, Synths, Vocals, or Video Audio Tracks (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Dual-Rotor Rotary Speaker Cabinet Audio & Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "2-Band Dual-Rotor Horn/Drum Crossover vs. Single-Band Chorus",
+      "from": "Flat single-band chorus pedals that smear bass fundamentals and lack mechanical horn/drum velocity separation",
+      "to": "Linkwitz-Riley-style crossover (400–1600 Hz) routing lows to a heavier drum rotor and highs to a faster spinning horn with independent quadrature LFOs"
+    },
+    {
+      "aspect": "Fractional Delay-Line Doppler & Directional Mic Panning vs. Basic Tremolo",
+      "from": "Simple volume-only amplitude modulation that sounds static and lifeless in stereo headphones",
+      "to": "Coupled fractional-delay Doppler pitch modulation and quadrature stereo microphone capsule panning with wooden cabinet resonance"
+    },
+    {
+      "aspect": "100% Browser-Local DSP vs. Cloud Mastering & Paid Plugins",
+      "from": "Uploading unreleased music videos or stems to cloud audio processors with subscriptions and queues",
+      "to": "Zero-upload browser-local Float32 stereo DSP and bounded FFmpeg.wasm export with a 0.99 soft-knee safety ceiling"
+    }
+  ],
+  "pitfalls": [
+    "Keep the Horn Rotor Rate slightly faster than the Drum Rotor Rate (for example 0.80 Hz horn over 0.65 Hz drum in Chorale, or 6.40 Hz over 5.10 Hz in Fast Tremolo) for authentic mechanical motion.",
+    "Set the Horn/Drum Crossover near 800 Hz for classic 122 organ voicing, or raise it toward 950–1200 Hz to keep guitar and vocal low-mids tightly anchored.",
+    "Dial Stereo Mic Spread between 70% and 90% for wide stereo depth while preserving solid mono compatibility when summed on mobile speakers.",
+    "Use Parallel Dry/Wet Mix (60%–85%) on busy mixes or dialogue-adjacent stems so transient clarity cuts through the swirling cabinet modulation."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video or Audio Track in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WAV, or MP3 file onto the timeline—every sample stays 100% private on your device."
+    },
+    {
+      "name": "Expand Rotary Speaker Cabinet & Tube Preamp in Audio Mixer",
+      "text": "Open the Audio Mixer panel, expand Rotary Speaker Cabinet & Tube Preamp, and select Hammond 122 Chorale or Wide Ambient Rotor."
+    },
+    {
+      "name": "Tune Dual-Rotor Rates, Crossover, Doppler & Stereo Mic Spread",
+      "text": "Adjust Horn Rate, Drum Rate, Crossover (400–1600 Hz), Doppler Pitch Depth, Stereo Mic Spread, and Cabinet Resonance while checking live RPM and Doppler cent badges."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Render your finished track locally via FFmpeg.wasm with soft-knee limiting (<= 0.99), zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does a real rotary speaker use two separate rotors?",
+      "answer": "Classic rotary cabinets split the signal at a crossover (~800 Hz) so a lightweight upper horn spins faster for shimmering high-frequency Doppler sweep while a heavier lower drum rotates slower to keep bass motion smooth and musical."
+    },
+    {
+      "question": "Does the Rotary Speaker Cabinet engine alter my audio when bypassed?",
+      "answer": "No. When bypassed or set to 0% Dry/Wet Mix, the engine returns a bit-identical, non-mutated copy of the original Float32 stereo buffers and emits a pass-through anull FFmpeg filter."
+    },
+    {
+      "question": "Can I use rotary Doppler modulation on guitars, synths, and video soundtracks?",
+      "answer": "Yes. Beyond vintage organs, subtle Chorale or Wide Ambient Rotor settings add lush three-dimensional movement to electric guitars, Rhodes pianos, synth pads, and cinematic transitions."
+    },
+    {
+      "question": "Are my audio or video files uploaded to a server?",
+      "answer": "Never. Both the real-time planar Float32 stereo DSP and FFmpeg.wasm export run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/equalizer",
+    "/guides/audio-tube-preamp-overdrive-dual-rotor-organ-offline-browser"
+  ]
+}

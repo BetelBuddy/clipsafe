@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-tube-preamp-overdrive-dual-rotor-organ-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-tube-preamp-overdrive-dual-rotor-organ-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Open Audio Equalizer Tool",
+  "title": "Add Warm Tube Preamp Overdrive & Vintage Wooden Cabinet Resonance Offline | ClipSafe",
+  "description": "Dial in asymmetric tube preamp saturation with DC blocking, wooden birch cabinet resonance, and fast gospel tremolo modulation directly in your browser—100% offline.",
+  "h1": "Add Warm Tube Preamp Overdrive & Vintage Wooden Cabinet Resonance Offline",
+  "subtitle": "Give clean digital stems authentic 6550-style tube harmonic grit, woody cabinet body, and responsive rotary motion inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Rotary Speaker Cabinet & Tube Preamp inside the Audio Mixer, and select Vintage Tube Cabinet or Gospel Fast Tremolo. Push Tube Preamp Overdrive (0–100%) for warm asymmetric tanh harmonics with automatic DC blocking, blend Cabinet Resonance (0–100%) for woody birch enclosure body, and trim Output Gain (-12 to +6 dB) under a 0.99 soft-knee ceiling—100% offline.",
+  "sourceFormat": "Clean Digital Keys, Organ, Guitar DI, Synth Leads, or Soundtrack Audio (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Tube-Driven Rotary Cabinet Audio & Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Asymmetric Tube Preamp + DC Blocker vs. Harsh Digital Clipping",
+      "from": "Hard digital clipping that creates brittle odd-order aliasing and DC offset thumps on sustained notes",
+      "to": "Smooth asymmetric tanh tube saturation paired with a dedicated DC blocker for warm, musical even-and-odd harmonic richness"
+    },
+    {
+      "aspect": "Tuned Wooden Cabinet Resonance vs. Sterile Direct-In Audio",
+      "from": "Thin direct-injected synth or organ tracks that sit awkwardly on top of a video soundtrack",
+      "to": "Mode-voiced peaking cabinet body resonance (260–340 Hz) that seats instruments naturally inside a believable physical enclosure"
+    },
+    {
+      "aspect": "Protected Soft-Knee Headroom vs. Uncontrolled Overdrive Peaks",
+      "from": "Overdrive chains that spike past 0 dBFS and clip downstream video encoders during loud chord swells",
+      "to": "Output Trim (-12 to +6 dB) followed by a Float32 soft-knee ceiling strictly <= 0.99 and FFmpeg alimiter=limit=0.99:level=false"
+    }
+  ],
+  "pitfalls": [
+    "Pair high Tube Preamp Overdrive (60%–85%) with -0.5 dB to -2.0 dB Output Trim so driven harmonic sustain matches the perceived loudness of clean sections.",
+    "Keep Cabinet Resonance moderate (35%–65%) on bass-heavy tracks so the 260–340 Hz birch body peak adds warmth without muddying the low end.",
+    "Switch between Chorale Warm, Classic 122, Tremolo Fast, and Studio Tube Cab modes to match the cabinet's Q factor and harmonic bias to your source instrument.",
+    "Audit your driven track with the Stereo Mic Spread slider pulled slightly inward (65%–75%) when mixing aggressive gospel or rock organ solos."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Media Into ClipSafe Studio Editor (/editor)",
+      "text": "Drag your video or audio file onto the multi-track timeline—everything stays local in browser memory."
+    },
+    {
+      "name": "Select Vintage Tube Cabinet or Gospel Fast Tremolo",
+      "text": "Open the Audio Mixer, expand Rotary Speaker Cabinet & Tube Preamp, and click Vintage Tube Cabinet for rich tube saturation or Gospel Fast Tremolo for high-energy rotor swirl."
+    },
+    {
+      "name": "Shape Tube Drive, Cabinet Resonance & Output Trim",
+      "text": "Fine-tune Tube Preamp Overdrive, Cabinet Resonance, Crossover Frequency, and Output Trim while monitoring the live Cabinet dB and RPM telemetry badges."
+    },
+    {
+      "name": "Render Offline With Brickwall Peak Protection",
+      "text": "Export your final video or audio locally with FFmpeg.wasm—zero server uploads, zero subscriptions, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does the tube preamp stage include a DC blocker?",
+      "answer": "Asymmetric tube waveshaping generates desirable even-order harmonics along with a small zero-frequency DC offset. The built-in DC blocker removes that offset immediately so downstream filters and speakers stay clean and centered."
+    },
+    {
+      "question": "Can I dial in warm tube cabinet tone with minimal rotary wobble?",
+      "answer": "Yes. Lower Doppler Pitch Depth and Stereo Mic Spread while keeping Studio Tube Cab mode, Tube Preamp Overdrive, and Cabinet Resonance active for a stationary vintage tube amp cabinet character."
+    },
+    {
+      "question": "Is the tube overdrive output guaranteed not to clip 0 dBFS?",
+      "answer": "Yes. Every sample passes through a Float32 soft-knee ceiling strictly capped at <= 0.99, and the FFmpeg export graph appends alimiter=limit=0.99:level=false."
+    },
+    {
+      "question": "Does ClipSafe require an account or upload my stems?",
+      "answer": "No. ClipSafe processes 100% of audio DSP and video encoding offline inside your web browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/bass-boost",
+    "/guides/audio-rotary-speaker-cabinet-leslie-doppler-offline-browser"
+  ]
+}

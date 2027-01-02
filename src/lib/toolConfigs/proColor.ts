@@ -231,6 +231,33 @@ const SKIN_TONE_SMOOTH_LABELS: ReadonlyMap<string, string> = new Map([
   ['soft', 'Soft Retouch'],
 ]);
 
+const LUT_IMPORT_INTERP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tetrahedral', 'Tetrahedral'],
+  ['trilinear', 'Trilinear'],
+  ['nearest', 'Nearest'],
+]);
+
+const LUT_IMPORT_LOOK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cinema', 'Cinema Teal & Gold'],
+  ['nordic', 'Moody Nordic'],
+  ['blockbuster', 'Warm Blockbuster'],
+  ['commercial', 'Clean Commercial'],
+]);
+
+const LUT_IMPORT_FALLBACK_FILTERS: ReadonlyMap<string, string> = new Map([
+  ['cinema', 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12'],
+  ['nordic', 'colorbalance=rs=-0.1:gs=0.02:bs=0.16:rm=-0.04:bm=0.08'],
+  ['blockbuster', 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14'],
+  ['commercial', 'curves=preset=medium_contrast'],
+]);
+
+const ORANGE_TEAL_LOOK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Cinema'],
+  ['cinema', 'Balanced Blockbuster'],
+  ['blockbuster', 'Bold Orange & Teal'],
+  ['neon', 'Deep Teal Shadows'],
+]);
+
 export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
@@ -262,10 +289,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Cinema Teal & Gold', values: { interp: 'tetrahedral', fallbackPreset: 'cinema', contrast: 1.08, saturation: 1.1, crf: 19 } },
-      { label: 'Moody Nordic', values: { interp: 'tetrahedral', fallbackPreset: 'nordic', contrast: 1.12, saturation: 0.92, crf: 19 } },
-      { label: 'Warm Blockbuster', values: { interp: 'trilinear', fallbackPreset: 'blockbuster', contrast: 1.16, saturation: 1.15, crf: 20 } },
-      { label: 'Clean Commercial', values: { interp: 'tetrahedral', fallbackPreset: 'commercial', contrast: 1.04, saturation: 1.05, crf: 18 } },
+      {
+        label: 'Cinema Teal & Gold',
+        description:
+          'High-precision tetrahedral 3D LUT interpolation paired with balanced teal shadow and warm gold highlight cinema fine-tuning.',
+        values: { interp: 'tetrahedral', fallbackPreset: 'cinema', contrast: 1.08, saturation: 1.1, crf: 19 },
+      },
+      {
+        label: 'Moody Nordic',
+        description:
+          'Cool desaturated Nordic look with 1.12 contrast, 0.92 muted color saturation, and tetrahedral .cube LUT accuracy.',
+        values: { interp: 'tetrahedral', fallbackPreset: 'nordic', contrast: 1.12, saturation: 0.92, crf: 19 },
+      },
+      {
+        label: 'Warm Blockbuster',
+        description:
+          'Punchy 1.16 blockbuster contrast and 1.15 rich saturation with fast trilinear 3D LUT interpolation for action footage.',
+        values: { interp: 'trilinear', fallbackPreset: 'blockbuster', contrast: 1.16, saturation: 1.15, crf: 20 },
+      },
+      {
+        label: 'Clean Commercial',
+        description:
+          'Near-lossless CRF 18 commercial color pipeline with subtle 1.04 contrast and tetrahedral LUT precision for broadcast delivery.',
+        values: { interp: 'tetrahedral', fallbackPreset: 'commercial', contrast: 1.04, saturation: 1.05, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const interp = sanitizeOption(p.interp, ['tetrahedral', 'trilinear', 'nearest'] as const, 'tetrahedral');
@@ -273,19 +320,8 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
       const sat = clampNum(p.saturation, 1.05, 0.5, 1.8, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
-      const interpLabels: ReadonlyMap<string, string> = new Map([
-        ['tetrahedral', 'Tetrahedral'],
-        ['trilinear', 'Trilinear'],
-        ['nearest', 'Nearest'],
-      ]);
-      const lookLabels: ReadonlyMap<string, string> = new Map([
-        ['cinema', 'Cinema Teal & Gold'],
-        ['nordic', 'Moody Nordic'],
-        ['blockbuster', 'Warm Blockbuster'],
-        ['commercial', 'Clean Commercial'],
-      ]);
-      const interpLabel = interpLabels.get(interp) ?? 'Tetrahedral';
-      const lookLabel = lookLabels.get(fallbackPreset) ?? 'Cinema Teal & Gold';
+      const interpLabel = LUT_IMPORT_INTERP_LABELS.get(interp) ?? 'Tetrahedral';
+      const lookLabel = LUT_IMPORT_LOOK_LABELS.get(fallbackPreset) ?? 'Cinema Teal & Gold';
       return `LUT Import (.cube) · ${lookLabel} · ${interpLabel} · Contrast ${contrast} · Sat ${sat} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext, ctx) => {
@@ -301,14 +337,8 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
           { prefix: 'lut_graded' }
         );
       }
-      const presetMap: ReadonlyMap<string, string> = new Map([
-        ['cinema', 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12'],
-        ['nordic', 'colorbalance=rs=-0.1:gs=0.02:bs=0.16:rm=-0.04:bm=0.08'],
-        ['blockbuster', 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14'],
-        ['commercial', 'curves=preset=medium_contrast'],
-      ]);
       const fallbackPreset = sanitizeOption(p.fallbackPreset, ['cinema', 'nordic', 'blockbuster', 'commercial'] as const, 'cinema');
-      const presetFilter = presetMap.get(fallbackPreset) ?? 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12';
+      const presetFilter = LUT_IMPORT_FALLBACK_FILTERS.get(fallbackPreset) ?? 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12';
       return buildVideoFilterArgs(withEvenDimensions(`${presetFilter}${post}`), p, ext, { prefix: 'lut_graded' });
     },
   },
@@ -325,10 +355,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Cinema', values: { tealShadows: 0.1, orangeHighlights: 0.12, contrast: 1.06, crf: 20 } },
-      { label: 'Action Blockbuster', values: { tealShadows: 0.22, orangeHighlights: 0.24, contrast: 1.2, crf: 19 } },
-      { label: 'Neon Night', values: { tealShadows: 0.28, orangeHighlights: 0.16, contrast: 1.15, crf: 19 } },
-      { label: 'Golden Desert Teal', values: { tealShadows: 0.16, orangeHighlights: 0.28, contrast: 1.16, crf: 18 } },
+      {
+        label: 'Subtle Cinema',
+        description:
+          'Gentle 0.10 teal shadow tint and 0.12 warm highlight push with natural 1.06 contrast for narrative interviews and drama.',
+        values: { tealShadows: 0.1, orangeHighlights: 0.12, contrast: 1.06, crf: 20 },
+      },
+      {
+        label: 'Action Blockbuster',
+        description:
+          'Bold Hollywood 0.22 teal shadows and 0.24 orange skin-tone highlights with punchy 1.20 theatrical contrast.',
+        values: { tealShadows: 0.22, orangeHighlights: 0.24, contrast: 1.2, crf: 19 },
+      },
+      {
+        label: 'Neon Night',
+        description:
+          'Deep 0.28 cyan-teal night shadows paired with 0.16 amber streetlamp highlights for urban and cyberpunk exteriors.',
+        values: { tealShadows: 0.28, orangeHighlights: 0.16, contrast: 1.15, crf: 19 },
+      },
+      {
+        label: 'Golden Desert Teal',
+        description:
+          'Radiant 0.28 golden-orange desert sunlight highlights balanced by 0.16 cool shadow separation at near-lossless CRF 18.',
+        values: { tealShadows: 0.16, orangeHighlights: 0.28, contrast: 1.16, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const t = clampNum(p.tealShadows, 0.16, 0, 0.4, 2);
@@ -336,13 +386,7 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const lookKey = t >= 0.24 ? 'neon' : o >= 0.24 ? 'blockbuster' : t <= 0.12 ? 'subtle' : 'cinema';
-      const lookLabels: ReadonlyMap<string, string> = new Map([
-        ['subtle', 'Subtle Cinema'],
-        ['cinema', 'Balanced Blockbuster'],
-        ['blockbuster', 'Bold Orange & Teal'],
-        ['neon', 'Deep Teal Shadows'],
-      ]);
-      const lookLabel = lookLabels.get(lookKey) ?? 'Balanced Blockbuster';
+      const lookLabel = ORANGE_TEAL_LOOK_LABELS.get(lookKey) ?? 'Balanced Blockbuster';
       return `Orange & Teal · ${lookLabel} (Teal ${t.toFixed(2)}, Orange ${o.toFixed(2)}) · Contrast ${contrast} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {

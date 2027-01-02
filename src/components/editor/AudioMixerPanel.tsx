@@ -533,12 +533,19 @@ import {
   type AudioRhythmicDuckingDelayPresetId,
 } from '@/lib/audioRhythmicDuckingDelayEngine';
 import type { AudioVinylRiaaMasteringConfig } from '@/lib/audioVinylRiaaMasteringEngine';
+import type { AudioRotarySpeakerCabinetConfig } from '@/lib/audioRotarySpeakerCabinetEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
 const LazyAudioVinylRiaaMasteringPanel = lazy(() =>
   import('./AudioVinylRiaaMasteringPanel').then((mod) => ({
     default: mod.AudioVinylRiaaMasteringPanel,
+  })),
+);
+
+const LazyAudioRotarySpeakerCabinetPanel = lazy(() =>
+  import('./AudioRotarySpeakerCabinetPanel').then((mod) => ({
+    default: mod.AudioRotarySpeakerCabinetPanel,
   })),
 );
 
@@ -747,6 +754,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioVinylRiaaMasteringConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Rotary Speaker Cabinet, Dual-Rotor Doppler & Tube Preamp config updates. */
+  onAudioRotarySpeakerCabinetChange?: (
+    config: Readonly<AudioRotarySpeakerCabinetConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -798,6 +810,7 @@ export function AudioMixerPanel({
   onAudioFormantTimbreMorpherChange,
   onAudioRhythmicDuckingDelayChange,
   onAudioVinylRiaaMasteringChange,
+  onAudioRotarySpeakerCabinetChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14859,6 +14872,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioVinylRiaaMasteringPanel
           onAudioVinylRiaaMasteringChange={onAudioVinylRiaaMasteringChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioRotarySpeakerCabinetPanel
+          onAudioRotarySpeakerCabinetChange={onAudioRotarySpeakerCabinetChange}
         />
       </Suspense>
 

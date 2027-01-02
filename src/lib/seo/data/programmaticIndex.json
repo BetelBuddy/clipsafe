@@ -7170,5 +7170,49 @@
     "subtitle": "Correct mismatched indoor bulbs, green office lighting, and chilly daylight clips directly in your browser using ClipSafe's White Balance Fix tool (/app/white-balance-auto)—zero uploads and zero watermarks.",
     "sourceFormat": "Orange Tungsten, Green Fluorescent, or Cool Daylight Video (MP4, MOV, WebM, MKV)",
     "targetFormat": "Color-Balanced Neutral Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/audio-rotary-speaker-cabinet-leslie-doppler-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-rotary-speaker-cabinet-leslie-doppler-offline-browser",
+    "title": "Add Rotary Speaker Cabinet & Dual-Rotor Doppler Modulation Offline | ClipSafe",
+    "description": "Emulate classic dual-rotor horn and bass drum Leslie-style rotary speaker cabinets with quadrature Doppler pitch modulation and stereo mic spread—100% offline in your browser.",
+    "h1": "Add Rotary Speaker Cabinet & Dual-Rotor Doppler Modulation Offline",
+    "subtitle": "Shape vintage organ, guitar, synth, and soundtrack stems with independent horn and drum rotors directly inside ClipSafe's Studio Editor (/editor)—zero cloud uploads and zero watermarks.",
+    "sourceFormat": "Organ Stems, Electric Guitar, Synths, Vocals, or Video Audio Tracks (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Dual-Rotor Rotary Speaker Cabinet Audio & Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-tube-preamp-overdrive-dual-rotor-organ-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-tube-preamp-overdrive-dual-rotor-organ-offline-browser",
+    "title": "Add Warm Tube Preamp Overdrive & Vintage Wooden Cabinet Resonance Offline | ClipSafe",
+    "description": "Dial in asymmetric tube preamp saturation with DC blocking, wooden birch cabinet resonance, and fast gospel tremolo modulation directly in your browser—100% offline.",
+    "h1": "Add Warm Tube Preamp Overdrive & Vintage Wooden Cabinet Resonance Offline",
+    "subtitle": "Give clean digital stems authentic 6550-style tube harmonic grit, woody cabinet body, and responsive rotary motion inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Clean Digital Keys, Organ, Guitar DI, Synth Leads, or Soundtrack Audio (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Tube-Driven Rotary Cabinet Audio & Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-3d-cube-lut-import-color-grade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-3d-cube-lut-import-color-grade-presets-offline-browser",
+    "title": "Apply 3D .cube & .3dl LUTs to Video With Studio Presets Offline | ClipSafe",
+    "description": "Import custom .cube or .3dl 3D LUTs onto any video with selectable tetrahedral or trilinear interpolation, 4 studio presets, and contrast/saturation fine-tuning—100% offline.",
+    "h1": "Apply 3D .cube & .3dl LUTs to Video With Studio Presets Offline",
+    "subtitle": "Grade camera masters with real 3D .cube LUTs or built-in cinema looks directly in your browser using ClipSafe's LUT Import tool (/app/lut-import)—zero cloud uploads and zero watermarks.",
+    "sourceFormat": "Camera Masters, Graded Clips, or Creative Footage + .cube / .3dl 3D LUTs (MP4, MOV, WebM, MKV)",
+    "targetFormat": "3D LUT-Graded Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-cinematic-orange-teal-blockbuster-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-cinematic-orange-teal-blockbuster-presets-offline-browser",
+    "title": "Grade Video With Cinematic Orange & Teal Blockbuster Presets Offline | ClipSafe",
+    "description": "Apply Hollywood orange-and-teal color separation with 4 studio presets (Subtle Cinema, Action Blockbuster, Neon Night, Golden Desert Teal)—100% offline in your browser.",
+    "h1": "Grade Video With Cinematic Orange & Teal Blockbuster Presets Offline",
+    "subtitle": "Push shadows toward cool cinematic teal and highlights toward flattering warm orange directly in your browser using ClipSafe's Cinematic Orange & Teal tool (/app/cinematic-orange-teal)—zero uploads and zero watermarks.",
+    "sourceFormat": "Narrative Footage, Action B-Roll, Night Street Clips, or Travel Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cinematic Orange & Teal Graded Video (MP4, WebM, MOV — 100% Offline)"
   }
 ]
