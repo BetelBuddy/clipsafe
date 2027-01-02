@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 876 static SEO/AEO routes (203 tools across 15 categories + 664 local workflow guides)
+Prerendered Coverage: 880 static SEO/AEO routes (203 tools across 15 categories + 668 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2790,6 +2790,22 @@ Open ClipSafe's Fuji Velvia 50 tool (/app/fuji-velvia), drop in your video, and 
 ### Grade Video With Kodachrome 64 Archival Slide Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-kodachrome-64-archival-slide-presets-offline-browser
 Open ClipSafe's Kodachrome 64 tool (/app/kodachrome), load your video locally, and choose Archival Kodachrome 64, Street Documentary, Warm Nostalgia, or Clean Museum Slide. Fine-tune Archival Contrast (0.90–1.70), Kodachrome Red Depth (0.00–0.35), Slide Grain (0–24), and Quality CRF while monitoring live telemetry—100% offline via FFmpeg.wasm.
+
+### Apply Infrared False-Color Thermal & White-Hot FLIR Look to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-infrared-false-color-thermal-flir-ironbow-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Infrared Thermal, P43 Night-Vision & Dual-Band Matte panel inside Video Scopes, and select FLIR Ironbow or White-Hot FLIR. Dial in Thermal Gain (0.4–3.0x), Temperature Offset (-50% to +50%), Phosphor Bloom, Tube Vignette, and Dry/Wet Mix while tracking live Hotspot % and Average Thermal Index telemetry—100% locally in your browser.
+
+### Create Gen-3 P43 Green Phosphor Night-Vision & Dual-Band Spectral Matte Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-night-vision-p43-green-phosphor-dual-band-matte-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Infrared Thermal, P43 Night-Vision & Dual-Band Matte panel inside Video Scopes, and select Gen-3 P43 NVG or Dual-Band Matte. Adjust Phosphor Bloom (0–100%), Intensifier Tube Vignette (0–100%), Scanline & Phosphor Noise (0–100%), and Dual-Band Matte Threshold (10–95%) while monitoring live Phosphor Glow and Matte Coverage telemetry—100% offline.
+
+### Convert HDR & HLG Video to Rec.709 SDR With Studio Tone-Mapping Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-hdr-to-sdr-rec709-tone-mapping-presets-offline-browser
+Open ClipSafe's HDR to SDR Tone Map tool (/app/hdr-to-sdr), drop your washed-out HDR or HLG clip locally, and pick one of 4 curated studio presets—Broadcast SDR Rec.709, Soft Highlight Recovery, Punchy Web SDR, or Vivid Social SDR. Fine-tune Highlight Compression (0.65–1.10), SDR Contrast (0.90–1.70), and SDR Color Recovery (0.80–1.80) while checking live knee and gamut telemetry, then export 100% offline.
+
+### Fix Dark or Overexposed Video With EV Stops & Shadow Recovery Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-exposure-fix-ev-shadow-recovery-presets-offline-browser
+Open ClipSafe's Exposure Fix tool (/app/exposure-fix), load your dark or overexposed video locally, and choose one of 4 studio presets—Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV). Refine Exposure Compensation (-2.5 to +2.5 EV), Shadow Recovery Gamma (0.50–2.00), and Contrast while watching live EV and gamma telemetry, then export 100% offline.
 
 ## Complete Tool Catalog (203 Tools)
 

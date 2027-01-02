@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-exposure-fix-ev-shadow-recovery-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-exposure-fix-ev-shadow-recovery-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/exposure-fix",
+  "ctaLabel": "Open Exposure Fix Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Fix Dark or Overexposed Video With EV Stops & Shadow Recovery Presets Offline | ClipSafe",
+  "description": "Rescue underexposed low-light clips or tame blown-out highlights using calibrated EV exposure compensation, shadow-recovery gamma, and 4 studio presets—100% offline in your browser.",
+  "h1": "Fix Dark or Overexposed Video With EV Stops & Shadow Recovery Presets Offline",
+  "subtitle": "Lift muddy shadows or pull back hot outdoor highlights with calibrated EV stops inside ClipSafe's Exposure Fix tool (/app/exposure-fix)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Exposure Fix tool (/app/exposure-fix), load your dark or overexposed video locally, and choose one of 4 studio presets—Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV). Refine Exposure Compensation (-2.5 to +2.5 EV), Shadow Recovery Gamma (0.50–2.00), and Contrast while watching live EV and gamma telemetry, then export 100% offline.",
+  "sourceFormat": "Underexposed Low-Light, Backlit, or Overexposed Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Exposure-Corrected & Shadow-Recovered Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Paired EV Compensation & Shadow Gamma vs. Raw Brightness Boost",
+      "from": "Linear brightness sliders that wash out black levels into milky gray haze",
+      "to": "Calibrated EV stop compensation paired with targeted Shadow Recovery Gamma and subtle contrast anchoring"
+    },
+    {
+      "aspect": "4 Calibrated Exposure Presets vs. Blind Slider Adjustments",
+      "from": "Over-correcting exposure and introducing clipping or crushed shadows on the first pass",
+      "to": "Four deeply frozen studio presets covering Shadow Lift, Low-Light Rescue, Highlight Tame, and Balanced Daylight with live status telemetry"
+    },
+    {
+      "aspect": "Private Browser-Side FFmpeg.wasm Export vs. Online Brightness Editors",
+      "from": "Uploading personal or client footage to cloud servers with slow queues and export watermarks",
+      "to": "Instant, zero-upload local exposure recovery with live preview styling and selectable CRF quality"
+    }
+  ],
+  "pitfalls": [
+    "Start with Shadow Lift (+0.7 EV, gamma 1.15) for mildly dim indoor clips before jumping to Low-Light Rescue (+1.5 EV) so shadow noise stays controlled.",
+    "Use Highlight Tame (-0.8 EV, gamma 0.92) when outdoor sunlight pushes faces or skies close to clipping.",
+    "Pair small positive contrast bumps (1.04–1.08) whenever lifting shadow gamma above 1.20 to keep black levels crisp.",
+    "Verify final highlight headroom with Zebra Clipping Monitor (/app/zebra-stripes) or False Color Exposure (/app/false-color)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Exposure Fix (/app/exposure-fix)",
+      "text": "Drop your dark, backlit, or overexposed MP4, MOV, WebM, or MKV clip into ClipSafe locally."
+    },
+    {
+      "name": "Select a Calibrated EV Preset",
+      "text": "Click Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV)."
+    },
+    {
+      "name": "Refine EV, Shadow Gamma & Contrast",
+      "text": "Dial in Exposure Compensation, Shadow Recovery Gamma, and Contrast using the live preview and status telemetry bar."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Pick your preferred output container and CRF quality (18–20 recommended), then export 100% locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is Shadow Recovery Gamma different from EV Exposure Compensation?",
+      "answer": "EV compensation shifts overall frame luminance across shadows, midtones, and highlights, whereas Shadow Recovery Gamma selectively lifts darker midtones and shadow detail without blowing out bright peaks."
+    },
+    {
+      "question": "Which preset should I use for dim nighttime or indoor footage?",
+      "answer": "Low-Light Rescue (+1.5 EV) combines a +1.5 EV exposure lift with 1.35 shadow gamma and 1.08 contrast at CRF 19 to recover dark scenes cleanly."
+    },
+    {
+      "question": "Can I fix overexposed bright video as well as dark video?",
+      "answer": "Yes. Exposure Compensation goes down to -2.5 EV, and the Highlight Tame (-0.8 EV) preset immediately pulls back hot exposure while grounding shadows."
+    },
+    {
+      "question": "Are my videos uploaded anywhere when fixing exposure?",
+      "answer": "No. ClipSafe executes all exposure adjustments and FFmpeg.wasm exports 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/exposure-fix",
+    "/editor",
+    "/app/hdr-to-sdr",
+    "/app/false-color"
+  ]
+}

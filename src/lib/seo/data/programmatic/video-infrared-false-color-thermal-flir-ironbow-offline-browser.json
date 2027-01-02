@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-infrared-false-color-thermal-flir-ironbow-offline-browser",
+  "routeType": "guides",
+  "slug": "video-infrared-false-color-thermal-flir-ironbow-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/false-color",
+  "secondaryCtaLabel": "Open False Color Exposure Tool",
+  "title": "Apply Infrared False-Color Thermal & White-Hot FLIR Look to Video Offline | ClipSafe",
+  "description": "Transform standard video into calibrated Ironbow false-color thermography or tactical White-Hot FLIR imaging with live hotspot and thermal index telemetry—100% offline in your browser.",
+  "h1": "Apply Infrared False-Color Thermal & White-Hot FLIR Look to Video Offline",
+  "subtitle": "Grade drone reels, sci-fi shorts, and tactical sequences with Ironbow thermography and White-Hot FLIR curves inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Infrared Thermal, P43 Night-Vision & Dual-Band Matte panel inside Video Scopes, and select FLIR Ironbow or White-Hot FLIR. Dial in Thermal Gain (0.4–3.0x), Temperature Offset (-50% to +50%), Phosphor Bloom, Tube Vignette, and Dry/Wet Mix while tracking live Hotspot % and Average Thermal Index telemetry—100% locally in your browser.",
+  "sourceFormat": "Standard Rec.709, Drone, Action Cam, or Mirrorless Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Ironbow Thermal & White-Hot FLIR Styled Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Ironbow Thermal Ramp vs. Crude Hue-Rotate Filters",
+      "from": "Harsh rainbow hue shifts that break tonal hierarchy and introduce banding artifacts",
+      "to": "Piecewise-linear Ironbow thermography mapping cool indigo shadows through magenta and amber to incandescent white hotspots"
+    },
+    {
+      "aspect": "Tactical White-Hot FLIR Contrast vs. Basic Grayscale Desaturation",
+      "from": "Flat monochrome footage that lacks thermal separation between subjects and cool backgrounds",
+      "to": "S-curve White-Hot FLIR radiance mapping with tunable Thermal Gain, Temperature Offset, and subtle intensifier tube falloff"
+    },
+    {
+      "aspect": "Zero-Upload Deterministic RGBA Engine vs. Paid VFX Plugins",
+      "from": "Expensive thermal VFX suites or uploading private aerial footage to cloud render farms",
+      "to": "Pure browser-local RGBA optical synthesis with verbatim alpha preservation and exact bit-identical bypass"
+    }
+  ],
+  "pitfalls": [
+    "Keep Thermal Gain between 1.25x and 1.65x so warm highlights peak cleanly into yellow-white without crushing midtone detail.",
+    "Use negative Temperature Offset (-4% to -12%) in White-Hot FLIR mode to darken cool ambient backgrounds and make bright subjects pop.",
+    "Add modest Scanline & Phosphor Noise (10–20%) and Tube Vignette (18–30%) for authentic sensor readout texture without obscuring fine edges.",
+    "Toggle Bypass to compare your false-color thermal mapping against the original frame before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—files stay 100% on your device."
+    },
+    {
+      "name": "Expand Infrared Thermal, P43 Night-Vision & Dual-Band Matte",
+      "text": "Open the Video Scopes dock and expand the Infrared Thermal, P43 Night-Vision & Dual-Band Matte collapsible panel."
+    },
+    {
+      "name": "Select FLIR Ironbow or White-Hot FLIR",
+      "text": "Apply a studio preset, then refine Thermal Gain, Temperature Offset, Phosphor Bloom, and Dry/Wet Mix."
+    },
+    {
+      "name": "Monitor Live Telemetry & Export Offline",
+      "text": "Check Hotspot %, Average Thermal Index, and Phosphor Glow badges, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Ironbow Thermal mode map video brightness to false color?",
+      "answer": "It extracts weighted Rec.709 thermal radiance, applies finite gain and offset, and evaluates a smooth piecewise Ironbow ramp from deep navy and violet through crimson and amber to bright yellow-white hotspots."
+    },
+    {
+      "question": "What is the difference between FLIR Ironbow and White-Hot FLIR?",
+      "answer": "FLIR Ironbow renders multi-stop false-color thermography for instant heat-zone readability, while White-Hot FLIR renders a high-contrast monochrome S-curve where the hottest areas glow crisp white."
+    },
+    {
+      "question": "Does the thermal engine modify transparent video alpha channels?",
+      "answer": "No. The non-mutating RGBA pixel processor preserves source alpha verbatim and returns an exact bit-identical copy whenever bypassed."
+    },
+    {
+      "question": "Are my videos uploaded to any server during thermal rendering?",
+      "answer": "Never. All RGBA optical frame processing and FFmpeg.wasm exports execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/false-color",
+    "/guides/video-night-vision-p43-green-phosphor-dual-band-matte-offline-browser"
+  ]
+}

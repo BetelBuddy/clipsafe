@@ -772,10 +772,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Broadcast SDR Rec.709', values: { highlightCompress: 0.88, contrast: 1.22, saturation: 1.28, crf: 20 } },
-      { label: 'Soft Highlight Recovery', values: { highlightCompress: 0.74, contrast: 1.1, saturation: 1.15, crf: 19 } },
-      { label: 'Punchy Web SDR', values: { highlightCompress: 0.91, contrast: 1.34, saturation: 1.35, crf: 20 } },
-      { label: 'Vivid Social SDR', values: { highlightCompress: 0.94, contrast: 1.38, saturation: 1.5, crf: 20 } },
+      {
+        label: 'Broadcast SDR Rec.709',
+        description:
+          'Balanced 0.88 Rec.709 highlight knee with 1.22 SDR contrast and 1.28 color recovery for clean standard-display delivery.',
+        values: { highlightCompress: 0.88, contrast: 1.22, saturation: 1.28, crf: 20 },
+      },
+      {
+        label: 'Soft Highlight Recovery',
+        description:
+          'Strong 0.74 highlight compression preserving bright sky and specular HDR detail with natural 1.10 contrast at CRF 19.',
+        values: { highlightCompress: 0.74, contrast: 1.1, saturation: 1.15, crf: 19 },
+      },
+      {
+        label: 'Punchy Web SDR',
+        description:
+          'Crisp 1.34 web-ready SDR contrast and 1.35 balanced saturation recovery paired with a 0.91 highlight roll-off knee.',
+        values: { highlightCompress: 0.91, contrast: 1.34, saturation: 1.35, crf: 20 },
+      },
+      {
+        label: 'Vivid Social SDR',
+        description:
+          'Open 0.94 HDR highlight roll-off with 1.38 high-impact contrast and 1.50 vivid gamut recovery for social feeds.',
+        values: { highlightCompress: 0.94, contrast: 1.38, saturation: 1.5, crf: 20 },
+      },
     ]),
     getLiveStatus: (p) => {
       const hc = clampNum(p.highlightCompress, 0.88, 0.65, 1.1, 2);
@@ -1348,10 +1368,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Shadow Lift (+0.7 EV)', values: { ev: 0.7, gamma: 1.15, contrast: 1.04, crf: 20 } },
-      { label: 'Low-Light Rescue (+1.5 EV)', values: { ev: 1.5, gamma: 1.35, contrast: 1.08, crf: 19 } },
-      { label: 'Highlight Tame (-0.8 EV)', values: { ev: -0.8, gamma: 0.92, contrast: 1.05, crf: 19 } },
-      { label: 'Balanced Daylight (+0.3 EV)', values: { ev: 0.3, gamma: 1.05, contrast: 1.02, crf: 18 } },
+      {
+        label: 'Shadow Lift (+0.7 EV)',
+        description:
+          'Gentle +0.7 EV exposure lift with 1.15 shadow-recovery gamma and 1.04 contrast for mildly underexposed indoor clips.',
+        values: { ev: 0.7, gamma: 1.15, contrast: 1.04, crf: 20 },
+      },
+      {
+        label: 'Low-Light Rescue (+1.5 EV)',
+        description:
+          'Deep +1.5 EV low-light exposure rescue with 1.35 lifted shadow gamma and 1.08 midtone contrast at CRF 19.',
+        values: { ev: 1.5, gamma: 1.35, contrast: 1.08, crf: 19 },
+      },
+      {
+        label: 'Highlight Tame (-0.8 EV)',
+        description:
+          'Pulls back overexposed highlights by -0.8 EV with grounded 0.92 deep-shadow gamma and 1.05 crisp contrast at CRF 19.',
+        values: { ev: -0.8, gamma: 0.92, contrast: 1.05, crf: 19 },
+      },
+      {
+        label: 'Balanced Daylight (+0.3 EV)',
+        description:
+          'Subtle +0.3 EV daylight exposure polish with natural 1.05 gamma and near-lossless CRF 18 broadcast-clean contrast.',
+        values: { ev: 0.3, gamma: 1.05, contrast: 1.02, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const ev = clampNum(p.ev, 0.5, -2.5, 2.5, 1);

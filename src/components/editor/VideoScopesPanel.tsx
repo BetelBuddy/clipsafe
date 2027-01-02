@@ -555,6 +555,7 @@ import { VideoStarburstApertureGlarePanel } from './VideoStarburstApertureGlareP
 import type { VideoStarburstApertureGlareConfig } from '@/lib/videoStarburstApertureGlareEngine';
 import type { VideoHeatHazeRefractionConfig } from '@/lib/videoHeatHazeRefractionEngine';
 import type { VideoHalationBokehSwirlConfig } from '@/lib/videoHalationBokehSwirlEngine';
+import type { VideoInfraredThermalNightVisionConfig } from '@/lib/videoInfraredThermalNightVisionEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -566,6 +567,12 @@ const LazyVideoHeatHazeRefractionPanel = lazy(() =>
 const LazyVideoHalationBokehSwirlPanel = lazy(() =>
   import('./VideoHalationBokehSwirlPanel').then((mod) => ({
     default: mod.VideoHalationBokehSwirlPanel,
+  })),
+);
+
+const LazyVideoInfraredThermalNightVisionPanel = lazy(() =>
+  import('./VideoInfraredThermalNightVisionPanel').then((mod) => ({
+    default: mod.VideoInfraredThermalNightVisionPanel,
   })),
 );
 
@@ -790,6 +797,11 @@ export interface VideoScopesPanelProps {
     config: VideoHalationBokehSwirlConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Infrared-Cut False-Color Thermal, Night-Vision Phosphor & Spectral Dual-Band Matte settings change. */
+  onVideoInfraredThermalNightVisionChange?: (
+    config: VideoInfraredThermalNightVisionConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -938,6 +950,7 @@ export function VideoScopesPanel({
   onVideoStarburstApertureGlareChange,
   onVideoHeatHazeRefractionChange,
   onVideoHalationBokehSwirlChange,
+  onVideoInfraredThermalNightVisionChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16450,6 +16463,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoHalationBokehSwirlPanel
           onVideoHalationBokehSwirlChange={onVideoHalationBokehSwirlChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoInfraredThermalNightVisionPanel
+          onVideoInfraredThermalNightVisionChange={onVideoInfraredThermalNightVisionChange}
         />
       </Suspense>
 

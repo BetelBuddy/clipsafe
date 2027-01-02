@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-night-vision-p43-green-phosphor-dual-band-matte-offline-browser",
+  "routeType": "guides",
+  "slug": "video-night-vision-p43-green-phosphor-dual-band-matte-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Open Vignette Tool",
+  "title": "Create Gen-3 P43 Green Phosphor Night-Vision & Dual-Band Spectral Matte Video Offline | ClipSafe",
+  "description": "Emulate Gen-3 P43 green phosphor night-vision goggles with optical tube vignette, scanline micro-grain, and spectral dual-band thermal matte isolation—100% offline in your browser.",
+  "h1": "Create Gen-3 P43 Green Phosphor Night-Vision & Dual-Band Spectral Matte Video Offline",
+  "subtitle": "Synthesize authentic 545 nm P43 phosphor intensifier glow or isolate high-thermal foreground subjects with Dual-Band Spectral Matte inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Infrared Thermal, P43 Night-Vision & Dual-Band Matte panel inside Video Scopes, and select Gen-3 P43 NVG or Dual-Band Matte. Adjust Phosphor Bloom (0–100%), Intensifier Tube Vignette (0–100%), Scanline & Phosphor Noise (0–100%), and Dual-Band Matte Threshold (10–95%) while monitoring live Phosphor Glow and Matte Coverage telemetry—100% offline.",
+  "sourceFormat": "Low-Light, Action, Documentary, or Narrative Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "P43 Night-Vision Phosphor & Dual-Band Spectral Matte Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Gen-3 P43 Phosphor Optics vs. Flat Green Color Tints",
+      "from": "Simple green channel overlays that look like tinted daylight instead of optical image intensifiers",
+      "to": "545 nm P43 emerald-yellow-green emission curve with highlight phosphor bloom, deterministic micro-grain/scanlines, and circular tube vignette"
+    },
+    {
+      "aspect": "Spectral Dual-Band Matte Isolation vs. Manual Keying",
+      "from": "Time-consuming rotoscoping to highlight warm subjects against dark night backgrounds",
+      "to": "Real-time soft-knee thermal matte cutoff separating hot foreground bands from suppressed cool-indigo backgrounds with live Matte Coverage % readout"
+    },
+    {
+      "aspect": "Deterministic Zero-Dependency Processing vs. Cloud VFX Tools",
+      "from": "Non-reproducible random noise or slow cloud uploads for stylized night-vision looks",
+      "to": "Deterministic spatial hash phosphor grain, strict finite bounds, verbatim alpha preservation, and 100% local execution"
+    }
+  ],
+  "pitfalls": [
+    "Pair Gen-3 P43 NVG with Tube Vignette around 60–75% and Phosphor Bloom around 50–65% to replicate real intensifier optics around bright light sources.",
+    "In Dual-Band Spectral Matte mode, sweep Matte Threshold between 50% and 70% while watching the live Matte % badge to isolate only your primary subject.",
+    "Keep Scanline & Phosphor Noise under 50% on 1080p web exports so H.264/HEVC compression stays clean and artifact-free.",
+    "Use the Dry/Wet Mix slider (70–95%) to blend a subtle hint of original scene color back into stylized night-vision sequences."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Footage in Studio Video Editor (/editor)",
+      "text": "Open your MP4, MOV, WebM, or MKV clip directly in ClipSafe's browser editor with zero cloud uploads."
+    },
+    {
+      "name": "Open Infrared Thermal, P43 Night-Vision & Dual-Band Matte",
+      "text": "Expand the Infrared Thermal, P43 Night-Vision & Dual-Band Matte panel inside the Video Scopes dock."
+    },
+    {
+      "name": "Choose Gen-3 P43 NVG or Dual-Band Matte",
+      "text": "Select a curated studio preset and fine-tune Phosphor Bloom, Tube Vignette, Scanline Noise, and Matte Threshold."
+    },
+    {
+      "name": "Verify Telemetry & Export Locally",
+      "text": "Confirm live Phosphor Glow % and Matte Coverage % badges, then render your final video offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does Gen-3 night-vision footage look emerald yellow-green?",
+      "answer": "Gen-3 image intensifiers use P43 phosphor screens peaking near 545 nm yellow-green because the human eye distinguishes more tonal shades in green than any other wavelength."
+    },
+    {
+      "question": "How does Dual-Band Spectral Matte mode work?",
+      "answer": "It evaluates a soft-knee cutoff around your chosen Matte Threshold, mapping pixels above the threshold into warm thermal Ironbow bands while suppressing cooler background pixels into deep indigo."
+    },
+    {
+      "question": "Is the phosphor grain deterministic across repeated exports?",
+      "answer": "Yes. ClipSafe uses a pure deterministic spatial hash with zero Math.random() calls so identical inputs and settings always produce bit-identical frames."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply night-vision effects?",
+      "answer": "No. Every pixel operation and FFmpeg.wasm render runs 100% locally on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/guides/video-infrared-false-color-thermal-flir-ironbow-offline-browser"
+  ]
+}

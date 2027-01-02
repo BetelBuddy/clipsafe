@@ -7302,5 +7302,49 @@
     "subtitle": "Give street documentaries, travel journals, and narrative shorts authentic Kodachrome 64 character using ClipSafe's Kodachrome 64 tool (/app/kodachrome)—zero uploads and zero watermarks.",
     "sourceFormat": "Street Documentary, Travel Video, Vintage Edits, or Narrative Shorts (MP4, MOV, WebM, MKV)",
     "targetFormat": "Kodachrome 64 Archival Graded Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-infrared-false-color-thermal-flir-ironbow-offline-browser",
+    "routeType": "guides",
+    "slug": "video-infrared-false-color-thermal-flir-ironbow-offline-browser",
+    "title": "Apply Infrared False-Color Thermal & White-Hot FLIR Look to Video Offline | ClipSafe",
+    "description": "Transform standard video into calibrated Ironbow false-color thermography or tactical White-Hot FLIR imaging with live hotspot and thermal index telemetry—100% offline in your browser.",
+    "h1": "Apply Infrared False-Color Thermal & White-Hot FLIR Look to Video Offline",
+    "subtitle": "Grade drone reels, sci-fi shorts, and tactical sequences with Ironbow thermography and White-Hot FLIR curves inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Standard Rec.709, Drone, Action Cam, or Mirrorless Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Ironbow Thermal & White-Hot FLIR Styled Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-night-vision-p43-green-phosphor-dual-band-matte-offline-browser",
+    "routeType": "guides",
+    "slug": "video-night-vision-p43-green-phosphor-dual-band-matte-offline-browser",
+    "title": "Create Gen-3 P43 Green Phosphor Night-Vision & Dual-Band Spectral Matte Video Offline | ClipSafe",
+    "description": "Emulate Gen-3 P43 green phosphor night-vision goggles with optical tube vignette, scanline micro-grain, and spectral dual-band thermal matte isolation—100% offline in your browser.",
+    "h1": "Create Gen-3 P43 Green Phosphor Night-Vision & Dual-Band Spectral Matte Video Offline",
+    "subtitle": "Synthesize authentic 545 nm P43 phosphor intensifier glow or isolate high-thermal foreground subjects with Dual-Band Spectral Matte inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Low-Light, Action, Documentary, or Narrative Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "P43 Night-Vision Phosphor & Dual-Band Spectral Matte Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-hdr-to-sdr-rec709-tone-mapping-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-hdr-to-sdr-rec709-tone-mapping-presets-offline-browser",
+    "title": "Convert HDR & HLG Video to Rec.709 SDR With Studio Tone-Mapping Presets Offline | ClipSafe",
+    "description": "Fix washed-out iPhone HDR, HLG, and 10-bit camera footage by tone-mapping highlights and recovering natural Rec.709 SDR contrast and saturation with 4 studio presets—100% offline.",
+    "h1": "Convert HDR & HLG Video to Rec.709 SDR With Studio Tone-Mapping Presets Offline",
+    "subtitle": "Restore punchy Rec.709 color and smooth highlight roll-off to washed-out HDR clips using ClipSafe's HDR to SDR Tone Map tool (/app/hdr-to-sdr)—zero uploads and zero watermarks.",
+    "sourceFormat": "Washed-Out HDR10, HLG, iPhone Dolby Vision, or 10-Bit Camera Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Rec.709 SDR Tone-Mapped Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-exposure-fix-ev-shadow-recovery-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-exposure-fix-ev-shadow-recovery-presets-offline-browser",
+    "title": "Fix Dark or Overexposed Video With EV Stops & Shadow Recovery Presets Offline | ClipSafe",
+    "description": "Rescue underexposed low-light clips or tame blown-out highlights using calibrated EV exposure compensation, shadow-recovery gamma, and 4 studio presets—100% offline in your browser.",
+    "h1": "Fix Dark or Overexposed Video With EV Stops & Shadow Recovery Presets Offline",
+    "subtitle": "Lift muddy shadows or pull back hot outdoor highlights with calibrated EV stops inside ClipSafe's Exposure Fix tool (/app/exposure-fix)—zero uploads and zero watermarks.",
+    "sourceFormat": "Underexposed Low-Light, Backlit, or Overexposed Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Exposure-Corrected & Shadow-Recovered Video (MP4, WebM, MOV — 100% Offline)"
   }
 ]
