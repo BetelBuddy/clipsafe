@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-pitch-shift-semitone-voice-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-pitch-shift-semitone-voice-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/pitch-shift",
+  "ctaLabel": "Open Pitch Shift Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Shift Vocal & Audio Pitch by Semitones With Studio Presets Offline | ClipSafe",
+  "description": "Pitch-shift voiceovers, podcasts, and music tracks from -12 to +12 semitones while preserving exact clip duration using 4 studio presets—100% offline in your browser.",
+  "h1": "Shift Vocal & Audio Pitch by Semitones With Studio Presets Offline",
+  "subtitle": "Use Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), and Chipmunk (+7 st) presets with 44.1/48 kHz sample-rate preservation in ClipSafe (/app/pitch-shift).",
+  "directAnswer": "Open ClipSafe's Pitch Shift tool (/app/pitch-shift), drop your video or audio clip, and click one of the 4 studio presets—Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st)—or dial any value from -12 to +12 semitones. ClipSafe chains FFmpeg asetrate, atempo compensation, and aresample locally in your browser so playback duration and A/V sync remain locked with zero uploads.",
+  "sourceFormat": "Voiceover, Podcast, Interview, or Music Clip (MP4, MOV, WebM, MP3, WAV)",
+  "targetFormat": "Duration-Preserved Pitch-Shifted Video or Audio (44.1/48 kHz, Offline)",
+  "comparison": [
+    {
+      "aspect": "Duration-Preserved Semitone Shifting vs. Naive Speed Changes",
+      "from": "Speeding up or slowing down audio that ruins lip-sync and alters total video runtime",
+      "to": "Exact mathematical atempo compensation paired with asetrate and aresample so clip duration stays locked to the frame"
+    },
+    {
+      "aspect": "One-Click Studio Voice Presets vs. Manual Frequency Math",
+      "from": "Guessing Hertz ratios for baritone warmth, anonymous voice disguise, or comedic character voices",
+      "to": "4 deeply frozen studio presets (-5 st, -2 st, +2 st, +7 st) with live semitone profile and sample-rate telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local Privacy vs. Cloud Voice-Changer Sites",
+      "from": "Uploading private interviews or sensitive voice recordings to third-party servers",
+      "to": "Zero-upload FFmpeg WebAssembly processing directly on your device with selectable 128k, 192k, or 320k audio bitrates"
+    }
+  ],
+  "pitfalls": [
+    "Choose 48 kHz (Video/Broadcast) as the Base Sample Rate when pitch-shifting camera or NLE video clips to prevent subtle resample drift.",
+    "Use Warm Baritone (-2 st) for natural vocal weight on thin lavalier recordings without triggering robotic formant artifacts.",
+    "Export at 192k or 320k AAC/MP3 bitrate when shifting harmonic music tracks so high-frequency cymbals and strings stay clean.",
+    "Verify the live status readout confirms your target semitone offset and 'duration preserved' before starting export."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Pitch Shift (/app/pitch-shift)",
+      "text": "Drop your MP4, MOV, WebM, MP3, or WAV file into the browser tool—nothing is uploaded."
+    },
+    {
+      "name": "Select a Studio Preset or Semitone Offset",
+      "text": "Click Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st), or drag the slider from -12 to +12 semitones."
+    },
+    {
+      "name": "Match Sample Rate & Audio Bitrate",
+      "text": "Pick 44.1 kHz for music or 48 kHz for broadcast video, and select 128k, 192k, or 320k quality."
+    },
+    {
+      "name": "Process & Download Offline",
+      "text": "Run the local FFmpeg render and download your pitch-shifted file with exact duration and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does shifting pitch change the length of my video or break lip-sync?",
+      "answer": "No. ClipSafe applies inverse atempo compensation alongside asetrate and aresample so the audio track maintains the exact original duration and video sync."
+    },
+    {
+      "question": "Which preset works best for anonymous voice disguise?",
+      "answer": "Deep Voice (-5 st) lowers vocal pitch by five semitones for strong anonymization while keeping spoken words clear and intelligible."
+    },
+    {
+      "question": "Should I pick 44.1 kHz or 48 kHz Base Sample Rate?",
+      "answer": "Use 48 kHz for video files from cameras, phones, and screen recorders, and 44.1 kHz for standalone music or CD-standard audio tracks."
+    },
+    {
+      "question": "Are my voice recordings uploaded to any server?",
+      "answer": "Never. All pitch-shift processing happens 100% locally inside your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pitch-shift",
+    "/editor",
+    "/guides/audio-stereo-widener-mid-side-presets-offline-browser"
+  ]
+}

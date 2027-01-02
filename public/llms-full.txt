@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 900 static SEO/AEO routes (203 tools across 15 categories + 688 local workflow guides)
+Prerendered Coverage: 904 static SEO/AEO routes (203 tools across 15 categories + 692 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2886,6 +2886,22 @@ Open ClipSafe's Audio Visualizer (/app/audio-visualizer), drop your MP3, WAV, or
 ### Change Audio Speed & Tempo Without Pitch Shift Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-speed-tempo-pitch-preserved-presets-offline-browser
 Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), load your audio or video file locally, and choose one of 4 curated tempo presets: 0.5× Half Speed (music transcription & language study), 1.25× Podcast Fast (brisk spoken word), 1.5× Study / Lecture (audiobooks & courses), or 2× Double (fast review). ClipSafe chains FFmpeg atempo filters automatically to preserve original pitch 100% offline.
+
+### Add Optical Bi-Color Gel & Split-Key Cinema Lighting Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-bicolor-gel-split-key-cinema-lighting-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Optical Bi-Color Gel, Split-Key Cinema Lighting & Contrast panel inside Video Scopes, and select Blade Teal & Amber Key or Tungsten & Daylight Cross. Dial Split Angle (0–360°), Split Feather, Key/Fill Gel Hue & Intensity, and Highlight & Black Guard with live Contrast ° and Key/Fill dB telemetry—100% locally in your browser with zero uploads.
+
+### Create Neon Cyber Duotone & Magenta-Cyan Rim Lighting Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-neon-cyber-duotone-rim-lighting-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand Optical Bi-Color Gel, Split-Key Cinema Lighting & Contrast in Video Scopes, and select the Neon Magenta & Cyan Rim preset or Neon Cyber Duotone mode. Tune Split Angle (0–360°), Key Hue (318° magenta), Fill Hue (186° electric cyan), and Dry/Wet Mix to sculpt stylized duotone rim light with zero cloud uploads.
+
+### Shift Vocal & Audio Pitch by Semitones With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-pitch-shift-semitone-voice-presets-offline-browser
+Open ClipSafe's Pitch Shift tool (/app/pitch-shift), drop your video or audio clip, and click one of the 4 studio presets—Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st)—or dial any value from -12 to +12 semitones. ClipSafe chains FFmpeg asetrate, atempo compensation, and aresample locally in your browser so playback duration and A/V sync remain locked with zero uploads.
+
+### Widen or Focus Stereo Soundstage With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-stereo-widener-mid-side-presets-offline-browser
+Open ClipSafe's Stereo Widener tool (/app/stereo-widen), load your video or audio clip, and choose Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×). Adjust Stereo Width (0.2×–3.0×) and Left/Right Balance (-0.5 to +0.5) with live soundstage telemetry while ClipSafe copies the video stream untouched—100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

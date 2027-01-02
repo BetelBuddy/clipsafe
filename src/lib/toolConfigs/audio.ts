@@ -702,10 +702,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Deep Voice (-5 st)', values: { semitones: -5 } },
-      { label: 'Warm Baritone (-2 st)', values: { semitones: -2 } },
-      { label: 'Subtle Bright (+2 st)', values: { semitones: 2 } },
-      { label: 'Chipmunk (+7 st)', values: { semitones: 7 } },
+      {
+        label: 'Deep Voice (-5 st)',
+        description:
+          'Drops dialogue five semitones for dramatic narration, anonymous voice disguise, or trailer voiceovers while preserving exact clip duration.',
+        values: { semitones: -5 },
+      },
+      {
+        label: 'Warm Baritone (-2 st)',
+        description:
+          'Subtle two-semitone downward shift that adds chest resonance and broadcast warmth to thin lavalier or smartphone vocal recordings.',
+        values: { semitones: -2 },
+      },
+      {
+        label: 'Subtle Bright (+2 st)',
+        description:
+          'Gentle two-semitone upward lift for upbeat social hooks, backing vocal harmonies, and brighter instrument key matching.',
+        values: { semitones: 2 },
+      },
+      {
+        label: 'Chipmunk (+7 st)',
+        description:
+          'High-energy seven-semitone upward pitch shift for comedic skits, animated characters, and stylized sound-design accents.',
+        values: { semitones: 7 },
+      },
     ]),
     getLiveStatus: (p) => {
       const semi = Math.round(sanitizeNumber(p.semitones, 3, -12, 12));
@@ -748,10 +768,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Room (1.3×)', values: { width: 1.3, balance: 0 } },
-      { label: 'Wide Cinema (1.8×)', values: { width: 1.8, balance: 0 } },
-      { label: 'Ultra Wide (2.4×)', values: { width: 2.4, balance: 0 } },
-      { label: 'Focused Narrow (0.5×)', values: { width: 0.5, balance: 0 } },
+      {
+        label: 'Subtle Room (1.3×)',
+        description:
+          'Natural 1.3× stereo expansion that opens acoustic room ambience and podcast intro beds while keeping center dialogue mono-safe.',
+        values: { width: 1.3, balance: 0 },
+      },
+      {
+        label: 'Wide Cinema (1.8×)',
+        description:
+          'Balanced 1.8× theatrical soundstage widening ideal for travel vlogs, film scores, and widescreen YouTube storytelling.',
+        values: { width: 1.8, balance: 0 },
+      },
+      {
+        label: 'Ultra Wide (2.4×)',
+        description:
+          'Expansive 2.4× side-channel lift pushing synths, crowd ambience, and electronic music beds wide to the outer headphone field.',
+        values: { width: 2.4, balance: 0 },
+      },
+      {
+        label: 'Focused Narrow (0.5×)',
+        description:
+          'Tightens overly wide or phase-heavy stereo stems down to 0.5× width for centered vocal clarity and broadcast mono compatibility.',
+        values: { width: 0.5, balance: 0 },
+      },
     ]),
     getLiveStatus: (p) => {
       const width = sanitizeNumber(p.width, 1.6, 0.2, 3);

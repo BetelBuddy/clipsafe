@@ -7566,5 +7566,49 @@
     "subtitle": "Adjust playback tempo from 0.25× to 4× while keeping natural vocal pitch intact using ClipSafe's Audio Speed / Tempo tool (/app/audio-speed)—zero uploads and stream-copied video.",
     "sourceFormat": "Podcasts, Recorded Lectures, Audiobooks, Voice Memos, or Music Practice Tracks (MP3, WAV, M4A, MP4, MOV)",
     "targetFormat": "Pitch-Preserved Tempo-Adjusted Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/video-bicolor-gel-split-key-cinema-lighting-offline-browser",
+    "routeType": "guides",
+    "slug": "video-bicolor-gel-split-key-cinema-lighting-offline-browser",
+    "title": "Add Optical Bi-Color Gel & Split-Key Cinema Lighting Offline | ClipSafe",
+    "description": "Simulate dual-gel cinema key and fill lighting with directional split angles, crossover feathering, and soft highlight protection directly in your browser—100% offline.",
+    "h1": "Add Optical Bi-Color Gel & Split-Key Cinema Lighting Offline",
+    "subtitle": "Sculpt theatrical amber-teal, tungsten-daylight, and editorial split-key color contrast with protected blacks and skin highlights inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Narrative Cinema, Interview, Music Video, or Portrait Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Split-Key Bi-Color Gel Lit Video With Verbatim Alpha (100% Offline)"
+  },
+  {
+    "path": "/guides/video-neon-cyber-duotone-rim-lighting-offline-browser",
+    "routeType": "guides",
+    "slug": "video-neon-cyber-duotone-rim-lighting-offline-browser",
+    "title": "Create Neon Cyber Duotone & Magenta-Cyan Rim Lighting Offline | ClipSafe",
+    "description": "Transform night street, concert, and studio clips with magenta-cyan neon duotone rim lighting and cross-gel color contrast in your browser—100% offline and private.",
+    "h1": "Create Neon Cyber Duotone & Magenta-Cyan Rim Lighting Offline",
+    "subtitle": "Build bold synthwave and cyberpunk magenta-cyan rim contrast with directional split-key angles, soft crossover feathering, and highlight roll-off inside ClipSafe (/editor).",
+    "sourceFormat": "Night Street, Music Video, Concert, or Studio Portrait Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Neon Cyber Duotone Rim-Lit Video (100% Local Browser Export)"
+  },
+  {
+    "path": "/guides/audio-pitch-shift-semitone-voice-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-pitch-shift-semitone-voice-presets-offline-browser",
+    "title": "Shift Vocal & Audio Pitch by Semitones With Studio Presets Offline | ClipSafe",
+    "description": "Pitch-shift voiceovers, podcasts, and music tracks from -12 to +12 semitones while preserving exact clip duration using 4 studio presets—100% offline in your browser.",
+    "h1": "Shift Vocal & Audio Pitch by Semitones With Studio Presets Offline",
+    "subtitle": "Use Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), and Chipmunk (+7 st) presets with 44.1/48 kHz sample-rate preservation in ClipSafe (/app/pitch-shift).",
+    "sourceFormat": "Voiceover, Podcast, Interview, or Music Clip (MP4, MOV, WebM, MP3, WAV)",
+    "targetFormat": "Duration-Preserved Pitch-Shifted Video or Audio (44.1/48 kHz, Offline)"
+  },
+  {
+    "path": "/guides/audio-stereo-widener-mid-side-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-stereo-widener-mid-side-presets-offline-browser",
+    "title": "Widen or Focus Stereo Soundstage With Studio Presets Offline | ClipSafe",
+    "description": "Expand cinema soundstages or tighten phase-heavy stereo mixes from 0.2× to 3.0× width with left/right balance and 4 studio presets—100% offline in your browser.",
+    "h1": "Widen or Focus Stereo Soundstage With Studio Presets Offline",
+    "subtitle": "Shape Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×) stereo width while copying video streams losslessly in ClipSafe (/app/stereo-widen).",
+    "sourceFormat": "Stereo Video, Podcast Mix, Vlog Soundtrack, or Music File (MP4, MOV, WebM, MP3, WAV)",
+    "targetFormat": "Stereo-Widened or Focused Video/Audio With Lossless Video Copy (Offline)"
   }
 ]

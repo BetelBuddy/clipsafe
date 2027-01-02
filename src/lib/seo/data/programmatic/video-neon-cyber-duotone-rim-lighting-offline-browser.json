@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-neon-cyber-duotone-rim-lighting-offline-browser",
+  "routeType": "guides",
+  "slug": "video-neon-cyber-duotone-rim-lighting-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Open Color Balance Tool",
+  "title": "Create Neon Cyber Duotone & Magenta-Cyan Rim Lighting Offline | ClipSafe",
+  "description": "Transform night street, concert, and studio clips with magenta-cyan neon duotone rim lighting and cross-gel color contrast in your browser—100% offline and private.",
+  "h1": "Create Neon Cyber Duotone & Magenta-Cyan Rim Lighting Offline",
+  "subtitle": "Build bold synthwave and cyberpunk magenta-cyan rim contrast with directional split-key angles, soft crossover feathering, and highlight roll-off inside ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand Optical Bi-Color Gel, Split-Key Cinema Lighting & Contrast in Video Scopes, and select the Neon Magenta & Cyan Rim preset or Neon Cyber Duotone mode. Tune Split Angle (0–360°), Key Hue (318° magenta), Fill Hue (186° electric cyan), and Dry/Wet Mix to sculpt stylized duotone rim light with zero cloud uploads.",
+  "sourceFormat": "Night Street, Music Video, Concert, or Studio Portrait Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Neon Cyber Duotone Rim-Lit Video (100% Local Browser Export)",
+  "comparison": [
+    {
+      "aspect": "Opposing Magenta-Cyan Rim Gels vs. Heavy LUTs",
+      "from": "Static baked LUTs that crush night shadows and cannot adapt to where the light hits your subject",
+      "to": "Interactive 0–360° split-axis rim lighting with independent Key/Fill hue wheels and live angular contrast telemetry"
+    },
+    {
+      "aspect": "Protected Neon Speculars vs. Blown-Out Digital Clipping",
+      "from": "Oversaturated neon practicals clipping into flat magenta blocks",
+      "to": "Soft shoulder roll-off and deep-black shadow guard keeping night skies ink-black while highlights glow smoothly"
+    },
+    {
+      "aspect": "Private Local Processing vs. Online AI Relighting Apps",
+      "from": "Slow cloud queues, watermarks, and uploading unreleased music-video cuts",
+      "to": "Instant deterministic browser-side RGBA processing with zero uploads and FFmpeg export parity"
+    }
+  ],
+  "pitfalls": [
+    "Set Split Angle around 135°–160° for dramatic opposing rim light on dark-background music videos and night street portraits.",
+    "Use a tighter Split Feather (25%–40%) in Neon Cyber Duotone mode when you want crisp chromatic separation across the subject's profile.",
+    "Keep Dry/Wet Mix between 75% and 92% so practical streetlights and wardrobe textures retain natural micro-contrast.",
+    "Verify the Contrast ° badge stays near 120°–165° for complementary neon pop without muddy midtone cancellation."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Night or Studio Clip in ClipSafe (/editor)",
+      "text": "Drag and drop your footage into the browser editor—everything processes locally with zero server upload."
+    },
+    {
+      "name": "Open Optical Bi-Color Gel in Video Scopes",
+      "text": "Expand the Optical Bi-Color Gel, Split-Key Cinema Lighting & Contrast panel inside Video Scopes."
+    },
+    {
+      "name": "Activate Neon Magenta & Cyan Rim Preset",
+      "text": "Click Neon Magenta & Cyan Rim, then customize Split Angle, Key/Fill Hue, Intensity, and Highlight & Black Guard."
+    },
+    {
+      "name": "Preview Live Telemetry & Export Locally",
+      "text": "Confirm Contrast ° and Key/Fill dB badges, toggle Bypass to compare, and export offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is Neon Cyber Duotone different from Warm Key / Cool Fill?",
+      "answer": "Neon Cyber Duotone boosts additive rim scatter and midtone contrast for bold high-saturation magenta-cyan looks, whereas Warm Key / Cool Fill biases highlights warm and shadows cool for subtle editorial grading."
+    },
+    {
+      "question": "Can I customize the gel colors beyond magenta and cyan?",
+      "answer": "Yes. Both Key Gel Hue and Fill Gel Hue span the full 0–360° chromatic wheel so you can pair red-blue, emerald-amber, violet-gold, or any custom studio gel combination."
+    },
+    {
+      "question": "Will the neon effect muddy my dark night backgrounds?",
+      "answer": "No. The engine's built-in deep-black shadow guard tapers gel drive near black luminance so night skies and dark studio backdrops stay clean and rich."
+    },
+    {
+      "question": "Does ClipSafe require an account or upload my footage?",
+      "answer": "Never. ClipSafe runs 100% client-side in your browser with zero uploads, zero sign-up, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/guides/video-bicolor-gel-split-key-cinema-lighting-offline-browser"
+  ]
+}

@@ -558,6 +558,7 @@ import type { VideoHalationBokehSwirlConfig } from '@/lib/videoHalationBokehSwir
 import type { VideoInfraredThermalNightVisionConfig } from '@/lib/videoInfraredThermalNightVisionEngine';
 import type { VideoDarkroomCollodionToningConfig } from '@/lib/videoDarkroomCollodionToningEngine';
 import type { VideoDichroicPolarizerConfig } from '@/lib/videoDichroicPolarizerEngine';
+import type { VideoBiColorGelLightingConfig } from '@/lib/videoBiColorGelLightingEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -587,6 +588,12 @@ const LazyVideoDarkroomCollodionToningPanel = lazy(() =>
 const LazyVideoDichroicPolarizerPanel = lazy(() =>
   import('./VideoDichroicPolarizerPanel').then((mod) => ({
     default: mod.VideoDichroicPolarizerPanel,
+  })),
+);
+
+const LazyVideoBiColorGelLightingPanel = lazy(() =>
+  import('./VideoBiColorGelLightingPanel').then((mod) => ({
+    default: mod.VideoBiColorGelLightingPanel,
   })),
 );
 
@@ -826,6 +833,11 @@ export interface VideoScopesPanelProps {
     config: VideoDichroicPolarizerConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Bi-Color Gel, Split-Key Cinema Lighting & Color-Contrast settings change. */
+  onVideoBiColorGelLightingChange?: (
+    config: VideoBiColorGelLightingConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -977,6 +989,7 @@ export function VideoScopesPanel({
   onVideoInfraredThermalNightVisionChange,
   onVideoDarkroomCollodionToningChange,
   onVideoDichroicPolarizerChange,
+  onVideoBiColorGelLightingChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16513,6 +16526,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoDichroicPolarizerPanel
           onVideoDichroicPolarizerChange={onVideoDichroicPolarizerChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoBiColorGelLightingPanel
+          onVideoBiColorGelLightingChange={onVideoBiColorGelLightingChange}
         />
       </Suspense>
 
