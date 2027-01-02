@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Card } from '@astryxdesign/core/Card';
 import { Divider } from '@astryxdesign/core/Divider';
@@ -553,7 +553,14 @@ import {
 } from '@/lib/videoOpticalPrismCausticsEngine';
 import { VideoStarburstApertureGlarePanel } from './VideoStarburstApertureGlarePanel';
 import type { VideoStarburstApertureGlareConfig } from '@/lib/videoStarburstApertureGlareEngine';
+import type { VideoHeatHazeRefractionConfig } from '@/lib/videoHeatHazeRefractionEngine';
 import { cn } from '@/lib/utils';
+
+const LazyVideoHeatHazeRefractionPanel = lazy(() =>
+  import('./VideoHeatHazeRefractionPanel').then((mod) => ({
+    default: mod.VideoHeatHazeRefractionPanel,
+  })),
+);
 
 export interface VideoScopesPanelProps {
   /** Optional RGBA pixel buffer from the active monitor frame. */
@@ -766,6 +773,11 @@ export interface VideoScopesPanelProps {
     config: VideoStarburstApertureGlareConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Heat-Haze Shimmer, Atmospheric Refraction & Thermal Mirage Distortion settings change. */
+  onVideoHeatHazeRefractionChange?: (
+    config: VideoHeatHazeRefractionConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -912,6 +924,7 @@ export function VideoScopesPanel({
   onVideoDayForNightChange,
   onVideoOpticalPrismCausticsChange,
   onVideoStarburstApertureGlareChange,
+  onVideoHeatHazeRefractionChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16410,6 +16423,14 @@ export function VideoScopesPanel({
       <VideoStarburstApertureGlarePanel
         onVideoStarburstApertureGlareChange={onVideoStarburstApertureGlareChange}
       />
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoHeatHazeRefractionPanel
+          onVideoHeatHazeRefractionChange={onVideoHeatHazeRefractionChange}
+        />
+      </Suspense>
 
       <Divider variant="subtle" />
 

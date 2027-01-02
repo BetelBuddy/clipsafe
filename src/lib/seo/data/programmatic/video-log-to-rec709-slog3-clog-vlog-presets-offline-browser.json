@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-log-to-rec709-slog3-clog-vlog-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-log-to-rec709-slog3-clog-vlog-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/log-to-rec709",
+  "ctaLabel": "Open Log to Rec.709 Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Convert S-Log3, C-Log, V-Log & D-Log to Rec.709 With Studio Presets Offline | ClipSafe",
+  "description": "Transform flat Sony S-Log3, Canon C-Log, Panasonic V-Log, and DJI D-Log camera footage into punchy Rec.709 broadcast video using 4 studio presets—100% offline in your browser.",
+  "h1": "Convert S-Log3, C-Log, V-Log & D-Log to Rec.709 With Studio Presets Offline",
+  "subtitle": "Normalize flat mirrorless, cinema, and drone Log recordings into accurate Rec.709 contrast and saturation in seconds—zero cloud uploads, zero LUT hunting, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Log to Rec.709 tool (/app/log-to-rec709), drop your flat camera clip, and choose one of 4 studio presets: S-Log3 Standard, C-Log Natural, V-Log Cinema, or D-Log Vivid. Fine-tune Contrast (1.0–1.8), Saturation (1.0–2.0), Midtone Gamma (0.65–1.35), and CRF quality while checking live telemetry—100% offline in your browser.",
+  "sourceFormat": "Flat Camera Log Video — Sony S-Log3, Canon C-Log, Panasonic V-Log, DJI D-Log (MP4, MOV, MKV)",
+  "targetFormat": "Normalized Rec.709 Broadcast Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Profile-Specific S-Curves vs. Generic Contrast Boost",
+      "from": "Cranking a basic contrast slider on Log footage, which crushes shadow detail and clips bright sky highlights",
+      "to": "Dedicated camera profile tone curves (S-Log3, C-Log, V-Log, D-Log) paired with controlled midtone gamma and saturation recovery"
+    },
+    {
+      "aspect": "One-Click Studio Presets + Live Telemetry vs. Manual LUT Hunting",
+      "from": "Searching manufacturer sites for compatible .cube LUTs and troubleshooting mismatched camera gamma spaces",
+      "to": "4 deeply frozen studio presets with live profile, contrast, saturation, gamma, and CRF status readout before exporting"
+    },
+    {
+      "aspect": "100% Browser-Local Conversion vs. Cloud Grading Services",
+      "from": "Uploading multi-gigabyte 10-bit camera originals to external web servers with long wait times",
+      "to": "Private on-device FFmpeg.wasm processing directly in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Always match the Camera Log Profile to your camera manufacturer first—applying S-Log3 to gentler Canon C-Log footage will over-darken shadows.",
+    "Use Midtone Gamma between 0.88 and 0.94 when converting overexposed outdoor Log clips to bring skin tones back into natural 50–70 IRE range.",
+    "Export at CRF 18–19 (like V-Log Cinema or S-Log3 Standard) if you plan to apply additional creative grading in ClipSafe's Studio Editor afterward.",
+    "Avoid pushing Saturation past 1.50 on bright foliage or sunset drone clips in D-Log to prevent chroma clipping."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Log to Rec.709 Tool (/app/log-to-rec709)",
+      "text": "Drop your Sony S-Log3, Canon C-Log, Panasonic V-Log, or DJI D-Log video file—nothing is ever uploaded."
+    },
+    {
+      "name": "Select Your Camera Studio Preset",
+      "text": "Click S-Log3 Standard, C-Log Natural, V-Log Cinema, or D-Log Vivid to load calibrated tone curves, contrast, saturation, and gamma."
+    },
+    {
+      "name": "Fine-Tune Contrast, Saturation & Midtone Gamma",
+      "text": "Adjust sliders while verifying the live status bar readout (e.g., Log to Rec.709 · Sony S-Log3 · Contrast 1.38 · Sat 1.4 · Gamma 0.88 · Quality CRF 19)."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Export your Rec.709 MP4 or MOV locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which camera Log profiles are built into ClipSafe's Log to Rec.709 tool?",
+      "answer": "ClipSafe includes calibrated curves and studio presets for Sony S-Log3, Canon C-Log, Panasonic V-Log, and DJI D-Log."
+    },
+    {
+      "question": "What if I want to import my own custom .cube 3D LUT instead?",
+      "answer": "You can use ClipSafe's standalone LUT Import tool (/app/lut-import) to apply custom .cube or .3dl 3D LUT files with tetrahedral or trilinear interpolation completely offline."
+    },
+    {
+      "question": "Will converting Log to Rec.709 reduce my video resolution?",
+      "answer": "No. ClipSafe preserves your source dimensions (rounded safely to even pixels for H.264 compatibility) and lets you choose near-lossless CRF 18–19 quality."
+    },
+    {
+      "question": "Are my raw camera originals uploaded to any server?",
+      "answer": "Never. All FFmpeg.wasm tone-curve processing runs locally inside your browser tab."
+    }
+  ],
+  "relatedPaths": [
+    "/app/log-to-rec709",
+    "/editor",
+    "/app/lut-import",
+    "/app/waveform-monitor"
+  ]
+}

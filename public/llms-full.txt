@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 860 static SEO/AEO routes (203 tools across 15 categories + 648 local workflow guides)
+Prerendered Coverage: 864 static SEO/AEO routes (203 tools across 15 categories + 652 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2726,6 +2726,22 @@ Open ClipSafe's Waveform Monitor tool (/app/waveform-monitor), load any MP4, MOV
 ### Apply Video Split Toning to Highlights & Shadows With Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-split-toning-highlights-shadows-presets-offline-browser
 Open ClipSafe's Split Toning tool (/app/split-tone), load any MP4, MOV, WebM, or MKV clip locally, and click Gold & Indigo, Mint & Peach, Reverse Cool/Warm, or Subtle Editorial Split. Fine-tune Highlight Warmth (-0.4 to +0.4), Shadow Coolness (-0.4 to +0.4), Overall Saturation (0.5–1.6), and CRF quality completely offline with live FFmpeg colorbalance telemetry.
+
+### Add Optical Heat-Haze Shimmer & Desert Mirage Refraction Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-heat-haze-shimmer-atmospheric-mirage-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Optical Heat-Haze & Mirage Refraction panel inside Video Scopes, and pick Sahara Horizon Mirage, Afterburner Jet Plume, Summer Asphalt Shimmer, or Lava Convection Wave. Fine-tune Refractive Displacement (0–24 px), Wave Frequency (0.5–12), Convection Turbulence, Horizon Band Weighting, Chromatic Dispersion, Thermal Soft Blur, Temporal Phase, and Dry/Wet Mix completely offline.
+
+### Add Jet Exhaust Plume & Volcanic Thermal Convection Distortion Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-thermal-convection-jet-exhaust-refraction-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Optical Heat-Haze & Mirage Refraction inside Video Scopes, and select Afterburner Jet Plume or Lava Convection Wave. Adjust Refractive Displacement (10–20 px), Wave Frequency (5.5–9.0), Convection Turbulence (75%–95%), Thermal Soft Blur, and Chromatic Dispersion to create realistic high-energy thermal plumes completely offline.
+
+### Convert S-Log3, C-Log, V-Log & D-Log to Rec.709 With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-log-to-rec709-slog3-clog-vlog-presets-offline-browser
+Open ClipSafe's Log to Rec.709 tool (/app/log-to-rec709), drop your flat camera clip, and choose one of 4 studio presets: S-Log3 Standard, C-Log Natural, V-Log Cinema, or D-Log Vivid. Fine-tune Contrast (1.0–1.8), Saturation (1.0–2.0), Midtone Gamma (0.65–1.35), and CRF quality while checking live telemetry—100% offline in your browser.
+
+### Fix Video White Balance, Tungsten & Fluorescent Color Casts Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-white-balance-temperature-tint-fix-presets-offline-browser
+Open ClipSafe's White Balance Fix tool (/app/white-balance-auto), drop your clip, and click one of 4 studio presets: Fix Tungsten (Cool Down), Fix Fluorescent (Add Magenta), Warm Daylight, or Neutral Studio Auto. Fine-tune Temperature (-0.4 to +0.4), Tint (-0.3 to +0.3), and Auto Gray-World Normalize while checking live telemetry—100% offline in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

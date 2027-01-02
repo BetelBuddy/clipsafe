@@ -164,6 +164,24 @@ const SPLIT_TONE_SHADOW_LABELS: ReadonlyMap<string, string> = new Map([
   ['neutral', 'Neutral Shadows'],
 ]);
 
+const LOG_TO_REC709_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['slog3', 'Sony S-Log3'],
+  ['clog', 'Canon C-Log'],
+  ['vlog', 'Panasonic V-Log'],
+  ['dlog', 'DJI D-Log'],
+]);
+
+const WHITE_BALANCE_TEMP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cool', 'Cool Tungsten Fix'],
+  ['neutral', 'Neutral Temp'],
+  ['warm', 'Warm Daylight'],
+]);
+
+const WHITE_BALANCE_AUTO_LABELS: ReadonlyMap<string, string> = new Map([
+  ['auto', 'Auto Gray-World On'],
+  ['manual', 'Manual Cast Fix'],
+]);
+
 const ACES_ROLLOFF_LABELS: ReadonlyMap<string, string> = new Map([
   ['soft', 'Soft Highlight Compression'],
   ['filmic', 'ACES Filmic Roll-Off'],
@@ -573,10 +591,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'S-Log3 Standard', values: { profile: 'slog3', contrast: 1.38, saturation: 1.4, gamma: 0.88, crf: 19 } },
-      { label: 'C-Log Natural', values: { profile: 'clog', contrast: 1.25, saturation: 1.28, gamma: 0.94, crf: 19 } },
-      { label: 'V-Log Cinema', values: { profile: 'vlog', contrast: 1.32, saturation: 1.36, gamma: 0.9, crf: 18 } },
-      { label: 'D-Log Vivid', values: { profile: 'dlog', contrast: 1.35, saturation: 1.45, gamma: 0.9, crf: 19 } },
+      {
+        label: 'S-Log3 Standard',
+        description:
+          'Standard Sony S-Log3 to Rec.709 S-curve normalization with 1.38 contrast, 1.40 saturation, and 0.88 gamma for balanced highlights.',
+        values: { profile: 'slog3', contrast: 1.38, saturation: 1.4, gamma: 0.88, crf: 19 },
+      },
+      {
+        label: 'C-Log Natural',
+        description:
+          'Natural Canon C-Log to Rec.709 tone mapping with gentle 1.25 contrast and accurate skin-tone midtone gamma at 0.94.',
+        values: { profile: 'clog', contrast: 1.25, saturation: 1.28, gamma: 0.94, crf: 19 },
+      },
+      {
+        label: 'V-Log Cinema',
+        description:
+          'Cinema-ready Panasonic V-Log conversion at near-lossless CRF 18 with 1.32 contrast and 1.36 broadcast color recovery.',
+        values: { profile: 'vlog', contrast: 1.32, saturation: 1.36, gamma: 0.9, crf: 18 },
+      },
+      {
+        label: 'D-Log Vivid',
+        description:
+          'Punchy DJI D-Log aerial Rec.709 conversion with 1.45 landscape saturation lift and crisp 1.35 daylight contrast.',
+        values: { profile: 'dlog', contrast: 1.35, saturation: 1.45, gamma: 0.9, crf: 19 },
+      },
     ]),
     getLiveStatus: (p) => {
       const profile = sanitizeOption(p.profile, ['slog3', 'clog', 'vlog', 'dlog'] as const, 'slog3');
@@ -584,13 +622,7 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const sat = clampNum(p.saturation, 1.35, 1.0, 2.0, 2);
       const gamma = clampNum(p.gamma, 0.92, 0.65, 1.35, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
-      const profileLabels: ReadonlyMap<string, string> = new Map([
-        ['slog3', 'Sony S-Log3'],
-        ['clog', 'Canon C-Log'],
-        ['vlog', 'Panasonic V-Log'],
-        ['dlog', 'DJI D-Log'],
-      ]);
-      const profileLabel = profileLabels.get(profile) ?? 'Sony S-Log3';
+      const profileLabel = LOG_TO_REC709_PROFILE_LABELS.get(profile) ?? 'Sony S-Log3';
       return `Log to Rec.709 · ${profileLabel} · Contrast ${contrast} · Sat ${sat} · Gamma ${gamma} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -767,10 +799,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Fix Tungsten (Cool Down)', values: { warmth: -0.18, tint: 0, autoBalance: false, crf: 20 } },
-      { label: 'Fix Fluorescent (Add Magenta)', values: { warmth: 0.04, tint: 0.12, autoBalance: false, crf: 20 } },
-      { label: 'Warm Daylight', values: { warmth: 0.14, tint: 0.02, autoBalance: false, crf: 19 } },
-      { label: 'Neutral Studio Auto', values: { warmth: 0, tint: 0, autoBalance: true, crf: 18 } },
+      {
+        label: 'Fix Tungsten (Cool Down)',
+        description:
+          'Neutralizes heavy orange indoor tungsten bulbs with a -0.18 cool temperature shift while preserving natural skin tones.',
+        values: { warmth: -0.18, tint: 0, autoBalance: false, crf: 20 },
+      },
+      {
+        label: 'Fix Fluorescent (Add Magenta)',
+        description:
+          'Counteracts sickly green office fluorescent casts using +0.12 magenta tint compensation and gentle +0.04 warmth.',
+        values: { warmth: 0.04, tint: 0.12, autoBalance: false, crf: 20 },
+      },
+      {
+        label: 'Warm Daylight',
+        description:
+          'Adds +0.14 golden sunlight warmth and +0.02 subtle tint polish at CRF 19 for overcast or cool shaded exteriors.',
+        values: { warmth: 0.14, tint: 0.02, autoBalance: false, crf: 19 },
+      },
+      {
+        label: 'Neutral Studio Auto',
+        description:
+          'Applies automatic gray-world histogram normalization at CRF 18 with zero manual bias for clean multi-camera studio balance.',
+        values: { warmth: 0, tint: 0, autoBalance: true, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const w = clampNum(p.warmth, 0, -0.4, 0.4, 2);
@@ -778,17 +830,8 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const autoKey = p.autoBalance ? 'auto' : 'manual';
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const tempKey = w < -0.02 ? 'cool' : w > 0.02 ? 'warm' : 'neutral';
-      const tempLabels: ReadonlyMap<string, string> = new Map([
-        ['cool', 'Cool Tungsten Fix'],
-        ['neutral', 'Neutral Temp'],
-        ['warm', 'Warm Daylight'],
-      ]);
-      const autoLabels: ReadonlyMap<string, string> = new Map([
-        ['auto', 'Auto Gray-World On'],
-        ['manual', 'Manual Cast Fix'],
-      ]);
-      const tempLabel = tempLabels.get(tempKey) ?? 'Neutral Temp';
-      const autoLabel = autoLabels.get(autoKey) ?? 'Auto Gray-World On';
+      const tempLabel = WHITE_BALANCE_TEMP_LABELS.get(tempKey) ?? 'Neutral Temp';
+      const autoLabel = WHITE_BALANCE_AUTO_LABELS.get(autoKey) ?? 'Auto Gray-World On';
       const wStr = w >= 0 ? `+${w.toFixed(2)}` : w.toFixed(2);
       const tStr = t >= 0 ? `+${t.toFixed(2)}` : t.toFixed(2);
       return `White Balance · ${tempLabel} (Temp ${wStr}, Tint ${tStr}) · ${autoLabel} · Quality CRF ${crf}`;

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-heat-haze-shimmer-atmospheric-mirage-offline-browser",
+  "routeType": "guides",
+  "slug": "video-heat-haze-shimmer-atmospheric-mirage-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/chromatic-aberration",
+  "secondaryCtaLabel": "Open Chromatic Aberration Tool",
+  "title": "Add Optical Heat-Haze Shimmer & Desert Mirage Refraction Offline | ClipSafe",
+  "description": "Create realistic desert horizon mirages, rising asphalt convection shimmer, and atmospheric R/B dispersion on any video—100% offline in your browser with zero uploads.",
+  "h1": "Add Optical Heat-Haze Shimmer & Desert Mirage Refraction Offline",
+  "subtitle": "Simulate cinema-grade thermal convection waves, horizon mirage distortion, and subtle atmospheric dispersion directly inside ClipSafe's Studio Editor (/editor)—zero cloud queues and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Optical Heat-Haze & Mirage Refraction panel inside Video Scopes, and pick Sahara Horizon Mirage, Afterburner Jet Plume, Summer Asphalt Shimmer, or Lava Convection Wave. Fine-tune Refractive Displacement (0–24 px), Wave Frequency (0.5–12), Convection Turbulence, Horizon Band Weighting, Chromatic Dispersion, Thermal Soft Blur, Temporal Phase, and Dry/Wet Mix completely offline.",
+  "sourceFormat": "Desert Exteriors, Highway Footage, Sci-Fi VFX Plates, or Action B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Optical Heat-Haze Shimmer & Atmospheric Mirage Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Multi-Octave Convection Field vs. Flat Sine Wave Warp",
+      "from": "Uniform full-screen ripple effects that make the entire frame wobble unnaturally like underwater footage",
+      "to": "Horizon-band weighted 3-octave buoyant convection waves that localize shimmer near hot surfaces while keeping sky and foreground anchored"
+    },
+    {
+      "aspect": "Bilinear Sub-Pixel Refraction & R/B Dispersion vs. Blocky Displacement",
+      "from": "Nearest-neighbor pixel shifting that introduces jagged aliasing and harsh stepping on diagonal lines",
+      "to": "Smooth bilinear RGBA sampling with optional R/B atmospheric chromatic dispersion and soft thermal blur while preserving alpha verbatim"
+    },
+    {
+      "aspect": "100% Browser-Local Rendering vs. Paid Cloud VFX Suites",
+      "from": "Uploading multi-gigabyte camera masters to cloud VFX services with per-clip fees and watermarks",
+      "to": "Zero-upload browser-local processing with bounded FFmpeg.wasm geq/rgbashift/gblur export and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Refractive Displacement between 4 px and 10 px on wide desert or highway establishing shots so heat shimmer reads as photorealistic rather than liquid.",
+    "Adjust Horizon Band Weighting (55%–75%) to concentrate atmospheric shimmer over the distant tarmac or desert floor without distorting foreground actors.",
+    "Add subtle Chromatic Dispersion (12%–26%) and Thermal Soft Blur (15%–28%) to replicate real-world density-gradient light scattering.",
+    "Use Deterministic Temporal Phase to animate smooth, repeatable convection motion across frames without random flickering."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV footage onto the timeline—every frame stays 100% local on your machine."
+    },
+    {
+      "name": "Expand Optical Heat-Haze & Mirage Refraction in Video Scopes",
+      "text": "Open Video Scopes, expand the Optical Heat-Haze & Mirage Refraction panel, and choose Sahara Horizon Mirage or Summer Asphalt Shimmer."
+    },
+    {
+      "name": "Dial Displacement, Wave Frequency, Turbulence & Horizon Band",
+      "text": "Refine Refractive Displacement (0–24 px), Wave Frequency, Turbulence, Horizon Band Weighting, and Chromatic Dispersion while monitoring live telemetry badges."
+    },
+    {
+      "name": "Export Offline With Zero Uploads",
+      "text": "Render your final video locally via FFmpeg.wasm with zero accounts, zero server uploads, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Horizon Band Weighting make heat-haze look realistic?",
+      "answer": "Real thermal mirages occur strongest near sun-baked surfaces like desert sand or asphalt. Horizon Band Weighting smoothly concentrates refractive displacement around the target elevation band instead of distorting the entire frame equally."
+    },
+    {
+      "question": "Is the heat-haze displacement deterministic across renders?",
+      "answer": "Yes. The engine uses a deterministic 3-octave sine/cosine convection field driven by Temporal Convection Phase with zero Math.random() calls, so identical settings always produce identical pixel output."
+    },
+    {
+      "question": "Does the engine preserve transparency on RGBA VFX plates?",
+      "answer": "Yes. Alpha channels are copied verbatim on every pixel, and setting Bypass or 0% Mix returns a bit-identical non-mutated copy of the source buffer."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render heat-haze refraction?",
+      "answer": "No. Both real-time RGBA processing and FFmpeg.wasm export execute 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/app/blur",
+    "/guides/video-thermal-convection-jet-exhaust-refraction-offline-browser"
+  ]
+}
