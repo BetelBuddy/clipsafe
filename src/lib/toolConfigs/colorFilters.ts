@@ -91,6 +91,13 @@ const CURVES_SATURATION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['vivid', 'Vivid Grade'],
 ]);
 
+const CHROMATIC_ABERRATION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Lens'],
+  ['crt', 'CRT Phosphor Fringe'],
+  ['music', 'Music Video'],
+  ['extreme', 'Extreme 3D'],
+]);
+
 const AUTO_LEVELS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['subtle', 'Subtle Balance'],
   ['natural', 'Natural Pop'],
@@ -1416,10 +1423,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Vintage Film Look', values: { preset: 'vintage', saturation: 0.9 } },
-      { label: 'Cinematic Punch', values: { preset: 'strong_contrast', saturation: 1.15 } },
-      { label: 'Cross-Process Pop', values: { preset: 'cross_process', saturation: 1.25 } },
-      { label: 'Bright Airy Lift', values: { preset: 'lighter', saturation: 1.05 } },
+      {
+        label: 'Vintage Film Look',
+        description:
+          'Classic warm-highlight vintage tone curve paired with restrained 0.90× saturation for nostalgic travel reels, documentary montages, and analog-inspired portraits.',
+        values: { preset: 'vintage', saturation: 0.9 },
+      },
+      {
+        label: 'Cinematic Punch',
+        description:
+          'Deep strong-contrast S-curve with boosted 1.15× color saturation that tightens shadows and adds theatrical depth to trailers, product reels, and graded B-roll.',
+        values: { preset: 'strong_contrast', saturation: 1.15 },
+      },
+      {
+        label: 'Cross-Process Pop',
+        description:
+          'Bold slide-in-negative cross-process curve combined with vivid 1.25× saturation for stylized music videos, fashion edits, and high-energy social promos.',
+        values: { preset: 'cross_process', saturation: 1.25 },
+      },
+      {
+        label: 'Bright Airy Lift',
+        description:
+          'Clean lifted-midtone exposure curve with gentle 1.05× saturation tailored to rescue dim indoor interviews, lifestyle vlogs, and bright editorial sequences.',
+        values: { preset: 'lighter', saturation: 1.05 },
+      },
     ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(
@@ -1457,10 +1484,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Lens', values: { rh: 3, bh: -3, rv: 0 } },
-      { label: 'CRT Phosphor Fringe', values: { rh: 6, bh: -6, rv: 1 } },
-      { label: 'Music Video', values: { rh: 10, bh: -10, rv: 3 } },
-      { label: 'Extreme 3D', values: { rh: 22, bh: -22, rv: 6 } },
+      {
+        label: 'Subtle Lens',
+        description:
+          'Restrained ±3 px horizontal red/blue dispersion with zero vertical shift modeled after wide-open vintage prime glass while keeping titles and faces crisp.',
+        values: { rh: 3, bh: -3, rv: 0 },
+      },
+      {
+        label: 'CRT Phosphor Fringe',
+        description:
+          'Authentic ±6 px horizontal and +1 px vertical RGB misconvergence recreating classic cathode-ray television phosphor bleed for retro vlogs and synthwave edits.',
+        values: { rh: 6, bh: -6, rv: 1 },
+      },
+      {
+        label: 'Music Video',
+        description:
+          'Energetic ±10 px horizontal and +3 px vertical channel split crafted for stylized performance cuts, beat-synced transitions, and high-impact concert reels.',
+        values: { rh: 10, bh: -10, rv: 3 },
+      },
+      {
+        label: 'Extreme 3D',
+        description:
+          'Dramatic ±22 px horizontal and +6 px vertical anaglyph-style RGB separation engineered for bold glitch hits, title reveals, and surreal transition bursts.',
+        values: { rh: 22, bh: -22, rv: 6 },
+      },
     ]),
     getLiveStatus: (p) => {
       const rh = Math.round(clampNum(p.rh, 8, -30, 30, 0));
@@ -1469,13 +1516,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
       const spread = Math.max(Math.abs(rh), Math.abs(bh));
       const tierKey = spread <= 4 ? 'subtle' : spread <= 8 ? 'crt' : spread <= 15 ? 'music' : 'extreme';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['subtle', 'Subtle Lens'],
-        ['crt', 'CRT Phosphor Fringe'],
-        ['music', 'Music Video'],
-        ['extreme', 'Extreme 3D'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'CRT Phosphor Fringe';
+      const tierLabel = CHROMATIC_ABERRATION_TIER_LABELS.get(tierKey) ?? 'CRT Phosphor Fringe';
       return `Chromatic Aberration · ${tierLabel} (R ${rh}px, B ${bh}px, V ${rv}px) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {

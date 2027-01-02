@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-autochrome-lumiere-starch-grain-pointillist-color-plate-offline-browser",
+  "routeType": "guides",
+  "slug": "video-autochrome-lumiere-starch-grain-pointillist-color-plate-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Open Vintage Film / VHS Tool",
+  "title": "Emulate 1907 Autochrome Lumière Starch-Grain Color Plates Offline | ClipSafe",
+  "description": "Synthesize 1907 Lumière Autochrome dyed potato-starch tri-color mosaic plates, clumping grain, and impressionist pastel highlight bloom locally in your browser with zero uploads.",
+  "h1": "Emulate 1907 Autochrome Lumière Starch-Grain Color Plates Offline",
+  "subtitle": "Craft authentic tri-color orange-red, green, and violet-blue potato-starch pointillist micro-screens with glass-plate vignette and bloom in ClipSafe Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Autochrome Lumière Starch-Grain & Orthochromatic Plate panel inside Video Scopes, and select 1907 Lumière Autochrome Glass Plate or Warm Potato-Starch Garden. Fine-tune Starch Mosaic Density (0–100%), Grain Clumping Scale (0.5–4.0 px), Highlight Blooming, and Dry/Wet Mix with live Mosaic, Purity, Ortho, and D-Max telemetry badges and 100% local offline FFmpeg export.",
+  "sourceFormat": "Period Cinema, Music Videos, Travel Reels, or Archival B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Autochrome Lumière Starch-Grain Graded MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Tri-Color Potato-Starch Micro-Screen vs. Generic Sepia Filter",
+      "from": "Flat sepia tint overlays that wash out color without recreating dyed orange-red, green, and violet-blue starch grain clusters",
+      "to": "Deterministic pointillist potato-starch tri-color mosaic modulation with adjustable clumping scale, lampblack interstitial density, and pastel highlight bloom"
+    },
+    {
+      "aspect": "Live Optical Telemetry & Mosaic Split View vs. Blind Grading",
+      "from": "Guessing chromatic purity, silver D-max density, and orthochromatic luminance shift across frames",
+      "to": "Instant Mosaic Split diagnostic view (left = Autochrome starch plate, right = orthochromatic silver plate) paired with live Mosaic, Purity, Ortho, D-Max, and Plate EV badges"
+    },
+    {
+      "aspect": "100% Browser-Local Processing vs. Cloud Film-Emulation Plugins",
+      "from": "Uploading unreleased footage to subscription cloud tools with render queues and watermarks",
+      "to": "Zero-upload client-side processing with deterministic spatial grain and bounded FFmpeg filtergraph export parity"
+    }
+  ],
+  "pitfalls": [
+    "Setting Grain Clumping Scale above 3.0 px on 720p footage makes starch clusters overly chunky; keep 1.4–2.2 px for authentic 1907 lantern-slide texture.",
+    "Use the Mosaic Split diagnostic toggle to compare tri-color starch chroma against the underlying orthochromatic silver-gelatin luminance plate before export.",
+    "Pair Warm Potato-Starch Garden with Highlight Blooming (45–60%) to recreate sunlit Albert Kahn botanical archive highlights without clipping detail.",
+    "For fast single-clip retro warmth and scanlines without opening the multi-track editor, use ClipSafe's standalone Vintage Film / VHS tool (/app/vintage)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip onto the local timeline—your footage never leaves your device."
+    },
+    {
+      "name": "Expand the Autochrome Lumière Starch-Grain Panel",
+      "text": "Open Video Scopes, expand Autochrome Lumière Starch-Grain & Orthochromatic Plate, and click 1907 Lumière Autochrome Glass Plate or High-Density Pointillist Screen."
+    },
+    {
+      "name": "Dial Starch Mosaic Density, Clump Scale & Bloom",
+      "text": "Adjust Starch Mosaic Density, Grain Clumping Scale, Emulsion Silver-Density Curve, and Highlight Blooming while monitoring the Mosaic Split view and telemetry badges."
+    },
+    {
+      "name": "Export Offline With Zero Watermarks",
+      "text": "Render your Autochrome-graded sequence locally in WebAssembly with bounded FFmpeg filtergraph parity and zero server uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What made 1907 Lumière Autochrome plates look different from modern color film?",
+      "answer": "Autochrome glass plates used millions of microscopic potato-starch grains dyed orange-red, green, and violet-blue dusted with lampblack over a silver emulsion, creating a luminous pointillist pastel mosaic."
+    },
+    {
+      "question": "What does the Mosaic Split toggle show?",
+      "answer": "Mosaic Split divides the preview down the center: the left half displays the full tri-color potato-starch Autochrome plate while the right half isolates the orthochromatic silver-gelatin luminance plate."
+    },
+    {
+      "question": "Can I dial in a subtle modern Autochrome tint instead of heavy grain?",
+      "answer": "Yes. Lower Grain Clumping Scale toward 1.0 px and blend the Dry / Wet Mix slider between 35% and 65% for a refined editorial pastel finish."
+    },
+    {
+      "question": "Do my video files stay private on my device?",
+      "answer": "Yes. All starch-grain synthesis, real-time scopes, and FFmpeg exports execute 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/guides/video-orthochromatic-glass-plate-silver-density-halation-offline-browser"
+  ]
+}

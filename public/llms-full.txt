@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 940 static SEO/AEO routes (203 tools across 15 categories + 728 local workflow guides)
+Prerendered Coverage: 944 static SEO/AEO routes (203 tools across 15 categories + 732 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -3046,6 +3046,22 @@ Open ClipSafe's Color Balance tool (/app/color-balance), drop your video locally
 ### Shift Video Hue & Color Wheel With Cyber Neon & Teal Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-hue-shift-color-wheel-cyber-neon-presets-offline-browser
 Open ClipSafe's Hue Shift tool (/app/hue-shift), load your video locally in the browser, and select Warm Shift, Cool Teal, Cyber Neon, or Color Invert—or scrub Hue Rotation (-180° to +180°) and Saturation (0% to 250%) with real-time preview. ClipSafe exports your hue-shifted video offline via FFmpeg.wasm with zero cloud uploads.
+
+### Emulate 1907 Autochrome Lumière Starch-Grain Color Plates Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-autochrome-lumiere-starch-grain-pointillist-color-plate-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Autochrome Lumière Starch-Grain & Orthochromatic Plate panel inside Video Scopes, and select 1907 Lumière Autochrome Glass Plate or Warm Potato-Starch Garden. Fine-tune Starch Mosaic Density (0–100%), Grain Clumping Scale (0.5–4.0 px), Highlight Blooming, and Dry/Wet Mix with live Mosaic, Purity, Ortho, and D-Max telemetry badges and 100% local offline FFmpeg export.
+
+### Grade Video With Orthochromatic Glass-Plate Silver Density & Halation Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-orthochromatic-glass-plate-silver-density-halation-offline-browser
+Open ClipSafe Studio Editor (/editor), expand Autochrome Lumière Starch-Grain & Orthochromatic Plate inside Video Scopes, and select Orthochromatic Silver-Gelatin Tint. Tune Orthochromatic Red Rolloff (0–100%), Emulsion Silver-Density Curve, and Glass-Plate Halation & Vignette while tracking live Ortho Balance, D-Max, and Plate EV telemetry badges—100% locally in your browser with zero uploads.
+
+### Apply Video Tone Curves, Vintage & Cross-Process Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-tone-curves-vintage-cinematic-cross-process-presets-offline-browser
+Open ClipSafe's standalone Tone Curves tool (/app/curves), drop your video file, and pick one of the four studio presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift. Fine-tune Curve Preset and Saturation (0.20×–2.00×) while watching the live status telemetry readout, then export locally in your browser with FFmpeg WebAssembly and zero uploads.
+
+### Add Video Chromatic Aberration, Lens Fringe & CRT Phosphor RGB Shift Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-chromatic-aberration-lens-fringe-crt-phosphor-presets-offline-browser
+Open ClipSafe's standalone Chromatic Aberration tool (/app/chromatic-aberration), drop your video clip, and choose Subtle Lens, CRT Phosphor Fringe, Music Video, or Extreme 3D. Dial Red Horizontal Shift (-30 to +30 px), Blue Horizontal Shift (-30 to +30 px), and Vertical Fringe (-15 to +15 px) with live pixel-spread telemetry, then export locally via FFmpeg WebAssembly with zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

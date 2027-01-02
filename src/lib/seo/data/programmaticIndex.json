@@ -8006,5 +8006,49 @@
     "subtitle": "Preview real-time color-wheel rotations and saturation adjustments with 4 studio presets and offline FFmpeg hue rendering in ClipSafe (/app/hue-shift).",
     "sourceFormat": "Music Videos, Gaming Highlights, Synthwave Edits, Product Demos, or Title Cards (MP4, MOV, WebM, MKV)",
     "targetFormat": "Hue-Rotated & Saturation-Graded MP4, WebM, or MOV Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-autochrome-lumiere-starch-grain-pointillist-color-plate-offline-browser",
+    "routeType": "guides",
+    "slug": "video-autochrome-lumiere-starch-grain-pointillist-color-plate-offline-browser",
+    "title": "Emulate 1907 Autochrome Lumière Starch-Grain Color Plates Offline | ClipSafe",
+    "description": "Synthesize 1907 Lumière Autochrome dyed potato-starch tri-color mosaic plates, clumping grain, and impressionist pastel highlight bloom locally in your browser with zero uploads.",
+    "h1": "Emulate 1907 Autochrome Lumière Starch-Grain Color Plates Offline",
+    "subtitle": "Craft authentic tri-color orange-red, green, and violet-blue potato-starch pointillist micro-screens with glass-plate vignette and bloom in ClipSafe Studio Editor (/editor).",
+    "sourceFormat": "Period Cinema, Music Videos, Travel Reels, or Archival B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Autochrome Lumière Starch-Grain Graded MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-orthochromatic-glass-plate-silver-density-halation-offline-browser",
+    "routeType": "guides",
+    "slug": "video-orthochromatic-glass-plate-silver-density-halation-offline-browser",
+    "title": "Grade Video With Orthochromatic Glass-Plate Silver Density & Halation Offline | ClipSafe",
+    "description": "Recreate early-20th-century orthochromatic dry-plate red-insensitivity rolloff, silver-gelatin toe/shoulder density, and glass-plate halation locally in your browser.",
+    "h1": "Grade Video With Orthochromatic Glass-Plate Silver Density & Halation Offline",
+    "subtitle": "Model classic blue-green spectral sensitivity, deep silver D-max curves, and optical corner falloff inside ClipSafe Studio Editor (/editor).",
+    "sourceFormat": "Portraits, Historical Documentaries, Music Videos, or Indie Cinema (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Orthochromatic Glass-Plate Graded MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-tone-curves-vintage-cinematic-cross-process-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-tone-curves-vintage-cinematic-cross-process-presets-offline-browser",
+    "title": "Apply Video Tone Curves, Vintage & Cross-Process Presets Offline | ClipSafe",
+    "description": "Grade video with studio FFmpeg tone curve presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, and Bright Airy Lift—with adjustable saturation 100% locally in your browser.",
+    "h1": "Apply Video Tone Curves, Vintage & Cross-Process Presets Offline",
+    "subtitle": "Shape shadow rolloff, midtone punch, and highlight lift with one-click studio Tone Curves presets in ClipSafe (/app/curves)—zero uploads, zero watermarks.",
+    "sourceFormat": "Flat Log Clips, Travel Vlogs, Interviews, or Social Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Tone-Curve Graded MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-chromatic-aberration-lens-fringe-crt-phosphor-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-chromatic-aberration-lens-fringe-crt-phosphor-presets-offline-browser",
+    "title": "Add Video Chromatic Aberration, Lens Fringe & CRT Phosphor RGB Shift Offline | ClipSafe",
+    "description": "Apply Subtle Lens, CRT Phosphor Fringe, Music Video, or Extreme 3D red/blue RGB channel shifts to video locally in your browser with FFmpeg rgbashift and zero uploads.",
+    "h1": "Add Video Chromatic Aberration, Lens Fringe & CRT Phosphor RGB Shift Offline",
+    "subtitle": "Create authentic vintage lens dispersion, CRT phosphor misconvergence, or bold RGB split effects in ClipSafe (/app/chromatic-aberration) with zero uploads.",
+    "sourceFormat": "Music Videos, Gaming Edits, Retro VHS Reels, or Stylized Promos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Chromatic-Aberration Stylized MP4 or WebM Video (100% Offline)"
   }
 ]

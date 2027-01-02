@@ -563,6 +563,7 @@ import type { VideoAnaglyphDepthParallaxConfig } from '@/lib/videoAnaglyphDepthP
 import type { VideoCatadioptricMirrorLensConfig } from '@/lib/videoCatadioptricMirrorLensEngine';
 import type { VideoLithPrintSolarizationConfig } from '@/lib/videoLithPrintSolarizationEngine';
 import type { VideoTwoStripBipackConfig } from '@/lib/videoTwoStripBipackEmulsionEngine';
+import type { VideoAutochromeStarchPlateConfig } from '@/lib/videoAutochromeStarchPlateEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -622,6 +623,12 @@ const LazyVideoLithPrintSolarizationPanel = lazy(() =>
 const LazyVideoTwoStripBipackEmulsionPanel = lazy(() =>
   import('./VideoTwoStripBipackEmulsionPanel').then((mod) => ({
     default: mod.VideoTwoStripBipackEmulsionPanel,
+  })),
+);
+
+const LazyVideoAutochromeStarchPlatePanel = lazy(() =>
+  import('./VideoAutochromeStarchPlatePanel').then((mod) => ({
+    default: mod.VideoAutochromeStarchPlatePanel,
   })),
 );
 
@@ -886,6 +893,11 @@ export interface VideoScopesPanelProps {
     config: VideoTwoStripBipackConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Cinema Autochrome Lumière Starch-Grain & Orthochromatic Plate settings change. */
+  onVideoAutochromeStarchPlateChange?: (
+    config: VideoAutochromeStarchPlateConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -1042,6 +1054,7 @@ export function VideoScopesPanel({
   onVideoCatadioptricMirrorLensChange,
   onVideoLithPrintSolarizationChange,
   onVideoTwoStripBipackChange,
+  onVideoAutochromeStarchPlateChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16618,6 +16631,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoTwoStripBipackEmulsionPanel
           onVideoTwoStripBipackChange={onVideoTwoStripBipackChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoAutochromeStarchPlatePanel
+          onVideoAutochromeStarchPlateChange={onVideoAutochromeStarchPlateChange}
         />
       </Suspense>
 
