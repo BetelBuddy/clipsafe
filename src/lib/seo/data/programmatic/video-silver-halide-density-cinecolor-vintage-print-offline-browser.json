@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-silver-halide-density-cinecolor-vintage-print-offline-browser",
+  "routeType": "guides",
+  "slug": "video-silver-halide-density-cinecolor-vintage-print-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Open Vintage Film Tool",
+  "title": "Emulate Cinecolor Bi-Pack & Silver-Halide Archival Print Density Offline | ClipSafe",
+  "description": "Recreate 1930s Cinecolor bi-pack iron-toned cyan skies, silver-halide H&D shoulder/toe density roll-off, and optical gate vignette locally in your browser—zero uploads.",
+  "h1": "Emulate Cinecolor Bi-Pack & Silver-Halide Archival Print Density Offline",
+  "subtitle": "Sculpt silver-halide D-max shoulder/toe compression, deterministic 35mm emulsion grain, and classic gate corner falloff in ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Two-Strip Bi-Pack Red-Cyan Emulsion & Silver-Halide Density panel inside Video Scopes, and click Cinecolor 1930s Bi-Pack or Silver-Halide Archival Print. Refine Silver-Halide Density (0–100%), Optical Gate Vignette, Emulsion Grain, and Warm/Cool Balance with live D-Max and Gate EV telemetry badges and 100% offline local export.",
+  "sourceFormat": "Narrative Indie Films, Archival Restorations, Trailers, or Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cinecolor Bi-Pack & Silver-Halide Archival Graded MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Silver-Halide H&D S-Curve Roll-Off vs. Linear Contrast Sliders",
+      "from": "Harsh digital contrast boosts that clip bright highlights and crush shadow detail into flat black blocks",
+      "to": "Smooth silver-halide characteristic curve with organic toe compression, highlight shoulder roll-off, and calibrated D-Max density telemetry"
+    },
+    {
+      "aspect": "Deterministic 35mm Emulsion Grain & Gate Vignette vs. Random Overlay Loops",
+      "from": "Repeating stock grain overlays that drift or soften detail across different resolutions",
+      "to": "Midtone-weighted deterministic silver emulsion grain paired with physically shaped optical gate corner falloff"
+    },
+    {
+      "aspect": "100% Offline Browser Studio vs. Cloud Post-Production Pipelines",
+      "from": "Slow uploads and privacy exposure when grading client footage or unreleased documentary cuts",
+      "to": "Instant client-side WebAssembly rendering with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Setting Silver-Halide Density above 85% on already high-contrast footage can deepen shadows quickly; pair with a slightly warmer Balance (+6 to +12) to keep midtones open.",
+    "Use Cinecolor 1930s Bi-Pack for cool iron-toned cyan skies and outdoor daylight scenes, and Silver-Halide Archival Print for restrained nitrate-era monochrome-tinted drama.",
+    "Keep Emulsion Grain between 20% and 40% so midtone film texture survives H.264/WebM export without excessive bitrate overhead.",
+    "For fast single-clip Super 8 or VHS retro styling without multi-track editing, try ClipSafe's standalone Vintage Film / VHS tool (/app/vintage)."
+  ],
+  "howTo": [
+    {
+      "name": "Import Footage Into ClipSafe Studio Editor (/editor)",
+      "text": "Drag your MP4, MOV, WebM, or MKV clip into the browser timeline—all decoding stays 100% local."
+    },
+    {
+      "name": "Select Cinecolor 1930s Bi-Pack or Silver-Halide Archival Print",
+      "text": "Expand the Two-Strip Bi-Pack Red-Cyan Emulsion & Silver-Halide Density panel in Video Scopes and choose a calibrated studio preset."
+    },
+    {
+      "name": "Dial Silver-Halide Density, Gate Vignette & Emulsion Grain",
+      "text": "Refine Silver-Halide Density, Optical Gate Vignette, and Emulsion Grain while watching live D-Max (logD) and Gate EV telemetry badges."
+    },
+    {
+      "name": "Render Locally in WebAssembly",
+      "text": "Export your Cinecolor or archival silver-halide grade privately with bounded FFmpeg filtergraph parity."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does the D-Max telemetry badge measure?",
+      "answer": "D-Max (1.00–3.20 logD) reports the effective maximum optical density of the silver-halide characteristic curve based on your Silver-Halide Density, mode profile, and Dry/Wet Mix."
+    },
+    {
+      "question": "How does Cinecolor Bi-Pack differ from Archival Silver-Dye mode?",
+      "answer": "Cinecolor Bi-Pack emphasizes cooler iron-toned cyan shadows and punchier orange-red highlights, while Archival Silver-Dye retains higher neutral silver luminance for a classic restrained nitrate print look."
+    },
+    {
+      "question": "Is the silver emulsion grain deterministic?",
+      "answer": "Yes. The spatial silver-halide grain hash uses zero Math.random(), ensuring repeatable, midtone-weighted darkroom texture with zero frame-to-frame drift."
+    },
+    {
+      "question": "Does ClipSafe upload my footage during archival film grading?",
+      "answer": "Never. Everything—from RGBA scope analysis to final FFmpeg.wasm export—executes 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/guides/video-two-strip-bipack-red-cyan-emulsion-grading-offline-browser"
+  ]
+}

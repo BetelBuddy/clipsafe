@@ -1,0 +1,82 @@
+{
+  "path": "/guides/stack-two-videos-vertically-top-bottom-offline",
+  "routeType": "guides",
+  "slug": "stack-two-videos-vertically-top-bottom-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/stack-vertical",
+  "ctaLabel": "Open Stack Vertical Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Stack Two Videos Vertically (Top & Bottom) Offline for Reels & TikTok | ClipSafe",
+  "description": "Combine two videos vertically top-and-bottom for TikTok, Instagram Reels, and YouTube Shorts using one-click 720px, 1080px, and 1280px presets—100% offline in your browser with zero uploads.",
+  "h1": "Stack Two Videos Vertically (Top & Bottom) Offline in Your Browser — Zero Uploads",
+  "subtitle": "Build split-screen reaction videos, gameplay-plus-commentary Reels, and vertical comparisons with TikTok / Reels Split (720px), Full HD Vertical (1080px), Widescreen Stack (1280px), and Fast Draft presets in ClipSafe (/app/stack-vertical).",
+  "directAnswer": "Open ClipSafe's Stack Vertical tool (/app/stack-vertical), drop your top video clip and optional bottom video clip, and click a one-click preset—TikTok / Reels Split (720px), Full HD Vertical (1080px), Widescreen Stack (1280px), or Fast Draft Stack (720px). ClipSafe scales both clips to matching even column widths and stacks them vertically via FFmpeg.wasm locally in your browser—100% offline, zero uploads, and zero watermarks.",
+  "sourceFormat": "Two Local Videos (Top Clip + Bottom Clip, or Single Self-Stacked Clip in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Vertically Stacked Top-and-Bottom MP4 or WebM Video (720px, 1080px Full HD, or 1280px Widescreen, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Vertical Split-Screen Presets",
+      "from": "Manually calculating FFmpeg vstack dimensions, fixing mismatched column widths, and debugging aspect ratio errors",
+      "to": "Four built-in studio presets (TikTok / Reels Split 720px, Full HD Vertical 1080px, Widescreen Stack 1280px, Fast Draft Stack 720px) with automatic even-pixel scaling and live status readout"
+    },
+    {
+      "aspect": "Synchronized Shortest-Clip Framing",
+      "from": "Frozen black frames at the end of shorter reaction or gameplay clips when stacking mismatched durations",
+      "to": "Deterministic PTS alignment (`setpts=PTS-STARTPTS`) and `vstack=inputs=2:shortest=1` framing with selectable CRF quality (14–36) and MP4/WebM export"
+    },
+    {
+      "aspect": "Offline Privacy & Zero Cloud Uploads",
+      "from": "Uploading private reaction footage, client demos, or unannounced creator clips to cloud collage apps with watermarks",
+      "to": "100% client-side FFmpeg.wasm processing directly in your browser—works offline as a PWA, zero accounts, zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Full HD Vertical (1080px, CRF 18) when stacking two 16:9 clips for YouTube Shorts or Instagram Reels so each half retains crisp 1080px horizontal detail without soft upscaling.",
+    "Match clip durations—or trim both clips first—because vertical stacking stops cleanly at the shorter clip (`shortest=1`) to prevent frozen tail frames.",
+    "Use Fast Draft Stack (720px, CRF 26) to verify timing and framing in seconds before rendering your final Full HD Vertical (1080px) master.",
+    "If you need custom audio ducking, animated lower-third captions, or staggered start times between the top and bottom clips, switch to ClipSafe's multi-track Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Top & Bottom Videos Locally",
+      "text": "Open ClipSafe's Stack Vertical tool (/app/stack-vertical) and load your primary top video plus your optional bottom video clip. Both files stay strictly in local browser memory."
+    },
+    {
+      "name": "Pick a Vertical Stack Preset",
+      "text": "Click TikTok / Reels Split (720px), Full HD Vertical (1080px), Widescreen Stack (1280px), or Fast Draft Stack (720px) to set column width and CRF quality in one click."
+    },
+    {
+      "name": "Check Column Width, Quality & Live Readout",
+      "text": "Confirm your target Column Width (720px, 1080px, or 1280px), CRF quality, and output format (MP4 or WebM) in the live status summary."
+    },
+    {
+      "name": "Stack Locally & Download Watermark-Free",
+      "text": "Run local FFmpeg.wasm vertical stacking directly on your device and download your finished top-and-bottom video with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I stack two videos vertically offline without uploading them?",
+      "answer": "Yes. ClipSafe's Stack Vertical tool (/app/stack-vertical) runs FFmpeg.wasm completely inside your browser tab. Once loaded, it works offline as a PWA and never uploads your videos to any server."
+    },
+    {
+      "question": "What happens if my top and bottom videos have different resolutions?",
+      "answer": "ClipSafe automatically scales both the top and bottom videos to the exact same even column width (720px, 1080px, or 1280px) while preserving each clip's natural aspect ratio before stacking them cleanly."
+    },
+    {
+      "question": "Which preset is best for TikTok, Instagram Reels, and YouTube Shorts?",
+      "answer": "Use Full HD Vertical (1080px, CRF 18) for maximum crispness on Reels, TikTok, and Shorts, or TikTok / Reels Split (720px, CRF 20) for faster local exports and smaller file sizes."
+    },
+    {
+      "question": "Does ClipSafe add watermarks or limit video length when stacking vertically?",
+      "answer": "No. ClipSafe is free, open source (MIT), requires zero account registration, adds zero watermarks, and imposes no artificial cloud quotas."
+    }
+  ],
+  "relatedPaths": [
+    "/app/stack-vertical",
+    "/app/grid-2x2",
+    "/guides/make-2x2-video-grid-collage-browser-private",
+    "/guides/put-two-videos-side-by-side-offline-browser"
+  ]
+}

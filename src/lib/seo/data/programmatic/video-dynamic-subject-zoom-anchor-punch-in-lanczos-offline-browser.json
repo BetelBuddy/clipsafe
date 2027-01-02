@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-dynamic-subject-zoom-anchor-punch-in-lanczos-offline-browser",
+  "routeType": "guides",
+  "slug": "video-dynamic-subject-zoom-anchor-punch-in-lanczos-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/face-track-zoom",
+  "ctaLabel": "Open Dynamic Subject Zoom Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Launch Studio Video Editor",
+  "title": "Dynamic Subject Zoom & Anchor Punch-In Crop (Lanczos) Offline | ClipSafe",
+  "description": "Punch in cleanly on talking-head speakers, off-center interview subjects, or product details using configurable X/Y anchor coordinates and Lanczos scaling—100% offline in your browser.",
+  "h1": "Dynamic Subject Zoom & Anchor Punch-In Crop (Lanczos) Offline",
+  "subtitle": "Reframe static shots with crisp 1.05×–2.2× Lanczos punch-in zoom, X/Y anchor focus, and 4 deeply frozen studio presets in /app/face-track-zoom—zero uploads.",
+  "directAnswer": "Open ClipSafe's Dynamic Subject Zoom tool (/app/face-track-zoom), drop your MP4, MOV, or WebM clip, and pick one of 4 deeply frozen studio presets—Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×)—or customize Zoom Level and X/Y Focus anchors while monitoring the live framing readout. FFmpeg.wasm runs high-precision Lanczos rescaling and even-dimension cropping 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Talking-Head Tutorials, Wide Interview Shots, Podcast Video Clips, Product Demos, or Screen Recordings (MP4, MOV, WebM)",
+  "targetFormat": "Crisp Lanczos Punch-In Framed Video Anchored on Your Subject With Even Pixel Dimensions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Lanczos Rescaling + Configurable X/Y Anchor vs. Center-Only Bilinear Zoom",
+      "from": "Basic center zoom crops off-center interview subjects and softens edges with blurry bilinear scaling",
+      "to": "Precision X/Y focus anchors (15–85%) paired with FFmpeg Lanczos interpolation preserve facial detail and rule-of-thirds framing"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & Live Framing Telemetry vs. Trial-and-Error Cropping",
+      "from": "Guessing pixel crop coordinates manually and re-exporting multiple times",
+      "to": "Instant Subtle Punch-In, Talking Head Center, Close-Up Interview, and Off-Center Left Subject presets with live zoom-tier and anchor telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy vs. Cloud Reframing Apps",
+      "from": "Uploading private coaching videos, client interviews, or unreleased courses to remote servers",
+      "to": "Zero-upload client-side FFmpeg.wasm execution directly on your device with no accounts or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep zoom under 1.5× on 1080p footage if you want razor-sharp broadcast detail; reserve 1.65×+ Close-Up Interview presets for 4K or crisp studio sources.",
+    "Set Vertical Focus around 35–40% for talking heads so eyes stay near the upper third without cutting off headroom.",
+    "For two-person or off-center interviews, start with Off-Center Left Subject (1.5×, Focus X 35%) and nudge Horizontal Focus by 5% steps.",
+    "Need to convert widescreen 16:9 video into 9:16 vertical or 1:1 square? Use ClipSafe's Smart Aspect Crop (/app/smart-crop-ai) or Auto Reframe (/app/auto-reframe)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Dynamic Subject Zoom (/app/face-track-zoom)",
+      "text": "Launch /app/face-track-zoom in your browser and drop your MP4, MOV, or WebM video file locally."
+    },
+    {
+      "name": "Select One of 4 Frozen Studio Presets",
+      "text": "Pick Subtle Punch-In (1.15×), Talking Head Center (1.35×), Close-Up Interview (1.65×), or Off-Center Left Subject (1.5×) for instant framing."
+    },
+    {
+      "name": "Fine-Tune Zoom Level & X/Y Focus Anchors",
+      "text": "Adjust Zoom Level (1.05×–2.2×), Horizontal Focus (15–85%), and Vertical Focus (15–85%) while checking the live framing and anchor readout."
+    },
+    {
+      "name": "Export Clean Lanczos Video Privately",
+      "text": "Click Export to render locally via FFmpeg.wasm with even-dimension H.264/WebM output—zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does Dynamic Subject Zoom use Lanczos scaling?",
+      "answer": "Lanczos resampling preserves crisp edge contrast and facial texture far better than standard bilinear scaling when punching in 1.15× to 2.2× on a subject."
+    },
+    {
+      "question": "Can I punch in on a speaker positioned on the left or right third?",
+      "answer": "Yes. Adjust Horizontal Focus (15–85%) and Vertical Focus (15–85%), or click the Off-Center Left Subject (1.5×) preset to anchor cleanly off-center."
+    },
+    {
+      "question": "Will the exported video keep standard even pixel dimensions?",
+      "answer": "Yes. ClipSafe automatically rounds scaled and cropped dimensions to even integers so every exported MP4 and WebM plays cleanly across all players and social platforms."
+    },
+    {
+      "question": "Are my interview or webcam videos uploaded during processing?",
+      "answer": "Never. Everything runs 100% locally in your browser using FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/face-track-zoom",
+    "/app/smart-crop-ai",
+    "/app/upscale-ai",
+    "/editor"
+  ]
+}

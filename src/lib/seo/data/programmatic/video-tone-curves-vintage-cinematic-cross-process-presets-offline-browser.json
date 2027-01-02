@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-tone-curves-vintage-cinematic-cross-process-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-tone-curves-vintage-cinematic-cross-process-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/curves",
+  "ctaLabel": "Open Tone Curves Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Apply Video Tone Curves, Vintage & Cross-Process Presets Offline | ClipSafe",
+  "description": "Grade video with studio FFmpeg tone curve presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, and Bright Airy Lift—with adjustable saturation 100% locally in your browser.",
+  "h1": "Apply Video Tone Curves, Vintage & Cross-Process Presets Offline",
+  "subtitle": "Shape shadow rolloff, midtone punch, and highlight lift with one-click studio Tone Curves presets in ClipSafe (/app/curves)—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's standalone Tone Curves tool (/app/curves), drop your video file, and pick one of the four studio presets—Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift. Fine-tune Curve Preset and Saturation (0.20×–2.00×) while watching the live status telemetry readout, then export locally in your browser with FFmpeg WebAssembly and zero uploads.",
+  "sourceFormat": "Flat Log Clips, Travel Vlogs, Interviews, or Social Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Tone-Curve Graded MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Curated Studio Tone Curve Presets vs. Trial-and-Error Sliders",
+      "from": "Spending minutes manually nudging brightness and contrast without achieving cohesive film tonal rolloff",
+      "to": "Four studio-calibrated presets (Vintage Film Look, Cinematic Punch, Cross-Process Pop, Bright Airy Lift) with matched saturation and live status telemetry"
+    },
+    {
+      "aspect": "Native FFmpeg Curves + Saturation Pipeline vs. Low-Bitrate Filters",
+      "from": "Heavy compression and banding from web filter apps that re-encode footage on remote servers",
+      "to": "Direct FFmpeg curves=preset + eq=saturation filterchain with configurable CRF quality (14–35) and even-dimension safety"
+    },
+    {
+      "aspect": "100% Local Browser Privacy vs. Cloud Video Graders",
+      "from": "Uploading client interviews or personal clips to third-party servers with file size caps",
+      "to": "Zero-upload client-side processing that works offline with no accounts and no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid stacking Saturation above 1.35× with Cross-Process Pop on already vibrant footage, as skin tones and neon signs can oversaturate.",
+    "Use Bright Airy Lift (lighter curve + 1.05× saturation) to rescue underexposed indoor talking-head clips without crushing dark hair or clothing.",
+    "Select Vintage Film Look (0.90× saturation) when you want gentle nostalgic warmth that keeps highlights soft on sunny outdoor footage.",
+    "Need multi-track grading with live vectorscopes and Autochrome or film-emulation panels? Switch to ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Tone Curves (/app/curves)",
+      "text": "Drop any MP4, MOV, WebM, or MKV clip into the browser—processing stays 100% on your device."
+    },
+    {
+      "name": "Choose a Studio Tone Curve Preset",
+      "text": "Click Vintage Film Look, Cinematic Punch, Cross-Process Pop, or Bright Airy Lift to load calibrated curve and saturation parameters."
+    },
+    {
+      "name": "Fine-Tune Curve Profile, Saturation & CRF Quality",
+      "text": "Adjust Curve Preset, Saturation (0.20×–2.00×), and CRF quality while checking the live status bar."
+    },
+    {
+      "name": "Export Your Graded Video Locally",
+      "text": "Click export to render an MP4 or WebM file directly in WebAssembly with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Tone Curves preset is best for modern cinematic B-roll?",
+      "answer": "Cinematic Punch combines FFmpeg's strong_contrast S-curve with 1.15× saturation for crisp shadows, punchy midtones, and vibrant color separation."
+    },
+    {
+      "question": "What does Cross-Process Pop do to my video?",
+      "answer": "Cross-Process Pop emulates developing slide film in negative chemistry with bold cyan-green shadows, warm highlights, and 1.25× vivid saturation."
+    },
+    {
+      "question": "Can I lower saturation for a muted editorial look?",
+      "answer": "Yes. Start from Vintage Film Look (0.90×) or pull the Saturation slider down toward 0.70×–0.85× while keeping the film curve intact."
+    },
+    {
+      "question": "Are my videos uploaded when using the Tone Curves tool?",
+      "answer": "Never. ClipSafe runs FFmpeg locally inside your browser so your source and exported clips remain completely private."
+    }
+  ],
+  "relatedPaths": [
+    "/app/curves",
+    "/editor",
+    "/guides/video-chromatic-aberration-lens-fringe-crt-phosphor-presets-offline-browser"
+  ]
+}

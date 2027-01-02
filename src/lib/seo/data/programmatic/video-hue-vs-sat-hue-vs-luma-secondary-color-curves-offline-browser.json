@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-hue-vs-sat-hue-vs-luma-secondary-color-curves-offline-browser",
+  "routeType": "guides",
+  "slug": "video-hue-vs-sat-hue-vs-luma-secondary-color-curves-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Secondary Curves",
+  "secondaryCtaPath": "/app/curves",
+  "secondaryCtaLabel": "Launch RGB Curves Tool",
+  "title": "Video Hue-vs-Sat & Hue-vs-Luma Secondary Color Curves Offline | ClipSafe",
+  "description": "Isolate and grade specific color ranges—deepen sky blues, pop lush foliage, or refine skin tones—using circular-hue secondary color curves locally in your browser with zero uploads.",
+  "h1": "Video Hue-vs-Sat & Hue-vs-Luma Secondary Color Curves Offline",
+  "subtitle": "Shape targeted Hue-vs-Sat and Hue-vs-Luma secondary color curves inside ClipSafe's Studio Editor (/editor) with smooth cosine hue rolloff and deterministic FFmpeg export—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Hue & Luma Secondary Curves panel inside Broadcast Video Scopes, and pick a studio preset like Rich Sky Deep Blues or Vivid Foliage Pop—or dial Target Hue (0–360°), Hue Bandwidth (10–120°), Hue-vs-Sat Boost (-100 to +100%), and Hue-vs-Luma Shift (-50 to +50%) manually. ClipSafe grades RGBA pixels locally with smooth circular-hue cosine weighting, verbatim alpha preservation, and exact bit-identical Bypass—zero uploads.",
+  "sourceFormat": "Outdoor Travel Footage, Landscape Drone Clips, Interview Portraits, or Commercial Product Video (MP4, MOV, WebM)",
+  "targetFormat": "Targeted Secondary-Graded Video With Deepened Skies, Vivid Foliage, or Refined Skin Luminance (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Smooth Circular-Hue Cosine Weighting vs. Harsh Hard-Cut Color Keys",
+      "from": "Crude HSL qualifiers create banding and jagged edges around 0°/360° red wrap-around hues",
+      "to": "Raised-cosine circular-hue weighting smoothly wraps across 0°/360° with configurable 10–120° bandwidth and chroma gating so neutral grays stay spotless"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & 4 Curve Modes vs. Multi-Node Desktop Suites",
+      "from": "Opening heavy paid grading suites just to darken a washed-out sky or boost green foliage",
+      "to": "One-click Rich Sky Deep Blues, Clean Skin & Desat Shadows, Vivid Foliage Pop, and Filmic Rolloff Neutrals presets with instant Bypass toggle"
+    },
+    {
+      "aspect": "100% Local Browser Execution vs. Cloud Color Grading Services",
+      "from": "Uploading client footage and unreleased dailies to remote servers with compression and wait queues",
+      "to": "Zero-upload browser-side RGBA processing and deterministic FFmpeg.wasm hue/eq/curves export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "To deepen a bright midday sky without crushing shadows, select Rich Sky Deep Blues (215° ± 50°, +36% sat, -18% luma) and blend Mix between 70% and 85%.",
+    "When boosting green foliage with Vivid Foliage Pop (115° ± 48°), keep bandwidth under 55° so warm yellow-orange skin tones remain completely untouched.",
+    "Use the Bypass button to verify exact bit-identical dry frames and confirm no unintended color bleed enters neutral clouds or wardrobe.",
+    "Need broad primary RGB tonal contrast before secondary hue curves? Run ClipSafe's RGB Curves (/app/curves) or Auto Color Correct (/app/auto-color-correct-ai) first."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Launch /editor and import your video locally. All decoding, scope monitoring, and secondary color curve math run strictly in your browser."
+    },
+    {
+      "name": "Expand Hue & Luma Secondary Curves in Video Scopes",
+      "text": "Open the Broadcast Video Scopes drawer and locate the Hue & Luma Secondary Curves panel to access presets, curve modes, and sliders."
+    },
+    {
+      "name": "Select a Studio Preset or Target a Custom Hue",
+      "text": "Choose Rich Sky Deep Blues, Vivid Foliage Pop, or switch to Hue vs Sat / Hue vs Luma mode and dial Target Hue, Bandwidth, Sat Boost, Luma Shift, and Mix."
+    },
+    {
+      "name": "Export Deterministic FFmpeg Video Privately",
+      "text": "Export your graded clip locally via FFmpeg.wasm with zero uploads, no accounts, and no watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Hue-vs-Sat and Hue-vs-Luma curves?",
+      "answer": "Hue-vs-Sat increases or decreases the color saturation of a targeted hue band (such as making foliage greener or muting neon signage), while Hue-vs-Luma brightens or darkens that specific hue band (such as deepening bright blue skies into rich cinema cyan-blue)."
+    },
+    {
+      "question": "How does circular hue weighting handle red tones near 0° and 360°?",
+      "answer": "ClipSafe computes shortest-arc angular distance across the 360° color wheel, so targeting 0° or 355° reds wraps seamlessly across the boundary with zero discontinuity."
+    },
+    {
+      "question": "Does the secondary curves engine preserve alpha transparency and bit-identical bypass?",
+      "answer": "Yes. Alpha bytes are preserved verbatim on every pixel, and setting Bypass or 0% Mix returns an exact bit-identical copy without mutating the source buffer."
+    },
+    {
+      "question": "Are my video files uploaded to grade secondary color curves?",
+      "answer": "Never. ClipSafe runs 100% client-side in your browser with zero server uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/curves",
+    "/app/hue-shift",
+    "/app/skin-tone-fix"
+  ]
+}

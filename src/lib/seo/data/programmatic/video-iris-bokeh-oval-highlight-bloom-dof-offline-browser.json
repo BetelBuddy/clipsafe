@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-iris-bokeh-oval-highlight-bloom-dof-offline-browser",
+  "routeType": "guides",
+  "slug": "video-iris-bokeh-oval-highlight-bloom-dof-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Iris Bokeh & Oval Bloom in Studio Editor",
+  "secondaryCtaPath": "/app/blur",
+  "secondaryCtaLabel": "Open Video Blur Tool",
+  "title": "Video Anamorphic Oval Iris Bokeh & Specular Highlight Bloom Offline | ClipSafe",
+  "description": "Create tall 2x anamorphic oval iris bokeh, shallow f/1.4 portrait depth-of-field falloff, and luminous specular highlight bloom locally in your browser—zero uploads.",
+  "h1": "Video Anamorphic Oval Iris Bokeh & Specular Highlight Bloom Offline",
+  "subtitle": "Transform flat digital backgrounds into vertically stretched anamorphic oval bokeh with glowing specular highlight bloom inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Video Scopes & Color Lab, and select the Anamorphic Oval Iris or Shallow Portrait f/1.4 preset in the Anamorphic Lens Breathing & Iris Bokeh panel. Dial Anamorphic Oval Ratio (1.00×–2.00×), Bokeh Highlight Bloom (0–100%), Blur Radius (0–12 px), and Focus Plane Center Y (10–90%) to sculpt realistic cinema depth of field entirely offline.",
+  "sourceFormat": "Night Cityscapes, Portrait Footage, Music Videos, or Product B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Anamorphic Oval Bokeh & Specular Highlight Bloom Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Anisotropic Oval Iris Kernel vs. Symmetric Circular Blur",
+      "from": "Standard isotropic blur filters that smear bright city lights into dull, muddy gray circles",
+      "to": "Dual-ring 12-tap anisotropic oval iris kernel (1.0×–2.0× vertical stretch) with luminance-weighted specular highlight bloom"
+    },
+    {
+      "aspect": "Portrait Iris Falloff vs. Hard Rectangular Masks",
+      "from": "Harsh horizontal blur masks that leave obvious bands across shoulders and headroom",
+      "to": "Smoothstep radial and vertical focus-plane falloff that keeps the subject crisp while melting background lights naturally"
+    },
+    {
+      "aspect": "Zero-Upload Browser Rendering vs. Heavy GPU Cloud Suites",
+      "from": "Cloud compositors that upload gigabytes of raw camera footage and charge per-minute render fees",
+      "to": "Deterministic client-side RGBA & FFmpeg.wasm processing with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use an Anamorphic Oval Ratio between 1.65× and 1.90× to emulate authentic 2× front-anamorphic squeeze optics without distorting subject edges.",
+    "Moderate Bokeh Highlight Bloom (45–75%) produces creamy specular discs on streetlights and practicals; 100% works best on high-contrast night scenes.",
+    "Verify Focus Plane Center Y matches your subject's vertical framing so foreground props and distant lights defocus smoothly.",
+    "Combine Shallow Portrait f/1.4 in /editor with subtle color grading or ClipSafe's standalone Blur (/app/blur) tool for quick single-clip workflows."
+  ],
+  "howTo": [
+    {
+      "name": "Load Footage Into ClipSafe Studio Editor",
+      "text": "Open /editor and add your local MP4, MOV, or WebM video clip. No files are ever uploaded."
+    },
+    {
+      "name": "Open Anamorphic Lens Breathing & Iris Bokeh",
+      "text": "Expand Video Scopes & Color Lab and scroll to the Anamorphic Lens Breathing & Iris Bokeh panel."
+    },
+    {
+      "name": "Apply Anamorphic Oval Iris or Shallow Portrait f/1.4",
+      "text": "Click a studio preset, then fine-tune Anamorphic Oval Ratio, Bokeh Highlight Bloom, Blur Radius, and Mix."
+    },
+    {
+      "name": "Export Locally With Anisotropic FFmpeg Filtergraph",
+      "text": "Confirm your optical telemetry summary and render the final video locally in your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does anamorphic bokeh look vertically oval instead of round?",
+      "answer": "Anamorphic cinema lenses optically compress the horizontal axis during capture and desqueeze it on projection, stretching out-of-focus circular highlights into tall vertical ovals."
+    },
+    {
+      "question": "How does Bokeh Highlight Bloom enhance night scenes?",
+      "answer": "Bright pixels above the mode's luminance threshold receive extra specular weight inside the dual-ring iris kernel, creating luminous glowing bokeh orbs rather than dimmed blur."
+    },
+    {
+      "question": "Can I use Iris Bokeh on portrait videos as well as widescreen cinema?",
+      "answer": "Yes. Switch to the Portrait Iris Falloff mode or Shallow Portrait f/1.4 preset with a 1.15× ratio for natural radial portrait separation."
+    },
+    {
+      "question": "Is ClipSafe's Iris Bokeh engine completely free and private?",
+      "answer": "Yes. ClipSafe runs 100% client-side in your browser with no sign-up, no server uploads, and no export watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/blur",
+    "/app/tilt-shift",
+    "/app/vignette"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-chromatic-aberration-lens-dispersion-offline-browser",
+  "routeType": "guides",
+  "slug": "video-chromatic-aberration-lens-dispersion-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Chromatic Aberration & Lens Dispersion in Editor",
+  "secondaryCtaPath": "/app/glitch",
+  "secondaryCtaLabel": "Launch Standalone RGB Glitch & CRT Tool",
+  "title": "Add Video Chromatic Aberration & Lens Dispersion Offline | ClipSafe",
+  "description": "Simulate vintage glass radial lens dispersion, lateral RGB prism shifts, and center-protected edge fringing locally in your browser—zero uploads.",
+  "h1": "Add Video Chromatic Aberration & Lens Dispersion Offline in Browser",
+  "subtitle": "Dial subtle vintage lens fringing, radial corner dispersion, and bilinear R/B channel shifts inside ClipSafe's Studio Editor (/editor)—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video locally, toggle Video Scopes, and expand Chromatic Aberration & Lens Dispersion. Pick a calibrated studio preset—Subtle Vintage Lens, Anamorphic Cinema Fringe, Prism Music Video, or Cyber RGB Split—or refine Red Shift (px), Blue Shift (px), Radial Falloff (%), and Mix (%) with Green anchored for sharpness and bit-identical Bypass.",
+  "sourceFormat": "Digital Cinema, Mirrorless, Drone, Action Cam, or Smartphone Video (MP4, MOV, WebM)",
+  "targetFormat": "Optically Dispersed Video With Center-Protected Radial Chromatic Aberration (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Radial Center-Protected Dispersion vs. Uniform RGB Shift",
+      "from": "Flat uniform RGB offsets that blur faces and text in the center of the frame",
+      "to": "Bilinear sub-pixel R/B sampling with radial falloff and edge mask keeping the center subject razor sharp"
+    },
+    {
+      "aspect": "Anchored Green Channel & Verbatim Alpha Preservation",
+      "from": "Destructive chromatic plugins that soften luminance or corrupt transparent overlays",
+      "to": "Green channel anchored for maximum perceived sharpness, verbatim alpha preservation, and bit-identical Bypass"
+    },
+    {
+      "aspect": "100% Browser-Local Processing & Deterministic FFmpeg Export",
+      "from": "Uploading high-bitrate footage to cloud VFX tools with queues, accounts, or watermarks",
+      "to": "Zero-dependency client-side RGBA dispersion with deterministic FFmpeg geq/rgbashift export in WebAssembly"
+    }
+  ],
+  "pitfalls": [
+    "Keep Radial Falloff above 60% for narrative and interview footage so faces near frame center remain crisp while corners gain vintage glass character.",
+    "Use opposite-sign Red Shift and Blue Shift values (for example +3.5px and -3.5px) for balanced optical dispersion around the anchored Green channel.",
+    "Toggle Bypass frequently to verify your lens fringing enhances depth without distracting from fine typography or subtitles.",
+    "Want instant stylized RGB glitch + CRT scanlines for a single clip? Launch ClipSafe's standalone RGB Glitch & CRT tool (/app/glitch)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Video",
+      "text": "Navigate to /editor and drop your local video clip. Your media stays 100% on your device with zero uploads."
+    },
+    {
+      "name": "Open Video Scopes & Expand Chromatic Aberration & Lens Dispersion",
+      "text": "Enable the lazy-loaded Video Scopes panel in the editor workspace and expand Chromatic Aberration & Lens Dispersion."
+    },
+    {
+      "name": "Select a Studio Preset or Fine-Tune Shift & Radial Falloff",
+      "text": "Click Subtle Vintage Lens, Anamorphic Cinema Fringe, Prism Music Video, or Cyber RGB Split, then dial Red Shift (px), Blue Shift (px), Radial Falloff (%), and Mix (%)."
+    },
+    {
+      "name": "Verify With Bypass & Export Locally",
+      "text": "Click Bypass to confirm bit-identical A/B comparison, then export your graded video locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does ClipSafe anchor the Green channel during chromatic aberration?",
+      "answer": "Human vision derives most luminance sharpness from the green spectrum. By shifting Red and Blue with bilinear sub-pixel sampling while anchoring Green, ClipSafe delivers authentic optical fringing without making footage look blurry."
+    },
+    {
+      "question": "How does Radial Falloff protect subjects in the center of the frame?",
+      "answer": "In Radial Lens Dispersion mode, ClipSafe applies a smooth edge mask and radial falloff curve so pixel displacement is zero near the optical center and ramps smoothly toward the frame corners."
+    },
+    {
+      "question": "Does Bypass return an exact bit-identical RGBA frame?",
+      "answer": "Yes. When Bypass is clicked or Mix is set to 0%, ClipSafe returns an exact bit-identical copy of the source RGBA frame and emits FFmpeg 'null'."
+    },
+    {
+      "question": "Are my video files uploaded to any cloud server?",
+      "answer": "Never. All chromatic dispersion processing, telemetry analysis, and FFmpeg exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/glitch",
+    "/guides/video-rgb-channel-shift-anamorphic-fringe-offline-browser",
+    "/guides/video-parametric-rgb-luma-spline-curves-grading-offline-browser"
+  ]
+}

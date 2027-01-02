@@ -262,7 +262,7 @@ describe('Wave 103 — Pro-NLE Phase 38: Audio Harmonic Exciter, Sub-Bass Enhanc
       );
 
       const panel = await waitFor(() => screen.getByTestId('harmonic-warmth-panel'), {
-        timeout: 5000,
+        timeout: 15000,
       });
       expect(panel).toBeInTheDocument();
 

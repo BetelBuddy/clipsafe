@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-tape-wow-flutter-lofi-cassette-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-tape-wow-flutter-lofi-cassette-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Tape Wow & Flutter Engine in Studio Editor",
+  "secondaryCtaPath": "/app/pitch-shift",
+  "secondaryCtaLabel": "Open Audio Pitch Shift Tool",
+  "title": "Audio Tape Pitch Wow, Flutter & Lo-Fi Cassette Effect Offline | ClipSafe",
+  "description": "Add authentic analog cassette pitch wow, mechanical capstan flutter, tanh tape warmth, and deterministic hiss to audio and video locally in your browser—zero uploads.",
+  "h1": "Audio Tape Pitch Wow, Flutter & Lo-Fi Cassette Effect Offline",
+  "subtitle": "Shape nostalgic Type-I cassette decks, dreamy worn-tape drift, and warm lo-fi character inside ClipSafe's Studio Editor (/editor)—100% locally with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and open Tape Wow, Flutter & Lo-Fi Character. Select a studio preset—Lo-Fi Cassette Deck, Warm Reel Master, Warped Vinyl 33 RPM, or Dreamy Tape Drift—or fine-tune Wow Depth (0–100%), Wow Rate (0.1–2.0 Hz), Flutter Depth (0–100%), Flutter Rate (2.0–15.0 Hz), Tape Warmth, Tape Hiss, and Mix. All fractional delay-line DSP runs 100% offline in your browser with zero uploads.",
+  "sourceFormat": "Beats, Synth Stems, Dialogue Clips, Podcasts, or Video Soundtracks (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Analog Tape Wow/Flutter & Warm Lo-Fi Stereo Audio With Soft-Knee Ceiling <= 0.99 (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dual-LFO Fractional Delay Wow & Flutter vs. Static Pitch Detune",
+      "from": "Flat pitch shifting that sounds digital and lacks organic capstan drift or stereo movement",
+      "to": "Coupled slow wow (0.1–2.0 Hz) and fast flutter (2.0–15.0 Hz) fractional delay-line modulation with subtle L/R stereo phase offset"
+    },
+    {
+      "aspect": "Deterministic Mulberry32 Tape Hiss & Ceiling Safety vs. Random Clipping",
+      "from": "Non-reproducible noise generators and uncompensated saturation spikes that clip Float32 exports",
+      "to": "Zero-Math.random() Mulberry32 band-shaped tape hiss, unity-normalized tanh warmth, and soft-knee ceiling strictly <= 0.99"
+    },
+    {
+      "aspect": "100% Client-Side Browser DSP vs. Paid Lo-Fi Tape Plugins",
+      "from": "Subscription DAW plugins or cloud audio processors that upload unreleased mixes to external servers",
+      "to": "Zero-upload, zero-watermark, deterministic offline browser engine with FFmpeg vibrato/lowpass/alimiter filtergraph export"
+    }
+  ],
+  "pitfalls": [
+    "Keep Wow Depth between 15% and 45% on harmonic vocals or acoustic guitar so pitch drift feels musical rather than seasick.",
+    "Pair moderate Flutter Rate (6–8 Hz) with Tape Warmth around 50–65% to emulate classic Type-I cassette deck high-frequency rolloff.",
+    "Keep Tape Hiss below 30% for dialogue and podcasts so the analog noise floor adds texture without masking consonant clarity.",
+    "Use the Bypass button or Mix 0% to A/B compare your lo-fi texture against bit-identical dry audio before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Audio or Video Clip",
+      "text": "Launch /editor and drop your MP4, MOV, WAV, or MP3 clip onto the timeline. Every byte stays private in local browser memory."
+    },
+    {
+      "name": "Expand Tape Wow, Flutter & Lo-Fi Character in Audio Mixer",
+      "text": "Open the Audio Mixer panel and locate the collapsible Tape Wow, Flutter & Lo-Fi Character section."
+    },
+    {
+      "name": "Select a Studio Preset or Dial Dual-LFO & Warmth Sliders",
+      "text": "Choose Lo-Fi Cassette Deck, Warm Reel Master, Warped Vinyl 33 RPM, or Dreamy Tape Drift, then adjust Wow Depth, Wow Rate, Flutter Depth, Flutter Rate, Warmth, Hiss, and Mix."
+    },
+    {
+      "name": "Export Locally With Deterministic FFmpeg Filtergraph",
+      "text": "Verify the live telemetry summary and export your finished lo-fi stereo mix offline with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's Tape Wow & Flutter engine create authentic analog pitch drift?",
+      "answer": "ClipSafe drives a fractional linear-interpolated stereo delay line with independent slow wow (0.1–2.0 Hz) and fast flutter (2.0–15.0 Hz) LFOs plus a subtle L/R stereo phase offset, followed by one-pole high-frequency rolloff and unity-normalized tanh tape saturation."
+    },
+    {
+      "question": "Which analog transport modes and presets are included?",
+      "answer": "ClipSafe includes 4 switch-validated modes (Cassette Wow & Flutter, Reel-to-Reel 15 IPS, Vinyl Warp Drift, and Broken Tape Wobble) and 4 deeply frozen presets: Lo-Fi Cassette Deck, Warm Reel Master, Warped Vinyl 33 RPM, and Dreamy Tape Drift."
+    },
+    {
+      "question": "Is the tape hiss deterministic and safe from clipping?",
+      "answer": "Yes. Tape hiss uses a deterministic Mulberry32 PRNG (zero Math.random()) for bit-reproducible renders, and every output sample passes through a Float32-safe soft-knee limiter strictly <= 0.99."
+    },
+    {
+      "question": "Does ClipSafe upload my audio files to apply tape effects?",
+      "answer": "Never. All Float32 stereo DSP, telemetry calculation, and FFmpeg.wasm export run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/pitch-shift",
+    "/app/echo",
+    "/app/stereo-widen"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-stereo-widener-mid-side-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-stereo-widener-mid-side-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/stereo-widen",
+  "ctaLabel": "Open Stereo Widener Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Widen or Focus Stereo Soundstage With Studio Presets Offline | ClipSafe",
+  "description": "Expand cinema soundstages or tighten phase-heavy stereo mixes from 0.2× to 3.0× width with left/right balance and 4 studio presets—100% offline in your browser.",
+  "h1": "Widen or Focus Stereo Soundstage With Studio Presets Offline",
+  "subtitle": "Shape Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×) stereo width while copying video streams losslessly in ClipSafe (/app/stereo-widen).",
+  "directAnswer": "Open ClipSafe's Stereo Widener tool (/app/stereo-widen), load your video or audio clip, and choose Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×). Adjust Stereo Width (0.2×–3.0×) and Left/Right Balance (-0.5 to +0.5) with live soundstage telemetry while ClipSafe copies the video stream untouched—100% locally in your browser.",
+  "sourceFormat": "Stereo Video, Podcast Mix, Vlog Soundtrack, or Music File (MP4, MOV, WebM, MP3, WAV)",
+  "targetFormat": "Stereo-Widened or Focused Video/Audio With Lossless Video Copy (Offline)",
+  "comparison": [
+    {
+      "aspect": "Mid/Side Extrastereo Width + Balance vs. Raw Volume Boosting",
+      "from": "Cranking volume louder, which adds distortion without opening up cramped headphone mixes",
+      "to": "Precision FFmpeg extrastereo width scaling (0.2×–3.0×) paired with optional stereo pan balance correction"
+    },
+    {
+      "aspect": "4 Calibrated Soundstage Presets vs. Blind Width Guessing",
+      "from": "Over-widening dialogue until mono phone speakers suffer phase cancellation",
+      "to": "Four deeply frozen presets spanning Focused Narrow (0.5×) for mono-safe dialogue up to Ultra Wide (2.4×) for ambient synth beds"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy vs. Full Cloud Re-Encoding",
+      "from": "Uploading large MP4s and losing visual sharpness to unnecessary cloud video recompression",
+      "to": "100% browser-local audio processing that copies the video stream bit-for-bit with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Subtle Room (1.3×) on podcasts and talking-head vlogs so background music breathes without pushing center dialogue out of phase.",
+    "Reserve Ultra Wide (2.4×) for instrumental music beds, crowd ambience, or sound design rather than solo spoken-word tracks.",
+    "Use Focused Narrow (0.5×) to rescue overly wide dual-mic field recordings that sound hollow on smartphone speakers.",
+    "Adjust Left/Right Balance in small 0.05–0.15 steps if one stereo channel was recorded hotter than the other."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Stereo Widener (/app/stereo-widen)",
+      "text": "Drop your MP4, MOV, WebM, MP3, or WAV file directly into the browser—all processing stays on your device."
+    },
+    {
+      "name": "Choose a Soundstage Studio Preset",
+      "text": "Select Subtle Room (1.3×), Wide Cinema (1.8×), Ultra Wide (2.4×), or Focused Narrow (0.5×), or fine-tune the Stereo Width slider."
+    },
+    {
+      "name": "Optional Left/Right Balance & Bitrate",
+      "text": "Center uneven stereo recordings with the Left/Right Balance slider and choose 128k, 192k, or 320k audio output."
+    },
+    {
+      "name": "Export Locally With Video Stream Copied",
+      "text": "Render offline in seconds with lossless video pass-through and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Stereo Widener re-encode my video track?",
+      "answer": "No. When you load a video file, ClipSafe processes only the audio stream through FFmpeg extrastereo/pan and copies the original video stream bit-for-bit."
+    },
+    {
+      "question": "Can I narrow a mix that is too wide instead of widening it?",
+      "answer": "Yes. Setting Stereo Width below 1.0×—or clicking the Focused Narrow (0.5×) preset—pulls side energy toward center for tighter mono compatibility."
+    },
+    {
+      "question": "What happens if I apply Stereo Widener to a pure mono track?",
+      "answer": "Because extrastereo scales the difference between Left and Right channels, a true stereo source with left/right variation is needed to hear width expansion."
+    },
+    {
+      "question": "Are my audio or video files uploaded anywhere?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero cloud uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/stereo-widen",
+    "/editor",
+    "/guides/audio-pitch-shift-semitone-voice-presets-offline-browser"
+  ]
+}

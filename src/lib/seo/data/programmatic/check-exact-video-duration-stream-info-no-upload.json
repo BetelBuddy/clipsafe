@@ -1,0 +1,82 @@
+{
+  "path": "/guides/check-exact-video-duration-stream-info-no-upload",
+  "routeType": "guides",
+  "slug": "check-exact-video-duration-stream-info-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/duration-info",
+  "ctaLabel": "Open Duration & Stream Info Analyzer",
+  "secondaryCtaPath": "/app/metadata",
+  "secondaryCtaLabel": "Launch Full Metadata Inspector",
+  "title": "Check Exact Video Duration & Stream Info (No Upload, Free) | ClipSafe",
+  "description": "Inspect exact video duration, resolution, video/audio codecs, FPS, bitrate, pixel format, and sample rate—or burn a live HH:MM:SS timecode overlay—locally in your browser with FFmpeg.wasm and zero uploads.",
+  "h1": "Check Exact Video Duration, Codecs & Stream Info Privately (No Upload)",
+  "subtitle": "Probe exact duration, FPS, bitrate, pixel format, and audio sample rate instantly with Instant Stream Report—or burn review timecode overlays using Top-Left, Bottom-Center Dailies, or Large Review (48px) presets in ClipSafe (/app/duration-info).",
+  "directAnswer": "Open ClipSafe's Duration & Stream Info tool (/app/duration-info), drop any local MP4, MOV, WebM, MKV, or audio file, keep the Instant Stream Report preset selected, and click Inspect Duration & Streams to view exact duration, resolution, video/audio codecs, frame rate, bitrate, pixel format, and audio sample rate locally via FFmpeg.wasm—or switch to Top-Left Timecode Burn, Bottom-Center Dailies Burn, or Large Review Timecode (48px) to burn a live timestamp overlay with zero uploads.",
+  "sourceFormat": "Any Local Video or Audio File (MP4, MOV, WebM, MKV, AVI, TS, MP3, or WAV)",
+  "targetFormat": "Structured Duration & Stream JSON Report (Instant) or Timecode-Burned Review Video (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Instant Structured Stream Probe + Optional Timecode Burn-In",
+      "from": "OS file properties that hide pixel format, audio sample rate, or exact codec strings—or installing desktop MediaInfo / CLI ffprobe",
+      "to": "Instant browser-side FFmpeg.wasm stream probe reporting Duration, Resolution, Video Codec, Audio Codec, FPS, Bitrate, Pixel Format, and Sample Rate plus 3 one-click timecode burn-in presets"
+    },
+    {
+      "aspect": "4 Studio Presets & Live Status Readout",
+      "from": "Manually writing FFmpeg drawtext pts:hms filter strings and guessing corner font sizes for editorial dailies",
+      "to": "4 accessible presets (Instant Stream Report, Top-Left Timecode Burn 26px, Bottom-Center Dailies Burn 32px yellow, Large Review Timecode 48px) with a live status readout"
+    },
+    {
+      "aspect": "100% Private Zero-Upload Inspection",
+      "from": "Uploading confidential client screen recordings, legal evidence, or unreleased dailies to online video info websites",
+      "to": "Runs 100% locally in your browser memory using FFmpeg.wasm—zero server uploads, works offline once loaded, and exports raw JSON or burned review video watermark-free"
+    }
+  ],
+  "pitfalls": [
+    "Use Instant Stream Report first when troubleshooting playback issues—checking Pixel Format (e.g., yuv420p vs yuv444p) and Audio Codec immediately reveals why a clip fails in QuickTime or mobile players.",
+    "Choose Bottom-Center Dailies Burn (32px yellow with dark background box) when sending rough cuts to clients so timecode stays legible over both bright skies and dark shadows.",
+    "For fast-moving review sessions on small phone screens, switch to Large Review Timecode (48px) in the top-right corner so reviewers can cite exact timestamps effortlessly.",
+    "Need container tags, creation timestamps, or encoder metadata alongside stream duration? Follow up with ClipSafe's Metadata Inspector (/app/metadata) or Frame Count analyzer (/app/frame-count)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Duration & Stream Info in Your Browser",
+      "text": "Navigate to ClipSafe's Duration & Stream Info tool (/app/duration-info) in any modern browser—no installation, CLI setup, or sign-up required."
+    },
+    {
+      "name": "Drop Your Local Video or Audio File",
+      "text": "Drag and drop your MP4, MOV, WebM, MKV, or audio file into the drop zone. Your file remains strictly on your device with zero uploads."
+    },
+    {
+      "name": "Pick Instant Stream Report or a Timecode Burn Preset",
+      "text": "Keep Instant Stream Report for a zero-encode metadata probe, or select Top-Left Timecode Burn, Bottom-Center Dailies Burn, or Large Review Timecode (48px) to burn live %{pts:hms} timecode."
+    },
+    {
+      "name": "Inspect Metrics or Download Your Timecode Video",
+      "text": "Click Inspect Duration & Streams to view the 8-metric stream summary and raw JSON report, or download your watermark-free timecode-burned review video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does checking video duration and stream info in ClipSafe upload my file?",
+      "answer": "No. ClipSafe probes your file 100% locally inside your browser using FFmpeg.wasm. Even multi-gigabyte private videos never leave your device."
+    },
+    {
+      "question": "What technical stream details does Duration & Stream Info report?",
+      "answer": "Instant Stream Report extracts exact Duration, Resolution, Video Codec, Audio Codec (including silent-track detection), Frame Rate (fps), Bitrate, Pixel Format, and Audio Sample Rate, along with downloadable raw JSON."
+    },
+    {
+      "question": "How does the optional timecode burn-in mode work?",
+      "answer": "When you select one of the burn-in presets (Top-Left 26px, Bottom-Center Dailies 32px, or Large Review 48px), ClipSafe renders a live FFmpeg drawtext %{pts:hms} timecode box directly onto the video frames locally."
+    },
+    {
+      "question": "When should I use /app/duration-info versus /app/metadata or /app/frame-count?",
+      "answer": "Use /app/duration-info for quick duration, codec, pixel format, and timecode burn-ins; use /app/metadata to inspect or strip container metadata tags; and use /app/frame-count when you need exact frame counts or a frame-number overlay."
+    }
+  ],
+  "relatedPaths": [
+    "/app/duration-info",
+    "/app/metadata",
+    "/app/frame-count",
+    "/guides/detect-silence-timestamps-video-audio-browser-private"
+  ]
+}

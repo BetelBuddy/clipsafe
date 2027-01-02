@@ -1,0 +1,82 @@
+{
+  "path": "/guides/count-exact-video-frames-check-fps-browser-private",
+  "routeType": "guides",
+  "slug": "count-exact-video-frames-check-fps-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/frame-count",
+  "ctaLabel": "Open Frame Count & Counter Tool",
+  "secondaryCtaPath": "/app/metadata",
+  "secondaryCtaLabel": "Launch Video Metadata Inspector",
+  "title": "Count Exact Video Frames & Check FPS in Browser (Private) | ClipSafe",
+  "description": "Count exact total video frames, verify true frame rate (FPS), or burn a live frame-number counter overlay for VFX and editorial review locally in your browser—100% private with zero uploads.",
+  "h1": "Count Exact Video Frames & Verify Frame Rate (FPS) Privately in Your Browser",
+  "subtitle": "Inspect exact frame count, FPS, duration, and resolution instantly—or burn Editorial Top-Left (32px), VFX Review Bottom-Right (40px), or Large Timecode Slate (56px) frame counters onto video in ClipSafe (/app/frame-count).",
+  "directAnswer": "Open ClipSafe's Frame Count & Counter tool (/app/frame-count) and drop your video file. Use Instant Stream Analysis for a zero-encode local probe of exact frame count, FPS, duration, and resolution, or switch to Burn Frame Counter Overlay with one-click Editorial Top-Left (32px), VFX Review Bottom-Right (40px), or Large Timecode Slate (56px) presets—all 100% client-side in your browser with zero uploads and zero watermarks.",
+  "sourceFormat": "Any Local Video File (VFX Plates, Animation Renders, Editorial Dailies, Screen Captures, or Camera Clips in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Instant Frame Count & FPS Analysis Report or Video With Burned-In Frame Counter Overlay (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Zero-Encode Stream Analysis + Burn-In Counter Modes",
+      "from": "Installing command-line `ffprobe` tools or guessing total frames by multiplying rounded duration by nominal FPS",
+      "to": "Instant Stream Analysis mode for exact frame count, FPS, duration, and resolution, plus Burn Frame Counter Overlay mode with live position, font-size (16–96 px), and color controls"
+    },
+    {
+      "aspect": "Editorial & VFX Review Presets",
+      "from": "Manually building `drawtext` frame-number expressions and adjusting corner coordinates for every VFX review export",
+      "to": "Four studio presets: Instant Stream Analysis, Editorial Top-Left Burn (32px white), VFX Review Bottom-Right (40px yellow), and Large Timecode Slate (56px cyan bottom-center)"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading NDA-protected VFX shots, pre-release film cuts, or confidential QA recordings to cloud video-analyzer sites",
+      "to": "100% browser-side FFmpeg.wasm stream inspection and rendering—zero server uploads, no account required, offline PWA support, and watermark-free outputs"
+    }
+  ],
+  "pitfalls": [
+    "Use Instant Stream Analysis when you only need to verify exact total frames, frame rate (23.976, 24, 25, 29.97, 30, or 60 FPS), and resolution—it runs without re-encoding the video stream.",
+    "Pick VFX Review Bottom-Right (40px yellow) when sending compositor or animation review notes so frame numbers remain crisp over both dark shadows and bright highlights.",
+    "Choose Large Timecode Slate (56px cyan bottom-center) for multi-camera sync slates and dailies where reviewers need to read frame numbers on small phone screens.",
+    "If you discover variable or mismatched frame rates across clips before editing, normalize them offline with ClipSafe's Change FPS tool (/app/fps)."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video File Locally",
+      "text": "Open ClipSafe's Frame Count & Counter tool (/app/frame-count) and drop your MP4, MOV, WebM, or MKV clip into the drop zone. Your media stays strictly on your device."
+    },
+    {
+      "name": "Choose Instant Analysis or a Burn-In Preset",
+      "text": "Select Instant Stream Analysis for immediate zero-encode frame count and FPS inspection, or pick Editorial Top-Left Burn (32px), VFX Review Bottom-Right (40px), or Large Timecode Slate (56px)."
+    },
+    {
+      "name": "Customize Counter Position, Font Size & Color",
+      "text": "When burning a frame counter onto video, optionally adjust Counter Position, Counter Font Size (16–96 px), and Counter Color while verifying the live status readout."
+    },
+    {
+      "name": "Inspect Results or Download Your Counter-Burned Video",
+      "text": "Review the exact frame count and FPS report immediately, or run local FFmpeg.wasm rendering to download your watermark-free frame-numbered review clip."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does counting video frames or checking FPS in ClipSafe upload my footage?",
+      "answer": "No. ClipSafe inspects video streams and renders optional frame-counter overlays 100% locally inside your browser using FFmpeg.wasm. Your footage never leaves your device."
+    },
+    {
+      "question": "Can ClipSafe check frame count and FPS without re-encoding my video?",
+      "answer": "Yes. The Instant Stream Analysis preset probes your video's stream locally with zero video re-encoding to report frame count, FPS, duration, and resolution."
+    },
+    {
+      "question": "Can I burn a visible frame-number overlay onto my video for VFX or edit reviews?",
+      "answer": "Yes. Switch to Burn Frame Counter Overlay (or select Editorial Top-Left Burn, VFX Review Bottom-Right, or Large Timecode Slate) to stamp a crisp frame counter onto every frame with customizable corner position, size (16–96 px), and color."
+    },
+    {
+      "question": "Is ClipSafe's frame counter and FPS checker free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), works offline once loaded, requires no sign-up, and never adds watermarks to your exports."
+    }
+  ],
+  "relatedPaths": [
+    "/app/frame-count",
+    "/app/fps",
+    "/app/duration-info",
+    "/guides/create-video-thumbnail-contact-sheet-grid-no-upload"
+  ]
+}

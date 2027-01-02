@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vocal-formant-presence-consonant-clarity-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vocal-formant-presence-consonant-clarity-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/de-esser",
+  "secondaryCtaLabel": "Open Audio De-Esser Tool",
+  "title": "Boost Vocal Formant Presence & Consonant Clarity Offline | ClipSafe",
+  "description": "Sharpen muffled consonants (4–7 kHz) and lift 2.4–3.1 kHz vocal formant presence with transient-aware clarity and built-in fricative sibilance protection—100% offline.",
+  "h1": "Boost Vocal Formant Presence & Consonant Clarity Offline",
+  "subtitle": "Rescue muffled lapel mics, masked voices, and dark dynamic microphones using ClipSafe's Spectral Formant Presence & Consonant Clarity engine inside /editor.",
+  "directAnswer": "In ClipSafe's Studio Editor (/editor), expand Broadcast Dialogue Intelligibility & Formant Clarity in the Audio Mixer and select Crisp Consonant Articulation or Warm Formant Presence. The engine combines a 2.4–3.1 kHz formant presence bell with a transient-aware 4–7 kHz consonant articulation lift and a 6.8–8.5 kHz sibilance guard so speech cuts through mixes smoothly—100% offline.",
+  "sourceFormat": "Muffled Lapel Mics, Dark Dynamic Mics, Documentary Narration, or Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Crisp, Articulate Speech With Balanced Vocal Formants & Smooth Fricatives (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Transient-Aware Consonant Lift vs. Static 6 kHz EQ Boost",
+      "from": "Static high-mid EQ that raises constant room hiss and air-conditioner noise between words",
+      "to": "Fast/slow envelope transient detector that lifts crisp consonant attacks (p/t/k/ch) while keeping steady noise calm"
+    },
+    {
+      "aspect": "Built-In Fricative Sibilance Guard vs. Harsh Sibilant Spikes",
+      "from": "Pushing upper-mid clarity only to create painful 's' and 'sh' piercing on headphones",
+      "to": "Dedicated 6.8–8.5 kHz envelope-controlled sibilance guard that tames harsh fricatives automatically"
+    },
+    {
+      "aspect": "Parallel Dry/Wet Mix vs. Over-Processed Voice",
+      "from": "All-or-nothing processing that sounds overly bright or clinical on intimate narration",
+      "to": "0–100% parallel Dry/Wet Mix blending natural vocal body with crisp consonant articulation"
+    }
+  ],
+  "pitfalls": [
+    "Start with Warm Formant Presence (+5.0 dB around 2.45 kHz, 90% mix) for narration and podcasts before pushing high-frequency consonant clarity.",
+    "For muffled clothing-covered lavalier mics, switch to Crisp Consonant Articulation (75% clarity, 55% sibilance guard) to restore lost transient detail.",
+    "Watch your Output Trim when stacking formant boost and consonant lift—pulling Trim to -0.5 or -1.0 dB preserves loudness parity for fair A/B checks.",
+    "Keep Sibilance Guard above 35% whenever Consonant Clarity exceeds 50% so sharp fricatives never pierce on mobile speakers."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Voice Clip Into ClipSafe Studio Editor (/editor)",
+      "text": "Drag your video or audio track onto the timeline. ClipSafe decodes and processes everything privately in your browser."
+    },
+    {
+      "name": "Choose Consonant Articulation or Formant Presence Lift Mode",
+      "text": "Open the Audio Mixer, expand Broadcast Dialogue Intelligibility & Formant Clarity, and pick Crisp Consonant Articulation or Warm Formant Presence."
+    },
+    {
+      "name": "Balance Formant Presence, Consonant Clarity & Sibilance Guard",
+      "text": "Dial Vocal Formant Presence (0 to +10 dB), Consonant Articulation Clarity (0–100%), and Fricative Sibilance Guard (0–100%) to taste."
+    },
+    {
+      "name": "Verify With Bypass & Export Locally",
+      "text": "Toggle Bypass to confirm crisp, natural speech articulation, then export offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What frequency range controls vocal formant presence vs. consonant clarity?",
+      "answer": "Primary vocal presence formants sit between 2.2 kHz and 3.5 kHz, while crisp consonant articulation transients (t, k, p, ch) live between 4 kHz and 7 kHz."
+    },
+    {
+      "question": "How does the sibilance guard avoid dulling the rest of the voice?",
+      "answer": "It isolates the 6.8–8.5 kHz fricative band with a narrow bandpass filter and only attenuates that band dynamically when sibilance energy crosses threshold."
+    },
+    {
+      "question": "Can I blend processed clarity with my original voice recording?",
+      "answer": "Yes. The Dry/Wet Mix slider (0–100%) lets you run parallel intelligibility enhancement, and 0% mix acts as a bit-identical bypass."
+    },
+    {
+      "question": "Does this work completely offline without installing plugins?",
+      "answer": "Yes. The entire DSP engine runs deterministically in pure TypeScript Float32 buffers and WebAssembly FFmpeg inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/de-esser",
+    "/app/equalizer",
+    "/app/compressor"
+  ]
+}

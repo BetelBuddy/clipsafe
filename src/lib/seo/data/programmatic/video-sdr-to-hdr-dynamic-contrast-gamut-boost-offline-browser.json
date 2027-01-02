@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-sdr-to-hdr-dynamic-contrast-gamut-boost-offline-browser",
+  "routeType": "guides",
+  "slug": "video-sdr-to-hdr-dynamic-contrast-gamut-boost-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/sdr-to-hdr",
+  "ctaLabel": "Launch SDR to HDR Look Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Video Editor",
+  "title": "SDR to HDR Look: Dynamic Contrast & Gamut Boost Offline | ClipSafe",
+  "description": "Transform flat SDR video with expanded dynamic contrast, specular peak luminance lift, and rich wide-gamut vibrance locally in your browser—zero uploads.",
+  "h1": "SDR to HDR Look: Dynamic Contrast & Gamut Boost Offline",
+  "subtitle": "Give standard SDR footage vivid OLED-ready contrast, specular pop, and micro-detail sharpness with ClipSafe's standalone SDR to HDR Look (/app/sdr-to-hdr)—100% offline.",
+  "directAnswer": "Open ClipSafe's SDR to HDR Look tool (/app/sdr-to-hdr), load your video locally, and pick one of 4 deeply frozen studio presets—Natural HDR Lift, Cinema HDR Pop, OLED Vivid Peak, or Specular Sports HDR—or customize Dynamic Contrast (1.00–1.70), Peak Luminance Boost (0–20%), and Gamut Vibrance (1.00–1.80). ClipSafe previews your grade live and renders locally via FFmpeg.wasm with subtle unsharp micro-contrast and zero uploads.",
+  "sourceFormat": "Standard SDR Camera Video, Screen Recordings, Sports Clips, or Travel Footage (MP4, MOV, WebM)",
+  "targetFormat": "High-Impact HDR-Style Video With Expanded Dynamic Contrast & Vivid Color Gamut (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Balanced Specular Peak + Unsharp Micro-Contrast vs. Over-Saturated Filters",
+      "from": "Simple saturation filters turn skin tones orange and crush shadow detail without adding real perceived dynamic range",
+      "to": "Coordinated dynamic contrast, peak luminance lift, gamut vibrance, and subtle unsharp clarity deliver clean HDR-style depth"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & Live CSS Preview vs. Trial-and-Error Re-Encoding",
+      "from": "Waiting for slow cloud renders just to see if brightness and saturation are too aggressive",
+      "to": "Instant Natural HDR Lift, Cinema HDR Pop, OLED Vivid Peak, and Specular Sports HDR presets with real-time browser preview and live status telemetry"
+    },
+    {
+      "aspect": "100% Browser-Side FFmpeg.wasm vs. Paid Cloud Video Enhancers",
+      "from": "Uploading personal or commercial clips to cloud AI enhancers with queues, subscriptions, and watermarks",
+      "to": "Zero-upload client-side FFmpeg.wasm processing directly on your machine with full privacy and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Natural HDR Lift (+3% peak, 1.16 contrast, 1.18 saturation) for talking-head interviews and portraits so skin tones stay lifelike.",
+    "Reserve OLED Vivid Peak (1.40 contrast, 1.46 saturation) for neon cityscapes, gaming captures, product B-roll, and stylized social reels.",
+    "For bright outdoor sports clips, choose Specular Sports HDR (+11% peak, CRF 18) to keep fast motion crisp without compression artifacts.",
+    "Want to tone-map true HDR10/HLG footage back to safe Rec.709 instead? Use ClipSafe's HDR to SDR Tone Map (/app/hdr-to-sdr) or ACES Filmic Tone Map (/app/aces-convert)."
+  ],
+  "howTo": [
+    {
+      "name": "Open SDR to HDR Look & Drop Your Video",
+      "text": "Launch /app/sdr-to-hdr and load your SDR video locally in your browser."
+    },
+    {
+      "name": "Preview 4 Deeply Frozen Studio Presets",
+      "text": "Toggle between Natural HDR Lift, Cinema HDR Pop, OLED Vivid Peak, and Specular Sports HDR to compare dynamic pop immediately."
+    },
+    {
+      "name": "Fine-Tune Contrast, Peak Boost, and Gamut Vibrance",
+      "text": "Adjust Dynamic Contrast, Peak Luminance Boost, Gamut Vibrance, and CRF while verifying the live status summary."
+    },
+    {
+      "name": "Export Locally With FFmpeg.wasm",
+      "text": "Process and download your enhanced MP4 or WebM locally with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does SDR to HDR Look require a 10-bit HDR monitor to see the difference?",
+      "answer": "No. The tool enhances perceived dynamic range, specular brightness, gamut vibrance, and micro-contrast so your video pops immediately on standard sRGB/Rec.709 displays as well as OLED phones and TVs."
+    },
+    {
+      "question": "Which preset is best for YouTube and social media reels?",
+      "answer": "Cinema HDR Pop (1.24 contrast, +4% peak, 1.26 gamut vibrance) is the most versatile all-rounder for YouTube, while OLED Vivid Peak gives maximum thumb-stopping punch for short-form reels."
+    },
+    {
+      "question": "Can I preview the HDR look before exporting?",
+      "answer": "Yes. SDR to HDR Look provides an instant live CSS filter preview synchronized with your Dynamic Contrast, Peak Luminance Boost, and Gamut Vibrance sliders."
+    },
+    {
+      "question": "Is my video uploaded anywhere when using SDR to HDR Look?",
+      "answer": "Never. ClipSafe runs 100% client-side in your browser using FFmpeg.wasm—your footage never leaves your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sdr-to-hdr",
+    "/app/aces-convert",
+    "/app/hdr-to-sdr",
+    "/editor"
+  ]
+}

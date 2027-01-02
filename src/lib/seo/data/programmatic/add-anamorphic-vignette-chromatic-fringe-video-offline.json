@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-anamorphic-vignette-chromatic-fringe-video-offline",
+  "routeType": "guides",
+  "slug": "add-anamorphic-vignette-chromatic-fringe-video-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Anamorphic Vignette Engine in Studio Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Launch Standalone Video Vignette Tool",
+  "title": "Add Anamorphic Vignette & Chromatic Fringe Offline (No Upload) | ClipSafe",
+  "description": "Add cinematic 2x anamorphic oval vignette falloff, vintage 35mm prime optics, and subtle radial R/B chromatic dispersion to video offline in your browser—100% private with zero uploads.",
+  "h1": "Add Anamorphic Vignette & Chromatic Fringe to Video Offline in Your Browser",
+  "subtitle": "Give clean digital footage authentic cinema-glass character with elliptical anamorphic vignette falloff, lateral red/blue chromatic dispersion, and gentle barrel optics inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your video clip in ClipSafe's Studio Video Editor (/editor), launch the lazy-loaded Video Scopes panel, and expand Lens Distortion & Vignette. Choose Anamorphic 2x Edge (0.14 barrel K1, 35% radial R/B chromatic fringe, 42% elliptical oval vignette), Vintage 35mm Prime, or Subtle Portrait Vignette—or dial Distortion (K1), Chromatic Fringe (0–100%), Vignette (0–100%), and Edge Scale locally offline with zero uploads and zero watermarks.",
+  "sourceFormat": "Clean Digital Camera, Mirrorless, Smartphone, or Screen-Captured Video (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Cinematic Video With Anamorphic Elliptical Vignette & Radial R/B Chromatic Dispersion (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "True Elliptical Anamorphic Vignette & Radial R/B Dispersion",
+      "from": "Flat circular dark borders or uniform full-frame RGB splits that look like artificial glitch filters rather than real cinema glass",
+      "to": "Elliptical oval vignette falloff (anamorphic roundness down to 0.45) paired with radial red/blue lateral chromatic dispersion that stays razor-sharp in the center and blooms naturally toward frame edges"
+    },
+    {
+      "aspect": "Cinema Glass Presets vs. Quick Standalone Vignette",
+      "from": "Buying expensive optical emulation plugin packs or juggling complex node graphs just to soften digital edges",
+      "to": "Four built-in studio presets (Anamorphic 2x Edge, Vintage 35mm Prime, Subtle Portrait Vignette, Action Cam De-Warp) with one-click Bypass A/B in /editor, plus the fast standalone Vignette tool (/app/vignette)"
+    },
+    {
+      "aspect": "Offline PWA & Zero-Upload Confidentiality",
+      "from": "Uploading unreleased music videos, narrative film dailies, or commercial client edits to cloud color-finishing platforms",
+      "to": "100% browser-local deterministic RGBA optical processing and FFmpeg.wasm export—works offline with zero server uploads, no account, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Chromatic Fringe between 15% and 38% for believable vintage cinema glass—pushing above 60% moves from subtle optical dispersion into stylized retro or psychedelic color separation.",
+    "Use Anamorphic 2x Edge (vignette roundness 0.45, 42% vignette, 35% fringe) for widescreen 16:9 or 2.39:1 narrative shots where horizontal oval corner falloff naturally draws eyes to the center subject.",
+    "Switch to Subtle Portrait Vignette (0.00 K1, 0% fringe, 28% vignette) for interviews and talking-head YouTube videos when you want clean focus framing without any optical distortion.",
+    "Toggle Bypass frequently while grading so your vignette enhances subject contrast without crushing dark shadows or muddying lower-third text overlays near the bottom corners."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Video Clip Offline in Studio Editor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP4, MOV, WebM, or MKV footage onto the timeline. All frames stay strictly in local browser memory with zero uploads."
+    },
+    {
+      "name": "Open Lens Distortion & Vignette in Video Scopes",
+      "text": "Launch the Video Scopes panel in /editor and expand the collapsible Lens Distortion & Vignette section."
+    },
+    {
+      "name": "Choose Anamorphic 2x Edge or Vintage 35mm Prime",
+      "text": "Click Anamorphic 2x Edge for widescreen oval vignette falloff and radial R/B dispersion, Vintage 35mm Prime for classic cinema optics, or Subtle Portrait Vignette for clean rectilinear darkening."
+    },
+    {
+      "name": "Fine-Tune Fringe & Vignette and Export Locally",
+      "text": "Adjust Chromatic Fringe (%), Vignette (%), Distortion (K1), and Edge Scale (%), verify with one-click Bypass A/B, and export your graded video locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does adding anamorphic vignette and chromatic fringe work completely offline?",
+      "answer": "Yes. Once ClipSafe is loaded or installed as a PWA, both the Lens Distortion & Vignette optical engine in /editor and the standalone Vignette tool (/app/vignette) run 100% locally in your browser with zero internet required and zero uploads."
+    },
+    {
+      "question": "Why does ClipSafe's chromatic dispersion stay clean in the center of the frame?",
+      "answer": "Real camera lenses exhibit lateral chromatic aberration proportionally to distance from the optical center. ClipSafe's radial R/B dispersion model keeps your central subject crisp while introducing authentic red/blue optical fringing along high-contrast edges near the frame perimeter."
+    },
+    {
+      "question": "When should I use /editor's Lens Distortion & Vignette vs. the standalone /app/vignette tool?",
+      "answer": "Use /editor when you want combined radial K1 optics, elliptical anamorphic vignette, and radial R/B chromatic fringe inside a multi-track edit. Use /app/vignette when you just want a fast one-click FFmpeg vignette pass on a single clip."
+    },
+    {
+      "question": "Are there watermarks or export resolution limits on ClipSafe's optical effects?",
+      "answer": "No. ClipSafe is completely free, open source (MIT), requires no login, preserves your alpha channel verbatim during RGBA processing, and exports full-resolution video with zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/app/chromatic-aberration",
+    "/guides/fix-fisheye-lens-distortion-action-cam-video-browser"
+  ]
+}

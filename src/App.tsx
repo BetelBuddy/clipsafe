@@ -4,8 +4,8 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
 import { RouteErrorBoundaryWithLocation } from "@/components/RouteErrorBoundary";
-import NotFound from "./pages/NotFound";
 
+const NotFound = lazy(() => import("./pages/NotFound"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const AppLayout = lazy(() => import("./pages/AppLayout"));
 const EditorLayout = lazy(() => import("./components/editor/EditorLayout"));

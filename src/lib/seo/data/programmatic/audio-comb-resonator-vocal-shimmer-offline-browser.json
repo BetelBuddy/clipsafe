@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-comb-resonator-vocal-shimmer-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-comb-resonator-vocal-shimmer-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Comb Resonator & Shimmer in Editor",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Launch Audio Only Export Tool",
+  "title": "Audio Stereo Comb Resonator & Vocal Shimmer Offline | ClipSafe",
+  "description": "Design metallic pitched comb resonances and silky 6-stage stereo vocal shimmer locally in your browser with deterministic Float32 DSP and FFmpeg export—zero uploads.",
+  "h1": "Audio Stereo Comb Resonator & Vocal Shimmer Offline in Browser",
+  "subtitle": "Transform flat sound design into metallic comb synths or add subtle stereo motion to vocals inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your audio or video clip locally, open the Audio Mixer, and expand Stereo Phaser, Flanger & Comb. Click Metallic Comb Synth for tuned resonant comb harmonics (150–4000 Hz) or Subtle Stereo Shimmer for gentle 6-stage vocal width, then fine-tune Rate, Depth, Feedback, and Mix with zero uploads.",
+  "sourceFormat": "Lead Vocals, Backing Harmonies, Sci-Fi Foley, Percussion Loops, or Synth Pads (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Resonant Comb-Filtered or Shimmer-Widened Stereo Audio (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Tuned Stereo Comb Resonator vs. Static EQ Boosting",
+      "from": "Static peaking EQ boosts a single frequency without creating harmonic metallic overtones or movement",
+      "to": "Tuned fractional-delay comb feedback (sampleRate / centerFreqHz) generates musical harmonic series that breathe across the stereo field"
+    },
+    {
+      "aspect": "Subtle 6-Stage Vocal Shimmer vs. Heavy Chorus Smearing",
+      "from": "Heavy chorus detunes vocal pitch and muddies consonant intelligibility on narration or singing",
+      "to": "Subtle Stereo Shimmer uses gentle 6-stage all-pass modulation (18% feedback, 28% mix, 110° phase) to add airy width while keeping pitch locked"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Processing Tools",
+      "from": "Sending private vocal takes or unreleased game/film sound design to external web servers",
+      "to": "Deterministic client-side Float32 DSP and local FFmpeg.wasm filtergraph export with zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep Mix between 18% and 32% when using Subtle Stereo Shimmer on lead vocals so center-channel presence stays clear on mono phone speakers.",
+    "For Metallic Comb Synth sound design, match Center Frequency (150–4000 Hz) to your track's musical root note (for example, 440 Hz for A4) for harmonic resonance.",
+    "Moderate Depth (35–55%) in Stereo Comb Resonator mode preserves a recognizable pitch center, while higher Depth sweeps the metallic overtones dramatically.",
+    "Always verify stereo compatibility with Bypass before exporting, or export a clean standalone audio master with /app/audio-only-export."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Media",
+      "text": "Visit /editor and load your vocal, synth, or video clip locally with zero uploads."
+    },
+    {
+      "name": "Expand Stereo Phaser, Flanger & Comb in Audio Mixer",
+      "text": "Open the Audio Mixer panel and expand the collapsible Stereo Phaser, Flanger & Comb module."
+    },
+    {
+      "name": "Pick Metallic Comb Synth or Subtle Stereo Shimmer",
+      "text": "Load the Metallic Comb Synth preset for pitched metallic overtones or Subtle Stereo Shimmer for silky 6-stage vocal width."
+    },
+    {
+      "name": "Dial Rate, Depth, Feedback & Mix and Export Locally",
+      "text": "Fine-tune the Astryx sliders, compare dry vs. wet with Bypass, and export locally through FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does a stereo comb resonator create pitched metallic textures?",
+      "answer": "It delays the signal by the exact period of the target center frequency (sampleRate / centerFreqHz) and feeds it back at high regeneration, reinforcing evenly spaced harmonic overtones like a vibrating string or tube."
+    },
+    {
+      "question": "Will Subtle Stereo Shimmer detune my vocals?",
+      "answer": "No. Unlike pitch-shifting chorus effects, Subtle Stereo Shimmer uses a gentle 6-stage all-pass phase cascade with low feedback and 28% wet mix, adding stereo sheen without noticeable pitch wobble."
+    },
+    {
+      "question": "What happens when Mix is set to 0% or Bypass is clicked?",
+      "answer": "The engine performs an exact bit-identical non-mutating bypass and emits a clean 'anull' FFmpeg filtergraph so your dry audio passes through untouched."
+    },
+    {
+      "question": "Is ClipSafe's comb resonator and shimmer processor completely offline?",
+      "answer": "Yes. Every sample is processed locally in your browser's memory using zero-dependency Float32 DSP and local FFmpeg.wasm export."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-only-export",
+    "/app/extract-frames",
+    "/app/deinterlace"
+  ]
+}

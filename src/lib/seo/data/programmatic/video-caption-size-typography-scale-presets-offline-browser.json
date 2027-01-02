@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-size-typography-scale-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-size-typography-scale-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-size",
+  "ctaLabel": "Open Caption Size Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "Scale Video Caption Size With Typography Presets Offline | ClipSafe",
+  "description": "Resize video captions from 32px subtle subtitles to 136px giant poster headlines with 4 studio presets (Subtle Subtitle, Standard Social, Big Impact Hook, Giant Poster Title)—100% offline.",
+  "h1": "Scale Video Caption Size With Typography Presets Offline",
+  "subtitle": "Match caption typography scale to cinema subtitles, mobile feeds, or bold opener hooks inside ClipSafe's Caption Size tool—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Caption Size tool (/app/caption-size), load your local video, type your caption or headline, and choose one of 4 calibrated typography presets: Subtle Subtitle (32px), Standard Social (56px), Big Impact Hook (96px), or Giant Poster Title (136px). Adjust Font Size (16–160px), Outline Width (0–12px), Color, and Position with live tier telemetry—100% offline in your browser.",
+  "sourceFormat": "Widescreen 16:9 Films, Vertical 9:16 Reels/Shorts, Tutorials, or Trailers (MP4, MOV, WebM)",
+  "targetFormat": "Video With Scaled Subtitles, Social Captions, or Giant Poster Headlines (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Typography Tiers vs. Trial-and-Error Pixel Guessing",
+      "from": "Guessing pixel sizes that look legible on a desktop monitor but turn unreadable on a 6-inch phone screen",
+      "to": "4 studio presets mapped to Subtitle (32px), Social (56px), Headline (96px), and Poster (136px) tiers with automatic outline scaling"
+    },
+    {
+      "aspect": "Proportionally Scaled Outlines vs. Thin Borders on Huge Text",
+      "from": "Scaling text to 120px while leaving a 1px outline that looks jagged and washes out over bright highlights",
+      "to": "Matched outline widths (2px–6px) and live size-tier telemetry confirming exact typography settings before export"
+    },
+    {
+      "aspect": "Zero-Upload Browser Rendering vs. Cloud Video Editors",
+      "from": "Waiting for gigabyte uploads and cloud queues just to burn a resized headline onto a clip",
+      "to": "Instant client-side preview and local FFmpeg.wasm export directly in your browser with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Using Giant Poster Title (136px) for sentences longer than 3–4 words can clip past frame edges; keep poster headlines short and punchy.",
+    "Subtle Subtitle (32px) works great on 16:9 desktop YouTube videos, but switch to Standard Social (56px) for vertical 9:16 mobile feeds.",
+    "Increase Outline Width as Font Size grows—pair 32px with 2px outline, 56px with 3px, and 96–136px with 5–6px for clean edges.",
+    "Check CRF quality (18–20) when burning crisp high-contrast headlines so compression artifacts do not halo around letter edges."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Caption Size (/app/caption-size) & Select Your Clip",
+      "text": "Drop any local MP4, MOV, or WebM video into the browser—nothing leaves your device."
+    },
+    {
+      "name": "Pick a Typography Scale Preset",
+      "text": "Click Subtle Subtitle (32px), Standard Social (56px), Big Impact Hook (96px), or Giant Poster Title (136px)."
+    },
+    {
+      "name": "Fine-Tune Font Size, Outline Width & Position",
+      "text": "Dial Font Size (16–160px), Outline Width (0–12px), and anchor Position while watching live tier telemetry (Subtitle, Social, Headline, Poster)."
+    },
+    {
+      "name": "Export Your Captioned Video Offline",
+      "text": "Render cleanly with FFmpeg.wasm directly in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What font size should I use for YouTube vs. TikTok or Reels captions?",
+      "answer": "For 1080p horizontal YouTube videos, 32–48px (Subtle Subtitle to Standard Social) is comfortable, whereas vertical 9:16 TikTok/Reels hooks benefit from 56–96px."
+    },
+    {
+      "question": "What do the Subtitle, Social, Headline, and Poster telemetry tiers mean?",
+      "answer": "ClipSafe automatically classifies your active font size into Subtitle (<44px), Social (44–71px), Headline (72–111px), or Poster (112px+) so you can verify readability at a glance."
+    },
+    {
+      "question": "Can I combine custom colors with giant poster headlines?",
+      "answer": "Yes. Use the Text Color picker alongside any font size from 16px to 160px and outline width up to 12px."
+    },
+    {
+      "question": "Does Caption Size upload my video files anywhere?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-size",
+    "/app/caption-color",
+    "/app/caption-box",
+    "/editor"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-deinterlace-yadif-bob-broadcast-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-deinterlace-yadif-bob-broadcast-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/deinterlace",
+  "ctaLabel": "Launch Deinterlace (YADIF) Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Video Editor",
+  "title": "Deinterlace Video With YADIF 2× Bob & Broadcast Presets Offline | ClipSafe",
+  "description": "Remove horizontal combing artifacts from 1080i broadcast, DVD, and MiniDV camcorder footage locally in your browser with 4 frozen YADIF presets and live field-order telemetry—zero uploads.",
+  "h1": "Deinterlace Video With YADIF 2× Bob & Broadcast Presets Offline in Browser",
+  "subtitle": "Convert interlaced TFF/BFF video into smooth progressive 1× or 2× FPS playback using Standard 1×, Smooth 2× Bob, Broadcast TFF, and DV Camcorder BFF presets in /app/deinterlace—100% offline.",
+  "directAnswer": "Open ClipSafe's Deinterlace (YADIF) tool (/app/deinterlace), drop your interlaced 1080i, DVD, or DV camcorder clip locally, and click one of 4 frozen studio presets: Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×). Verify mode, field parity, and frame selection in the live status bar and export progressive MP4/MOV locally with zero uploads.",
+  "sourceFormat": "Interlaced 1080i Broadcast Captures, DVD MPEG-2 Rips, MiniDV/HDV Camcorder Footage (MP4, MOV, MKV, MPG)",
+  "targetFormat": "Clean Progressive 1× or 2× FPS Video Free of Horizontal Combing Artifacts (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "YADIF Send Field (2× Bob) vs. Standard Send Frame (1× FPS)",
+      "from": "Discarding half the temporal motion makes sports and handheld camcorder pans look choppy at 29.97/25 fps",
+      "to": "Smooth 2× Bob outputs one progressive frame per interlaced field (59.94/50 fps), preserving silky original motion fluidity"
+    },
+    {
+      "aspect": "Explicit TFF / BFF Field Order vs. Guesswork Stutter",
+      "from": "Wrong field parity causes jarring backward-forward motion jitter on broadcast or MiniDV tapes",
+      "to": "Dedicated Broadcast TFF (Top Field First) and DV Camcorder BFF (Bottom Field First) presets match archival standards cleanly"
+    },
+    {
+      "aspect": "100% Local Browser YADIF vs. Cloud Video Restoration Uploads",
+      "from": "Uploading gigabytes of private family VHS/MiniDV transfers or broadcast masters to cloud converters",
+      "to": "Client-side FFmpeg.wasm YADIF deinterlacing with even-dimension H.264/yuv420p output running strictly on your machine"
+    }
+  ],
+  "pitfalls": [
+    "If motion looks jerky or stutters backward after deinterlacing with Auto Detect, explicitly switch between Broadcast TFF (most HD/DVD sources) and DV Camcorder BFF (MiniDV/NTSC tapes).",
+    "Use Smooth 2× Bob (Send Field) for sports, concerts, and home camcorder footage where fluid 50p/60p motion matters most.",
+    "Choose 'Interlaced Only' when working with hybrid mixed-cadence archival clips so already-progressive segments stay crisp.",
+    "Need an All-Intra editing mezzanine after deinterlacing for Premiere or Resolve? Export with ClipSafe's Editing Master tool (/app/prores-export)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Deinterlace (YADIF) & Load Your Interlaced Video",
+      "text": "Navigate to /app/deinterlace and drop your interlaced 1080i, DVD, or camcorder file locally in your browser."
+    },
+    {
+      "name": "Select One of 4 Frozen YADIF Studio Presets",
+      "text": "Pick Standard 1× (Auto), Smooth 2× Bob, Broadcast TFF (1×), or DV Camcorder BFF (2×) to configure mode, parity, and frame targeting."
+    },
+    {
+      "name": "Check Live Telemetry & Output Quality (CRF)",
+      "text": "Confirm the live YADIF status summary (mode, field order, frame filter) and pick your preferred CRF quality and container format."
+    },
+    {
+      "name": "Export Clean Progressive Video Locally",
+      "text": "Click export to run FFmpeg.wasm YADIF deinterlacing with automatic even-dimension yuv420p encoding—zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does my old camcorder or TV capture show horizontal lines during motion?",
+      "answer": "Interlaced video stores alternating odd and even horizontal scanlines captured at slightly different instants. On modern progressive displays, moving subjects split into horizontal 'combing' teeth until deinterlaced with YADIF."
+    },
+    {
+      "question": "When should I choose Smooth 2× Bob over Standard 1×?",
+      "answer": "Choose Smooth 2× Bob (mode=1) whenever you want to keep full 50p or 59.94p temporal smoothness from 50i/60i footage. Choose Standard 1× (mode=0) for smaller files or standard 25p/30p delivery."
+    },
+    {
+      "question": "How do I know if my clip is Top Field First (TFF) or Bottom Field First (BFF)?",
+      "answer": "Auto Detect works for most flagged containers. As a rule of thumb, HD broadcast 1080i and most DVDs are Top Field First (TFF), whereas standard-definition MiniDV camcorder tapes are Bottom Field First (BFF)."
+    },
+    {
+      "question": "Does ClipSafe upload my archival family videos or broadcast clips?",
+      "answer": "Never. YADIF deinterlacing runs 100% locally inside your browser using FFmpeg.wasm with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/deinterlace",
+    "/editor",
+    "/app/extract-frames",
+    "/app/prores-export"
+  ]
+}

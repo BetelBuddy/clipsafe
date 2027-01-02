@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-rhythmic-stereo-gate-chopper-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-rhythmic-stereo-gate-chopper-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Rhythmic Stereo Gate in Editor",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Launch Audio Only Export Tool",
+  "title": "Audio Rhythmic Stereo Gate & Trance Chopper Offline in Browser | ClipSafe",
+  "description": "Slice sustained synth pads, vocals, and ambient video beds into punchy 16th-note trance chopper rhythms with click-free envelope smoothing locally in your browser—zero uploads.",
+  "h1": "Audio Rhythmic Stereo Gate & Trance Chopper Offline in Browser",
+  "subtitle": "Create tight 8 Hz–20 Hz rhythmic stereo chopper patterns with variable sine-to-square wave shaping and anti-click smoothing inside ClipSafe (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Tremolo & Auto-Pan Gate. Select Synced 16th Chopper (Trance Rhythmic Gate mode), fine-tune Rate (0.2–20 Hz), Depth (0–100%), Stereo Phase (0–180°), and Mix (0–100%), then export locally via deterministic FFmpeg apulsator + alimiter filtergraphs—100% offline with zero uploads.",
+  "sourceFormat": "Sustained Synth Pads, Vocal Chops, Electronic Drops, Trailer Risers, or Video Music Beds (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Rhythmically Gated Stereo Audio With Anti-Click Envelope Smoothing & Soft Ceiling Protection (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Shaped Trance Chopper Gate + Smoothing vs. Hard Manual Volume Cuts",
+      "from": "Drawing dozens of manual volume keyframes on a timeline is tedious and prone to audible clicks",
+      "to": "Trance Rhythmic Gate mode combines crisp wave-shaping (0–100%) with 1–50 ms one-pole envelope smoothing for instant, click-free rhythmic chopping"
+    },
+    {
+      "aspect": "Stereo L/R Phase Offset (90°–180°) vs. Flat Centered Stutter",
+      "from": "Mono stutter gates collapse stereo pads into a narrow center pulse",
+      "to": "Offsetting L/R gate phase by 90° or 180° bounces rhythmic chops across the stereo field while preserving parallel dry body via Mix"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Stutter Effect Apps",
+      "from": "Uploading unreleased electronic stems or commercial video edits to cloud audio processors",
+      "to": "Pure zero-dependency Float32 stereo DSP and FFmpeg apulsator/alimiter export running strictly inside your browser"
+    }
+  ],
+  "pitfalls": [
+    "Match your Rate (Hz) to your track BPM: at 120 BPM, 4 Hz equals 8th notes, 8 Hz equals 16th notes, and 16 Hz equals 32nd-note stutters.",
+    "Blend Mix between 65% and 85% on vocal hooks or cinematic pads so the underlying sustain stays audible between rhythmic chops.",
+    "Use 90° Stereo Phase on Synced 16th Chopper for an energetic cascading stereo bounce without hollowing out mono compatibility.",
+    "Need to export the chopped audio track standalone as WAV, FLAC, or MP3? Open ClipSafe's Audio Only Export tool (/app/audio-only-export)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Media",
+      "text": "Visit /editor and load your video or audio track locally. All audio DSP runs privately in your browser."
+    },
+    {
+      "name": "Expand Tremolo & Auto-Pan Gate in the Audio Mixer",
+      "text": "Open the Audio Mixer panel and expand the Tremolo & Auto-Pan Gate module."
+    },
+    {
+      "name": "Select Synced 16th Chopper Preset",
+      "text": "Click Synced 16th Chopper to activate Trance Rhythmic Gate mode at 8 Hz, 95% depth, 90° stereo phase, and 6 ms click-free smoothing."
+    },
+    {
+      "name": "Dial Rate, Depth, Phase & Mix and Export Locally",
+      "text": "Fine-tune the sliders to lock the chop cadence to your edit, verify with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I calculate the Hz rate for a tempo-synced rhythmic gate?",
+      "answer": "Divide BPM by 60 to get quarter-note Hz, multiply by 2 for 8th notes, and by 4 for 16th notes. For example, at 120 BPM, quarter notes are 2 Hz, 8th notes are 4 Hz, and 16th notes are 8 Hz."
+    },
+    {
+      "question": "Why does ClipSafe's rhythmic gate sound smooth without clicks?",
+      "answer": "Every gate transition passes through a configurable 1–50 ms one-pole envelope smoother and a Float32 soft-knee ceiling limiter (<= 0.99), eliminating digital click artifacts."
+    },
+    {
+      "question": "What FFmpeg filter does ClipSafe use for rhythmic gating exports?",
+      "answer": "Active rhythmic gate configs compile to deterministic FFmpeg apulsator=mode=square|triangle:hz=...:amount=...:offset_l=0:offset_r=... followed by alimiter=limit=0.99:level=false, or anull when bypassed."
+    },
+    {
+      "question": "Does ClipSafe upload my audio to create rhythmic chopper effects?",
+      "answer": "No. Processing and export run 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-only-export",
+    "/app/shake-reduce",
+    "/app/rolling-shutter-fix"
+  ]
+}

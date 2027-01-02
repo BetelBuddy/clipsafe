@@ -1,0 +1,82 @@
+{
+  "path": "/guides/hdr-to-sdr-rec709-highlight-rolloff-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "hdr-to-sdr-rec709-highlight-rolloff-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/hdr-to-sdr",
+  "ctaLabel": "Open HDR to SDR Tone Map Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "HDR to SDR Rec.709 Highlight Rolloff Presets Offline | ClipSafe",
+  "description": "Convert washed-out HDR10 and HLG videos into rich Rec.709 SDR locally in your browser with 4 frozen studio presets, adjustable highlight knee, and live CRF telemetry—zero uploads.",
+  "h1": "HDR to SDR Rec.709 Highlight Rolloff Presets Offline in Browser",
+  "subtitle": "Compress blown HDR highlights and restore natural Rec.709 contrast with Broadcast SDR Rec.709, Soft Highlight Recovery, Punchy Web SDR, and Vivid Social SDR presets in /app/hdr-to-sdr—100% offline.",
+  "directAnswer": "Open ClipSafe's HDR to SDR Tone Map tool (/app/hdr-to-sdr), drop your washed-out iPhone HDR/HLG or HDR10 clip, and select one of 4 frozen studio presets—Broadcast SDR Rec.709, Soft Highlight Recovery, Punchy Web SDR, or Vivid Social SDR. Fine-tune Highlight Compression (0.65–1.10), SDR Contrast, SDR Color Recovery, and CRF quality with live status telemetry and 100% offline FFmpeg.wasm export.",
+  "sourceFormat": "iPhone Dolby Vision / HLG, Android HDR10, Action Cam HDR, or Log-Like High-Dynamic-Range Video (MOV, MP4, MKV)",
+  "targetFormat": "Broadcast-Safe Rec.709 SDR Video With Smooth Highlight Knee & Restored Color Saturation (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Frozen Rec.709 Tone-Map Presets vs. Washed-Out Raw Uploads",
+      "from": "Uploading HDR clips directly to standard web players or slide decks produces dull gray midtones and blown-out white faces",
+      "to": "One-click Broadcast SDR Rec.709, Soft Highlight Recovery, Punchy Web SDR, and Vivid Social SDR presets deliver calibrated highlight knee and saturation"
+    },
+    {
+      "aspect": "Live Knee, Contrast & Gamut Telemetry vs. Trial-and-Error Re-Encoding",
+      "from": "Re-encoding clips repeatedly just to see whether highlight roll-off or gamut recovery is too strong",
+      "to": "Real-time status readout summarizes highlight knee mode (Strong Recovery / Broadcast Rec.709 / Open), color gamut tier, and CRF before export"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm vs. Cloud HDR Converters",
+      "from": "Uploading personal smartphone HDR videos or unreleased client reels to remote transcoding servers",
+      "to": "Client-side FFmpeg.wasm curves + eq tone mapping running completely offline with zero file uploads or watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Soft Highlight Recovery (Knee 0.74, Contrast 1.10) when outdoor skies or bright windows are close to clipping, then raise SDR Color Recovery slightly if needed.",
+    "Broadcast SDR Rec.709 (Knee 0.88, Contrast 1.22, Sat 1.28) is the safest default for YouTube, Vimeo, and cross-device web delivery.",
+    "Keep Quality CRF between 18 and 20 when converting 10-bit HDR to 8-bit SDR to avoid sky gradient banding.",
+    "Need simultaneous multi-track editing with real-time Waveform scopes and Shadow/Highlight Recovery? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe HDR to SDR Tone Map",
+      "text": "Visit /app/hdr-to-sdr and drop your local HDR/HLG video clip. Processing runs 100% on your device."
+    },
+    {
+      "name": "Pick One of 4 Frozen Studio Presets",
+      "text": "Click Broadcast SDR Rec.709, Soft Highlight Recovery, Punchy Web SDR, or Vivid Social SDR to load calibrated tone-mapping defaults."
+    },
+    {
+      "name": "Fine-Tune Highlight Knee, Contrast & Color Recovery",
+      "text": "Adjust Highlight Compression, SDR Contrast, SDR Color Recovery, and Quality CRF while checking the live status bar."
+    },
+    {
+      "name": "Export Your Rec.709 SDR Video Offline",
+      "text": "Click Process to run FFmpeg.wasm locally and download a crisp, universally compatible SDR MP4 or WebM."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do iPhone HDR videos look washed out or overly bright on non-HDR screens?",
+      "answer": "HDR footage uses a wider luminance transfer curve (HLG or PQ) than standard Rec.709 SDR displays. Without tone mapping, standard players misinterpret highlight levels as flat gray or clipped white."
+    },
+    {
+      "question": "Which preset should I choose for bright daylight outdoor HDR footage?",
+      "answer": "Start with Soft Highlight Recovery (Knee 0.74) to preserve cloud texture and bright skin highlights, or Broadcast SDR Rec.709 for balanced general-purpose playback."
+    },
+    {
+      "question": "Does ClipSafe upload my HDR videos to a server?",
+      "answer": "No. All HDR-to-SDR tone mapping runs 100% locally in your browser using WebAssembly FFmpeg with zero uploads."
+    },
+    {
+      "question": "Can I also fix exposure or shadows after tone mapping?",
+      "answer": "Yes. Use /app/exposure-fix for quick EV stop and gamma adjustments, or /editor for full Shadow/Highlight Recovery with live Rec.709 scopes."
+    }
+  ],
+  "relatedPaths": [
+    "/app/hdr-to-sdr",
+    "/editor",
+    "/app/exposure-fix",
+    "/app/sdr-to-hdr"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/pad-letterbox-video-aspect-ratio-browser-private",
+  "routeType": "guides",
+  "slug": "pad-letterbox-video-aspect-ratio-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/pad",
+  "ctaLabel": "Pad or Letterbox Video in Browser",
+  "secondaryCtaPath": "/app/resize",
+  "secondaryCtaLabel": "Launch Resize Video Tool",
+  "title": "Pad & Letterbox Video Aspect Ratio in Browser (No Upload) | ClipSafe",
+  "description": "Add matte black letterbox/pillarbox bars, clean white gallery borders, or a smooth blurred video backdrop to fit 16:9, 9:16, 1:1, or 4K canvases without cropping or stretching—100% private in your browser.",
+  "h1": "Pad & Letterbox Video to Any Aspect Ratio Privately in Your Browser",
+  "subtitle": "Fit vertical, square, or widescreen footage into exact 1080p, 9:16 Reels/Shorts, 1:1 square, or 4K canvases without losing a single pixel using 4 studio presets (1080p Letterbox, Vertical Blur 9:16, Square Feed White, 4K Cinema Pillar) in ClipSafe (/app/pad)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Pad / Letterbox tool (/app/pad), drop your local MP4, MOV, WebM, or MKV video, select a preset—1080p Letterbox (16:9), Vertical Blur (9:16) with a 24px blurred video backdrop, Square Feed (1:1 White), or 4K Cinema Pillar (3840×2160)—and export locally via FFmpeg.wasm with zero cropping, zero distortion, and zero uploads.",
+  "sourceFormat": "Any Local Video With a Mismatched Aspect Ratio (Landscape 16:9 Clips for 9:16 Reels/Shorts, Vertical Phone Videos for 16:9 YouTube, or 4:3 Footage for 1:1 Feeds)",
+  "targetFormat": "Exact-Dimension Letterboxed, Pillarboxed, or Blurred-Backdrop Video With Original Aspect Ratio Preserved (100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Zero-Crop Aspect Fit With Solid or Blurred Backdrop",
+      "from": "Auto-cropping tools that chop off subjects and captions, or naive resizers that stretch faces awkwardly to fill the frame",
+      "to": "Exact FFmpeg scale-and-pad framing supporting both matte solid-color letterbox/pillarbox bars and smooth blurred video backdrops (up to 40px blur) with zero distortion"
+    },
+    {
+      "aspect": "4 One-Click Canvas Presets & Even-Dimension Guard",
+      "from": "Manually calculating FFmpeg pad=(ow-iw)/2:(oh-ih)/2 math and hitting H.264 odd-pixel encoding errors",
+      "to": "4 studio presets (1080p Letterbox 16:9, Vertical Blur 9:16, Square Feed 1:1 White, 4K Cinema Pillar 3840×2160), custom even-pixel dimensions (128–3840 × 128–2160), and a live status readout"
+    },
+    {
+      "aspect": "100% Private Zero-Upload FFmpeg.wasm Rendering",
+      "from": "Uploading client deliverables, screen recordings, or family videos to cloud aspect-ratio converters with watermarks and file caps",
+      "to": "100% client-side FFmpeg.wasm encoding directly in your browser—no account, no upload wait, no watermarks, and full offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Choose Vertical Blur (9:16) when repurposing horizontal 16:9 demos or interviews for TikTok, Reels, or YouTube Shorts so the full widescreen frame stays visible over a polished 24px blurred backdrop.",
+    "Use 1080p Letterbox (16:9) or 4K Cinema Pillar (3840×2160) when delivering mixed-orientation clips to YouTube or broadcast timelines that require uniform canvas dimensions.",
+    "Pick Square Feed (1:1 White) for clean editorial product showcases, portfolio reels, or carousel posts where bright gallery borders match light-mode feeds.",
+    "Want to fill the entire canvas by trimming the edges instead of adding bars, or scale dimensions directly? Use ClipSafe's Crop Video (/app/crop) or Resize Video (/app/resize) tools."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video Into ClipSafe Pad / Letterbox (/app/pad)",
+      "text": "Open /app/pad and drag your local MP4, MOV, WebM, or MKV clip into the drop zone. Your file stays 100% on your device."
+    },
+    {
+      "name": "Pick a One-Click Aspect Ratio Preset",
+      "text": "Click 1080p Letterbox (16:9), Vertical Blur (9:16), Square Feed (1:1 White), or 4K Cinema Pillar (3840×2160) to populate target width, height, and backdrop style."
+    },
+    {
+      "name": "Customize Backdrop Color or Blur Strength",
+      "text": "Optionally switch between Solid Color Bars (with any hex color) and Blurred Video Background (adjusting blur strength), and verify the live status summary."
+    },
+    {
+      "name": "Render Locally With FFmpeg.wasm & Download",
+      "text": "Click Process to pad and center your video locally without stretching or cropping, preview the framed result, and download watermark-free."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does padding or letterboxing a video in ClipSafe upload my footage?",
+      "answer": "No. ClipSafe runs FFmpeg.wasm 100% locally inside your browser. Your video never leaves your computer or phone."
+    },
+    {
+      "question": "Will Pad / Letterbox stretch or crop my original video?",
+      "answer": "No. ClipSafe scales your video proportionally to fit inside the target width and height, centers it cleanly, and fills only the remaining margin with solid bars or a blurred copy of your video."
+    },
+    {
+      "question": "How do I put a horizontal 16:9 video into a vertical 9:16 frame with a blurred background?",
+      "answer": "Open /app/pad, drop your horizontal clip, and click the Vertical Blur (9:16) preset. It sets a 1080×1920 canvas with a smooth 24px blurred video backdrop automatically."
+    },
+    {
+      "question": "Can I use custom dimensions or brand border colors?",
+      "answer": "Yes. Enter any target width (128–3840 px) and height (128–2160 px)—ClipSafe automatically enforces H.264-safe even dimensions—and choose any hex color in Solid Color Bars mode."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pad",
+    "/app/resize",
+    "/app/crop",
+    "/app/flip"
+  ]
+}

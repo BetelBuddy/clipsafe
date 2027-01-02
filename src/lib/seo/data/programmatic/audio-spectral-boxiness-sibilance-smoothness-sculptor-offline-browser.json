@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-spectral-boxiness-sibilance-smoothness-sculptor-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-spectral-boxiness-sibilance-smoothness-sculptor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/denoise",
+  "secondaryCtaLabel": "Try Standalone Audio Denoise Tool",
+  "title": "Remove Podcast Room Boxiness & Sibilance Glare Offline | ClipSafe",
+  "description": "Sculpt hollow 700 Hz–2.2 kHz room boxiness and brittle 6.5–12 kHz sibilance/air spikes using ClipSafe's multiband stereo smoothness sculptor—100% offline.",
+  "h1": "Remove Podcast Room Boxiness & Sibilance Glare Offline",
+  "subtitle": "Clean untreated room honk and bright cymbal or vocal sibilance with independent multiband suppression and M/S delta-link inside ClipSafe's /editor—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Dynamic De-Harsher & Resonance Suppressor in the Audio Mixer, and select Podcast Room Boxiness Cleaner or Bright Cymbal & Acoustic Smoothness. Independently dial Boxiness 0.7–2.2 kHz (0–18 dB) and Sibilance/Air 6.5–12 kHz (0–18 dB) with Q sharpness and M/S Delta stereo coupling for smooth, studio-grade vocal clarity—100% offline.",
+  "sourceFormat": "Untreated Room Podcasts, Acoustic Recordings, Cymbals, or Voiceovers (MP4, MOV, WAV)",
+  "targetFormat": "Clean, Balanced Vocal & Acoustic Audio Free of Room Boxiness and Sibilance Glare (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Targeted 0.7–2.2 kHz Boxiness & 6.5–12 kHz Air Bands vs. Broadband De-Noising",
+      "from": "Running aggressive broadband noise reduction that introduces watery artifacts without fixing hollow room honk",
+      "to": "Dedicated dynamic bands for upper-mid boxiness (700 Hz–2.2 kHz) and sibilance/air brilliance (6.5–12 kHz) that preserve vocal body"
+    },
+    {
+      "aspect": "Mid/Side Delta-Link Control vs. Mono-Only De-Essers",
+      "from": "Collapsing stereo room ambiance or pulling down center vocals whenever wide cymbals splash",
+      "to": "Mid/Side delta-link mode with 0–100% Stereo Link slider that tames harsh side shimmer without muting center dialogue"
+    },
+    {
+      "aspect": "Instant Studio Presets vs. Manual Multi-Plugin Chains",
+      "from": "Stacking separate de-boxer, de-esser, and dynamic EQ plugins with mismatched release times",
+      "to": "One-click Podcast Room Boxiness Cleaner and Bright Cymbal & Acoustic Smoothness presets with unified attack/release ballistics"
+    }
+  ],
+  "pitfalls": [
+    "Over-suppressing the 700 Hz–2.2 kHz boxiness band beyond 12 dB can make thin voices sound hollow; pair 7–11 dB suppression with Q 5.0+ to target only resonant room modes.",
+    "When smoothing 6.5–12 kHz sibilance on spoken voice, keep Attack fast (1.5–3.5 ms) and Release moderate (60–110 ms) so 'S' and 'T' transients recover cleanly.",
+    "For stereo acoustic guitars and drum overheads, reduce Stereo Link to 60–75% in M/S Delta mode so panned transients stay wide and natural.",
+    "Verify output loudness after smoothing; reducing harsh spectral peaks often frees up 1–2 dB of clean headroom for broadcast loudness targets."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Podcast or Music Clip in ClipSafe (/editor)",
+      "text": "Open the Studio Editor locally, drop in your video or audio file, and open the Audio Mixer panel."
+    },
+    {
+      "name": "Pick Podcast Room Boxiness Cleaner or Bright Cymbal Smoothness",
+      "text": "Apply the matching studio preset in Dynamic De-Harsher & Resonance Suppressor to initialize calibrated three-band targets."
+    },
+    {
+      "name": "Balance Boxiness (0.7–2.2 kHz) & Sibilance/Air (6.5–12 kHz)",
+      "text": "Adjust each band slider (0–18 dB) and Sharpness Q (1.0–12.0) while checking Delta audition to confirm only unwanted resonance is attenuated."
+    },
+    {
+      "name": "Set Attack/Release Ballistics & Render Locally",
+      "text": "Fine-tune Attack (0.5–50 ms), Release (15–400 ms), and Dry/Wet Mix, then export directly in your browser with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do untreated rooms sound boxy between 700 Hz and 2.2 kHz?",
+      "answer": "Small bedrooms and home offices create comb-filtered early reflections and nasal upper-mid resonances in the 700 Hz–2.2 kHz range that accumulate on condenser and shotgun microphones."
+    },
+    {
+      "question": "Can this engine tame both vocal sibilance and bright cymbals?",
+      "answer": "Yes. The 6.5–12 kHz Sibilance/Air band dynamically attenuates sharp vocal 'S' spikes as well as brittle cymbal wash and acoustic string glare."
+    },
+    {
+      "question": "Does the engine preserve stereo width on music tracks?",
+      "answer": "Yes. Switching Stereo Link Mode to M/S Delta and setting Stereo Link between 60% and 80% smooths harsh resonances while keeping stereo width and center focus intact."
+    },
+    {
+      "question": "Is my podcast or client audio ever sent to external servers?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser using deterministic TypeScript DSP and local FFmpeg.wasm export."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/denoise",
+    "/app/equalizer",
+    "/app/audio-hum-remove"
+  ]
+}

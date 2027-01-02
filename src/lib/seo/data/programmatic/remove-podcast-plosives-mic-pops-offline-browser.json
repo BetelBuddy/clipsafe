@@ -1,0 +1,82 @@
+{
+  "path": "/guides/remove-podcast-plosives-mic-pops-offline-browser",
+  "routeType": "guides",
+  "slug": "remove-podcast-plosives-mic-pops-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Plosive Guard in Studio Editor",
+  "secondaryCtaPath": "/app/noise-gate",
+  "secondaryCtaLabel": "Launch Standalone Noise Gate Tool",
+  "title": "Remove Podcast Plosives & Mic Pops Offline in Browser (No Upload) | ClipSafe",
+  "description": "Eliminate low-end 'P', 'B', and 'T' microphone pops and sub-bass rumble from podcasts, interviews, and close-mic recordings using ClipSafe's dynamic Plosive Guard—100% offline with zero uploads.",
+  "h1": "Remove Podcast Plosives & Microphone Pops Offline in Your Browser",
+  "subtitle": "Clamp sub-bass 'P' and 'B' air-blast thumps without thinning vocal chest warmth using ClipSafe's dynamic Plosive Guard (50–220 Hz cutoff, transient pop clamp, soft safety ceiling) and Podcast Close-Mic preset—100% local in your browser with zero uploads.",
+  "directAnswer": "Load your podcast or interview in ClipSafe's Studio Editor (/editor), expand De-Esser, Plosive Guard & Sibilance Control in the lazy Audio Mixer panel, and select Podcast Close-Mic (130 Hz cutoff, -21 dB threshold, 16 dB transient clamp) to dynamically attenuate sub-bass microphone pops while preserving natural vocal warmth—100% offline with zero uploads.",
+  "sourceFormat": "Close-Mic Podcast, Interview, Livestream, or Voiceover Recording With 'P'/'B' Plosive Thumps and Sub-Bass Rumble (WAV, MP3, M4A, MP4, or MOV)",
+  "targetFormat": "Clean, Pop-Free Broadcast Dialogue With Intact Vocal Warmth and Safe Peak Ceiling (100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Dynamic Sub-Bass Plosive Clamp vs. Steep Static High-Pass",
+      "from": "Static 160 Hz high-pass filters that strip natural chest resonance from deep voices across the entire episode",
+      "to": "Dynamic sub-bass transient detection that clamps low-frequency energy only during actual P/B air-blast pops while leaving normal speech warmth intact"
+    },
+    {
+      "aspect": "Combined Plosive Guard + De-Esser + Soft Safety Ceiling",
+      "from": "Chaining separate pop removers, de-essers, and limiters across paid desktop audio suites",
+      "to": "Unified Podcast Close-Mic preset combining 130 Hz plosive clamping, 6.2 kHz split-band de-essing, and a <= 0.99 soft safety ceiling inside /editor"
+    },
+    {
+      "aspect": "Zero-Upload Offline Podcast Privacy",
+      "from": "Uploading unreleased guest interviews or NDA corporate briefings to cloud AI podcast cleaners",
+      "to": "100% client-side DSP running offline in your browser with zero server uploads, no account required, and instant local export"
+    }
+  ],
+  "pitfalls": [
+    "Set Plosive Cutoff (Hz) between 100–135 Hz for close-mic dynamic/condenser podcasts; pushing above 180 Hz can start attenuating deep male vocal fundamentals.",
+    "Use the Podcast Close-Mic preset when recording without a physical pop filter, or Broadcast Voice (110 Hz) for balanced studio dialogue.",
+    "Follow plosive clamping with Noise Gate (/app/noise-gate) or Broadcast Loudness Normalization (/app/loudnorm) to hit -16 LUFS stereo / -19 LUFS mono podcast targets cleanly.",
+    "Always A/B check with the Bypass button on a known 'P'/'B' word to verify pops are gone while voice body stays rich."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Podcast Audio or Video Locally in /editor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local podcast, interview, or video recording onto the timeline. Nothing is uploaded."
+    },
+    {
+      "name": "Open De-Esser, Plosive Guard & Sibilance Control",
+      "text": "Open the lazy Audio Mixer panel and expand De-Esser, Plosive Guard & Sibilance Control."
+    },
+    {
+      "name": "Select Podcast Close-Mic & Adjust Plosive Cutoff (Hz)",
+      "text": "Click Podcast Close-Mic to engage the 130 Hz sub-bass transient clamp, then fine-tune Plosive Cutoff (Hz) and Mix (%) to match the speaker's microphone proximity."
+    },
+    {
+      "name": "Verify With Bypass & Export Clean Podcast Master",
+      "text": "Check the live status readout, toggle Bypass on plosive peaks to confirm clean clamping, and export locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my podcast audio to remove mic pops?",
+      "answer": "No. ClipSafe processes audio 100% locally in your browser using zero-dependency Float32Array DSP and FFmpeg.wasm. Zero bytes are sent to any server."
+    },
+    {
+      "question": "Why do 'P' and 'B' sounds cause loud thumps on close microphones?",
+      "answer": "Plosive consonants release a sudden burst of air pressure that overloads the microphone capsule with high-energy 50–150 Hz sub-bass transients."
+    },
+    {
+      "question": "What Plosive Cutoff frequency should I use for podcasts?",
+      "answer": "Start with 110 Hz (Broadcast Voice) or 130 Hz (Podcast Close-Mic). Lower voices benefit from 85–110 Hz, while severe unshielded close-mic pops may need 130–160 Hz."
+    },
+    {
+      "question": "Does the Plosive Guard also protect against digital clipping?",
+      "answer": "Yes. The engine finishes with a smooth soft-knee safety ceiling strictly <= 0.99 linear peak so processed dialogue never clips on export."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/noise-gate",
+    "/app/loudnorm",
+    "/guides/de-ess-harsh-sibilance-vocals-browser-private"
+  ]
+}

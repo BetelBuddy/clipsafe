@@ -1,4 +1,10 @@
 import type { ReactNode } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Badge } from '@/components/ui/badge';
 import type { FAQItem, HowToStep } from '@/lib/seo/seoUtils';
 
 interface SEOHeroProps {
@@ -19,12 +25,17 @@ export function SEOHero({
   const isCompact = size === 'compact';
 
   return (
-    <header className={isCompact ? 'space-y-3' : 'space-y-4'}>
-      <div className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary">
+    <VStack as="header" align="start" gap={isCompact ? 3 : 4}>
+      <Badge
+        variant="secondary"
+        className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary border-transparent"
+      >
         {badgeIcon}
         <span>{badgeText}</span>
-      </div>
-      <h1
+      </Badge>
+      <Heading
+        level={1}
+        weight="bold"
         className={
           isCompact
             ? 'text-3xl sm:text-4xl font-bold tracking-tight'
@@ -32,8 +43,10 @@ export function SEOHero({
         }
       >
         {title}
-      </h1>
-      <p
+      </Heading>
+      <Text
+        as="p"
+        color="secondary"
         className={
           isCompact
             ? 'text-base sm:text-lg text-muted-foreground'
@@ -41,8 +54,8 @@ export function SEOHero({
         }
       >
         {subtitle}
-      </p>
-    </header>
+      </Text>
+    </VStack>
   );
 }
 
@@ -66,37 +79,50 @@ export function SEOQuickAnswer({
   const isCard = variant === 'card';
 
   return (
-    <section
-      className={
-        isCard
-          ? 'rounded-xl bg-card border border-border p-6 space-y-3'
-          : 'rounded-xl bg-card border border-primary/30 p-6 space-y-2'
-      }
-    >
-      {heading ? (
-        <>
-          <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-primary">
-            {icon}
-            <span>{label}</span>
-          </div>
-          <h2 className="text-xl font-bold text-foreground">{heading}</h2>
-        </>
-      ) : (
-        <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-          {icon}
-          <span>{label}</span>
-        </h2>
-      )}
-      <p
+    <section>
+      <Card
+        padding={6}
         className={
           isCard
-            ? 'text-sm text-muted-foreground leading-relaxed'
-            : 'text-sm sm:text-base text-foreground leading-relaxed'
+            ? 'rounded-xl bg-card border border-border'
+            : 'rounded-xl bg-card border border-primary/30'
         }
       >
-        {answer}
-      </p>
-      {children}
+        <VStack gap={isCard ? 3 : 2}>
+          {heading ? (
+            <>
+              <HStack align="center" gap={2} className="text-xs font-medium uppercase tracking-wider text-primary">
+                {icon}
+                <span>{label}</span>
+              </HStack>
+              <Heading level={2} weight="bold" className="text-xl text-foreground">
+                {heading}
+              </Heading>
+            </>
+          ) : (
+            <Heading
+              level={2}
+              weight="semibold"
+              className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-primary"
+            >
+              {icon}
+              <span>{label}</span>
+            </Heading>
+          )}
+          <Text
+            as="p"
+            color={isCard ? 'secondary' : 'primary'}
+            className={
+              isCard
+                ? 'text-sm text-muted-foreground leading-relaxed'
+                : 'text-sm sm:text-base text-foreground leading-relaxed'
+            }
+          >
+            {answer}
+          </Text>
+          {children}
+        </VStack>
+      </Card>
     </section>
   );
 }
@@ -110,44 +136,47 @@ interface SEOHowToStepsProps {
 
 export function SEOHowToSteps({ heading, icon, steps, compact = false }: SEOHowToStepsProps) {
   return (
-    <section className="space-y-4">
+    <VStack as="section" gap={4}>
       {icon ? (
-        <div className="flex items-center gap-2">
+        <HStack align="center" gap={2}>
           {icon}
-          <h2 className={compact ? 'text-lg font-bold text-foreground' : 'text-2xl font-bold'}>
+          <Heading level={2} weight="bold" className={compact ? 'text-lg text-foreground' : 'text-2xl'}>
             {heading}
-          </h2>
-        </div>
+          </Heading>
+        </HStack>
       ) : (
-        <h2 className={compact ? 'text-lg font-bold text-foreground' : 'text-2xl font-bold'}>
+        <Heading level={2} weight="bold" className={compact ? 'text-lg text-foreground' : 'text-2xl'}>
           {heading}
-        </h2>
+        </Heading>
       )}
       <ol className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {steps.map((step, idx) => (
-          <li
-            key={step.name}
-            className="rounded-lg bg-card border border-border p-4 flex items-start gap-3"
-          >
-            <span
-              className={
-                compact
-                  ? 'w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5'
-                  : 'w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0'
-              }
-            >
-              {idx + 1}
-            </span>
-            <div>
-              <h3 className={compact ? 'text-sm font-semibold text-foreground' : 'font-semibold text-sm'}>
-                {step.name}
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{step.text}</p>
-            </div>
+          <li key={step.name}>
+            <Card padding={4} className="rounded-lg bg-card border border-border h-full">
+              <HStack align="start" gap={3}>
+                <span
+                  className={
+                    compact
+                      ? 'w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5'
+                      : 'w-6 h-6 rounded-full bg-primary/15 text-primary text-xs font-bold flex items-center justify-center flex-shrink-0'
+                  }
+                >
+                  {idx + 1}
+                </span>
+                <VStack gap={1} className="min-w-0">
+                  <Heading level={3} weight="semibold" className={compact ? 'text-sm text-foreground' : 'text-sm'}>
+                    {step.name}
+                  </Heading>
+                  <Text as="p" size="xsm" color="secondary" className="text-xs text-muted-foreground leading-relaxed">
+                    {step.text}
+                  </Text>
+                </VStack>
+              </HStack>
+            </Card>
           </li>
         ))}
       </ol>
-    </section>
+    </VStack>
   );
 }
 
@@ -163,42 +192,46 @@ export function SEOFaqSection({
   compact = false,
 }: SEOFaqSectionProps) {
   return (
-    <section className="space-y-4">
-      <h2 className={compact ? 'text-lg font-bold text-foreground' : 'text-2xl font-bold'}>
+    <VStack as="section" gap={4}>
+      <Heading level={2} weight="bold" className={compact ? 'text-lg text-foreground' : 'text-2xl'}>
         {heading}
-      </h2>
-      <div className="space-y-3">
+      </Heading>
+      <VStack gap={3}>
         {faqs.map((faq) => (
-          <div
+          <Card
             key={faq.question}
-            className={
-              compact
-                ? 'rounded-lg bg-card border border-border p-4'
-                : 'rounded-lg bg-card border border-border p-5'
-            }
+            padding={compact ? 4 : 5}
+            className="rounded-lg bg-card border border-border"
           >
-            <h3
-              className={
-                compact
-                  ? 'text-sm font-semibold text-foreground'
-                  : 'font-semibold text-sm sm:text-base'
-              }
-            >
-              {faq.question}
-            </h3>
-            <p
-              className={
-                compact
-                  ? 'text-xs text-muted-foreground mt-1.5 leading-relaxed'
-                  : 'text-sm text-muted-foreground mt-2 leading-relaxed'
-              }
-            >
-              {faq.answer}
-            </p>
-          </div>
+            <VStack gap={compact ? 1.5 : 2}>
+              <Heading
+                level={3}
+                weight="semibold"
+                className={
+                  compact
+                    ? 'text-sm text-foreground'
+                    : 'text-sm sm:text-base'
+                }
+              >
+                {faq.question}
+              </Heading>
+              <Text
+                as="p"
+                size={compact ? 'xsm' : 'sm'}
+                color="secondary"
+                className={
+                  compact
+                    ? 'text-xs text-muted-foreground leading-relaxed'
+                    : 'text-sm text-muted-foreground leading-relaxed'
+                }
+              >
+                {faq.answer}
+              </Text>
+            </VStack>
+          </Card>
         ))}
-      </div>
-    </section>
+      </VStack>
+    </VStack>
   );
 }
 
@@ -210,12 +243,22 @@ interface SEOBottomCtaProps {
 
 export function SEOBottomCta({ heading, description, children }: SEOBottomCtaProps) {
   return (
-    <section className="rounded-xl bg-card border border-border p-8 text-center space-y-4">
-      <h2 className="text-2xl font-bold">{heading}</h2>
-      {description && (
-        <p className="text-sm text-muted-foreground max-w-xl mx-auto">{description}</p>
-      )}
-      <div className="flex flex-wrap justify-center gap-3">{children}</div>
+    <section>
+      <Card padding={8} className="rounded-xl bg-card border border-border text-center">
+        <VStack align="center" gap={4}>
+          <Heading level={2} weight="bold" justify="center" className="text-2xl">
+            {heading}
+          </Heading>
+          {description && (
+            <Text as="p" size="sm" color="secondary" justify="center" className="text-sm text-muted-foreground max-w-xl mx-auto">
+              {description}
+            </Text>
+          )}
+          <HStack align="center" justify="center" wrap="wrap" gap={3}>
+            {children}
+          </HStack>
+        </VStack>
+      </Card>
     </section>
   );
 }

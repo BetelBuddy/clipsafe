@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-auto-color-correct-histogram-vibrance-offline-browser",
+  "routeType": "guides",
+  "slug": "video-auto-color-correct-histogram-vibrance-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/auto-color-correct-ai",
+  "ctaLabel": "Open Auto Color Correct Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Auto Color Correct Flat Video & Restore Natural Vibrance Offline | ClipSafe",
+  "description": "Expand washed-out tonal range and restore natural color vibrance using FFmpeg histogram equalization and saturation recovery locally in your browser—100% offline, zero uploads.",
+  "h1": "Auto Color Correct Flat Video & Restore Natural Vibrance Offline",
+  "subtitle": "Rescue flat log, overcast, or low-contrast footage in /app/auto-color-correct-ai with 4 deeply frozen studio presets and live equalization telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Auto Color Correct tool (/app/auto-color-correct-ai), load your video locally in your browser, and pick one of 4 frozen studio presets: Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log. Fine-tune Correction Strength (0.05–0.90) and Natural Vibrance (0.70–1.60×), check the live equalization profile readout, and export locally via FFmpeg histeq + eq filters with zero uploads.",
+  "sourceFormat": "Flat Log Camera Footage, Overcast Outdoor Video, Washed-Out Phone Clips, or Hazy Drone Shots (MP4, MOV, WebM)",
+  "targetFormat": "Balanced High-Contrast Video With Restored Natural Vibrance & Even Dimensions (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "FFmpeg Histogram Equalization + Natural Vibrance vs. Harsh Contrast Sliders",
+      "from": "Simple contrast boosts crush shadows and clip highlights on flat or overcast footage",
+      "to": "Controlled histeq tonal expansion paired with natural eq saturation restores midtone punch without blowing out highlights"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets vs. Trial-and-Error Grading",
+      "from": "Manually guessing strength and saturation decimals for every clip",
+      "to": "One-click Subtle Recovery, Balanced Daylight, Vivid Punch, and Rescue Flat Log presets with live profile telemetry"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud AI Color Graders",
+      "from": "Uploading raw client footage or personal videos to cloud grading services with paywalls",
+      "to": "Deterministic client-side FFmpeg.wasm color correction running completely offline with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Start with Subtle Recovery (15% equalization, 1.04× vibrance) on well-lit interviews to avoid over-saturating skin tones.",
+    "Use Rescue Flat Log (75% equalization, 1.36× vibrance) for washed-out S-Log, V-Log, or hazy drone footage that needs rapid dynamic-range expansion.",
+    "Check the live status bar to verify whether your settings fall in Natural Balance, Vivid Boost, or Strong Rescue before exporting.",
+    "Need 3D LUTs, scopes, or split-tone film grading on a multi-track timeline? Open your clip inside ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Auto Color Correct & Load Your Clip",
+      "text": "Navigate to /app/auto-color-correct-ai and drop your video locally—your footage never leaves your device."
+    },
+    {
+      "name": "Pick a Frozen Studio Preset",
+      "text": "Choose Subtle Recovery, Balanced Daylight, Vivid Punch, or Rescue Flat Log based on how flat your source footage looks."
+    },
+    {
+      "name": "Fine-Tune Correction Strength & Natural Vibrance",
+      "text": "Dial Correction Strength (0.05–0.90) for histogram tonal expansion and Natural Vibrance (0.70–1.60×) for clean color richness."
+    },
+    {
+      "name": "Render & Save Locally",
+      "text": "Click Process to apply FFmpeg histeq + eq color correction locally via WebAssembly and download your corrected video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Auto Color Correct fix flat or washed-out video?",
+      "answer": "It combines FFmpeg's histeq histogram equalization filter to expand compressed shadow-to-highlight tonal range with the eq saturation filter to restore natural color vibrance."
+    },
+    {
+      "question": "Which preset should I use for Log camera footage?",
+      "answer": "Start with Rescue Flat Log (0.75 strength, 1.36× vibrance) for flat log profiles, or Vivid Punch (0.55 strength, 1.28× vibrance) for hazy outdoor and travel shots."
+    },
+    {
+      "question": "Will Auto Color Correct change my video resolution or audio?",
+      "answer": "No. It preserves your original audio and enforces safe even dimensions for clean H.264/WebM compatibility."
+    },
+    {
+      "question": "Does ClipSafe upload my footage for color correction?",
+      "answer": "Never. All histogram equalization and video encoding run 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/auto-color-correct-ai",
+    "/editor",
+    "/app/smart-crop-ai",
+    "/app/dead-pixel-fix"
+  ]
+}

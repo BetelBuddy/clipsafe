@@ -1,0 +1,82 @@
+{
+  "path": "/guides/shape-audio-transients-add-drum-punch-browser-private",
+  "routeType": "guides",
+  "slug": "shape-audio-transients-add-drum-punch-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Transient Shaper in Studio Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Launch Standalone Audio Compressor",
+  "title": "Shape Audio Transients & Add Drum Punch in Browser (Private) | ClipSafe",
+  "description": "Boost drum snap, percussive punch, and cinematic foley impact with ClipSafe Studio's client-side Audio Transient Shaper (-12 to +12 dB attack & sustain)—100% private with zero uploads.",
+  "h1": "Shape Audio Transients & Add Drum Punch Privately in Your Browser",
+  "subtitle": "Tighten flabby drum stems, add percussive snap, and sculpt foley impact with dual-envelope Attack (-12 to +12 dB), Sustain (-12 to +12 dB), Sensitivity, and parallel Mix controls inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your audio or video stems in ClipSafe's Studio Video Editor (/editor), launch the lazy-loaded Audio Mixer panel, and expand Transient Shaper & Punch. Pick a one-click studio preset—Snappy Drum Punch, Cinematic Foley Impact, Crisp Vocal Consonants, or Tight Room De-Reverb—or dial Attack (-12 to +12 dB), Sustain (-12 to +12 dB), Sensitivity (0–100%), and Mix (0–100%) locally in your browser with zero file uploads, no account required, and zero watermarks.",
+  "sourceFormat": "Drum Stems, Percussion Loops, Foley SFX, Music Mixes, or Video Audio Tracks (WAV, MP3, FLAC, M4A, MP4, MOV, WebM)",
+  "targetFormat": "Punchy, Transient-Shaped Stereo Audio or Video Mix With Soft Safety Ceiling Limiting (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Dual-Envelope Attack & Sustain Separation",
+      "from": "Standard compressors that squash initial drum transients or require complex threshold, ratio, and release guesswork just to add snap",
+      "to": "Carrier-smoothed differential dual-envelope detection separating fast attack transients from slow sustain tails, with independent Attack (-12 to +12 dB) and Sustain (-12 to +12 dB) shaping"
+    },
+    {
+      "aspect": "Studio Presets, Soft Ceiling & Instant A/B Bypass",
+      "from": "Stacking paid DAW VST plugins just to make kick drums, snares, or trailer foley cut through a video edit",
+      "to": "Four one-click studio presets (Snappy Drum Punch, Tight Room De-Reverb, Crisp Vocal Consonants, Cinematic Foley Impact), built-in soft safety ceiling limiter (-6 to 0 dB), parallel Mix (0–100%), and one-click Bypass A/B check"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading unreleased music stems, commercial sound design, or client video mixes to cloud mastering and AI audio services",
+      "to": "100% browser-side deterministic Float32 stereo DSP and FFmpeg.wasm export—zero server uploads, zero sign-up, offline PWA support, and watermark-free exports"
+    }
+  ],
+  "pitfalls": [
+    "Start with Snappy Drum Punch (+6.0 dB attack, -1.5 dB sustain, 65% sensitivity, 90% mix) for kick, snare, and full drum buses—slight sustain reduction prevents room bleed from masking the sharper attack.",
+    "Switch to Cinematic Foley Impact (+8.0 dB attack, +2.0 dB sustain, 75% sensitivity, 95% mix) on trailer hits, whooshes, and percussion slams when you want both crack and dramatic tail weight.",
+    "Use the parallel Mix (%) slider around 60%–85% on full music mixes so original stereo body stays intact while transient punch pokes cleanly through laptop and phone speakers.",
+    "Keep an eye on peak headroom when pushing Attack above +6 dB—ClipSafe's built-in soft safety ceiling prevents hard digital clipping, and toggling Bypass lets you level-match your punch gains by ear."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Drum Stem or Video Clip Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your WAV, MP3, FLAC, MP4, or MOV media onto the timeline. Every audio buffer remains strictly in local browser memory with zero uploads."
+    },
+    {
+      "name": "Expand Transient Shaper & Punch in Audio Mixer",
+      "text": "Open the Audio Mixer panel in /editor and expand the collapsible Transient Shaper & Punch section."
+    },
+    {
+      "name": "Select a Punch or Foley Studio Preset",
+      "text": "Click Snappy Drum Punch or Cinematic Foley Impact (or Crisp Vocal Consonants / Tight Room De-Reverb) to configure dual-envelope time constants, Attack, Sustain, Sensitivity, and Mix immediately."
+    },
+    {
+      "name": "Fine-Tune Attack, Sustain & Export Privately",
+      "text": "Adjust Attack (dB), Sustain (dB), Sensitivity (%), and Mix (%), toggle Bypass for instant A/B verification, and export your punchy audio or video locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does shaping audio transients in ClipSafe upload my stems or video to a server?",
+      "answer": "No. ClipSafe runs its deterministic Audio Transient Shaper DSP engine and FFmpeg.wasm export 100% locally inside your web browser. Your audio stems and video files never leave your device."
+    },
+    {
+      "question": "How is a transient shaper different from a regular audio compressor?",
+      "answer": "A compressor reacts to absolute volume above a fixed threshold, whereas ClipSafe's Audio Transient Shaper uses dual fast-and-slow envelope followers to detect sudden level changes—letting you boost or soften attack punch (-12 to +12 dB) and sustain tails (-12 to +12 dB) independently of overall loudness."
+    },
+    {
+      "question": "What studio presets are built into ClipSafe's Audio Transient Shaper?",
+      "answer": "ClipSafe includes four studio presets: Snappy Drum Punch (+6.0 dB attack, -1.5 dB sustain), Tight Room De-Reverb (+1.0 dB attack, -8.0 dB sustain), Crisp Vocal Consonants (+3.5 dB attack, -2.5 dB sustain), and Cinematic Foley Impact (+8.0 dB attack, +2.0 dB sustain)."
+    },
+    {
+      "question": "Is ClipSafe's browser-based transient shaper free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), requires no account or sign-up, works offline once loaded, and exports full-quality audio and video with zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/guides/reduce-room-reverb-tame-audio-sustain-offline-browser",
+    "/guides/check-audio-mono-compatibility-phase-online-free"
+  ]
+}

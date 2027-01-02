@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-duotone-spotify-poster-two-color-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-duotone-spotify-poster-two-color-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/duotone",
+  "ctaLabel": "Open Duotone Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Create Spotify-Style Duotone Two-Color Video Presets Offline | ClipSafe",
+  "description": "Map video shadows and highlights to bold Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print duotone palettes locally in your browser—100% offline with zero uploads.",
+  "h1": "Create Spotify-Style Duotone Two-Color Video Presets Offline",
+  "subtitle": "Transform everyday footage into bold graphic-design poster visuals with four studio Duotone presets in ClipSafe (/app/duotone)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Duotone tool (/app/duotone), drop in your video, and pick Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print (or switch to Indigo & Pink). ClipSafe desaturates to clean luminance, applies tunable Tonal Contrast (0.8×–2.0×), and maps shadows and highlights to two contrasting inks via FFmpeg colorbalance 100% offline in your browser.",
+  "sourceFormat": "Music Promos, Social Reels, Podcast Clips, Event Recaps, or Brand Teasers (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Duotone Two-Color Poster-Style MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Shadow/Highlight Duotone Mapping vs. Single-Color Tint Overlay",
+      "from": "Flat colored overlays wash out shadows and highlights into one muddy hue with low legibility",
+      "to": "Dedicated shadow and highlight color-balance matrices map darks and brights to complementary graphic inks"
+    },
+    {
+      "aspect": "Four Curated Poster Presets vs. Manual Split-Tone Guessing",
+      "from": "Balancing six RGB shadow/highlight sliders from scratch on every promo clip",
+      "to": "One-click Cyber Neon, Sunset Poster, Emerald Gold, and Crimson Print presets with live contrast-tier telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Subscription Design Suites",
+      "from": "Uploading brand videos to cloud template tools with export paywalls and watermarks",
+      "to": "Private client-side FFmpeg.wasm processing directly on your computer with customizable CRF quality"
+    }
+  ],
+  "pitfalls": [
+    "Boost Tonal Contrast to 1.30×–1.45× on flat log or overcast footage so shadow and highlight inks separate cleanly like screenprinted posters.",
+    "Avoid pushing Tonal Contrast above 1.70× on already high-contrast concert footage, which can clip bright skin highlights.",
+    "Choose Emerald Gold (1.25×) for refined editorial promos, or Cyber Neon (1.35×) and Crimson Print (1.45×) for high-energy music and launch teasers.",
+    "Need custom titles, lower thirds, or multi-track audio underneath your duotone clip? Open ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Duotone (/app/duotone)",
+      "text": "Select or drag any MP4, MOV, WebM, or MKV video directly into the browser with zero server upload."
+    },
+    {
+      "name": "Choose a Studio Duotone Preset",
+      "text": "Click Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print to apply calibrated two-color shadow/highlight mapping."
+    },
+    {
+      "name": "Fine-Tune Color Pair, Tonal Contrast & Quality CRF",
+      "text": "Switch between five Color Pairs (including Indigo & Pink), dial Tonal Contrast (0.8×–2.0×), and keep CRF around 19–22."
+    },
+    {
+      "name": "Export Your Duotone Video Offline",
+      "text": "Render locally via FFmpeg.wasm and download your crisp, watermark-free poster video straight to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe create the Spotify-style duotone effect?",
+      "answer": "ClipSafe first converts the video to clean luminance with adjustable Tonal Contrast, then applies an FFmpeg colorbalance transform that tints shadows with one ink color and highlights with a contrasting second ink."
+    },
+    {
+      "question": "Which duotone color pairs are available in ClipSafe?",
+      "answer": "ClipSafe includes five curated color pairs: Cyber Purple & Cyan, Sunset Navy & Orange, Emerald & Gold, Crimson & Cream, and Indigo & Pink—paired with four one-click studio presets."
+    },
+    {
+      "question": "Why does Tonal Contrast matter so much for duotone video?",
+      "answer": "Duotone relies on clear tonal separation between darks and brights; raising Tonal Contrast to 1.25×–1.45× gives shadows and highlights crisp graphic punch."
+    },
+    {
+      "question": "Is ClipSafe's Duotone tool private and offline?",
+      "answer": "Yes. Everything runs 100% locally inside your browser using FFmpeg.wasm—your footage is never uploaded to external servers."
+    }
+  ],
+  "relatedPaths": [
+    "/app/duotone",
+    "/editor",
+    "/guides/video-solarize-sabattier-darkroom-threshold-presets-offline-browser"
+  ]
+}

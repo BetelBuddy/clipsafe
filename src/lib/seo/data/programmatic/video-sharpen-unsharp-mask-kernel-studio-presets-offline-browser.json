@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-sharpen-unsharp-mask-kernel-studio-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-sharpen-unsharp-mask-kernel-studio-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/sharpen",
+  "ctaLabel": "Open Sharpen Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Sharpen Video With Unsharp Mask Kernel Studio Presets Offline | ClipSafe",
+  "description": "Restore crisp edge clarity using 4 calibrated unsharp-mask presets—Subtle Clarity (3x3), Crisp Web (3x3), Punchy (5x5), and Ultra Detail (7x7)—100% offline in your browser.",
+  "h1": "Sharpen Video With Unsharp Mask Kernel Studio Presets Offline",
+  "subtitle": "Recover fine micro-contrast in screen recordings, soft camera clips, and archival footage with selectable 3×3, 5×5, and 7×7 luma unsharp kernels in ClipSafe (/app/sharpen).",
+  "directAnswer": "Open ClipSafe's Sharpen Video tool (/app/sharpen), load your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Subtle Clarity (0.5, 3×3), Crisp Web (0.9, 3×3), Punchy (1.8, 5×5), or Ultra Detail (2.8, 7×7). ClipSafe runs luma-only FFmpeg unsharp masking with chroma untouched to prevent color-fringe halos, 100% offline in your browser with zero uploads.",
+  "sourceFormat": "Soft Camera Footage, Screen Recordings, Compressed Web Clips, or Upscaled Archives (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Luma-Sharpened High-Clarity MP4/WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Selectable 3×3, 5×5 & 7×7 Luma Kernels vs. One-Size Sharpening",
+      "from": "Applying a single aggressive sharpen slider that creates crunchy white halos around text and skin textures",
+      "to": "Matched kernel matrices (Fine 3×3 for UI/skin, Standard 5×5 for camera lenses, Broad 7×7 for soft archives) with zero chroma ringing"
+    },
+    {
+      "aspect": "4 Studio Clarity Presets vs. Manual FFmpeg Unsharp Syntax",
+      "from": "Memorizing six-parameter FFmpeg unsharp filter strings and guessing luma amounts",
+      "to": "One-click Subtle Clarity, Crisp Web, Punchy, and Ultra Detail presets with live telemetry showing exact Amount, Kernel, Tier, and CRF"
+    },
+    {
+      "aspect": "100% Local WebAssembly Processing vs. Cloud AI Enhancers",
+      "from": "Waiting in cloud queues, paying per minute, or risking synthetic AI hallucinated faces on private footage",
+      "to": "Deterministic, artifact-free optical unsharp masking directly in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Crisp Web (0.9, 3×3) for screen captures and code demos—larger 7×7 kernels can introduce visible ringing around thin 1 px UI text.",
+    "Use Subtle Clarity (0.5, 3×3) on close-up portraits and talking-head interviews to recover H.264 compression softness without accentuating skin pores.",
+    "Reserve Ultra Detail (2.8, 7×7) for heavily softened archival transfers or upscaled low-resolution clips where broad edge acutance is needed.",
+    "Keep Quality CRF around 18–22 when exporting sharpened video so encoder compression does not re-blur the newly restored micro-detail."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Soft Video in ClipSafe (/app/sharpen)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the standalone Sharpen Video tool—processing remains 100% private on your device."
+    },
+    {
+      "name": "Pick Your Studio Sharpen Preset",
+      "text": "Click Subtle Clarity, Crisp Web, Punchy, or Ultra Detail based on whether you are enhancing portraits, screen recordings, or archival clips."
+    },
+    {
+      "name": "Refine Sharpen Amount & Kernel Size",
+      "text": "Fine-tune Sharpen Amount (0.2–3.5), switch between 3×3, 5×5, and 7×7 kernels, and verify the live status telemetry readout."
+    },
+    {
+      "name": "Export Locally via FFmpeg.wasm",
+      "text": "Choose MP4 or WebM output and download your crisp, halo-free video with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does ClipSafe sharpen luma only and leave chroma at 0?",
+      "answer": "Human vision resolves brightness edges far more sharply than color edges; sharpening only luma restores crisp detail without amplifying color noise or chromatic fringing."
+    },
+    {
+      "question": "Which kernel size should I choose: 3×3, 5×5, or 7×7?",
+      "answer": "Use 3×3 for crisp UI text and portraits, 5×5 for general DSLR/smartphone camera footage, and 7×7 for broader detail rescue on soft or upscaled clips."
+    },
+    {
+      "question": "Can I combine sharpening with denoising or color grading?",
+      "answer": "Yes. You can chain exports to ClipSafe's Denoise tool or open your clip directly in ClipSafe's Studio Editor (/editor) for full multi-track grading."
+    },
+    {
+      "question": "Does ClipSafe upload my videos to sharpen them?",
+      "answer": "No. Every frame is processed locally inside your browser using FFmpeg WebAssembly."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sharpen",
+    "/editor",
+    "/guides/video-blur-studio-presets-soft-focus-privacy-bokeh-offline-browser"
+  ]
+}

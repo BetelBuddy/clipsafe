@@ -1,0 +1,82 @@
+{
+  "path": "/guides/fix-sideways-upside-down-phone-video-orientation-browser-private",
+  "routeType": "guides",
+  "slug": "fix-sideways-upside-down-phone-video-orientation-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/auto-rotate-fix",
+  "ctaLabel": "Launch Orientation Fix Tool",
+  "secondaryCtaPath": "/app/rotate",
+  "secondaryCtaLabel": "Launch Rotate Video Tool",
+  "title": "Fix Sideways & Upside-Down Phone Video Orientation Offline (No Upload) | ClipSafe",
+  "description": "Correct sideways 90° and upside-down 180° smartphone or action-camera videos permanently in your browser using ClipSafe's Orientation Fix presets—100% private with zero uploads.",
+  "h1": "Fix Sideways & Upside-Down Phone Video Orientation Privately in Your Browser",
+  "subtitle": "Permanently rotate sideways or inverted phone recordings upright using ClipSafe's standalone Orientation Fix (/app/auto-rotate-fix) with 4 one-click presets, live CSS preview, and live status readout—100% offline.",
+  "directAnswer": "Open ClipSafe's Orientation Fix tool (/app/auto-rotate-fix), drop your sideways or upside-down MP4, MOV, WebM, or MKV clip, and click one of 4 one-click presets—Rotate 90° CW, Rotate 90° CCW, Flip 180° Upright, or High-Quality 90° CW (CRF 18). ClipSafe transposes and re-encodes the video upright 100% locally via FFmpeg.wasm with zero uploads and no watermarks.",
+  "sourceFormat": "Sideways 90° or Upside-Down 180° Smartphone, GoPro, or Screen-Recording Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Permanently Upright Re-Encoded Video Compatible With Every Player & Social App (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Permanent Pixel Transpose vs Fragile Rotation Metadata",
+      "from": "Videos that look upright on your phone but play sideways in browsers, Windows players, or editing timelines due to ignored rotation tags",
+      "to": "True FFmpeg transpose pixel rotation with even-dimension protection so your clip plays upright everywhere"
+    },
+    {
+      "aspect": "4 One-Click Orientation Presets & Live Preview",
+      "from": "Trial-and-error CLI transpose numbers (transpose=1 vs transpose=2) without seeing the result first",
+      "to": "Instant live CSS preview plus 4 frozen presets (Rotate 90° CW, Rotate 90° CCW, Flip 180° Upright, High-Quality 90° CW) and live CRF status readout"
+    },
+    {
+      "aspect": "100% Private Browser-Local Processing",
+      "from": "Uploading personal phone videos or family recordings to cloud video rotators",
+      "to": "100% local FFmpeg.wasm execution in your browser tab—zero uploads, no watermarks, and full offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Check the live video preview before exporting so you pick 90° Clockwise vs 90° Counter-Clockwise accurately on the first pass.",
+    "Use High-Quality 90° CW (CRF 18) when archiving master smartphone footage or preparing clips for further editing.",
+    "If you also want to mirror-flip horizontally (e.g., selfie camera text), follow up with ClipSafe's Flip Video tool (/app/flip).",
+    "For small 1–10° crooked horizons rather than 90°/180° orientation errors, use ClipSafe's Horizon Leveler (/app/horizon-level)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Orientation Fix & Drop Your Sideways Video",
+      "text": "Navigate to /app/auto-rotate-fix and drop your local MP4, MOV, WebM, or MKV recording. Your file stays completely on your device."
+    },
+    {
+      "name": "Pick an Orientation Preset",
+      "text": "Click Rotate 90° CW, Rotate 90° CCW, Flip 180° Upright, or High-Quality 90° CW and verify the upright framing in the live preview."
+    },
+    {
+      "name": "Adjust Quality CRF & Output Format",
+      "text": "Optionally fine-tune Quality (CRF) and output format while checking the live Orientation Fix status readout."
+    },
+    {
+      "name": "Export Permanently Upright Video",
+      "text": "Click Apply Orientation Fix to transpose locally with FFmpeg.wasm and download your upright, watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does my phone video play sideways on my computer or web browser?",
+      "answer": "Smartphones often store a rotation metadata flag instead of rotating the actual video pixels. Older players, web embeds, and some editors ignore that flag. ClipSafe's Orientation Fix physically transposes the pixels so the video plays upright everywhere."
+    },
+    {
+      "question": "Does Orientation Fix upload my phone video to a server?",
+      "answer": "No. All transposing and encoding runs locally inside your browser using FFmpeg.wasm. Your footage never leaves your device."
+    },
+    {
+      "question": "Will fixing video orientation keep my original audio?",
+      "answer": "Yes. ClipSafe preserves your video's audio track cleanly while re-encoding the video frames upright."
+    },
+    {
+      "question": "Which preset should I pick for an upside-down dashcam or mounted camera clip?",
+      "answer": "Select the Flip 180° Upright preset to rotate inverted footage cleanly by 180 degrees with even-pixel dimensions."
+    }
+  ],
+  "relatedPaths": [
+    "/app/auto-rotate-fix",
+    "/app/rotate",
+    "/app/flip",
+    "/app/horizon-level"
+  ]
+}

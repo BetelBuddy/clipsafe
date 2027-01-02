@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-deflicker-led-fluorescent-timelapse-offline-browser",
+  "routeType": "guides",
+  "slug": "video-deflicker-led-fluorescent-timelapse-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/flicker-remove",
+  "ctaLabel": "Launch Flicker Remover Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Video Deflicker for LED, Fluorescent & Timelapse Offline | ClipSafe",
+  "description": "Eliminate indoor LED PWM flicker, 50/60 Hz fluorescent banding, and timelapse exposure pulsing using temporal arithmetic, geometric, and median deflicker locally in your browser—zero uploads.",
+  "h1": "Video Deflicker for LED, Fluorescent & Timelapse Offline",
+  "subtitle": "Remove harsh lighting flicker and timelapse brightness jumps in /app/flicker-remove with 4 deeply frozen studio presets and live telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Flicker Remover tool (/app/flicker-remove), drop your flickering video locally, choose LED / Indoor (5f Mean), Fluorescent 60Hz (7f Smooth), Timelapse Smooth (15f Smooth), or Heavy Spike Guard (11f Median), and adjust Temporal Averaging Window (2–30 frames) and Averaging Mode. ClipSafe runs FFmpeg's temporal deflicker filter locally via FFmpeg.wasm—100% offline with zero uploads.",
+  "sourceFormat": "Indoor LED Slow-Motion Clips, 50/60 Hz Fluorescent Interviews, Sunrise/Sunset Timelapses, or Drone Footage (MP4, MOV, WebM)",
+  "targetFormat": "Smooth Deflickered Even-Dimension Video With Consistent Frame Luminance (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Arithmetic, Geometric & Median Temporal Modes vs. Single-Pass Brightness Smoothing",
+      "from": "Generic brightness filters blur intentional scene lighting transitions or fail on abrupt flash spikes",
+      "to": "Selectable Arithmetic Mean, Geometric Mean (Smooth), and spike-resistant Median averaging over 2–30 frames match LED, fluorescent, and timelapse flicker patterns"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & Live Telemetry vs. Trial-and-Error CLI Flags",
+      "from": "Manually guessing FFmpeg deflicker window sizes and modes via terminal commands",
+      "to": "4 calibrated presets (5f LED, 7f Fluorescent 60Hz, 15f Timelapse, 11f Median Spike Guard) with live status telemetry simplify cleanup"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm vs. Paid Cloud Deflicker Services",
+      "from": "Uploading client interviews or high-resolution timelapse sequences to subscription cloud servers",
+      "to": "Private, watermark-free temporal deflickering running entirely inside your browser with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Use LED / Indoor (5f Mean) or Fluorescent 60Hz (7f Smooth) for talking-head interviews and indoor b-roll so fast scene lighting changes stay responsive.",
+    "Choose Timelapse Smooth (15f Smooth) for outdoor holy-grail sunrise/sunset timelapses where exposure steps span multiple consecutive frames.",
+    "Switch to Heavy Spike Guard (11f Median) when sudden camera flashes, strobe lights, or single-frame exposure glitches occur.",
+    "Need to trim, color grade, or mix audio alongside deflickering? Open ClipSafe's full Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Flicker Remover & Load Your Clip",
+      "text": "Navigate to /app/flicker-remove and drop your flickering video file locally. Nothing is ever uploaded."
+    },
+    {
+      "name": "Select a Calibrated Deflicker Studio Preset",
+      "text": "Choose LED / Indoor (5f Mean), Fluorescent 60Hz (7f Smooth), Timelapse Smooth (15f Smooth), or Heavy Spike Guard (11f Median)."
+    },
+    {
+      "name": "Fine-Tune Window Size & Averaging Mode",
+      "text": "Adjust the Temporal Averaging Window (2–30 frames) and Averaging Mode while checking the live deflicker telemetry readout."
+    },
+    {
+      "name": "Export Smooth Video Privately via FFmpeg.wasm",
+      "text": "Select your target CRF quality and output format, click Process, and download your flicker-free video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do LED and fluorescent lights flicker in video?",
+      "answer": "AC mains power cycles at 50 Hz or 60 Hz and LED dimmers use pulse-width modulation (PWM); when your camera shutter speed is out of sync with those cycles, frame-to-frame luminance oscillates visibly."
+    },
+    {
+      "question": "When should I use Median vs. Geometric Mean deflicker?",
+      "answer": "Use Geometric Mean (Smooth) for smooth continuous luminance waves like fluorescent banding or timelapses, and Median (Spike Resistant) when isolated bright flashes or strobe spikes would skew a mean average."
+    },
+    {
+      "question": "What window size should I pick for timelapse deflickering?",
+      "answer": "A 12–18 frame window (such as the Timelapse Smooth 15f preset) effectively averages out aperture-play and shutter-step exposure jumps without flattening gradual sunset transitions."
+    },
+    {
+      "question": "Does ClipSafe upload my video to remove flicker?",
+      "answer": "Never. ClipSafe executes FFmpeg's temporal deflicker filter 100% locally in your browser via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/flicker-remove",
+    "/editor",
+    "/app/horizon-level",
+    "/app/video-stabilize"
+  ]
+}

@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import {
   buildDrawtextFilter,
   ensureEven,
@@ -24,6 +24,162 @@ const ALLOWED_SPLIT_FILTERS = new Set([
 
 const ALLOWED_BLEND_MODES = new Set(['screen', 'multiply', 'overlay', 'addition', 'difference']);
 const ALLOWED_HIST_MODES = new Set(['stack', 'parade', 'overlay']);
+
+const SPLIT_FILTER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['eq=saturation=0:contrast=1.2', 'Black & White'],
+  ['colorbalance=rs=-0.1:bs=0.14:rh=0.18:bh=-0.12', 'Cinema Warm Grade'],
+  ['negate', 'Negative / Invert'],
+  ['gblur=sigma=8', 'Gaussian Blur'],
+  ['edgedetect=mode=colormix', 'Edge Detect'],
+]);
+
+const BLEND_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['screen', 'Screen (Light Leaks / Glow)'],
+  ['multiply', 'Multiply (Darken / Texture)'],
+  ['overlay', 'Overlay (Contrast Blend)'],
+  ['addition', 'Addition (Brighten)'],
+  ['difference', 'Difference (Abstract)'],
+]);
+
+const BITRATE_PLATFORM_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['youtube-1080', 'YouTube 1080p (8,000 kbps)'],
+  ['tiktok', 'TikTok / Reels (5,000 kbps)'],
+  ['web', 'Web Streaming (2,500 kbps)'],
+]);
+
+const BITRATE_UNIT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['kbps', 'kbps'],
+  ['mbps', 'Mbps'],
+]);
+
+const HIST_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['stack', 'Stacked RGB Channels'],
+  ['parade', 'Parade Side-by-Side'],
+  ['overlay', 'Overlaid RGB'],
+]);
+
+const HIST_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['overlay', 'Corner Overlay'],
+  ['fullscreen', 'Full-Screen Scope'],
+]);
+
+const PIP_POSITION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['bottom-right', 'Bottom Right'],
+  ['bottom-left', 'Bottom Left'],
+  ['top-right', 'Top Right'],
+  ['top-left', 'Top Left'],
+]);
+
+const SIDE_BY_SIDE_HEIGHT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['480', '480p Fast'],
+  ['720', '720p HD'],
+  ['1080', '1080p Full HD'],
+]);
+
+const STACK_VERTICAL_WIDTH_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['720', '720px Fast Vertical'],
+  ['1080', '1080px Full HD Vertical'],
+  ['1280', '1280px Widescreen'],
+]);
+
+const GRID_2X2_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['640x360', 'HD 16:9 Quad'],
+  ['960x540', 'Full HD 16:9 Quad'],
+  ['540x540', 'Square Social 2×2'],
+  ['360x640', 'Vertical Reels Quad'],
+]);
+
+const GRID_3X3_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['426x240', '720p 16:9 Wall'],
+  ['640x360', '1080p Full HD Wall'],
+  ['360x360', 'Square Social 3×3'],
+  ['240x426', 'Vertical Reels Wall'],
+]);
+
+const CROSS_DISSOLVE_PACE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['fast', 'Quick Cut Dissolve'],
+  ['cinema', 'Cinema Standard'],
+  ['dreamy', 'Dreamy Slow Blend'],
+  ['epic', 'Long Title Dissolve'],
+]);
+
+const THUMBNAIL_GRID_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['4x3', 'Standard 4×3 Sheet'],
+  ['3x3', 'Square 3×3 Preview'],
+  ['5x4', 'Detailed 5×4 Overview'],
+  ['6x4', 'Archive 6×4 High-Density'],
+]);
+
+const FRAME_COUNT_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['analyze', 'Analyze Frame Count & FPS'],
+  ['burn', 'Burn Frame Counter'],
+]);
+
+const FRAME_COUNT_POSITION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['bottom-center', 'Bottom Center'],
+  ['top-center', 'Top Center'],
+  ['center', 'Center'],
+  ['top-left', 'Top Left'],
+  ['top-right', 'Top Right'],
+  ['bottom-left', 'Bottom Left'],
+  ['bottom-right', 'Bottom Right'],
+]);
+
+const FRAME_EXTRACT_FORMAT_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['png', 'PNG (Lossless)'],
+  ['jpg', 'JPEG (Compact)'],
+]);
+
+const FIRST_FRAME_WIDTH_LABELS: ReadonlyMap<number, string> = new Map<number, string>([
+  [0, 'Original Resolution'],
+  [1920, 'Full HD 1920px'],
+  [1280, 'HD Thumbnail 1280px'],
+  [640, 'Web Preview 640px'],
+]);
+
+const LAST_FRAME_OFFSET_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['final', 'Final Frame'],
+  ['clean', 'Clean Tail'],
+  ['pre-fade', 'Pre-Fade Safety'],
+  ['endcard', 'End-Card Capture'],
+]);
+
+const FRAME_AT_TIME_CUE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['opening', 'Opening Still'],
+  ['intro', 'Intro Hook'],
+  ['mid', 'Mid-Clip Preview'],
+  ['chapter', 'Chapter Cue'],
+]);
+
+const EVERY_NTH_CADENCE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['dense', 'Dense Motion Study'],
+  ['storyboard', 'Standard Storyboard'],
+  ['social', 'Compact Social Pack'],
+  ['overview', 'Fast Overview ZIP'],
+]);
+
+const DURATION_INFO_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['analyze', 'Structured Stream Report'],
+  ['burn', 'Timecode Burn-In'],
+]);
+
+const SILENCE_DETECT_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['jumpcut', 'Fast Jump-Cut'],
+  ['strict', 'Strict Podcast'],
+  ['standard', 'Standard Speech'],
+  ['deadair', 'Dead Air Only'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== COMBINE & LAYOUT ====================
@@ -51,6 +207,35 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Podcast Corner (BR 30%)',
+        description: 'Classic bottom-right speaker webcam inset at 30% width with 24px margin',
+        values: { position: 'bottom-right', scale: 30, margin: 24, crf: 20 },
+      },
+      {
+        label: 'Gaming Facecam (TL 25%)',
+        description: 'Compact top-left facecam overlay keeping bottom HUD unobstructed',
+        values: { position: 'top-left', scale: 25, margin: 16, crf: 20 },
+      },
+      {
+        label: 'Reaction Large (BL 40%)',
+        description: 'Larger bottom-left reaction inset at 40% width for commentary videos',
+        values: { position: 'bottom-left', scale: 40, margin: 20, crf: 20 },
+      },
+      {
+        label: 'Tutorial Presenter (TR 35%)',
+        description: 'Top-right presenter inset with generous 32px safe margin',
+        values: { position: 'top-right', scale: 35, margin: 32, crf: 18 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const posLabel = PIP_POSITION_LABELS.get(String(p.position)) ?? 'Bottom Right';
+      const scalePct = Math.round(sanitizeNumber(p.scale, 30, 15, 55));
+      const marginPx = Math.round(sanitizeNumber(p.margin, 24, 0, 100));
+      const clipStatus = (ctx?.extraVideoCount || 0) > 0 ? '2 Clips Ready' : 'Waiting for Inset Clip';
+      return `PiP · ${posLabel} · ${scalePct}% Width · ${marginPx}px Margin · ${clipStatus}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const m = Math.round(sanitizeNumber(p.margin, 24, 0, 100));
       const frac = sanitizeNumber(p.scale, 30, 15, 55) / 100;
@@ -90,6 +275,35 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'HD Comparison (720p)',
+        description: 'Balanced 720p HD side-by-side comparison for web and review',
+        values: { height: '720', mirrorRight: false, crf: 20 },
+      },
+      {
+        label: 'Full HD Master (1080p)',
+        description: 'Crisp 1080p Full HD side-by-side master for color and VFX inspection',
+        values: { height: '1080', mirrorRight: false, crf: 18 },
+      },
+      {
+        label: 'Mirrored Symmetry (720p)',
+        description: 'Horizontally flips the right clip for mirrored dance or symmetry edits',
+        values: { height: '720', mirrorRight: true, crf: 20 },
+      },
+      {
+        label: 'Fast Preview (480p)',
+        description: 'Lightweight 480p draft export for quick side-by-side checks',
+        values: { height: '480', mirrorRight: false, crf: 24 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const heightLabel = SIDE_BY_SIDE_HEIGHT_LABELS.get(String(p.height)) ?? '720p HD';
+      const mirrorLabel = p.mirrorRight ? 'Right Mirrored' : 'Standard Orientation';
+      const pairLabel = (ctx?.extraVideoCount || 0) > 0 ? '2-Clip Pair' : 'Self-Compare';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 36));
+      return `Side by Side · ${heightLabel} · ${mirrorLabel} · ${pairLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const h = ensureEven(sanitizeNumber(p.height, 720, 240, 1080), 240);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
@@ -122,6 +336,34 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'TikTok / Reels Split (720px)',
+        description: 'Fast 720px vertical split-screen stack tuned for short-form social feeds',
+        values: { width: '720', crf: 20 },
+      },
+      {
+        label: 'Full HD Vertical (1080px)',
+        description: 'Crisp 1080px Full HD vertical stack for reaction and tutorial masters',
+        values: { width: '1080', crf: 18 },
+      },
+      {
+        label: 'Widescreen Stack (1280px)',
+        description: 'Wide 1280px top/bottom comparison layout for desktop playback',
+        values: { width: '1280', crf: 20 },
+      },
+      {
+        label: 'Fast Draft Stack (720px)',
+        description: 'Lightweight 720px draft export for quick vertical framing previews',
+        values: { width: '720', crf: 26 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const widthLabel = STACK_VERTICAL_WIDTH_LABELS.get(String(p.width)) ?? '720px Fast Vertical';
+      const pairLabel = (ctx?.extraVideoCount || 0) > 0 ? '2-Clip Stack' : 'Self-Stack';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 36));
+      return `Stack Vertical · ${widthLabel} · ${pairLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const w = ensureEven(sanitizeNumber(p.width, 720, 240, 1920), 240);
       const hasSecond = (ctx?.extraVideoCount || 0) > 0 && ctx?.extraVideoNames?.[0];
@@ -150,6 +392,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'HD 16:9 Quad (640×360)',
+        description: 'Balanced 1280×720 output mosaic with four 16:9 HD cells',
+        values: { cellWidth: 640, cellHeight: 360, crf: 20 },
+      },
+      {
+        label: 'Full HD 16:9 Quad (960×540)',
+        description: 'Sharp 1920×1080 Full HD 2×2 multicam mosaic master',
+        values: { cellWidth: 960, cellHeight: 540, crf: 18 },
+      },
+      {
+        label: 'Square Social 2×2 (540×540)',
+        description: '1080×1080 square social collage with four equal square tiles',
+        values: { cellWidth: 540, cellHeight: 540, crf: 20 },
+      },
+      {
+        label: 'Vertical Reels Quad (360×640)',
+        description: '720×1280 vertical quad-split layout for mobile feeds',
+        values: { cellWidth: 360, cellHeight: 640, crf: 20 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const cw = ensureEven(sanitizeNumber(p.cellWidth, 640, 160, 1920), 160);
+      const ch = ensureEven(sanitizeNumber(p.cellHeight, 360, 120, 1080), 120);
+      const layoutLabel = GRID_2X2_LAYOUT_LABELS.get(`${cw}x${ch}`) ?? 'Custom Mosaic';
+      const clipCount = Math.min(4, 1 + Math.max(0, ctx?.extraVideoCount || 0));
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 36));
+      return `2×2 Grid · ${layoutLabel} (${cw * 2}×${ch * 2}) · ${clipCount}/4 Clips · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const cw = ensureEven(sanitizeNumber(p.cellWidth, 640, 160, 1920), 160);
       const ch = ensureEven(sanitizeNumber(p.cellHeight, 360, 120, 1080), 120);
@@ -186,6 +458,37 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: '720p 16:9 Wall (1278×720)',
+        description: 'Balanced 3×3 widescreen mosaic with 426×240 tiles for fast browser rendering',
+        values: { cellWidth: 426, cellHeight: 240, crf: 22 },
+      },
+      {
+        label: '1080p Full HD Wall (1920×1080)',
+        description: 'Crisp Full HD 9-tile showcase with 640×360 tiles at high visual fidelity',
+        values: { cellWidth: 640, cellHeight: 360, crf: 18 },
+      },
+      {
+        label: 'Square Social 3×3 (1080×1080)',
+        description: '1:1 Instagram and feed mosaic with 360×360 square video tiles',
+        values: { cellWidth: 360, cellHeight: 360, crf: 20 },
+      },
+      {
+        label: 'Vertical Reels Wall (720×1278)',
+        description: '9:16 portrait 3×3 grid built for TikTok, Shorts, and Reels collages',
+        values: { cellWidth: 240, cellHeight: 426, crf: 20 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const cw = ensureEven(sanitizeNumber(p.cellWidth, 426, 120, 960), 120);
+      const ch = ensureEven(sanitizeNumber(p.cellHeight, 240, 90, 540), 90);
+      const layoutLabel = GRID_3X3_LAYOUT_LABELS.get(`${cw}x${ch}`) ?? 'Custom 3×3 Wall';
+      const totalClips = 1 + (ctx?.extraVideoCount || 0);
+      const clipLabel = totalClips > 1 ? `${totalClips}-Clip Mosaic` : '1-Clip Tiled Wall';
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      return `3×3 Grid · ${layoutLabel} · ${cw * 3}×${ch * 3} · ${clipLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const cw = ensureEven(sanitizeNumber(p.cellWidth, 426, 120, 960), 120);
       const ch = ensureEven(sanitizeNumber(p.cellHeight, 240, 90, 540), 90);
@@ -225,6 +528,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'B&W Comparison',
+        description: 'Classic left original vs. right high-contrast monochrome with center divider',
+        values: { filter: 'eq=saturation=0:contrast=1.2', divider: true },
+      },
+      {
+        label: 'Cinema Warm Grade',
+        description: 'Side-by-side color-grade preview with warm highlights and cool shadows',
+        values: { filter: 'colorbalance=rs=-0.1:bs=0.14:rh=0.18:bh=-0.12', divider: true },
+      },
+      {
+        label: 'Gaussian Blur Split',
+        description: 'Sharp original vs. soft Gaussian blur comparison',
+        values: { filter: 'gblur=sigma=8', divider: true },
+      },
+      {
+        label: 'Edge Detect Clean',
+        description: 'Stylized color-mix edge detect comparison without center divider line',
+        values: { filter: 'edgedetect=mode=colormix', divider: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const rawFilter = String(p.filter ?? '');
+      const filterKey = ALLOWED_SPLIT_FILTERS.has(rawFilter)
+        ? rawFilter
+        : 'eq=saturation=0:contrast=1.2';
+      const filterLabel = SPLIT_FILTER_LABELS.get(filterKey) ?? 'Black & White';
+      const dividerLabel = p.divider ? 'White Divider On' : 'No Divider';
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      return `Split Screen · ${filterLabel} · ${dividerLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const rightFilter = ALLOWED_SPLIT_FILTERS.has(String(p.filter))
         ? String(p.filter)
@@ -259,6 +594,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Light Leaks (Screen)',
+        description: 'Brightens highlights for atmospheric light leaks, flares, and bokeh overlays',
+        values: { mode: 'screen', opacity: 0.65 },
+      },
+      {
+        label: 'Texture Darken (Multiply)',
+        description: 'Deepens midtones and shadows for film grain, vignette, and paper textures',
+        values: { mode: 'multiply', opacity: 0.75 },
+      },
+      {
+        label: 'Punchy Contrast (Overlay)',
+        description: 'Boosts contrast while blending two video textures smoothly',
+        values: { mode: 'overlay', opacity: 0.55 },
+      },
+      {
+        label: 'Psychedelic Glitch (Difference)',
+        description: 'High-contrast inverted abstract blend for experimental retro visuals',
+        values: { mode: 'difference', opacity: 0.85 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const rawMode = String(p.mode ?? '');
+      const modeKey = ALLOWED_BLEND_MODES.has(rawMode) ? rawMode : 'screen';
+      const modeLabel = BLEND_MODE_LABELS.get(modeKey) ?? 'Screen (Light Leaks / Glow)';
+      const opacityPct = Math.round(sanitizeNumber(p.opacity, 0.65, 0.1, 1) * 100);
+      const layerLabel = (ctx?.extraVideoCount || 0) > 0 ? '2-Layer Composite' : 'Self-Blend Pass';
+      return `Overlay Blend · ${modeLabel} · ${opacityPct}% Opacity · ${layerLabel}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const w = ensureEven(ctx?.width || 1280, 64);
       const h = ensureEven(ctx?.height || 720, 64);
@@ -290,6 +655,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick Cut Dissolve (0.6s)',
+        description: 'Snappy 0.6-second cross-dissolve for fast-paced edits and montages',
+        values: { duration: 0.6, offset: 2.5, crf: 20 },
+      },
+      {
+        label: 'Cinema Standard (1.5s)',
+        description: 'Classic 1.5-second narrative dissolve between scenes',
+        values: { duration: 1.5, offset: 3, crf: 20 },
+      },
+      {
+        label: 'Dreamy Slow Blend (2.8s)',
+        description: 'Extended 2.8-second atmospheric blend for travel reels and B-roll',
+        values: { duration: 2.8, offset: 4, crf: 18 },
+      },
+      {
+        label: 'Long Title Dissolve (4.0s)',
+        description: 'Smooth 4.0-second cinematic dissolve ideal for openings and credits',
+        values: { duration: 4, offset: 5, crf: 18 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const d = sanitizeNumber(p.duration, 1.5, 0.3, 5);
+      const offset = sanitizeNumber(p.offset, 3, 0.2, 3600);
+      const paceKey = d <= 0.8 ? 'fast' : d <= 2.0 ? 'cinema' : d <= 3.4 ? 'dreamy' : 'epic';
+      const paceLabel = CROSS_DISSOLVE_PACE_LABELS.get(paceKey) ?? 'Cinema Standard';
+      const hasSecond = (ctx?.extraVideoCount || 0) > 0;
+      const modeLabel = hasSecond ? `2-Clip xfade @ ${offset.toFixed(1)}s` : '1-Clip Fade-In Intro';
+      const crf = Math.round(sanitizeNumber(p.crf, 22, 14, 36));
+      return `Cross Dissolve · ${paceLabel} · ${d.toFixed(1)}s · ${modeLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext, ctx) => {
       const d = sanitizeNumber(p.duration, 1.5, 0.3, 5);
       const w = ensureEven(ctx?.width || 1280, 320);
@@ -327,6 +724,37 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'tileWidth', label: 'Tile Width', type: 'slider', defaultValue: 320, min: 160, max: 640, step: 32, unit: 'px' },
       { id: 'padding', label: 'Tile Gap', type: 'slider', defaultValue: 4, min: 0, max: 16, step: 2, unit: 'px' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Standard 4×3 Sheet (12 Frames)',
+        description: 'Classic 12-frame 4×3 storyboard contact sheet with 320px tiles',
+        values: { cols: 4, rows: 3, tileWidth: 320, padding: 4 },
+      },
+      {
+        label: 'Square 3×3 Preview (9 Frames)',
+        description: 'Compact 9-frame 3×3 preview grid with larger 384px tiles and 6px gap',
+        values: { cols: 3, rows: 3, tileWidth: 384, padding: 6 },
+      },
+      {
+        label: 'Detailed 5×4 Overview (20 Frames)',
+        description: '20-frame editorial review sheet ideal for longer clips and dailies',
+        values: { cols: 5, rows: 4, tileWidth: 256, padding: 4 },
+      },
+      {
+        label: 'Archive 6×4 High-Density (24 Frames)',
+        description: 'High-density 24-frame archive sheet with tight 2px gaps',
+        values: { cols: 6, rows: 4, tileWidth: 224, padding: 2 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const cols = Math.round(sanitizeNumber(p.cols, 4, 2, 8));
+      const rows = Math.round(sanitizeNumber(p.rows, 3, 2, 8));
+      const total = cols * rows;
+      const layoutLabel = THUMBNAIL_GRID_LAYOUT_LABELS.get(`${cols}x${rows}`) ?? 'Custom Grid';
+      const tw = ensureEven(sanitizeNumber(p.tileWidth, 320, 160, 640), 160);
+      const pad = Math.round(sanitizeNumber(p.padding, 4, 0, 16));
+      return `Contact Sheet · ${layoutLabel} (${cols}×${rows}, ${total} frames) · ${tw}px tiles · ${pad}px gap`;
+    },
     buildArgs: (p, _ext, ctx) => {
       const cols = Math.round(sanitizeNumber(p.cols, 4, 2, 8));
       const rows = Math.round(sanitizeNumber(p.rows, 3, 2, 8));
@@ -356,6 +784,39 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'fontSize', label: 'Counter Font Size', type: 'slider', defaultValue: 32, min: 16, max: 96, step: 2, unit: 'px' },
       { id: 'color', label: 'Counter Color', type: 'color', defaultValue: '#ffffff' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Instant Stream Analysis',
+        description: 'Zero-encode stream probe for exact frame count, FPS, duration, and resolution',
+        values: { mode: 'analyze', position: 'top-left', fontSize: 32, color: '#ffffff' },
+      },
+      {
+        label: 'Editorial Top-Left Burn (32px)',
+        description: 'Clean white frame counter overlay in the top-left corner for edit reviews',
+        values: { mode: 'burn', position: 'top-left', fontSize: 32, color: '#ffffff' },
+      },
+      {
+        label: 'VFX Review Bottom-Right (40px)',
+        description: 'High-visibility yellow frame counter in the bottom-right corner for VFX notes',
+        values: { mode: 'burn', position: 'bottom-right', fontSize: 40, color: '#fde047' },
+      },
+      {
+        label: 'Large Timecode Slate (56px)',
+        description: 'Bold 56px cyan bottom-center frame counter for dailies and sync slates',
+        values: { mode: 'burn', position: 'bottom-center', fontSize: 56, color: '#38bdf8' },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const modeKey = String(p.mode ?? 'analyze');
+      const modeLabel = FRAME_COUNT_MODE_LABELS.get(modeKey) ?? 'Analyze Frame Count & FPS';
+      if (modeKey === 'burn') {
+        const posLabel = FRAME_COUNT_POSITION_LABELS.get(String(p.position ?? 'top-left')) ?? 'Top Left';
+        const fontSize = Math.round(sanitizeNumber(p.fontSize, 32, 16, 96));
+        return `Frame Counter · ${modeLabel} · ${posLabel} · ${fontSize}px`;
+      }
+      const res = ctx && ctx.width > 0 && ctx.height > 0 ? `${ctx.width}×${ctx.height}` : 'Source';
+      return `Frame Counter · ${modeLabel} · ${res}`;
+    },
     buildArgs: (p, ext) => {
       if (p.mode === 'burn') {
         const { x, y } = positionToXY(String(p.position || 'top-left'), 20);
@@ -406,6 +867,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Resize Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Original Lossless PNG',
+        description: 'Capture the opening frame at full native resolution as a lossless PNG',
+        values: { format: 'png', width: 0 },
+      },
+      {
+        label: 'Full HD 1920px PNG',
+        description: 'Resize the opening frame to 1920px wide for crisp 16:9 poster frames',
+        values: { format: 'png', width: 1920 },
+      },
+      {
+        label: 'YouTube Thumbnail (1280px JPG)',
+        description: 'Compact 1280px JPEG ideal for YouTube thumbnails and video posters',
+        values: { format: 'jpg', width: 1280 },
+      },
+      {
+        label: 'Lightweight Web Preview (640px JPG)',
+        description: 'Fast-loading 640px JPEG preview image for docs, embeds, and social cards',
+        values: { format: 'jpg', width: 640 },
+      },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const width = Math.round(sanitizeNumber(p.width, 0, 0, 3840));
+      const sizeLabel =
+        FIRST_FRAME_WIDTH_LABELS.get(width) ??
+        (width > 0 ? `Resize ${ensureEven(width, 64)}px` : 'Original Resolution');
+      const sourceRes =
+        width === 0 && ctx && ctx.width > 0 && ctx.height > 0 ? ` (${ctx.width}×${ctx.height})` : '';
+      return `First Frame · ${fmtLabel} · ${sizeLabel}${sourceRes}`;
+    },
     buildArgs: (p) => {
       const ext = p.format === 'jpg' ? 'jpg' : 'png';
       const width = sanitizeNumber(p.width, 0, 0, 3840);
@@ -428,6 +921,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'offset', label: 'Seek Before End', type: 'slider', defaultValue: 0.2, min: 0.05, max: 2, step: 0.05, unit: 's' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Exact Final Frame (0.05s PNG)',
+        description: 'Seek 0.05s before EOF for the crispest lossless final video frame',
+        values: { format: 'png', offset: 0.05 },
+      },
+      {
+        label: 'Clean Tail Frame (0.20s PNG)',
+        description: 'Balanced 0.20s seek before EOF to avoid black trailing pad frames',
+        values: { format: 'png', offset: 0.2 },
+      },
+      {
+        label: 'Pre-Fade Safety (0.75s JPG)',
+        description: 'Capture 0.75s before EOF as a compact JPEG before short fade-outs',
+        values: { format: 'jpg', offset: 0.75 },
+      },
+      {
+        label: 'End-Card Still (1.50s JPG)',
+        description: 'Capture 1.50s before EOF to grab end-cards, logos, or outro graphics',
+        values: { format: 'jpg', offset: 1.5 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const offset = sanitizeNumber(p.offset, 0.2, 0.05, 2);
+      const offsetKey =
+        offset <= 0.1 ? 'final' : offset <= 0.4 ? 'clean' : offset <= 1.0 ? 'pre-fade' : 'endcard';
+      const offsetLabel = LAST_FRAME_OFFSET_LABELS.get(offsetKey) ?? 'Clean Tail';
+      return `Last Frame · ${fmtLabel} · ${offsetLabel} (-${offset.toFixed(2)}s EOF)`;
+    },
     buildArgs: (p) => {
       const ext = p.format === 'jpg' ? 'jpg' : 'png';
       const offset = sanitizeNumber(p.offset, 0.2, 0.05, 2);
@@ -449,6 +972,36 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'JPEG (Compact)', value: 'jpg' },
       ] },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Opening 1.0s Still (PNG)',
+        description: 'Capture a lossless PNG opening still at 1.0s after title fade-in',
+        values: { time: 1, format: 'png' },
+      },
+      {
+        label: 'Intro Hook 3.0s (PNG)',
+        description: 'Grab a crisp lossless PNG frame at the 3.0s hook moment',
+        values: { time: 3, format: 'png' },
+      },
+      {
+        label: 'Mid-Clip 10.0s Preview (JPG)',
+        description: 'Save a compact JPEG preview frame at the 10.0s mark',
+        values: { time: 10, format: 'jpg' },
+      },
+      {
+        label: 'Chapter Cue 30.0s (JPG)',
+        description: 'Capture a lightweight JPEG chapter marker frame at 30.0s',
+        values: { time: 30, format: 'jpg' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const safeTime = sanitizeNumber(p.time, 1, 0, 36000);
+      const cueKey =
+        safeTime <= 1.5 ? 'opening' : safeTime <= 5 ? 'intro' : safeTime <= 20 ? 'mid' : 'chapter';
+      const cueLabel = FRAME_AT_TIME_CUE_LABELS.get(cueKey) ?? 'Opening Still';
+      return `Frame at Time · ${fmtLabel} · ${cueLabel} (${safeTime.toFixed(1)}s)`;
+    },
     validate: (p, ctx) => {
       if (Number(p.time) < 0) return 'Timestamp cannot be negative.';
       if (ctx.duration > 0 && Number(p.time) > ctx.duration) return `Timestamp exceeds video duration (${ctx.duration.toFixed(1)}s).`;
@@ -479,6 +1032,38 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Dense Motion Study (Every 5th · PNG)',
+        description: 'Extract every 5th frame at original resolution as lossless PNGs',
+        values: { n: 5, format: 'png', width: 0 },
+      },
+      {
+        label: 'Standard Storyboard (Every 15th · PNG)',
+        description: 'Balanced 15-frame storyboard cadence at 1280px lossless PNG',
+        values: { n: 15, format: 'png', width: 1280 },
+      },
+      {
+        label: 'Compact Social Pack (Every 30th · JPG)',
+        description: 'Sample roughly once per second at 1280px compact JPEG',
+        values: { n: 30, format: 'jpg', width: 1280 },
+      },
+      {
+        label: 'Fast Overview ZIP (Every 60th · JPG)',
+        description: 'Lightweight 60-frame interval archive at 640px web preview size',
+        values: { n: 60, format: 'jpg', width: 640 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const n = Math.round(sanitizeNumber(p.n, 15, 2, 120));
+      const fmtLabel = FRAME_EXTRACT_FORMAT_LABELS.get(String(p.format ?? 'png')) ?? 'PNG (Lossless)';
+      const width = Math.round(sanitizeNumber(p.width, 0, 0, 3840));
+      const cadenceKey = n <= 8 ? 'dense' : n <= 20 ? 'storyboard' : n <= 45 ? 'social' : 'overview';
+      const cadenceLabel = EVERY_NTH_CADENCE_LABELS.get(cadenceKey) ?? 'Standard Storyboard';
+      const widthLabel =
+        FIRST_FRAME_WIDTH_LABELS.get(width) ?? (width > 0 ? `${width}px width` : 'Original Resolution');
+      return `Every Nth Frame · Every ${n} frames (${cadenceLabel}) · ${fmtLabel} · ${widthLabel}`;
+    },
     buildArgs: (p) => {
       const n = Math.round(sanitizeNumber(p.n, 15, 2, 120));
       const width = sanitizeNumber(p.width, 0, 0, 3840);
@@ -510,6 +1095,24 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'fontSize', label: 'Overlay Font Size', type: 'slider', defaultValue: 26, min: 14, max: 72, step: 2, unit: 'px' },
       { id: 'color', label: 'Overlay Color', type: 'color', defaultValue: '#ffffff' },
     ],
+    presets: freezeToolPresets([
+      { label: 'Instant Stream Report', values: { mode: 'analyze', position: 'top-left', fontSize: 26, color: '#ffffff' } },
+      { label: 'Top-Left Timecode Burn', values: { mode: 'burn', position: 'top-left', fontSize: 26, color: '#ffffff' } },
+      { label: 'Bottom-Center Dailies Burn', values: { mode: 'burn', position: 'bottom-center', fontSize: 32, color: '#facc15' } },
+      { label: 'Large Review Timecode (48px)', values: { mode: 'burn', position: 'top-right', fontSize: 48, color: '#ffffff' } },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const modeKey = String(p.mode);
+      const modeLabel = DURATION_INFO_MODE_LABELS.get(modeKey) ?? 'Structured Stream Report';
+      if (modeKey === 'burn') {
+        const posLabel = FRAME_COUNT_POSITION_LABELS.get(String(p.position)) ?? 'Top Left';
+        const fontSize = Math.round(sanitizeNumber(p.fontSize, 26, 14, 72));
+        return `Duration & Stream Info · ${modeLabel} · ${posLabel} · ${fontSize}px`;
+      }
+      const res = ctx.width > 0 && ctx.height > 0 ? `${ctx.width}×${ctx.height}` : 'Source';
+      const dur = ctx.duration > 0 ? `${ctx.duration.toFixed(1)}s` : 'Source';
+      return `Duration & Stream Info · ${modeLabel} · ${res} · ${dur}`;
+    },
     buildArgs: (p, ext) => {
       if (p.mode === 'burn') {
         const { x, y } = positionToXY(String(p.position || 'top-left'), 20);
@@ -563,6 +1166,19 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Mbps (Megabits/sec)', value: 'mbps' },
       ] },
     ],
+    presets: freezeToolPresets([
+      { label: 'YouTube 1080p (kbps)', values: { targetPlatform: 'youtube-1080', unit: 'kbps' } },
+      { label: 'YouTube 1080p (Mbps)', values: { targetPlatform: 'youtube-1080', unit: 'mbps' } },
+      { label: 'TikTok / Reels (5 Mbps)', values: { targetPlatform: 'tiktok', unit: 'mbps' } },
+      { label: 'Web Streaming (2,500 kbps)', values: { targetPlatform: 'web', unit: 'kbps' } },
+    ]),
+    getLiveStatus: (p, ctx) => {
+      const platformLabel =
+        BITRATE_PLATFORM_LABELS.get(String(p.targetPlatform)) ?? 'YouTube 1080p (8,000 kbps)';
+      const unitLabel = BITRATE_UNIT_LABELS.get(String(p.unit)) ?? 'kbps';
+      const res = ctx.width > 0 && ctx.height > 0 ? `${ctx.width}×${ctx.height}` : 'Source';
+      return `Bitrate Analyzer · ${platformLabel} · Unit ${unitLabel} · ${res}`;
+    },
     buildArgs: () => ({
       args: ['-i', 'input', '-f', 'null', '-'],
       outputFileName: 'bitrate_report.json',
@@ -614,6 +1230,18 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      { label: 'Stacked Corner Scope', values: { mode: 'stack', layout: 'overlay', crf: 20 } },
+      { label: 'RGB Parade Corner Scope', values: { mode: 'parade', layout: 'overlay', crf: 20 } },
+      { label: 'Full-Screen RGB Parade', values: { mode: 'parade', layout: 'fullscreen', crf: 18 } },
+      { label: 'Overlaid RGB Full-Screen', values: { mode: 'overlay', layout: 'fullscreen', crf: 18 } },
+    ]),
+    getLiveStatus: (p) => {
+      const modeLabel = HIST_MODE_LABELS.get(String(p.mode)) ?? 'Stacked RGB Channels';
+      const layoutLabel = HIST_LAYOUT_LABELS.get(String(p.layout)) ?? 'Corner Overlay';
+      const crf = Math.round(sanitizeNumber(p.crf, 20, 14, 35));
+      return `Color Histogram · ${modeLabel} · ${layoutLabel} · CRF ${crf}`;
+    },
     buildArgs: (p, ext) => {
       const mode = ALLOWED_HIST_MODES.has(String(p.mode)) ? String(p.mode) : 'stack';
       if (p.layout === 'fullscreen') {
@@ -634,11 +1262,26 @@ export const COMBINE_EXTRACT_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'threshold', label: 'Silence Threshold', type: 'slider', defaultValue: -35, min: -60, max: -10, step: 1, unit: 'dB' },
       { id: 'duration', label: 'Minimum Silence Length', type: 'slider', defaultValue: 0.8, min: 0.1, max: 5, step: 0.1, unit: 's' },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Strict Podcast (-30 dB, 0.5s)', values: { threshold: -30, duration: 0.5 } },
       { label: 'Standard Speech (-35 dB, 0.8s)', values: { threshold: -35, duration: 0.8 } },
+      { label: 'Fast Jump-Cut (-28 dB, 0.3s)', values: { threshold: -28, duration: 0.3 } },
       { label: 'Dead Air Only (-48 dB, 2s)', values: { threshold: -48, duration: 2.0 } },
-    ],
+    ]),
+    getLiveStatus: (p) => {
+      const threshold = Math.round(sanitizeNumber(p.threshold, -35, -60, -10));
+      const duration = sanitizeNumber(p.duration, 0.8, 0.1, 5);
+      const profileKey =
+        threshold >= -29 && duration <= 0.4
+          ? 'jumpcut'
+          : threshold >= -32 && duration <= 0.6
+            ? 'strict'
+            : threshold <= -44 || duration >= 1.5
+              ? 'deadair'
+              : 'standard';
+      const profileLabel = SILENCE_DETECT_PROFILE_LABELS.get(profileKey) ?? 'Standard Speech';
+      return `Silence Detector · ${profileLabel} · ${threshold} dB · ≥${duration.toFixed(1)}s`;
+    },
     buildArgs: (p) => {
       const threshold = sanitizeNumber(p.threshold, -35, -60, -10);
       const duration = sanitizeNumber(p.duration, 0.8, 0.1, 5);

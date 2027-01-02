@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-bass-boost-warm-podcast-sub-bass-offline-browser",
+  "routeType": "guides",
+  "slug": "video-bass-boost-warm-podcast-sub-bass-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/bass-boost",
+  "ctaLabel": "Open Standalone Bass Boost Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Audio Mixer in Editor",
+  "title": "Video Bass Boost (Warm Podcast, Club Punch & Sub-Bass) Offline in Browser | ClipSafe",
+  "description": "Boost low-end warmth, club punch, or deep 65 Hz sub-bass on any video or audio file locally in your browser with 4 studio presets, lossless video copy, and zero uploads.",
+  "h1": "Boost Video & Audio Bass Offline in Your Browser (Zero Uploads)",
+  "subtitle": "Add calibrated Warm Podcast (+4 dB), Punchy Music (+8 dB), Club Punch (+10 dB), or Sub Bass (+14 dB) low-end weight in /app/bass-boost without re-encoding video.",
+  "directAnswer": "Open ClipSafe's Bass Boost tool (/app/bass-boost), drop your local video or audio file, choose one of the 4 studio presets (Warm Podcast +4 dB at 110 Hz, Punchy Music +8 dB at 100 Hz, Club Punch +10 dB at 90 Hz, or Sub Bass +14 dB at 65 Hz), verify the live bitrate and profile telemetry, and export—100% offline with lossless video stream copy and zero uploads.",
+  "sourceFormat": "Music Videos, Podcasts, Reels, Concert Clips, or DJ Sets (MP4, MOV, MKV, WebM, MP3, WAV)",
+  "targetFormat": "Low-End Enhanced Video/Audio With Preserved Original Video Stream Quality (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Lossless Video Copy + Precision Low-Shelf EQ",
+      "from": "Re-encoding the entire video track just to add low-end warmth, causing generation loss and slow exports",
+      "to": "FFmpeg bass filter with exact center frequency (40–250 Hz) and gain (-12 to +20 dB) while copying the video stream untouched"
+    },
+    {
+      "aspect": "4 Calibrated Low-End Studio Presets",
+      "from": "Over-boosting random frequencies until bass distorts on phone speakers",
+      "to": "Warm Podcast (110 Hz), Punchy Music (100 Hz), Club Punch (90 Hz), and Sub Bass (65 Hz) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local Privacy",
+      "from": "Uploading unreleased music videos or client podcasts to online bass booster websites",
+      "to": "Local FFmpeg.wasm processing on your device with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Warm Podcast (+4 dB at 110 Hz) for spoken voiceovers so voices sound fuller without booming or clipping.",
+    "For deep 808s and cinema impacts, lower the Center Frequency toward 65–90 Hz instead of boosting above 150 Hz where mud lives.",
+    "Select 320 kbps (Studio) bitrate for music videos or master exports, or keep 192 kbps (High Quality) for balanced social uploads.",
+    "Need to pair bass enhancement with vocal presence EQ or compression? Open the full Audio Mixer in /editor."
+  ],
+  "howTo": [
+    {
+      "name": "Open /app/bass-boost & Drop Your Local File",
+      "text": "Launch ClipSafe's Bass Boost tool (/app/bass-boost) and select any local video or audio file."
+    },
+    {
+      "name": "Pick a Calibrated Bass Preset",
+      "text": "Click Warm Podcast (+4 dB), Punchy Music (+8 dB), Club Punch (+10 dB), or Sub Bass (+14 dB) to load matched gain and frequency settings."
+    },
+    {
+      "name": "Fine-Tune Gain, Center Frequency & Bitrate",
+      "text": "Adjust Bass Gain (-12 to +20 dB), Center Frequency (40–250 Hz), and Audio Bitrate while watching the live status readout."
+    },
+    {
+      "name": "Export Offline With Video Stream Copy",
+      "text": "Click process to render the bass-boosted audio locally while copying the original video stream at full quality."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Bass Boost re-encode or degrade my video quality?",
+      "answer": "No. ClipSafe copies the video stream directly (`-c:v copy`) and only processes the audio track with FFmpeg's precision bass filter."
+    },
+    {
+      "question": "Can I also cut excessive bass with Bass Boost?",
+      "answer": "Yes. Setting Bass Gain below 0 dB (down to -12 dB) switches into Low-End Cut mode to tame boomy microphones or rumble."
+    },
+    {
+      "question": "What frequency is best for podcast warmth vs. sub-bass?",
+      "answer": "100–110 Hz adds gentle vocal chest warmth for podcasts, while 60–90 Hz targets kick drums and sub-bass impact in music."
+    },
+    {
+      "question": "Are my audio or video files uploaded anywhere?",
+      "answer": "Never. Everything runs 100% locally in your browser via WebAssembly with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/bass-boost",
+    "/app/treble-boost",
+    "/app/equalizer",
+    "/editor"
+  ]
+}

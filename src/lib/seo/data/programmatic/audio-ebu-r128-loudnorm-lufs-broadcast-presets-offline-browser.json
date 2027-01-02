@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/loudnorm",
+  "ctaLabel": "Open EBU R128 Loudness Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Normalize Video & Audio to EBU R128 LUFS Broadcast Presets Offline | ClipSafe",
+  "description": "Hit exact -14 LUFS YouTube/Spotify, -16 LUFS Podcast, -23 LUFS Broadcast EBU R128, or -11 LUFS Loud Social targets with true-peak ceiling protection and LRA control—100% offline.",
+  "h1": "Normalize Video & Audio to EBU R128 LUFS Broadcast Presets Offline",
+  "subtitle": "Deliver broadcast-compliant ITU-R BS.1770 loudness with true-peak safety and 4 curated presets using ClipSafe's Loudness Normalize tool (/app/loudnorm)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Loudness Normalize (EBU R128) tool (/app/loudnorm), drop any MP4, MOV, WebM, WAV, or MP3 file, and select YouTube / Spotify (-14 LUFS), Podcast (-16 LUFS), Broadcast EBU R128 (-23 LUFS), or Loud Social (-11 LUFS · -1 dBTP). Fine-tune Integrated Loudness (-28 to -9 LUFS), Max True Peak (-4 to -0.5 dBTP), and Loudness Range (4–20 LU) 100% locally in your browser.",
+  "sourceFormat": "Broadcast Deliverables, Podcasts, YouTube Videos, or Social Reels (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "EBU R128 / LUFS Normalized Audio & Stream-Copied Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "EBU R128 Integrated LUFS vs. Simple Peak Normalization",
+      "from": "Peak-only normalization that leaves quiet dialogue too soft while a single clap hits 0 dBFS",
+      "to": "Perceptual ITU-R BS.1770 / EBU R128 loudness normalization balancing Integrated LUFS, True Peak dBTP, and Loudness Range (LRA)"
+    },
+    {
+      "aspect": "True-Peak Ceiling Guard vs. Inter-Sample Clipping",
+      "from": "Hot 0 dBFS exports that clip and distort after AAC/Opus streaming transcoding",
+      "to": "Calibrated -1.0 dBTP to -1.5 dBTP true-peak ceiling preventing inter-sample distortion across YouTube, Spotify, and broadcast TV"
+    },
+    {
+      "aspect": "100% Offline FFmpeg.wasm vs. Paid Cloud Mastering Services",
+      "from": "Uploading confidential client masters or hour-long podcasts to cloud loudness services",
+      "to": "Zero-upload browser-local EBU R128 loudnorm with lossless video stream copy and up to 320 kbps audio output"
+    }
+  ],
+  "pitfalls": [
+    "Always leave at least -1.0 dBTP true-peak headroom (-1.5 dBTP for podcasts) so lossy AAC/MP3 platform encoders never introduce inter-sample clipping.",
+    "Use -23 LUFS with 11 LU LRA for European EBU R128 broadcast TV deliverables, and -14 LUFS for YouTube and Spotify.",
+    "Keep Loudness Range (LRA) tighter (8–9 LU) for noisy mobile social feeds and wider (11–14 LU) for cinematic or acoustic pieces.",
+    "Run loudness normalization as the final mastering step after EQ, compression, and tape delay or reverb effects."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video or Audio File in ClipSafe Loudnorm (/app/loudnorm)",
+      "text": "Drop your MP4, MOV, WebM, WAV, or MP3 file into the tool—everything processes locally in your browser."
+    },
+    {
+      "name": "Pick Your Target Delivery Preset",
+      "text": "Click YouTube / Spotify (-14 LUFS), Podcast (-16 LUFS), Broadcast EBU R128 (-23 LUFS), or Loud Social (-11 LUFS · -1 dBTP)."
+    },
+    {
+      "name": "Verify Live True-Peak & LRA Telemetry",
+      "text": "Check the live status badge confirming your Integrated LUFS target, True-Peak Safe ceiling, Loudness Range (LU), and output bitrate."
+    },
+    {
+      "name": "Export Your Compliant Master Offline",
+      "text": "Export locally via FFmpeg.wasm with original video stream copied losslessly, zero uploads, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What LUFS target should I use for YouTube, Spotify, Podcasts, and Broadcast TV?",
+      "answer": "Use -14 LUFS (-1 dBTP) for YouTube and Spotify, -16 LUFS (-1.5 dBTP) for podcasts and spoken word, -23 LUFS (-1 dBTP) for EBU R128 broadcast TV, and -11 LUFS for loud short-form social clips."
+    },
+    {
+      "question": "What does Loudness Range (LRA) control in EBU R128?",
+      "answer": "LRA measures the dynamic spread between quiet and loud passages in Loudness Units (LU). Lower values (8–9 LU) sound more consistent on phone speakers, while 11+ LU preserves natural cinematic dynamics."
+    },
+    {
+      "question": "Does Loudness Normalize re-encode my video?",
+      "answer": "No. ClipSafe normalizes the audio stream using FFmpeg's loudnorm filter while copying the video stream losslessly."
+    },
+    {
+      "question": "Are my audio or video files uploaded to a server?",
+      "answer": "Never. All EBU R128 loudness analysis and rendering happen 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/loudnorm",
+    "/editor",
+    "/app/echo",
+    "/guides/audio-spring-reverb-tank-ms-echo-ducking-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-whip-pan-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-whip-pan-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/whip-pan-transition",
+  "ctaLabel": "Open Whip Pan Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Whip Pan Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create high-speed horizontal blur FFmpeg xfade=hblur whip-pan transitions between two clips or single-clip swish intros with 4 studio presets (Turbo Camera Whip 0.4s, Studio Swish Pan 0.8s, Anamorphic Blur Sweep 1.8s, Vertical Shorts 0.5s)—100% offline.",
+  "h1": "Add Whip Pan Video Transitions With Studio Presets Offline",
+  "subtitle": "Connect two scenes with a seamless high-speed camera whip-pan blur—or add a dynamic horizontal swish intro to a single clip—with calibrated studio presets, live telemetry, and zero uploads.",
+  "directAnswer": "Open ClipSafe's Whip Pan Transition Tool (/app/whip-pan-transition), load 1 or 2 video clips, and pick from 4 studio presets: Turbo Camera Whip (0.4s), Studio Swish Pan (0.8s), Cinematic Anamorphic Blur Sweep (1.8s), or Vertical Shorts Whip Cut (0.5s). Customize duration, start offset, resolution, and CRF completely offline via FFmpeg xfade=hblur.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Horizontal Blur FFmpeg xfade=hblur Whip Pan Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Whip-Pan Presets vs. Manual Motion-Blur Keyframing",
+      "from": "Animating position keyframes and directional blur ramps across adjustment layers by hand",
+      "to": "One-click Turbo Camera Whip (0.4s), Studio Swish Pan (0.8s), Cinematic Anamorphic Blur Sweep (1.8s), and Vertical Shorts Whip Cut (0.5s) presets"
+    },
+    {
+      "aspect": "2-Clip xfade=hblur & Single-Clip Swish Support vs. Rigid Templates",
+      "from": "Paid motion-graphics packs that lock resolution and aspect ratio",
+      "to": "Flexible 2-clip FFmpeg xfade=hblur transitions or single-clip animated swish intros at 720p, 1080p, or 9:16 vertical"
+    },
+    {
+      "aspect": "100% Offline Local Encoding vs. Cloud Video Editors",
+      "from": "Uploading large travel vlogs or client B-roll to remote servers with export limits",
+      "to": "Private client-side rendering in your browser with zero uploads, zero sign-up, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Turbo Camera Whip (0.4s) for energetic travel vlogs and location swaps—real in-camera whip pans happen fast, usually under half a second.",
+    "Match camera motion direction between Clip 1 and Clip 2 whenever possible so the horizontal hblur sweep feels like one continuous handheld move.",
+    "Double-check Transition Start Time (Offset) so Clip 1 has enough remaining runtime for the full overlap duration.",
+    "Use Vertical Shorts Whip Cut (0.5s) for 9:16 TikTok, Reels, and Shorts edits so the output frame stays native vertical."
+  ],
+  "howTo": [
+    {
+      "name": "Load 1 or 2 Clips in the Whip Pan Transition Tool (/app/whip-pan-transition)",
+      "text": "Drop your first clip (plus an optional second clip for a true 2-clip xfade) directly into ClipSafe—files stay on your device."
+    },
+    {
+      "name": "Select a Studio Whip-Pan Preset",
+      "text": "Click Turbo Camera Whip (0.4s), Studio Swish Pan (0.8s), Cinematic Anamorphic Blur Sweep (1.8s), or Vertical Shorts Whip Cut (0.5s)."
+    },
+    {
+      "name": "Review Timing & Live Status Readout",
+      "text": "Verify the duration, start offset, resolution, and CRF in the live telemetry readout before encoding."
+    },
+    {
+      "name": "Export Offline With Zero Watermarks",
+      "text": "Render locally via FFmpeg.wasm and download your finished clip immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What FFmpeg filter does ClipSafe use for Whip Pan transitions?",
+      "answer": "ClipSafe uses FFmpeg's xfade=transition=hblur filter to blend both clips through a directional horizontal motion blur with normalized 30fps yuv420p framing."
+    },
+    {
+      "question": "Does the Whip Pan tool work with a single clip?",
+      "answer": "Yes. When only one clip is loaded, ClipSafe animates a horizontal blur whip-pan reveal from your chosen canvas color while keeping original audio intact."
+    },
+    {
+      "question": "How long should a whip pan transition be for travel vlogs?",
+      "answer": "0.4s to 0.6s (Turbo Camera Whip or Vertical Shorts Whip Cut) mimics a real handheld camera whip pan best; 1.8s works well for stylized trailer sweeps."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render whip pan transitions?",
+      "answer": "No. All processing executes 100% locally inside your browser using FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/whip-pan-transition",
+    "/app/glitch-transition",
+    "/app/spin-360-transition",
+    "/editor"
+  ]
+}

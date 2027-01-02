@@ -1,0 +1,82 @@
+{
+  "path": "/guides/deinterlace-1080i-video-remove-combing-browser-private",
+  "routeType": "guides",
+  "slug": "deinterlace-1080i-video-remove-combing-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open De-Interlace & Restore in Studio Editor",
+  "secondaryCtaPath": "/app/deinterlace",
+  "secondaryCtaLabel": "Launch Standalone De-Interlace Tool",
+  "title": "De-Interlace 1080i Video & Remove Combing Online (No Upload) | ClipSafe",
+  "description": "Remove jagged horizontal combing lines from 1080i broadcast, DV, MiniDV, and VHS camcorder footage with ClipSafe's edge-aware YADIF de-interlacing engine—100% private in your browser with zero uploads.",
+  "h1": "De-Interlace 1080i Video & Remove Combing Artifacts in Your Browser (No Upload)",
+  "subtitle": "Convert interlaced Top-Field-First (1080i/576i) and Bottom-Field-First (DV/VHS) recordings into crisp progressive frames using edge-directed YADIF interpolation, 4 studio presets (1080i De-Interlace, LED 60Hz Deflicker, Action Pan Deskew, VHS Camcorder Restore), and live A/B Bypass—100% offline in ClipSafe.",
+  "directAnswer": "Open your interlaced video in ClipSafe's Studio Editor (/editor), expand the De-Interlace, Deflicker & Deskew section inside the lazy Video Scopes panel, and select 1080i De-Interlace (TFF) or VHS Camcorder Restore (BFF) to run edge-aware vertical de-interlacing that smooths horizontal combing artifacts while preserving diagonal edges—or use standalone /app/deinterlace—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Interlaced Broadcast, Camcorder, DVD, or VHS Capture Footage With Horizontal Combing Artifacts (1080i, 576i, 480i, AVCHD, MPEG-2, MP4, or MOV)",
+  "targetFormat": "Clean Progressive De-Interlaced Video Without Sawtooth Motion Combing (100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Edge-Directed YADIF Interpolation vs. Destructive Line-Blur",
+      "from": "Naive vertical blur filters that smear fine horizontal text, eyelashes, and architectural lines across the entire frame",
+      "to": "Edge-aware YADIF scanline reconstruction that evaluates vertical and ±45° diagonal luma gradients per pixel, preserving crisp edges while eliminating combing between odd and even fields"
+    },
+    {
+      "aspect": "Top-Field-First (1080i) & Bottom-Field-First (VHS/DV) Presets",
+      "from": "Guessing obscure FFmpeg field-order flags or installing legacy desktop transcoders just to clean archival clips",
+      "to": "4 one-click studio presets (1080i De-Interlace TFF, LED 60Hz Deflicker, Action Pan Deskew, VHS Camcorder Restore BFF) plus continuous De-Interlace %, Deflicker %, Skew px, and Mix % sliders with instant Bypass A/B"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Browser Privacy",
+      "from": "Uploading irreplaceable family VHS captures, broadcast masters, or client camcorder footage to cloud video repair sites",
+      "to": "100% client-side RGBA & FFmpeg.wasm processing inside your browser with zero uploads, no account required, and offline PWA support"
+    }
+  ],
+  "pitfalls": [
+    "Match field dominance to your source: HD 1080i broadcast and PAL 576i captures are typically Top Field First (TFF), whereas standard-definition DV/MiniDV and many VHS captures use Bottom Field First (BFF).",
+    "Dial De-Interlace (%) to 75–90% instead of blindly blurring progressive shots, and click Bypass inside the Video Scopes panel to A/B check fine text and diagonal edges.",
+    "For digitized VHS or Hi8 tapes that exhibit both combing and exposure flutter, select VHS Camcorder Restore to combine BFF de-interlacing, flicker leveling, and gentle horizontal chroma-bleed stabilization.",
+    "Pair de-interlacing with standalone Rolling-Shutter Fix (/app/rolling-shutter-fix) or standalone De-Interlace (/app/deinterlace) for batch single-file progressive conversion."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Interlaced Footage Locally in /editor or /app/deinterlace",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local 1080i, 576i, or VHS capture clip onto the timeline—or launch /app/deinterlace for quick single-file conversion. Zero bytes leave your device."
+    },
+    {
+      "name": "Expand De-Interlace, Deflicker & Deskew in Video Scopes",
+      "text": "Open the lazy Video Scopes panel in /editor and expand the collapsible De-Interlace, Deflicker & Deskew section."
+    },
+    {
+      "name": "Select 1080i De-Interlace or VHS Camcorder Restore",
+      "text": "Click 1080i De-Interlace for Top-Field-First broadcast footage or VHS Camcorder Restore for Bottom-Field-First archival tapes, then fine-tune De-Interlace (%) and Mix (%)."
+    },
+    {
+      "name": "Verify With Bypass & Export Clean Progressive Video",
+      "text": "Inspect the live status readout, toggle Bypass to verify combing removal on high-motion frames, and export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my 1080i or VHS footage to de-interlace it?",
+      "answer": "No. Both the Studio Editor edge-aware de-interlacing engine and standalone /app/deinterlace (FFmpeg.wasm) run 100% locally in your browser. Your videos never leave your machine."
+    },
+    {
+      "question": "What causes horizontal jagged combing lines in 1080i and camcorder videos?",
+      "answer": "Interlaced video captures odd and even scanlines at different instants in time. When a subject or camera moves horizontally between fields, displaying both fields together on a progressive monitor creates sawtooth combing artifacts."
+    },
+    {
+      "question": "When should I use Top Field First (TFF) vs. Bottom Field First (BFF)?",
+      "answer": "Use TFF (1080i De-Interlace preset) for HD 1080i broadcast, AVCHD, and most DVD/MPEG-2 recordings. Use BFF (VHS Camcorder Restore preset) for standard-definition DV/MiniDV and analog VHS/Hi8 captures."
+    },
+    {
+      "question": "Can I also fix LED flicker or rolling-shutter skew in the same panel?",
+      "answer": "Yes. The De-Interlace, Deflicker & Deskew panel in Studio Editor combines edge-aware de-interlacing, 50/60Hz LED banding deflicker, and per-row rolling-shutter shear deskew in one non-destructive pipeline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/deinterlace",
+    "/app/rolling-shutter-fix",
+    "/guides/remove-led-video-flicker-banding-offline-browser"
+  ]
+}

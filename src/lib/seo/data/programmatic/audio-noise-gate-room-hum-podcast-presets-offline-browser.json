@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-noise-gate-room-hum-podcast-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-noise-gate-room-hum-podcast-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/noise-gate",
+  "ctaLabel": "Open Noise Gate Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Silence Room Hum & Background Noise With Audio Noise Gate Presets Offline | ClipSafe",
+  "description": "Clamp background hiss, PC fan hum, and keyboard clatter between spoken phrases using 4 studio Noise Gate presets with attack/release controls—100% offline in your browser.",
+  "h1": "Silence Room Hum & Background Noise With Audio Noise Gate Presets Offline",
+  "subtitle": "Apply Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB) FFmpeg agate presets in ClipSafe (/app/noise-gate).",
+  "directAnswer": "Open ClipSafe's Noise Gate tool (/app/noise-gate), drop your video or audio recording, and select one of the 4 studio presets—Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB). ClipSafe applies FFmpeg's agate dynamic threshold filter locally in your browser with lossless video stream copy and zero uploads.",
+  "sourceFormat": "Podcasts, YouTube Voiceovers, Zoom Recordings, Gaming Streams, or Field Interviews (MP4, MOV, WebM, MP3, WAV)",
+  "targetFormat": "Noise-Gated Video or Audio With Lossless Video Copy (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Configurable Attack & Release Gating vs. Robotic AI Voice Filters",
+      "from": "Heavy cloud voice filters that distort vocal timbre and introduce metallic artifacts during speech",
+      "to": "Transparent FFmpeg agate threshold gating (-60 to -10 dB) with smooth 1–100 ms attack and 20–1000 ms release envelopes"
+    },
+    {
+      "aspect": "4 Studio Environment Presets vs. Trial-and-Error Linear Threshold Math",
+      "from": "Converting decibel noise floors into raw 0.0005–0.9 linear FFmpeg agate threshold values manually",
+      "to": "4 deeply frozen studio presets with live dB threshold, attack/release, and bitrate telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy vs. Cloud Podcast Cleaners",
+      "from": "Uploading confidential client meetings or private interviews to subscription cloud processors",
+      "to": "Zero-upload FFmpeg WebAssembly processing directly in your browser with untouched video streams"
+    }
+  ],
+  "pitfalls": [
+    "Start with Light Room Hum (-45 dB, 250 ms release) for quiet home studios so soft sentence endings and natural breaths are never cut off abruptly.",
+    "Increase Release Time to 200–300 ms if the gate chatters rapidly between words in conversational podcasts.",
+    "Use Heavy Background Noise (-26 dB) or Aggressive Clean (-18 dB) for mechanical keyboards and trade-show booths, then pair with Audio Compressor for even vocal levels.",
+    "Always match your output bitrate (192k or 320k) when exporting broadcast interviews or YouTube voiceovers."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Noise Gate (/app/noise-gate)",
+      "text": "Drop your MP4, MOV, WebM, MP3, or WAV recording into the browser tool—zero files are uploaded."
+    },
+    {
+      "name": "Pick a Studio Noise Gate Preset",
+      "text": "Click Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB)."
+    },
+    {
+      "name": "Fine-Tune Threshold, Attack & Release",
+      "text": "Adjust Gate Threshold (-60 to -10 dB), Attack Time (1–100 ms), and Release Time (20–1000 ms) to match your room floor."
+    },
+    {
+      "name": "Process & Download Offline",
+      "text": "Run the local FFmpeg agate filter and download your clean video or audio with stream-copied video and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does a Noise Gate differ from broadband noise reduction?",
+      "answer": "A Noise Gate mutes background hiss and room hum during pauses whenever audio drops below your dB threshold, leaving your spoken voice completely untouched while you talk."
+    },
+    {
+      "question": "Which preset should I choose for a typical podcast recording?",
+      "answer": "Podcast Voice (-35 dB threshold, 10 ms attack, 150 ms release) is calibrated for standard dynamic and condenser studio microphones to silence pauses cleanly."
+    },
+    {
+      "question": "Will Noise Gate re-encode my video or lower visual quality?",
+      "answer": "No. ClipSafe copies your video stream losslessly while processing only the audio track through FFmpeg agate."
+    },
+    {
+      "question": "Are my voice recordings or meetings uploaded to any server?",
+      "answer": "Never. All Noise Gate processing happens 100% locally inside your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/noise-gate",
+    "/editor",
+    "/guides/audio-vinyl-crackle-impulse-declick-restorer-offline-browser"
+  ]
+}

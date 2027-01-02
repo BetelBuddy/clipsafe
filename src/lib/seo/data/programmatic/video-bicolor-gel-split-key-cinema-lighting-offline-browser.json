@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-bicolor-gel-split-key-cinema-lighting-offline-browser",
+  "routeType": "guides",
+  "slug": "video-bicolor-gel-split-key-cinema-lighting-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/split-tone",
+  "secondaryCtaLabel": "Open Split Tone Tool",
+  "title": "Add Optical Bi-Color Gel & Split-Key Cinema Lighting Offline | ClipSafe",
+  "description": "Simulate dual-gel cinema key and fill lighting with directional split angles, crossover feathering, and soft highlight protection directly in your browser—100% offline.",
+  "h1": "Add Optical Bi-Color Gel & Split-Key Cinema Lighting Offline",
+  "subtitle": "Sculpt theatrical amber-teal, tungsten-daylight, and editorial split-key color contrast with protected blacks and skin highlights inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Optical Bi-Color Gel, Split-Key Cinema Lighting & Contrast panel inside Video Scopes, and select Blade Teal & Amber Key or Tungsten & Daylight Cross. Dial Split Angle (0–360°), Split Feather, Key/Fill Gel Hue & Intensity, and Highlight & Black Guard with live Contrast ° and Key/Fill dB telemetry—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Narrative Cinema, Interview, Music Video, or Portrait Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Split-Key Bi-Color Gel Lit Video With Verbatim Alpha (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Spatial Directional Split-Key Gels vs. Flat Global Color Tints",
+      "from": "Global color washes that tint the entire frame uniformly and flatten subject dimensionality",
+      "to": "Directional 0–360° spatial split axis with feathered crossover separating warm key illumination from opposing cool shadow fill"
+    },
+    {
+      "aspect": "Soft-Shoulder Highlight & Deep-Black Guard vs. Clipped Neon Channels",
+      "from": "Harsh RGB channel clipping on skin highlights and milky lifted blacks from crude overlay blends",
+      "to": "Luma-weighted lighting falloff protecting deep blacks and natural skin highlights via smooth shoulder roll-off <= 255"
+    },
+    {
+      "aspect": "Zero-Upload Browser Engine vs. Paid Cinema Relighting Plugins",
+      "from": "Uploading multi-gigabyte camera reels or paying for proprietary NLE gel-lighting suites",
+      "to": "Pure zero-dependency client-side RGBA lighting engine with 4 studio presets, deterministic output, and exact bit-identical bypass"
+    }
+  ],
+  "pitfalls": [
+    "Match Split Angle (0–360°) to your real on-set practical or window key direction so the optical gel reinforces existing shadows.",
+    "Keep Split Feather between 40% and 65% for narrative interviews so the key-to-fill color crossover feels like diffused studio silk rather than a hard gradient line.",
+    "Raise Highlight & Black Guard above 65% on close-up portraits to preserve clean white sclera, specular reflections, and deep neutral blacks.",
+    "Toggle Bypass frequently to verify your Key/Fill dB contrast ratio enhances separation without overpowering natural skin tones."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Load your MP4, MOV, WebM, or MKV clip directly in the browser—your footage never leaves your device."
+    },
+    {
+      "name": "Expand Optical Bi-Color Gel, Split-Key Cinema Lighting & Contrast",
+      "text": "Open the Video Scopes dock and expand the Optical Bi-Color Gel panel."
+    },
+    {
+      "name": "Choose a Studio Preset or Lighting Mode",
+      "text": "Pick Blade Teal & Amber Key or Tungsten & Daylight Cross, then adjust Split Angle, Split Feather, Key/Fill Hues, and Intensities."
+    },
+    {
+      "name": "Check Contrast Telemetry & Export Offline",
+      "text": "Inspect the live Contrast °, Key/Fill dB, Feather %, and Guard % badges, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does the 0–360° Split Angle control do?",
+      "answer": "It rotates the directional axis separating the Key Gel side from the opposing Fill Gel side across the frame, letting you match left-key, right-key, overhead, or rim lighting setups."
+    },
+    {
+      "question": "How does Highlight & Black Guard protect skin tones and shadows?",
+      "answer": "It applies a luminance-weighted envelope that attenuates gel tinting in deep blacks and applies a smooth Reinhard-style shoulder roll-off in bright highlights so channels never clip past 255."
+    },
+    {
+      "question": "Does the bi-color gel engine preserve transparency and exact bypass?",
+      "answer": "Yes. Alpha channels are preserved verbatim, source buffers are never mutated, and bypassing or setting Dry/Wet Mix to 0% returns an exact bit-identical copy."
+    },
+    {
+      "question": "Are my video files uploaded to a cloud server?",
+      "answer": "No. ClipSafe executes all RGBA processing and FFmpeg export 100% locally in your browser with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/split-tone",
+    "/guides/video-neon-cyber-duotone-rim-lighting-offline-browser"
+  ]
+}

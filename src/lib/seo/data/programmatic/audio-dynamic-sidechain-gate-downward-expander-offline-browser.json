@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-dynamic-sidechain-gate-downward-expander-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-dynamic-sidechain-gate-downward-expander-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Dynamic Gate & Expander in Editor",
+  "secondaryCtaPath": "/app/noise-gate",
+  "secondaryCtaLabel": "Launch Standalone Noise Gate Tool",
+  "title": "Audio Dynamic Sidechain Gate & Downward Expander Offline in Browser | ClipSafe",
+  "description": "Clean up podcast, voiceover, and dialogue tracks with a hysteresis sidechain noise gate and smooth downward expander locally in your browser—zero uploads.",
+  "h1": "Audio Dynamic Sidechain Gate & Downward Expander Offline in Your Browser",
+  "subtitle": "Eliminate room hum, AC rumble, and background floor noise between spoken phrases with smooth downward expansion and hysteresis inside ClipSafe (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Dynamic Gate, Expander & De-Click. Choose Podcast Breath Control, Voiceover Room Expander, Broadcast Hard Gate, or Mouth Click & De-Crackle, then dial Threshold (dB), Ratio (:1), Range (dB), and De-Click (%) with sidechain high-pass detection, hysteresis hold, and <= 0.99 soft ceiling—100% offline with zero uploads.",
+  "sourceFormat": "Podcast Interviews, Voiceovers, YouTube Narration, or Noisy Room Video Tracks (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Clean, Studio-Gated Dialogue With Lowered Noise Floor & Smooth Word Tails (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Hysteresis Sidechain Gate & Downward Expander vs. Hard Mute Cut",
+      "from": "Abrupt silence cuts that chatter around quiet syllables and clip natural word endings when a single threshold is crossed",
+      "to": "Dual open/close hysteresis thresholds, configurable hold time, sidechain rumble HPF, and smooth 1:1–10:1 downward expansion"
+    },
+    {
+      "aspect": "Adjustable Attenuation Range (-60 to 0 dB) vs. Total Digital Silence",
+      "from": "Unnatural dead-air pumping between sentences that makes dialogue sound spliced or robotic",
+      "to": "Controlled -12 to -42 dB range clamping that preserves subtle natural room tone while pushing background hiss down cleanly"
+    },
+    {
+      "aspect": "100% Private Local Float32 DSP & FFmpeg Export",
+      "from": "Uploading private interviews, unreleased podcasts, or client footage to cloud audio cleanup servers",
+      "to": "Zero-dependency client-side Float32Array dynamics processing and validated FFmpeg agate/compand filtergraph export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Set Range between -16 dB and -24 dB on spoken voiceovers instead of -60 dB so room tone drops naturally without jarring dead-air gaps.",
+    "Use Voiceover Room Expander (2.4:1 ratio) for conversational narration and reserve Broadcast Hard Gate (-42 dB range) for loud fan or HVAC backgrounds.",
+    "Check quiet word endings with the Bypass toggle—if soft consonants dip, lower Threshold by 3–4 dB so hysteresis holds phrases open cleanly.",
+    "Need quick single-clip background gating without opening the multi-track timeline? Launch ClipSafe's standalone Noise Gate (/app/noise-gate)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your local video or audio file. Every sample stays strictly on your device."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Dynamic Gate, Expander & De-Click",
+      "text": "Open the Audio Mixer panel and expand the Dynamic Gate, Expander & De-Click section."
+    },
+    {
+      "name": "Pick a Studio Gate or Expander Preset",
+      "text": "Select Podcast Breath Control, Voiceover Room Expander, or Broadcast Hard Gate to load tuned threshold, hysteresis, hold, and range values."
+    },
+    {
+      "name": "Fine-Tune Threshold, Ratio, Range & De-Click",
+      "text": "Adjust the four sliders and click Bypass to A/B compare noise floor reduction before exporting locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between a Downward Expander and a Hard Noise Gate?",
+      "answer": "A downward expander smoothly attenuates audio below the threshold in proportion to the ratio (e.g. 2.4:1), keeping transitions transparent. A hard gate rapidly clamps below-threshold audio all the way down to the configured Range dB for noisy environments."
+    },
+    {
+      "question": "Why does hysteresis matter on a vocal noise gate?",
+      "answer": "Hysteresis sets a separate close threshold a few dB below the open threshold, preventing the gate from rapidly fluttering open and shut during quiet syllables or trailing consonants."
+    },
+    {
+      "question": "Does ClipSafe upload my podcast or dialogue audio to a server?",
+      "answer": "Never. All dynamic gate/expander DSP and FFmpeg filtergraph exports run 100% locally in your browser."
+    },
+    {
+      "question": "Can I normalize loudness after gating background room noise?",
+      "answer": "Yes. Clean up the noise floor in /editor first so compression and loudness normalization do not lift room hiss, then finalize LUFS in /app/loudnorm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/noise-gate",
+    "/app/compressor",
+    "/app/loudnorm"
+  ]
+}

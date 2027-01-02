@@ -1,4 +1,8 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { Upload, Film, X, AlertCircle, RefreshCw, Sparkles, Loader2 } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
@@ -10,7 +14,7 @@ import {
   partitionAcceptedFiles,
 } from '@/lib/fileAccept';
 import { MediaGuardBanner } from '@/components/MediaGuardBanner';
-import { Button } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 function toFileList(files: File[]): FileList {
@@ -144,8 +148,8 @@ export function FileDropZone({
 
   if (!isCustomMode && !compact && file && fileUrl) {
     return (
-      <div className={cn('space-y-3', className)}>
-        <div className="rounded-2xl bg-card border border-border p-4 shadow-subtle">
+      <VStack gap={3} className={className}>
+        <Card padding={4} className="rounded-2xl bg-card border border-border shadow-subtle">
           <input
             ref={inputRef}
             type="file"
@@ -158,21 +162,23 @@ export function FileDropZone({
               e.currentTarget.value = '';
             }}
           />
-          <div className="flex items-center gap-4 flex-wrap sm:flex-nowrap">
+          <HStack align="center" gap={4} wrap="wrap" className="sm:flex-nowrap">
             <div className="w-36 h-20 rounded-xl overflow-hidden bg-surface-elevated border border-border/60 flex-shrink-0">
               <video src={fileUrl} className="w-full h-full object-cover" muted />
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm text-foreground truncate">{fileName}</p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-muted-foreground font-mono">
+            <VStack gap={1.5} className="flex-1 min-w-0">
+              <Text as="p" weight="medium" size="sm" color="inherit" className="text-foreground truncate">
+                {fileName}
+              </Text>
+              <HStack align="center" wrap="wrap" gap={2} className="text-xs text-muted-foreground font-mono">
                 <span>{formatTime(fileDuration)}</span>
                 <span aria-hidden="true" className="text-border">•</span>
                 <span>{fileWidth}×{fileHeight}</span>
                 <span aria-hidden="true" className="text-border">•</span>
                 <span>{formatBytes(fileSize)}</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+              </HStack>
+            </VStack>
+            <HStack align="center" gap={1.5} className="shrink-0">
               <Button
                 type="button"
                 variant="outline"
@@ -183,30 +189,33 @@ export function FileDropZone({
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Replace File</span>
               </Button>
-              <button
+              <IconButton
                 type="button"
+                variant="ghost"
                 aria-label="Remove video"
                 title="Clear file"
                 onClick={clearFile}
-                className="min-h-6 min-w-6 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-elevated transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+                className="min-h-6 min-w-6 h-8 w-8 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface-elevated"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+              </IconButton>
+            </HStack>
+          </HStack>
           {rejectedError && (
-            <div
+            <HStack
               id={errorId}
               role="alert"
-              className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive"
+              align="start"
+              gap={2}
+              className="mt-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive"
             >
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
               <span>{rejectedError}</span>
-            </div>
+            </HStack>
           )}
-        </div>
+        </Card>
         <MediaGuardBanner file={file} decodeFailed={fileDecodeFailed} />
-      </div>
+      </VStack>
     );
   }
 
@@ -263,17 +272,23 @@ export function FileDropZone({
           <Upload className="w-6 h-6 text-primary" aria-hidden="true" />
         )}
       </div>
-      <div className="space-y-1">
-        <p className={cn('font-semibold text-foreground tracking-tight', compact ? 'text-base' : 'text-lg')}>
+      <VStack align="center" gap={1}>
+        <Text
+          as="p"
+          weight="semibold"
+          color="inherit"
+          justify="center"
+          className={cn('text-foreground tracking-tight', compact ? 'text-base' : 'text-lg')}
+        >
           {dragging ? resolvedDragTitle : resolvedTitle}
-        </p>
+        </Text>
         {resolvedSubtitle && (
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <Text as="p" size="xsm" color="secondary" justify="center" className="text-xs sm:text-sm text-muted-foreground">
             {resolvedSubtitle}
-          </p>
+          </Text>
         )}
-      </div>
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      </VStack>
+      <HStack align="center" justify="center" wrap="wrap" gap={2}>
         <Button
           type="button"
           variant="outline"
@@ -309,17 +324,19 @@ export function FileDropZone({
             <span>{loadingSample ? 'Creating Sample...' : 'Try with Sample Video'}</span>
           </Button>
         )}
-      </div>
+      </HStack>
       {rejectedError && (
-        <div
+        <HStack
           id={errorId}
           role="alert"
+          align="start"
+          gap={2}
           onClick={(e) => e.stopPropagation()}
-          className="mt-1 flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive max-w-md"
+          className="mt-1 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-left text-xs text-destructive max-w-md"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{rejectedError}</span>
-        </div>
+        </HStack>
       )}
     </div>
   );

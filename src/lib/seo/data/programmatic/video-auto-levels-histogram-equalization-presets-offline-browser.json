@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-auto-levels-histogram-equalization-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-auto-levels-histogram-equalization-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/auto-levels",
+  "ctaLabel": "Open Auto Levels Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Auto Levels & Histogram Equalization Video Presets Offline | ClipSafe",
+  "description": "Rescue washed-out, hazy, or flat video clips in one click using four calibrated Auto Levels histogram equalization presets in ClipSafe—100% offline in your browser.",
+  "h1": "Auto Levels & Histogram Equalization Video Presets Offline",
+  "subtitle": "Balance shadows and highlights automatically via FFmpeg histeq with Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), and High-Contrast Rescue (85%) presets (/app/auto-levels).",
+  "directAnswer": "Open ClipSafe's Auto Levels tool (/app/auto-levels), drop your MP4, MOV, or WebM video, and pick one of four calibrated presets—Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), or High-Contrast Rescue (85%). ClipSafe runs FFmpeg histeq histogram equalization locally in your browser with live tier telemetry and zero uploads.",
+  "sourceFormat": "Washed-Out, Hazy, Backlit, Dashcam, or Flat Indoor Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Histogram-Balanced High-Clarity MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated 4-Tier Equalization Presets vs. Blind Contrast Sliders",
+      "from": "Pushing basic brightness/contrast sliders that crush shadows and blow out bright skies",
+      "to": "Four studio histeq presets (20%, 35%, 60%, 85%) balancing equalization strength and blend intensity with live tier telemetry"
+    },
+    {
+      "aspect": "Adaptive Histogram Equalization (histeq) vs. Static Curves",
+      "from": "Manually keyframing luminance curves across changing lighting conditions",
+      "to": "Frame-adaptive FFmpeg histeq normalization that dynamically spreads tonal range across every frame"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Video Enhancers",
+      "from": "Uploading private dashcam, home, or client footage to cloud auto-enhance sites with watermarks",
+      "to": "Zero-upload, zero-watermark local FFmpeg.wasm processing directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Start with Subtle Balance (20%) or Natural Pop (35%) on interviews and skin tones to avoid overly gritty contrast.",
+    "Reserve High-Contrast Rescue (85%) for severely foggy, faded, or backlit dashcam and archive recordings.",
+    "Keep Blend Intensity lower than Equalization Strength to preserve smooth midtone rolloff and avoid banding.",
+    "Want manual RGB curves, scopes, and multi-track grading? Open ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Auto Levels (/app/auto-levels)",
+      "text": "Drop your flat or hazy video clip directly into your browser—no files are ever uploaded."
+    },
+    {
+      "name": "Select a Calibrated Auto Levels Preset",
+      "text": "Pick Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), or High-Contrast Rescue (85%) based on how washed-out your footage is."
+    },
+    {
+      "name": "Fine-Tune Equalization Strength & Blend Intensity",
+      "text": "Adjust strength and blend while reading the live Auto Levels tier status and CRF quality setting."
+    },
+    {
+      "name": "Export Your Balanced Video Offline",
+      "text": "Choose MP4 or WebM and render locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Auto Levels histogram equalization improve flat video?",
+      "answer": "FFmpeg's histeq filter analyzes each frame's tonal distribution and stretches compressed shadows and highlights across the full dynamic range, restoring clarity to hazy or under-contrasted clips."
+    },
+    {
+      "question": "Which Auto Levels preset is safest for human skin tones?",
+      "answer": "Subtle Balance (20% strength, 20% blend) or Natural Pop (35% strength, 30% blend) gently restore contrast while keeping skin tones natural and smooth."
+    },
+    {
+      "question": "Does Auto Levels re-encode at low quality or add watermarks?",
+      "answer": "No watermarks ever. You control the exact CRF quality slider (14–36) and output format locally in your browser."
+    },
+    {
+      "question": "Are my videos uploaded to any cloud server?",
+      "answer": "Never. All decoding, histogram equalization, and encoding run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/auto-levels",
+    "/editor",
+    "/guides/video-chroma-key-green-screen-despill-presets-offline-browser"
+  ]
+}

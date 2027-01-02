@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-pitch-shift-semitones-duration-preserved-offline-browser",
+  "routeType": "guides",
+  "slug": "video-pitch-shift-semitones-duration-preserved-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/pitch-shift",
+  "ctaLabel": "Open Pitch Shift Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Editor",
+  "title": "Shift Video & Audio Pitch by Semitones Without Changing Duration Offline | ClipSafe",
+  "description": "Transpose vocal or music pitch from -12 to +12 semitones while preserving exact playback duration using 4 studio presets, 44.1/48 kHz sample-rate control, and live telemetry—100% offline.",
+  "h1": "Shift Video & Audio Pitch by Semitones Without Changing Duration Offline",
+  "subtitle": "Transpose dialogue or music with Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st) presets in /app/pitch-shift—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's standalone Pitch Shift tool (/app/pitch-shift), drop your MP4, MOV, WebM, WAV, or MP3 file locally, pick Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st), select 44.1 kHz or 48 kHz base sample rate, and export with preserved playback duration and untouched video quality—100% offline with zero uploads.",
+  "sourceFormat": "Voiceovers, Character Dialogue, Singing Covers, Interviews, or Video Clips (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Pitch-Shifted Video/Audio With Preserved Original Duration & Lip-Sync Timing (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Duration-Preserved Semitone Shift vs. Varispeed Resampling",
+      "from": "Changing sample rate alone, which speeds up or slows down audio and breaks video lip-sync",
+      "to": "Automatic asetrate + chained atempo compensation + aresample pipeline that shifts pitch by exact semitones while keeping duration locked"
+    },
+    {
+      "aspect": "4 Studio Presets + Sample-Rate & Bitrate Telemetry",
+      "from": "Guessing pitch multipliers and losing track of 44.1 kHz vs. 48 kHz video broadcast sample rates",
+      "to": "4 deeply frozen presets (Deep Voice, Warm Baritone, Subtle Bright, Chipmunk) with live profile, sample rate, and bitrate quality telemetry"
+    },
+    {
+      "aspect": "100% Private Local Browser Processing",
+      "from": "Uploading voice recordings, anonymous interviews, or unreleased songs to cloud pitch-changer apps",
+      "to": "Local FFmpeg.wasm processing strictly inside your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose 48 kHz (Video/Broadcast) as the base sample rate when processing MP4/MOV camera footage to keep frame-accurate audio/video sync.",
+    "Use Warm Baritone (-2 st) or Subtle Bright (+2 st) for natural vocal character adjustments without noticeable artifacts.",
+    "Use Deep Voice (-5 st) to anonymize sensitive interviews or create cinematic narration while keeping speech pacing natural.",
+    "Want to adjust playback speed without changing pitch instead? Use ClipSafe's standalone Audio Speed / Tempo tool (/app/audio-speed)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Pitch Shift Tool",
+      "text": "Navigate to /app/pitch-shift and drop your video or audio file from local storage—nothing is uploaded."
+    },
+    {
+      "name": "Select a Studio Pitch Preset",
+      "text": "Click Deep Voice (-5 st), Warm Baritone (-2 st), Subtle Bright (+2 st), or Chipmunk (+7 st), or drag the semitone slider (-12 to +12)."
+    },
+    {
+      "name": "Match Sample Rate & Audio Bitrate",
+      "text": "Select 48 kHz for video clips (or 44.1 kHz for music) and pick 192 kbps or 320 kbps audio bitrate while checking the live readout."
+    },
+    {
+      "name": "Export Locally With Duration Preserved",
+      "text": "Click Process to run the duration-locked FFmpeg pitch-shift chain locally and download your synced file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Will shifting pitch make my video audio go out of sync?",
+      "answer": "No. ClipSafe pairs sample-rate transposition with an inverse chained atempo filter and final resample so the output audio keeps the exact original duration."
+    },
+    {
+      "question": "Should I pick 44.1 kHz or 48 kHz as the base sample rate?",
+      "answer": "Pick 48 kHz for MP4/MOV video recordings and broadcast footage, or 44.1 kHz for standard MP3/WAV music files."
+    },
+    {
+      "question": "Is my voice recording uploaded to any server?",
+      "answer": "Never. All pitch shifting happens 100% locally in your browser using FFmpeg.wasm with zero network uploads."
+    },
+    {
+      "question": "Does Pitch Shift re-encode my video frames?",
+      "answer": "No. The video stream is copied losslessly while only the audio track is pitch-shifted."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pitch-shift",
+    "/editor",
+    "/app/audio-speed",
+    "/app/echo"
+  ]
+}

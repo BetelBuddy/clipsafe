@@ -1,0 +1,82 @@
+{
+  "path": "/guides/apply-kodak-2383-film-print-lut-split-tone-video-browser",
+  "routeType": "guides",
+  "slug": "apply-kodak-2383-film-print-lut-split-tone-video-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Print LUT & Split-Tone Engine in Studio Editor",
+  "secondaryCtaPath": "/app/split-tone",
+  "secondaryCtaLabel": "Launch Standalone Split Tone Tool",
+  "title": "Apply Kodak 2383 Film Print LUT & Split-Tone Video in Browser | ClipSafe",
+  "description": "Grade video with theatrical Kodak 2383 teal-and-orange, Fuji 3513 emerald, or Noir Bleach Bypass 3x3 film print matrices and Rec.709 luma-weighted shadow/highlight split-toning locally in your browser—zero uploads.",
+  "h1": "Apply Kodak 2383 Film Print LUT & Split-Tone Grading Privately in Your Browser",
+  "subtitle": "Transform flat digital footage into theatrical 35mm cinema looks with Kodak 2383 Cinema, Fuji 3513 Cool Mint, Golden Hour Warmth, and Noir Bleach Bypass presets inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your video clip in ClipSafe's Studio Video Editor (/editor), expand the Color Temp, Split-Tone & Film Print LUT section inside the lazy Video Scopes panel, and click Kodak 2383 Cinema (Kodak 2383 3x3 print matrix, +14 Temp, -4 Tint, 205° cyan shadows at 28%, 38° warm amber highlights at 26%, 85% Mix) or Fuji 3513 Cool Mint / Noir Bleach Bypass locally in your browser—zero file uploads, no account, and zero watermarks.",
+  "sourceFormat": "Any Local Digital Video Clip (Rec.709, Smartphone, Mirrorless, or Cinema Camera MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Film-Print Graded Video With Kodak 2383 / Fuji 3513 / Bleach Bypass 3x3 Matrix & Split-Toning (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "3x3 Film Print Matrix + Rec.709 Luma Split-Toning",
+      "from": "Flat one-click Instagram filters that crush shadows, clip skin highlights, and wash out color separation across bright and dark zones",
+      "to": "Deterministic 3x3 film print color matrices (Kodak 2383 Teal-Orange, Fuji 3513 Emerald, Bleach Bypass Silver) combined with smoothstep Rec.709 luma-weighted shadow/highlight split-toning and dry/wet Print Mix (0%–100%)"
+    },
+    {
+      "aspect": "Studio Print Emulation Presets & Instant Bypass A/B",
+      "from": "Purchasing expensive desktop LUT packs and configuring complex node trees just to get theatrical teal-and-orange or silver-retention looks",
+      "to": "4 built-in studio presets (Kodak 2383 Cinema, Fuji 3513 Cool Mint, Golden Hour Warmth, Noir Bleach Bypass), independent Temp (K), Tint (G/M), Split Balance (%), and Print Mix (%) sliders, plus instant Bypass A/B comparison"
+    },
+    {
+      "aspect": "100% Zero-Upload Local RGBA Grading Privacy",
+      "from": "Uploading client commercials, unreleased short films, or private family footage to cloud video grading platforms with paywalls and watermarks",
+      "to": "100% client-side deterministic RGBA processing and FFmpeg.wasm export—your footage never leaves your device, works offline as a PWA, and exports watermark-free"
+    }
+  ],
+  "pitfalls": [
+    "Keep Print Mix between 70% and 90% on Kodak 2383 Cinema so skin tones retain natural warmth while shadows pick up rich theatrical cyan separation without looking over-processed.",
+    "Adjust Split Balance (-100% to +100%) after picking a print preset to shift the shadow/highlight pivot point—pushing balance slightly negative expands cool teal shadows in moody night scenes.",
+    "Use Noir Bleach Bypass (95% Mix) on high-contrast documentary or action scenes where desaturated silver-retention midtones and cool slate shadows enhance grit.",
+    "For fast single-file split-toning or custom .cube LUT loading without opening a multi-track timeline, use ClipSafe's standalone Split Tone (/app/split-tone) or 3D LUT Import (/app/lut-import) tools."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Locally in Studio Editor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, WebM, or MKV footage onto the timeline. All media stays strictly in local browser memory with zero server uploads."
+    },
+    {
+      "name": "Expand Color Temp, Split-Tone & Film Print LUT in Video Scopes",
+      "text": "Open the lazy-loaded Video Scopes panel inside /editor and expand the collapsible Color Temp, Split-Tone & Film Print LUT section."
+    },
+    {
+      "name": "Choose Kodak 2383 Cinema or Another Print Matrix Preset",
+      "text": "Click Kodak 2383 Cinema for classic theatrical teal-and-orange print emulation, or switch between Fuji 3513 Cool Mint, Golden Hour Warmth, and Noir Bleach Bypass."
+    },
+    {
+      "name": "Dial Split Balance & Print Mix, Verify via Bypass & Export",
+      "text": "Fine-tune Temp (K), Tint (G/M), Split Balance (%), and Print Mix (%) while monitoring the polite live status readout, click Bypass for instant A/B checks, and export locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does applying a Kodak 2383 film print LUT in ClipSafe upload my video to a server?",
+      "answer": "No. ClipSafe executes its deterministic 3x3 film print color matrix and Rec.709 split-tone engine plus FFmpeg.wasm export 100% locally inside your web browser. Your footage never leaves your device."
+    },
+    {
+      "question": "Which film print profiles are built into ClipSafe's Video Scopes panel?",
+      "answer": "ClipSafe includes four studio print profiles: Neutral Rec.709, Kodak 2383 Teal-Orange (Kodak 2383 Cinema), Fuji 3513 Emerald (Fuji 3513 Cool Mint), and Bleach Bypass Silver (Noir Bleach Bypass), alongside Golden Hour Warmth."
+    },
+    {
+      "question": "How does Split Balance (%) affect shadows and highlights?",
+      "answer": "Split Balance (-100% to +100%) shifts the Rec.709 luminance pivot between the shadow tint and highlight tint. Positive values extend warm highlight toning deeper into midtones, while negative values push cool shadow toning higher."
+    },
+    {
+      "question": "Can I also import custom .cube 3D LUT files or run standalone split-toning?",
+      "answer": "Yes. Use /app/split-tone for quick standalone shadow/highlight split-toning on single files, or open /app/lut-import to apply your own custom .cube 3D LUTs locally with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/split-tone",
+    "/app/lut-import",
+    "/guides/fix-video-white-balance-color-temperature-tint-offline"
+  ]
+}

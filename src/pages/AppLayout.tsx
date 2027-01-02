@@ -1,5 +1,10 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Film, Menu, Search, Keyboard, ChevronDown, Grid2x2 } from 'lucide-react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { VStack } from '@astryxdesign/core/VStack';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Text } from '@astryxdesign/core/Text';
+import { Kbd } from '@astryxdesign/core/Kbd';
 import { FFmpegLoader } from '@/components/FFmpegLoader';
 import { Button, IconButton } from '@/components/ui/button';
 import { KeyboardShortcutsModal } from '@/components/KeyboardShortcutsModal';
@@ -189,7 +194,7 @@ export default function AppLayout() {
     <SidebarProvider>
       <SkipToContent />
       {activeToolSEO && <SEOHead seo={activeToolSEO} />}
-      <div className="min-h-screen bg-background flex w-full">
+      <HStack minHeight="100vh" width="100%" align="stretch" className="bg-background">
         {/* Desktop Sidebar */}
         <div className="hidden md:block">
           <AppSidebar
@@ -199,17 +204,23 @@ export default function AppLayout() {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col min-w-0">
+        <VStack className="flex-1 min-w-0">
           {/* Mobile Header */}
-          <header className="md:hidden flex items-center gap-2 min-h-14 py-1.5 px-3 border-b border-border bg-background sticky top-0 w-full z-20">
+          <HStack
+            as="header"
+            align="center"
+            gap={2}
+            width="100%"
+            className="md:hidden min-h-14 py-1.5 px-3 border-b border-border bg-background sticky top-0 z-20"
+          >
             <MobileNavSheet />
             <Link to="/" className="flex items-center gap-2 min-w-0">
               <BrandLogo className="w-7 h-7 object-contain flex-shrink-0" alt="ClipSafe" />
-              <span className="font-semibold text-sm truncate">
+              <Text weight="semibold" size="sm" color="inherit" maxLines={1}>
                 {activeTool ? activeTool.title : 'ClipSafe'}
-              </span>
+              </Text>
             </Link>
-            <div className="ml-auto flex items-center gap-1">
+            <HStack align="center" gap={1} className="ml-auto">
               <IconButton
                 variant="ghost"
                 aria-label="Search tools"
@@ -219,61 +230,67 @@ export default function AppLayout() {
                 <Search className="h-4 w-4" aria-hidden="true" />
               </IconButton>
               <ThemeToggle className="h-9 w-9" />
-            </div>
-          </header>
+            </HStack>
+          </HStack>
 
           {/* Desktop Header */}
-          <header className="hidden md:flex items-center justify-between min-h-14 py-1.5 px-5 border-b border-border bg-background sticky top-0 z-20 gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <HStack
+            as="header"
+            align="center"
+            justify="between"
+            gap={3}
+            className="hidden md:flex min-h-14 py-1.5 px-5 border-b border-border bg-background sticky top-0 z-20"
+          >
+            <HStack align="center" gap={3} className="min-w-0">
               <SidebarTrigger className="h-8 w-8 text-muted-foreground hover:text-foreground" />
-              <div className="w-px h-4 bg-border" />
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm min-w-0">
+              <Divider orientation="vertical" className="h-4" />
+              <HStack as="nav" aria-label="Breadcrumb" align="center" gap={2} className="text-sm min-w-0">
                 <Link to="/tools" className="text-muted-foreground hover:text-foreground transition-colors">
                   Tools
                 </Link>
                 {activeTool && (
                   <>
-                    <span className="text-muted-foreground/50">/</span>
-                    <span className="font-medium text-foreground truncate">{activeTool.title}</span>
+                    <Text color="secondary" className="opacity-50" aria-hidden="true">/</Text>
+                    <Text weight="medium" color="inherit" maxLines={1} className="text-foreground">
+                      {activeTool.title}
+                    </Text>
                   </>
                 )}
-              </nav>
-            </div>
+              </HStack>
+            </HStack>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
+            <HStack align="center" gap={2}>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setSearchOpen(true)}
-                className="flex items-center gap-2.5 h-8 px-3 rounded-lg border border-border bg-surface text-xs text-muted-foreground hover:text-foreground hover:border-input transition-colors"
+                aria-label="Search tools"
+                className="h-8 gap-2.5 px-3 bg-surface text-xs text-muted-foreground hover:text-foreground"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Search tools...</span>
-                <kbd className="ml-2 px-1.5 py-0.5 text-3xs font-medium bg-background border border-border rounded text-muted-foreground">
-                  ⌘K
-                </kbd>
-              </button>
+                <Kbd keys="⌘K" className="ml-1" />
+              </Button>
 
               <Button asChild variant="outline" size="sm" className="h-8 gap-1.5">
                 <Link to="/editor">
-                  <Film className="w-3.5 h-3.5 text-primary" />
+                  <Film className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
                   <span>Video Editor</span>
                 </Link>
               </Button>
 
-              <Button
+              <IconButton
                 variant="ghost"
-                size="icon"
                 aria-label="Keyboard shortcuts"
                 onClick={() => setShowHelp(true)}
                 className="h-8 w-8 text-muted-foreground hover:text-foreground"
               >
-                <Keyboard className="h-4 w-4" />
-              </Button>
+                <Keyboard className="h-4 w-4" aria-hidden="true" />
+              </IconButton>
 
               <ThemeToggle className="h-8 w-8" />
-            </div>
-
-          </header>
+            </HStack>
+          </HStack>
 
           {/* Main Area */}
           <main id="main-content" tabIndex={-1} className="flex-1 overflow-y-auto scroll-pt-[calc(var(--app-header-height)+1rem)] outline-none">
@@ -288,11 +305,11 @@ export default function AppLayout() {
               </div>
             )}
           </main>
-        </div>
+        </VStack>
 
         <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} />
         <KeyboardShortcutsModal open={showHelp} onOpenChange={setShowHelp} />
-      </div>
+      </HStack>
     </SidebarProvider>
   );
 }

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-region-privacy-blur-face-license-plate-mosaic-offline-browser",
+  "routeType": "guides",
+  "slug": "video-region-privacy-blur-face-license-plate-mosaic-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/object-blur",
+  "ctaLabel": "Launch Region / Privacy Blur Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Blur Faces, License Plates & Sensitive Regions in Video Offline | ClipSafe",
+  "description": "Redact faces, vehicle license plates, corner watermarks, or screen-recording footers with smooth Gaussian blur or mosaic pixelation locally in your browser—100% private, zero uploads.",
+  "h1": "Blur Faces, License Plates & Sensitive Regions in Video Offline",
+  "subtitle": "Censor sensitive video regions in /app/object-blur with X/Y/Width/Height box controls, Gaussian blur or mosaic pixelate, and 4 frozen studio presets—100% offline.",
+  "directAnswer": "Open ClipSafe's Region / Privacy Blur tool (/app/object-blur), load your video locally, and select one of 4 deeply frozen studio presets—Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar—or dial exact Region X, Y, Width, Height (%), Censor Style (Smooth Gaussian Blur or Mosaic Pixelate), and Blur Intensity (4–35 px). Export redacted video locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Dashcam Footage, Street Interviews, Screen Recordings, Corporate Demos, or Personal Clips (MP4, MOV, WebM)",
+  "targetFormat": "Privacy-Redacted Video With Smooth Gaussian Blur or Mosaic Pixelation Over Sensitive Regions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Zero-Upload Privacy Redaction vs. Cloud Video Blur Websites",
+      "from": "Uploading unredacted faces, license plates, or confidential screen recordings to third-party servers defeats the entire purpose of privacy blurring",
+      "to": "100% browser-local FFmpeg.wasm redaction guarantees unblurred source footage never leaves your device"
+    },
+    {
+      "aspect": "Crash-Proof Gaussian Blur & Mosaic Pixelate vs. Unstable Boxblur Filters",
+      "from": "Naive boxblur filters can crash on narrow or small crop boxes and lack mosaic redaction options",
+      "to": "Crash-proof gblur smoothing and crisp mosaic pixelation with exact percentage-based X, Y, Width, and Height box geometry"
+    },
+    {
+      "aspect": "4 Deeply Frozen Presets & Live Box Telemetry vs. Manual Pixel Coordinate Math",
+      "from": "Calculating raw pixel offsets for every 1080p or 4K resolution manually",
+      "to": "Percentage-based presets (Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, Lower-Third Privacy Bar) scale automatically to any resolution"
+    }
+  ],
+  "pitfalls": [
+    "Use Mosaic Pixelate (14–20 px) for high-contrast text like license plates, email addresses, or lower-third tickers so character shapes cannot be reconstructed.",
+    "Use Smooth Gaussian Blur (16–24 px) for faces or corner logos when you want a cleaner broadcast-documentary look.",
+    "Verify the live status readout's Box X%, Y% (W%×H%) coordinates and intensity tier before rendering so the redaction covers the full sensitive area.",
+    "Need to trim sensitive sections or combine region redaction with audio bleeping and multi-track edits? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Region / Privacy Blur & Load Your Clip",
+      "text": "Navigate to /app/object-blur and drop your video locally. Because everything runs offline, unredacted footage never touches the cloud."
+    },
+    {
+      "name": "Choose a Frozen Privacy Preset or Censor Style",
+      "text": "Click Center Face Blur, License Plate Mosaic, Top-Right Logo Blur, or Lower-Third Privacy Bar, or toggle between Smooth Gaussian Blur and Mosaic Pixelate."
+    },
+    {
+      "name": "Position the Redaction Box & Intensity",
+      "text": "Adjust Region X, Y, Width, Height (%), and Blur / Mosaic Intensity (4–35 px) while checking the live telemetry readout."
+    },
+    {
+      "name": "Render & Download Redacted Video Privately",
+      "text": "Select your output quality CRF and format, click Process, and download your privacy-safe video locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why should I blur faces or license plates offline instead of using an online tool?",
+      "answer": "If you upload an unredacted video to a cloud service to blur it, the unblurred original is transmitted to remote servers. ClipSafe processes everything 100% locally in your browser so raw footage stays strictly on your device."
+    },
+    {
+      "question": "What is the difference between Smooth Gaussian Blur and Mosaic Pixelate?",
+      "answer": "Smooth Gaussian Blur softens the selected rectangle seamlessly for a documentary aesthetic, while Mosaic Pixelate downsamples the region into blocky squares for unmistakable privacy redaction of plates and text."
+    },
+    {
+      "question": "Do the percentage coordinates work on both vertical 9:16 and horizontal 16:9 videos?",
+      "answer": "Yes. ClipSafe maps your X%, Y%, Width%, and Height% percentages dynamically to the clip's actual pixel dimensions and clamps them safely inside the frame."
+    },
+    {
+      "question": "Does ClipSafe add a watermark after blurring a region?",
+      "answer": "Never. ClipSafe is completely free, requires no account, and exports clean watermark-free video."
+    }
+  ],
+  "relatedPaths": [
+    "/app/object-blur",
+    "/editor",
+    "/app/dead-pixel-fix",
+    "/app/video-stabilize"
+  ]
+}

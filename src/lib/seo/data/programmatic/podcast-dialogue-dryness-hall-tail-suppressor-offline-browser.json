@@ -1,0 +1,82 @@
+{
+  "path": "/guides/podcast-dialogue-dryness-hall-tail-suppressor-offline-browser",
+  "routeType": "guides",
+  "slug": "podcast-dialogue-dryness-hall-tail-suppressor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/de-esser",
+  "secondaryCtaLabel": "Open De-Esser Tool",
+  "title": "Podcast Dialogue Dryness & Conference Hall Tail Suppressor Offline | ClipSafe",
+  "description": "Rescue reverberant conference hall recordings and tighten podcast dialogue dryness with Hall Tail Clamp and Broadcast Proximity Focus modes—100% offline in your browser.",
+  "h1": "Podcast Dialogue Dryness & Conference Hall Tail Suppressor Offline",
+  "subtitle": "Clamp long auditorium and boardroom reverb tails or add tight broadcast booth proximity to podcast voices inside ClipSafe's Audio Mixer (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor) and expand Spectral De-Reverb & Dialogue Dryness inside the Audio Mixer. Select Conference Room Rescue (Hall Tail Clamp mode, 84% depth, 580 ms tail decay, 72% high-frequency damping) to rescue echoey auditoriums and glass boardrooms, or choose Subtle Tail Tighten (Broadcast Proximity Focus mode) for transparent studio podcast dryness—processed 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Conference Talks, Webinar Replays, Boardroom Panels, or Multi-Host Podcasts (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Dry, Intelligible Broadcast-Ready Podcast & Conference Dialogue (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dedicated Hall Tail Clamp vs. Generic EQ Cuts",
+      "from": "Cutting midrange frequencies with static EQ, which thins out voices while leaving long room tails audible",
+      "to": "Dynamic 40–1200 ms tail decay estimation with stronger high-frequency damping (0–100%) that clamps diffuse hall wash"
+    },
+    {
+      "aspect": "Broadcast Proximity Focus vs. Over-Compressed Harshness",
+      "from": "Crushing dialogue with heavy compression that actually raises room echo between sentences",
+      "to": "De-reverbing room tails first with subtle 1.8–5.2 kHz presence recovery so speech sits right up front"
+    },
+    {
+      "aspect": "Offline Zero-Upload Workflow vs. Subscription Podcast Suites",
+      "from": "Monthly SaaS subscriptions and slow cloud uploads for hour-long conference talks",
+      "to": "Free, instant, browser-local stereo DSP and FFmpeg.wasm export with no account or file-size paywalls"
+    }
+  ],
+  "pitfalls": [
+    "Always apply spectral de-reverb before heavy compression or limiting, because compressors otherwise amplify quiet room tails.",
+    "Increase High-Freq Damping (55%–75%) in bright tiled rooms or glass conference halls where sibilant reflections linger longer.",
+    "Keep Presence Recovery moderate (25%–50%) so consonants stay crisp without re-introducing harsh room brightness.",
+    "When rescuing distant podium mics, raise Low-Cut Rumble Filter to 105–125 Hz to strip projector fan noise and stage resonance."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Podcast or Conference Recording in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and load your podcast track, webinar replay, or keynote video locally."
+    },
+    {
+      "name": "Select Hall Tail Clamp or Broadcast Proximity Focus",
+      "text": "In the Audio Mixer's Spectral De-Reverb panel, click Conference Room Rescue for large echoey spaces or Subtle Tail Tighten for studio dialogue polish."
+    },
+    {
+      "name": "Dial High-Freq Damping & Low-Cut Rumble Filter",
+      "text": "Tune High-Freq Damping to tame bright glass-wall flutter echo and set Low-Cut Hz to clear low-end room mud."
+    },
+    {
+      "name": "Verify Level With Output Trim & Export Locally",
+      "text": "Use Output Trim (-12 to +6 dB) to match your mix level under the 0.99 soft-knee ceiling, then export privately offline."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Hall Tail Clamp and Broadcast Proximity Focus modes?",
+      "answer": "Hall Tail Clamp uses a deeper attenuation floor and stronger high-frequency tail weighting for large reverberant conference halls, while Broadcast Proximity Focus applies gentle tail tightening with extra vocal presence recovery for close-mic podcast polish."
+    },
+    {
+      "question": "Can I combine spectral de-reverb with a standalone De-Esser or Compressor?",
+      "answer": "Yes. You can export your cleaned dialogue from Studio Editor or chain directly with ClipSafe's standalone De-Esser (/app/de-esser) and Compressor (/app/compressor) tools—all 100% locally."
+    },
+    {
+      "question": "Does the Bypass button perform a bit-identical bypass?",
+      "answer": "Yes. When Bypass is active, or when Dry/Wet Mix or Reduction Depth is set to 0%, the stereo DSP returns exact bit-identical copies of your input buffers without mutating the source audio."
+    },
+    {
+      "question": "Does ClipSafe upload long podcast episodes to a remote server?",
+      "answer": "No. Every sample is processed locally inside your browser with zero cloud uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/de-esser",
+    "/app/noise-gate",
+    "/app/equalizer"
+  ]
+}

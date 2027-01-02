@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-cross-process-e6-c41-vintage-slide-emulsion-offline-browser",
+  "routeType": "guides",
+  "slug": "video-cross-process-e6-c41-vintage-slide-emulsion-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/split-tone",
+  "secondaryCtaLabel": "Try Standalone Split Tone Tool",
+  "title": "Apply Cross-Process (E-6 / C-41) & Vintage Slide Film Look Offline | ClipSafe",
+  "description": "Transform digital video with authentic E-6-in-C-41 and C-41-in-E-6 cross-process RGB S-curves, cyan/green shadows, warm highlights, and vintage slide emulsion punch—100% offline.",
+  "h1": "Apply Cross-Process (E-6 / C-41) & Vintage Slide Film Look Offline",
+  "subtitle": "Grade stylized music videos, fashion reels, and archival travel edits with ClipSafe's Cross-Process & Vintage Slide Emulsion engine inside /editor—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Film Bleach-Bypass & Cross-Process Slide panel inside Video Scopes, and choose E-6 to C-41 Slide, C-41 to E-6 Print, or Vintage Kodachrome Punch. ClipSafe applies per-channel RGB S-curves, chromatic matrix shifts, highlight-protected emulsion saturation, and filmic shoulder roll-off—100% locally in your browser.",
+  "sourceFormat": "Music Videos, Fashion Reels, Travel Vlogs, Indie Shorts, or Retro Edits (MP4, MOV, WebM)",
+  "targetFormat": "Cross-Processed E-6/C-41 or Vintage Kodachrome Slide Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Per-Channel Cross-Process S-Curves vs. Flat Color Tints",
+      "from": "Applying a uniform color overlay that washes out blacks and makes highlights look muddy",
+      "to": "Mode-specific RGB S-curves and chromatic matrix shifts (cyan/green shadows with warm magenta/amber highlights in E-6→C-41, or warm shadows with cool highlights in C-41→E-6)"
+    },
+    {
+      "aspect": "Highlight-Protected Slide Saturation vs. Clipped Chroma",
+      "from": "Cranking global saturation until reds and bright skies clip into harsh digital blocks",
+      "to": "Emulsion Saturation (0–200%) with automatic highlight vibrance tapering plus filmic Highlight Roll-Off compression"
+    },
+    {
+      "aspect": "100% Local Browser Workflow vs. Heavy Desktop Plugins",
+      "from": "Installing paid desktop film-emulation plugins or uploading raw clips to cloud grading apps",
+      "to": "Zero-dependency client-side RGBA engine and FFmpeg.wasm filtergraph export running privately in any modern browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep Cross-Process Shift between 55% and 85% for music videos and fashion reels; lower to 25–40% for subtle vintage travel looks.",
+    "Use Vintage Kodachrome Punch when you want rich archival slide saturation and golden highlights without heavy green/cyan shadow casts.",
+    "Watch skin tones on the Vectorscope when using E-6 to C-41 Slide and dial Tonal Split-Balance or Mix slightly back if faces drift too magenta.",
+    "Enable 40–65% Highlight Roll-Off to keep bright daylight skies soft and filmic under high-contrast cross-process curves."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, or WebM video into ClipSafe's local timeline and open the Video Scopes & Color panel."
+    },
+    {
+      "name": "Pick E-6 to C-41 Slide, C-41 to E-6 Print, or Vintage Kodachrome Punch",
+      "text": "Select a deeply frozen studio preset or switch between the 4 chemistry modes to audition cross-process color shifts instantly."
+    },
+    {
+      "name": "Sculpt Cross-Process Shift, Emulsion Saturation & Split-Balance",
+      "text": "Dial Cross-Process Shift (0–100%), Emulsion Saturation (0–200%), Tonal Split-Balance (-100 to +100), and Highlight Roll-Off."
+    },
+    {
+      "name": "Preview Live Scopes & Export Offline",
+      "text": "Verify tonal balance on the Waveform and Vectorscope, fine-tune dry/wet Mix, and export 100% locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between E-6 to C-41 and C-41 to E-6 cross-processing?",
+      "answer": "E-6-in-C-41 develops reversal slide film in negative chemistry for punchy contrast, cyan/green shadows, and warm amber/magenta highlights. C-41-in-E-6 reverses the process for warm shadows and cool cyan/blue highlights."
+    },
+    {
+      "question": "How does Vintage Kodachrome Punch differ from aggressive cross-processing?",
+      "answer": "Vintage Kodachrome Punch focuses on rich archival slide emulsion saturation (138%), gentle golden highlight warmth, and smooth 64% highlight shoulder roll-off without extreme color-channel inversions."
+    },
+    {
+      "question": "Can I dial back the effect without losing my custom curve and split settings?",
+      "answer": "Yes. The dedicated 0–100% Mix slider smoothly blends between your original footage and the fully graded cross-process emulsion look, with exact bit-identical bypass at 0%."
+    },
+    {
+      "question": "Does ClipSafe send my video to external servers for film emulation?",
+      "answer": "No. Every pixel calculation and FFmpeg.wasm export runs 100% locally inside your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/split-tone",
+    "/app/vintage",
+    "/app/cinematic-orange-teal"
+  ]
+}

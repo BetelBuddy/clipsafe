@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-kodak-portra-400-editorial-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-kodak-portra-400-editorial-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/kodak-portra",
+  "ctaLabel": "Open Kodak Portra 400 Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Grade Video With Kodak Portra 400 Editorial & Golden Hour Presets Offline | ClipSafe",
+  "description": "Add flattering Portra 400 golden highlights, soft pastel contrast, and fine medium-format grain using 4 curated studio presets—100% offline in your browser.",
+  "h1": "Grade Video With Kodak Portra 400 Editorial & Golden Hour Presets Offline",
+  "subtitle": "Give portraits, weddings, and travel films timeless pastel warmth and natural skin-tone glow using ClipSafe's Kodak Portra 400 tool (/app/kodak-portra)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Kodak Portra 400 tool (/app/kodak-portra), drop your clip, and select Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow. Adjust Golden Warmth (0.00–0.35), Color Richness (0.70–1.50), and Fine Grain (0–25) with live warmth and grain tier telemetry, then export locally at CRF 19–20 completely offline.",
+  "sourceFormat": "Portrait Video, Wedding Films, Lifestyle Vlogs, or Travel Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Kodak Portra 400 Graded Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Curated Portra 400 Studio Presets vs. Orange Color Casts",
+      "from": "Heavy yellow-orange temperature sliders that turn skin tones unnatural and wash out blue skies",
+      "to": "4 deeply frozen Portra 400 presets (Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, Rich Sunset Glow) tuned for flattering warm midtones and soft lifted gamma"
+    },
+    {
+      "aspect": "Live Warmth & Grain Tier Telemetry vs. Unpredictable Filters",
+      "from": "Guessing how warmth and grain settings combine before waiting on an export",
+      "to": "Instant status telemetry reporting warmth tier (Soft Pastel, Editorial Warmth, Golden Sunset), grain profile, and CRF quality"
+    },
+    {
+      "aspect": "Zero-Upload Browser Processing vs. Cloud Portrait Graders",
+      "from": "Sending private wedding or client portrait footage to remote cloud servers",
+      "to": "100% private local FFmpeg.wasm color grading right in your browser with zero accounts and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Soft Pastel Daylight (Warmth 0.08, Sat 0.98) for bright midday outdoor shoots to keep highlights airy and skin tones delicate.",
+    "Use Golden Hour Portrait (Warmth 0.18, Sat 1.10) to enhance late-afternoon sun-kissed backlight without oversaturating reds.",
+    "Keep Fine Grain between 6 and 8 for authentic medium-format Portra 400 texture, or set it to 0 for Clean Digital delivery.",
+    "Fix strong indoor fluorescent green casts with White Balance Fix before applying Portra 400 warmth for accurate skin rendition."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Kodak Portra 400 (/app/kodak-portra)",
+      "text": "Drop your MP4, MOV, WebM, or MKV footage into the browser—files never leave your device."
+    },
+    {
+      "name": "Select a Portra 400 Studio Preset",
+      "text": "Click Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow to load curated warmth, richness, and grain values."
+    },
+    {
+      "name": "Fine-Tune Warmth, Color Richness & Fine Grain",
+      "text": "Dial Golden Warmth, Color Richness, Fine Grain, and Quality CRF while monitoring live status telemetry."
+    },
+    {
+      "name": "Export Graded Video Offline",
+      "text": "Encode and download your Portra 400 graded video locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why is Kodak Portra 400 so popular for portrait and wedding video?",
+      "answer": "Portra 400 is prized for its gentle contrast, slightly lifted pastel midtones, and warm golden skin-tone rendition that stays natural under both daylight and golden-hour light."
+    },
+    {
+      "question": "Which preset is best for bright overcast or midday exteriors?",
+      "answer": "Soft Pastel Daylight uses gentle +0.08 warmth, 0.98 restrained saturation, and whisper-fine 6-strength grain at CRF 19 for clean, airy daylight portraits."
+    },
+    {
+      "question": "Can I remove grain if I want a clean digital Portra color palette?",
+      "answer": "Yes. Set Fine Grain to 0 to engage Clean Digital mode while keeping the exact Portra 400 warmth and midtone gamma curve."
+    },
+    {
+      "question": "Are my personal portrait or wedding videos uploaded anywhere?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm strictly inside your browser so your footage stays 100% private on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/kodak-portra",
+    "/app/film-print",
+    "/app/skin-tone-fix",
+    "/editor"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/edge-matte-refiner-green-screen-hair-despill-video-offline-browser",
+  "routeType": "guides",
+  "slug": "edge-matte-refiner-green-screen-hair-despill-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Chromatic Keyer & Spill Suppressor in Editor",
+  "secondaryCtaPath": "/app/chroma-key",
+  "secondaryCtaLabel": "Launch Standalone Chroma Key Tool",
+  "title": "Green-Screen Hair Edge Despill & Matte Refiner Offline | ClipSafe",
+  "description": "Clean up green-screen hair frizz, shoulder spill, and jagged matte edges with luminance-preserving despill, edge choke/expand, and Matte preview locally in your browser—zero uploads.",
+  "h1": "Refine Green-Screen Hair Edges and Suppress Color Spill Privately in Your Browser",
+  "subtitle": "Eliminate green bounce light on hair strands, glasses, and clothing edges using ClipSafe's Chromatic Keyer & Spill Suppressor inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your green-screen clip locally, open Video Scopes, and select Hair Edge Despill or Studio Green Screen in the Chromatic Keyer & Spill Suppressor panel. Toggle Matte preview to inspect transparent, edge, and foreground alpha regions, dial in Similarity, Smoothness, Spill Suppress, and Edge Choke (-100 to +100), and export watermark-free with zero uploads.",
+  "sourceFormat": "Green-Screen Talking-Head Videos, Creator Streams, Studio Interviews, or Product Shots (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Clean Alpha Matte With Luminance-Preserving Green Despill & Natural Hair Detail (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Luminance-Preserving Despill vs. Desaturated Gray Edges",
+      "from": "Crude green-channel clamping that turns hair highlights and skin edges muddy, dark, or gray",
+      "to": "Rec.709 luminance-preserving spill suppression that clamps excess green toward the neutral R/B average while keeping skin tones bright and natural"
+    },
+    {
+      "aspect": "Edge Choke & Soft Matte Feathering",
+      "from": "Hard binary alpha cutouts that leave neon-green halos or chew away fine flyaway hair",
+      "to": "Independent Smoothness feathering (0–100%) and morphological Edge Choke (-100 expand to +100 shrink) with live black/white Matte preview"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading unreleased client studio shoots or creator footage to cloud green-screen removers",
+      "to": "Deterministic client-side keying and spill suppression in your browser with live keyed/edge/foreground telemetry and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Click the Matte toggle first to verify that background pixels are pure black (0%) and subject interiors are solid white (100%) without holes.",
+    "Use Hair Edge Despill with negative Edge Choke (-12) and higher Smoothness when keying curly hair, translucent fabrics, or motion-blurred hands.",
+    "Avoid cranking Similarity past 60% if your subject wears olive, teal, or yellow-green clothing; instead raise Spill Suppress to neutralize bounce light.",
+    "Need a fast single-clip green-screen background swap? Use ClipSafe's standalone Chroma Key tool (/app/chroma-key)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Green-Screen Video",
+      "text": "Open /editor and load your green-screen clip from local storage. Your video stays completely on your device."
+    },
+    {
+      "name": "Open Video Scopes & Chromatic Keyer Panel",
+      "text": "Expand the Chromatic Keyer & Spill Suppressor section inside the Video Scopes panel."
+    },
+    {
+      "name": "Inspect Alpha Edges With Matte Preview & Choose Hair Edge Despill",
+      "text": "Click Hair Edge Despill (or Studio Green Screen) and toggle Matte to inspect black/white/gray edge transition pixels."
+    },
+    {
+      "name": "Fine-Tune Similarity, Smoothness, Spill Suppress & Edge Choke",
+      "text": "Balance Similarity (%), Smoothness (%), Spill Suppress (%), and Edge Choke while monitoring the live Keyed/Edge/FG telemetry readout."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe remove green spill without darkening skin tones?",
+      "answer": "ClipSafe's spill suppressor clamps excess green channel bounce toward the neutral average of red and blue and compensates the Rec.709 luminance delta across red and blue, keeping skin warmth and hair brightness intact."
+    },
+    {
+      "question": "What does Edge Choke do in the Chromatic Keyer panel?",
+      "answer": "Positive Edge Choke (+1 to +100) tightens and shrinks the foreground matte boundary to remove stubborn fringe halos, while negative Edge Choke (-100 to -1) gently expands the matte to preserve fine hair strands."
+    },
+    {
+      "question": "Why should I use the Matte preview toggle?",
+      "answer": "Matte preview displays the raw grayscale alpha channel (black = transparent, gray = feathered edge, white = opaque foreground), making stray noise or semi-transparent holes immediately visible."
+    },
+    {
+      "question": "Are my green-screen recordings uploaded to any server?",
+      "answer": "No. ClipSafe runs 100% locally in your browser with zero uploads, no account required, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chroma-key",
+    "/app/color-balance",
+    "/app/background-remove"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-dynamic-de-harsher-resonance-suppressor-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-dynamic-de-harsher-resonance-suppressor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Try Standalone Audio Equalizer Tool",
+  "title": "Dynamic De-Harsher & Resonance Suppressor for Video Audio Offline | ClipSafe",
+  "description": "Tame piercing 2.5–6.5 kHz mic harshness and metallic resonances dynamically in real time with soft/hard knee ballistics and Delta audition—100% locally in your browser.",
+  "h1": "Dynamic De-Harsher & Resonance Suppressor for Video Audio Offline",
+  "subtitle": "Suppress harsh upper-mid vocal spikes and resonant room reflections inside ClipSafe's /editor Audio Mixer with multiband dynamic detection—zero uploads, zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Dynamic De-Harsher & Resonance Suppressor in the Audio Mixer, and select Harsh Dialogue Tamer or Broadcast Master Spectral Polish. Tune Harshness 2.5–6.5 kHz (0–18 dB), Depth/Sensitivity (0–24 dB), Sharpness Q (1.0–12.0), Attack/Release ballistics, and toggle Delta audition to solo removed resonances—100% offline in your browser.",
+  "sourceFormat": "Dialogue, Lav/Shotgun Voice, Podcast, or Music Video Audio (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Smooth, Fatigue-Free Broadcast & Creator Audio With Dynamic Resonance Control (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dynamic Multiband Resonance Suppression vs. Static EQ Cuts",
+      "from": "Carving permanent static notches at 3–5 kHz that leave dialogue sounding dull whenever harshness is not present",
+      "to": "Envelope-driven dynamic suppression across 0.7–2.2 kHz, 2.5–6.5 kHz, and 6.5–12 kHz that attenuates only when resonant peaks spike"
+    },
+    {
+      "aspect": "Delta Audition & Soft/Hard Knee Ballistics vs. Blind Guessing",
+      "from": "Over-processing vocals without knowing which resonant frequencies are actually being removed",
+      "to": "One-click Delta audition (dry minus suppressed) with calibrated Soft/Hard knee modes and 0.5–50 ms attack / 15–400 ms release ballistics"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Paid VST Plugins & Cloud Mastering",
+      "from": "Installing heavy DAW plugins or uploading private client recordings to cloud audio enhancers",
+      "to": "Deterministic zero-dependency stereo DSP and matching FFmpeg filterchain export running completely offline in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Setting Depth/Sensitivity above 16 dB with low Sharpness Q (< 2.5) can scoop out natural vocal presence; pair moderate Depth (8–12 dB) with Q 4.0–6.0 for surgical de-harshing.",
+    "Always click Delta briefly while dialing Harshness (2.5–6.5 kHz) so you hear ringing mic peaks rather than consonant intelligibility being removed.",
+    "Use Soft mode for spoken dialogue and podcasts, and switch to Hard mode with fast 1.5–2.5 ms attack when taming sharp cymbal or acoustic guitar transients.",
+    "Keep Dry/Wet Mix around 80–95% on master buses so natural air and transient snap remain open while ear-fatiguing spikes stay controlled."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor) & Load Your Track",
+      "text": "Import your video or audio clip locally and open the Audio Mixer panel to access the Phase 119 Dynamic De-Harsher."
+    },
+    {
+      "name": "Select a Calibrated Studio Preset",
+      "text": "Choose Harsh Dialogue Tamer for piercing lavalier or shotgun mics, or Broadcast Master Spectral Polish for full-mix sheen control."
+    },
+    {
+      "name": "Solo Removed Resonances With Delta Audition",
+      "text": "Toggle Delta on while tuning Harshness (2.5–6.5 kHz), Depth, and Sharpness Q (1.0–12.0) to isolate only the fatiguing frequencies."
+    },
+    {
+      "name": "Dial Stereo Link, Mix & Export 100% Offline",
+      "text": "Choose Linked or M/S Delta stereo coupling, disable Delta audition, balance Dry/Wet Mix, and render locally with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is a dynamic de-harsher different from a standard audio equalizer?",
+      "answer": "A standard EQ cuts a frequency band permanently, whereas ClipSafe's dynamic resonance suppressor tracks band energy with attack/release envelopes and attenuates only when harsh peaks cross the dynamic threshold."
+    },
+    {
+      "question": "What does Delta audition mode do?",
+      "answer": "Delta audition outputs the exact difference between your dry signal and the suppressed output (dry minus wet) so you can listen exclusively to the harshness and resonances being removed."
+    },
+    {
+      "question": "When should I use M/S Delta stereo link instead of Linked stereo?",
+      "answer": "Use Linked stereo for centered mono dialogue so left/right imaging stays rock-solid, and switch to M/S Delta on stereo music or room recordings to suppress side-channel cymbal glare independently of center vocals."
+    },
+    {
+      "question": "Does ClipSafe upload my audio files for dynamic resonance suppression?",
+      "answer": "No. All multiband stereo DSP analysis, real-time auditioning, and FFmpeg export run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/denoise",
+    "/app/noise-gate"
+  ]
+}

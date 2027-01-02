@@ -1,0 +1,82 @@
+{
+  "path": "/guides/broadcast-mix-glue-auto-level-voiceover-offline-browser",
+  "routeType": "guides",
+  "slug": "broadcast-mix-glue-auto-level-voiceover-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Mix Glue in Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Launch EBU R128 Loudnorm Tool",
+  "title": "Broadcast Mix Glue & Voiceover Auto-Leveler Offline | ClipSafe",
+  "description": "Glue dialogue and background beds into a cohesive broadcast mix with self-sidechain mono auto-leveling, vocal presence lift, and parallel dry/wet blend offline in your browser.",
+  "h1": "Auto-Level Voiceovers & Apply Broadcast Mix Glue Offline in Browser",
+  "subtitle": "Unify spoken-word interviews, narrations, and broadcast promos with ClipSafe's Interview Auto-Level & Broadcast Mix Glue presets inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), open the Audio Mixer, and expand Dialogue Ducking & Mix Glue. Choose Broadcast Mix Glue (-6 dB gentle ducking, 85% parallel mix, +1.5 dB vocal presence) or Interview Auto-Level (-14 dB room/bed suppression, fast 12 ms attack) to lock dialogue into a polished broadcast pocket—100% locally with zero uploads.",
+  "sourceFormat": "Two-Person Interviews, Corporate Broadcast Promos, News Packages, or Single-Track Voiceovers (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Cohesive Broadcast-Ready Audio Mix With Consistent Speech Intelligibility & Parallel Mix Glue (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Parallel Broadcast Mix Glue vs. Over-Compressed Audio",
+      "from": "Squashing an entire stereo bus with heavy limiting that sounds lifeless and fatiguing on headphones",
+      "to": "Parallel dry/wet mix glue (85% blend) with gentle -6 dB sidechain control that preserves natural punch"
+    },
+    {
+      "aspect": "Self-Sidechain Mono Auto-Leveling",
+      "from": "Low-frequency room rumble competing with spoken-word clarity on single-mic interview clips",
+      "to": "Automatic mid/high voice-band self-sidechain that ducks low-end bed energy while lifting speech presence"
+    },
+    {
+      "aspect": "Zero-Upload Offline Workflow",
+      "from": "Sending pre-release broadcast spots or executive interviews to third-party AI audio enhancers",
+      "to": "Deterministic client-side TypeScript DSP + FFmpeg.wasm processing with zero cloud storage"
+    }
+  ],
+  "pitfalls": [
+    "Keep Mix (%) around 80%–90% for Broadcast Mix Glue so the original transient dynamics breathe through the ducked bus.",
+    "Use Interview Auto-Level (-26 dB threshold, 12 ms attack) when room ambience or HVAC rumble creeps in between speaker turns.",
+    "Always toggle Bypass for a few seconds at full playback volume to confirm vocal intelligibility improved without pumping.",
+    "Follow up with EBU R128 Loudness Normalize (/app/loudnorm) at -23 LUFS (broadcast) or -16 LUFS (podcast) before final delivery."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Interview or Broadcast Timeline in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and drag in your local video or audio stems. Processing stays 100% on your machine."
+    },
+    {
+      "name": "Expand Dialogue Ducking & Mix Glue in Audio Mixer",
+      "text": "Open the Audio Mixer drawer and reveal the collapsible Dialogue Ducking & Mix Glue controls."
+    },
+    {
+      "name": "Choose Broadcast Mix Glue or Interview Auto-Level",
+      "text": "Select Broadcast Mix Glue for gentle cohesive bus leveling, or Interview Auto-Level for tighter voice-over-room control."
+    },
+    {
+      "name": "Fine-Tune Parallel Mix & Release Envelope",
+      "text": "Adjust Mix (%), Threshold (dB), and Release (ms) until dialogue sits effortlessly on top, then export cleanly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Broadcast Mix Glue and Podcast Voiceover Duck?",
+      "answer": "Broadcast Mix Glue uses a lighter -6 dB duck depth and 85% parallel mix for subtle bus cohesion, while Podcast Voiceover Duck applies a stronger -12 dB cut at 100% mix so music stays firmly beneath narration."
+    },
+    {
+      "question": "Does it work on a single mono voiceover track?",
+      "answer": "Yes. ClipSafe's mono auto-leveler separates low-band rumble from the mid/high vocal band and uses voice energy as a self-sidechain to keep dialogue clear and level."
+    },
+    {
+      "question": "Will parallel mix glue cause digital clipping?",
+      "answer": "No. Every processed Float32 buffer passes through a smooth soft safety ceiling <= 0.99 to prevent harsh digital overs."
+    },
+    {
+      "question": "Are my broadcast files uploaded to a server?",
+      "answer": "No. ClipSafe executes 100% locally in your browser with zero uploads, accounts, or watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/app/volume-normalize",
+    "/app/compressor"
+  ]
+}

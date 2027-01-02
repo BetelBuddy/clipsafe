@@ -25,6 +25,239 @@ const LOG_PROFILE_CURVES: Record<'slog3' | 'clog' | 'vlog' | 'dlog', string> = {
   dlog: '0/0 0.18/0.07 0.5/0.51 0.85/0.93 1/1',
 };
 
+const HDR_TO_SDR_KNEE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['strong', 'Strong Highlight Recovery'],
+  ['broadcast', 'Broadcast Rec.709 Knee'],
+  ['open', 'Open SDR Highlights'],
+]);
+
+const HDR_TO_SDR_SAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['natural', 'Natural Color'],
+  ['balanced', 'Balanced Recovery'],
+  ['vivid', 'Vivid Gamut'],
+]);
+
+const EXPOSURE_FIX_EV_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tame', 'Highlight Tame'],
+  ['balanced', 'Balanced Exposure'],
+  ['rescue', 'Low-Light Rescue'],
+]);
+
+const EXPOSURE_FIX_GAMMA_LABELS: ReadonlyMap<string, string> = new Map([
+  ['deep', 'Deep Shadows'],
+  ['natural', 'Natural Gamma'],
+  ['lifted', 'Shadow Lift'],
+]);
+
+const FILM_PRINT_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
+  ['none', 'Grain-Free'],
+  ['fine', 'Fine Grain'],
+  ['classic', '35mm Classic'],
+  ['gritty', 'Heavy Indie Grain'],
+]);
+
+const FILM_PRINT_TONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['faded', 'Soft Archival'],
+  ['balanced', '2383 Balanced'],
+  ['punchy', 'High-Contrast Print'],
+]);
+
+const KODAK_PORTRA_WARMTH_LABELS: ReadonlyMap<string, string> = new Map([
+  ['pastel', 'Soft Pastel'],
+  ['editorial', 'Editorial Warmth'],
+  ['golden', 'Golden Sunset'],
+]);
+
+const FALSE_COLOR_PALETTE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['viridis', 'Viridis (Exposure Zones)'],
+  ['turbo', 'Turbo (High Precision)'],
+  ['magma', 'Magma (Shadow Detail)'],
+]);
+
+const FALSE_COLOR_GAIN_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Gain'],
+  ['neutral', 'Neutral Gain'],
+  ['boosted', 'High-Gain Clip Check'],
+]);
+
+const ZEBRA_ZONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['skin', 'Skin Highlight Guard'],
+  ['broadcast', 'Broadcast Safe'],
+  ['peak', 'Peak Clipping Alert'],
+]);
+
+const ZEBRA_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['red', 'Bright Red Alert'],
+  ['white', 'Pure White Blowout'],
+]);
+
+const KODAK_PORTRA_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
+  ['clean', 'Clean Digital'],
+  ['fine', 'Portra 400 Fine'],
+  ['textured', 'Textured Analog'],
+]);
+
+const FUJI_VELVIA_SAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['balanced', 'Balanced Slide'],
+  ['vivid', 'Velvia 50 Vivid'],
+  ['ultra', 'Ultra-Punchy Slide'],
+]);
+
+const FUJI_VELVIA_FOLIAGE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Greens'],
+  ['lush', 'Lush Foliage'],
+  ['emerald', 'Deep Emerald'],
+]);
+
+const KODACHROME_RED_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Clean Archival'],
+  ['classic', 'Classic K64 Reds'],
+  ['deep', 'Deep Kodachrome Reds'],
+]);
+
+const KODACHROME_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
+  ['clean', 'Museum Clean'],
+  ['fine', 'Slide Fine Grain'],
+  ['textured', 'Documentary Grain'],
+]);
+
+const RGB_PARADE_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['overlay', 'PiP Overlay'],
+  ['fullscreen', 'Full-Screen RGB Parade'],
+]);
+
+const RGB_PARADE_SIZE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['360x200', 'Compact (360×200)'],
+  ['540x300', 'Large (540×300)'],
+]);
+
+const VECTORSCOPE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['color3', 'Color 3 (Vivid)'],
+  ['color2', 'Color 2 (Balanced)'],
+  ['gray', 'Grayscale Trace'],
+]);
+
+const VECTORSCOPE_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['overlay', 'Corner Overlay (260×260)'],
+  ['fullscreen', 'Full-Screen (512×512)'],
+]);
+
+const WAVEFORM_MONITOR_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['column', 'Column (Standard Luma)'],
+  ['row', 'Row (Horizontal Scan)'],
+]);
+
+const WAVEFORM_MONITOR_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['overlay', 'Corner Overlay (360×200)'],
+  ['fullscreen', 'Full-Screen Waveform'],
+]);
+
+const SPLIT_TONE_HIGHLIGHT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['warm', 'Warm Highlights'],
+  ['cool', 'Cool Highlights'],
+  ['neutral', 'Neutral Highlights'],
+]);
+
+const SPLIT_TONE_SHADOW_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cool', 'Cool Shadows'],
+  ['warm', 'Warm Shadows'],
+  ['neutral', 'Neutral Shadows'],
+]);
+
+const LOG_TO_REC709_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['slog3', 'Sony S-Log3'],
+  ['clog', 'Canon C-Log'],
+  ['vlog', 'Panasonic V-Log'],
+  ['dlog', 'DJI D-Log'],
+]);
+
+const WHITE_BALANCE_TEMP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cool', 'Cool Tungsten Fix'],
+  ['neutral', 'Neutral Temp'],
+  ['warm', 'Warm Daylight'],
+]);
+
+const WHITE_BALANCE_AUTO_LABELS: ReadonlyMap<string, string> = new Map([
+  ['auto', 'Auto Gray-World On'],
+  ['manual', 'Manual Cast Fix'],
+]);
+
+const ACES_ROLLOFF_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Highlight Compression'],
+  ['filmic', 'ACES Filmic Roll-Off'],
+  ['bright', 'Bright Specular Curve'],
+]);
+
+const ACES_CONTRAST_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gentle', 'Gentle S-Curve'],
+  ['balanced', 'Rec.709 Balanced'],
+  ['punchy', 'Cinema Contrast'],
+]);
+
+const SDR_TO_HDR_PEAK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Peak Lift'],
+  ['cinema', 'Cinema Specular Boost'],
+  ['vivid', 'High-Peak OLED Pop'],
+]);
+
+const SDR_TO_HDR_GAMUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['natural', 'Natural Gamut'],
+  ['expanded', 'Expanded Gamut'],
+  ['vivid', 'Vivid Wide Gamut'],
+]);
+
+const COLOR_MATCH_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['neutral', 'Neutral Broadcast'],
+  ['warm', 'Warm Daylight'],
+  ['cool', 'Cool Studio'],
+  ['bright', 'High-Key Bright'],
+]);
+
+const COLOR_MATCH_INTENSITY_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Match'],
+  ['balanced', 'Balanced Match'],
+  ['strong', 'Strong Match'],
+]);
+
+const SKIN_TONE_TONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cool', 'Redness Reduce'],
+  ['natural', 'Natural Portrait'],
+  ['golden', 'Golden Warmth'],
+]);
+
+const SKIN_TONE_SMOOTH_LABELS: ReadonlyMap<string, string> = new Map([
+  ['crisp', 'Crisp Texture'],
+  ['subtle', 'Subtle Smoothing'],
+  ['soft', 'Soft Retouch'],
+]);
+
+const LUT_IMPORT_INTERP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tetrahedral', 'Tetrahedral'],
+  ['trilinear', 'Trilinear'],
+  ['nearest', 'Nearest'],
+]);
+
+const LUT_IMPORT_LOOK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cinema', 'Cinema Teal & Gold'],
+  ['nordic', 'Moody Nordic'],
+  ['blockbuster', 'Warm Blockbuster'],
+  ['commercial', 'Clean Commercial'],
+]);
+
+const LUT_IMPORT_FALLBACK_FILTERS: ReadonlyMap<string, string> = new Map([
+  ['cinema', 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12'],
+  ['nordic', 'colorbalance=rs=-0.1:gs=0.02:bs=0.16:rm=-0.04:bm=0.08'],
+  ['blockbuster', 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14'],
+  ['commercial', 'curves=preset=medium_contrast'],
+]);
+
+const ORANGE_TEAL_LOOK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Cinema'],
+  ['cinema', 'Balanced Blockbuster'],
+  ['blockbuster', 'Bold Orange & Teal'],
+  ['neon', 'Deep Teal Shadows'],
+]);
+
 export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
   LutImportTool: {
     id: 'lut-import',
@@ -56,10 +289,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Cinema Teal & Gold', values: { interp: 'tetrahedral', fallbackPreset: 'cinema', contrast: 1.08, saturation: 1.1, crf: 19 } },
-      { label: 'Moody Nordic', values: { interp: 'tetrahedral', fallbackPreset: 'nordic', contrast: 1.12, saturation: 0.92, crf: 19 } },
-      { label: 'Warm Blockbuster', values: { interp: 'trilinear', fallbackPreset: 'blockbuster', contrast: 1.16, saturation: 1.15, crf: 20 } },
-      { label: 'Clean Commercial', values: { interp: 'tetrahedral', fallbackPreset: 'commercial', contrast: 1.04, saturation: 1.05, crf: 18 } },
+      {
+        label: 'Cinema Teal & Gold',
+        description:
+          'High-precision tetrahedral 3D LUT interpolation paired with balanced teal shadow and warm gold highlight cinema fine-tuning.',
+        values: { interp: 'tetrahedral', fallbackPreset: 'cinema', contrast: 1.08, saturation: 1.1, crf: 19 },
+      },
+      {
+        label: 'Moody Nordic',
+        description:
+          'Cool desaturated Nordic look with 1.12 contrast, 0.92 muted color saturation, and tetrahedral .cube LUT accuracy.',
+        values: { interp: 'tetrahedral', fallbackPreset: 'nordic', contrast: 1.12, saturation: 0.92, crf: 19 },
+      },
+      {
+        label: 'Warm Blockbuster',
+        description:
+          'Punchy 1.16 blockbuster contrast and 1.15 rich saturation with fast trilinear 3D LUT interpolation for action footage.',
+        values: { interp: 'trilinear', fallbackPreset: 'blockbuster', contrast: 1.16, saturation: 1.15, crf: 20 },
+      },
+      {
+        label: 'Clean Commercial',
+        description:
+          'Near-lossless CRF 18 commercial color pipeline with subtle 1.04 contrast and tetrahedral LUT precision for broadcast delivery.',
+        values: { interp: 'tetrahedral', fallbackPreset: 'commercial', contrast: 1.04, saturation: 1.05, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const interp = sanitizeOption(p.interp, ['tetrahedral', 'trilinear', 'nearest'] as const, 'tetrahedral');
@@ -67,19 +320,8 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
       const sat = clampNum(p.saturation, 1.05, 0.5, 1.8, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
-      const interpLabels: ReadonlyMap<string, string> = new Map([
-        ['tetrahedral', 'Tetrahedral'],
-        ['trilinear', 'Trilinear'],
-        ['nearest', 'Nearest'],
-      ]);
-      const lookLabels: ReadonlyMap<string, string> = new Map([
-        ['cinema', 'Cinema Teal & Gold'],
-        ['nordic', 'Moody Nordic'],
-        ['blockbuster', 'Warm Blockbuster'],
-        ['commercial', 'Clean Commercial'],
-      ]);
-      const interpLabel = interpLabels.get(interp) ?? 'Tetrahedral';
-      const lookLabel = lookLabels.get(fallbackPreset) ?? 'Cinema Teal & Gold';
+      const interpLabel = LUT_IMPORT_INTERP_LABELS.get(interp) ?? 'Tetrahedral';
+      const lookLabel = LUT_IMPORT_LOOK_LABELS.get(fallbackPreset) ?? 'Cinema Teal & Gold';
       return `LUT Import (.cube) · ${lookLabel} · ${interpLabel} · Contrast ${contrast} · Sat ${sat} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext, ctx) => {
@@ -95,14 +337,8 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
           { prefix: 'lut_graded' }
         );
       }
-      const presetMap: ReadonlyMap<string, string> = new Map([
-        ['cinema', 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12'],
-        ['nordic', 'colorbalance=rs=-0.1:gs=0.02:bs=0.16:rm=-0.04:bm=0.08'],
-        ['blockbuster', 'colorbalance=rs=-0.12:bs=0.18:rh=0.22:gh=0.08:bh=-0.14'],
-        ['commercial', 'curves=preset=medium_contrast'],
-      ]);
       const fallbackPreset = sanitizeOption(p.fallbackPreset, ['cinema', 'nordic', 'blockbuster', 'commercial'] as const, 'cinema');
-      const presetFilter = presetMap.get(fallbackPreset) ?? 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12';
+      const presetFilter = LUT_IMPORT_FALLBACK_FILTERS.get(fallbackPreset) ?? 'colorbalance=rs=-0.08:gs=0.02:bs=0.14:rh=0.16:gh=0.05:bh=-0.12';
       return buildVideoFilterArgs(withEvenDimensions(`${presetFilter}${post}`), p, ext, { prefix: 'lut_graded' });
     },
   },
@@ -119,10 +355,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Cinema', values: { tealShadows: 0.1, orangeHighlights: 0.12, contrast: 1.06, crf: 20 } },
-      { label: 'Action Blockbuster', values: { tealShadows: 0.22, orangeHighlights: 0.24, contrast: 1.2, crf: 19 } },
-      { label: 'Neon Night', values: { tealShadows: 0.28, orangeHighlights: 0.16, contrast: 1.15, crf: 19 } },
-      { label: 'Golden Desert Teal', values: { tealShadows: 0.16, orangeHighlights: 0.28, contrast: 1.16, crf: 18 } },
+      {
+        label: 'Subtle Cinema',
+        description:
+          'Gentle 0.10 teal shadow tint and 0.12 warm highlight push with natural 1.06 contrast for narrative interviews and drama.',
+        values: { tealShadows: 0.1, orangeHighlights: 0.12, contrast: 1.06, crf: 20 },
+      },
+      {
+        label: 'Action Blockbuster',
+        description:
+          'Bold Hollywood 0.22 teal shadows and 0.24 orange skin-tone highlights with punchy 1.20 theatrical contrast.',
+        values: { tealShadows: 0.22, orangeHighlights: 0.24, contrast: 1.2, crf: 19 },
+      },
+      {
+        label: 'Neon Night',
+        description:
+          'Deep 0.28 cyan-teal night shadows paired with 0.16 amber streetlamp highlights for urban and cyberpunk exteriors.',
+        values: { tealShadows: 0.28, orangeHighlights: 0.16, contrast: 1.15, crf: 19 },
+      },
+      {
+        label: 'Golden Desert Teal',
+        description:
+          'Radiant 0.28 golden-orange desert sunlight highlights balanced by 0.16 cool shadow separation at near-lossless CRF 18.',
+        values: { tealShadows: 0.16, orangeHighlights: 0.28, contrast: 1.16, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const t = clampNum(p.tealShadows, 0.16, 0, 0.4, 2);
@@ -130,13 +386,7 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const lookKey = t >= 0.24 ? 'neon' : o >= 0.24 ? 'blockbuster' : t <= 0.12 ? 'subtle' : 'cinema';
-      const lookLabels: ReadonlyMap<string, string> = new Map([
-        ['subtle', 'Subtle Cinema'],
-        ['cinema', 'Balanced Blockbuster'],
-        ['blockbuster', 'Bold Orange & Teal'],
-        ['neon', 'Deep Teal Shadows'],
-      ]);
-      const lookLabel = lookLabels.get(lookKey) ?? 'Balanced Blockbuster';
+      const lookLabel = ORANGE_TEAL_LOOK_LABELS.get(lookKey) ?? 'Balanced Blockbuster';
       return `Orange & Teal · ${lookLabel} (Teal ${t.toFixed(2)}, Orange ${o.toFixed(2)}) · Contrast ${contrast} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -161,32 +411,41 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '2383 Cinema Print', values: { contrast: 1.12, saturation: 1.1, grain: 10, crf: 20 } },
-      { label: 'Clean Kodak Stock', values: { contrast: 1.08, saturation: 1.05, grain: 4, crf: 18 } },
-      { label: 'Gritty Indie 35mm', values: { contrast: 1.24, saturation: 1.15, grain: 22, crf: 20 } },
-      { label: 'Faded Archival Print', values: { contrast: 0.96, saturation: 0.85, grain: 16, crf: 21 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '2383 Cinema Print',
+        description:
+          'Balanced Kodak 2383 theatrical print S-curve with 1.12 contrast, 1.10 rich dye saturation, and classic 35mm fine grain.',
+        values: { contrast: 1.12, saturation: 1.1, grain: 10, crf: 20 },
+      },
+      {
+        label: 'Clean Kodak Stock',
+        description:
+          'Crisp near-lossless CRF 18 studio film emulation with gentle 1.08 print contrast and ultra-fine grain for commercial delivery.',
+        values: { contrast: 1.08, saturation: 1.05, grain: 4, crf: 18 },
+      },
+      {
+        label: 'Gritty Indie 35mm',
+        description:
+          'High-contrast 1.24 independent cinema print look with 1.15 punchy color dye response and textured 22-strength 35mm grain.',
+        values: { contrast: 1.24, saturation: 1.15, grain: 22, crf: 20 },
+      },
+      {
+        label: 'Faded Archival Print',
+        description:
+          'Soft 0.96 low-contrast vintage print emulation with 0.85 muted archival dyes and organic 16-strength nostalgia film grain.',
+        values: { contrast: 0.96, saturation: 0.85, grain: 16, crf: 21 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.12, 0.85, 1.6, 2);
       const sat = clampNum(p.saturation, 1.1, 0.6, 1.6, 2);
       const grain = Math.round(clampNum(p.grain, 10, 0, 35, 0));
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const grainKey = grain === 0 ? 'none' : grain <= 8 ? 'fine' : grain <= 16 ? 'classic' : 'gritty';
-      const grainLabels = new Map<string, string>([
-        ['none', 'Grain-Free'],
-        ['fine', 'Fine Grain'],
-        ['classic', '35mm Classic'],
-        ['gritty', 'Heavy Indie Grain'],
-      ]);
-      const grainLabel = grainLabels.get(grainKey) ?? '35mm Classic';
+      const grainLabel = FILM_PRINT_GRAIN_LABELS.get(grainKey) ?? '35mm Classic';
       const toneKey = contrast < 1 ? 'faded' : contrast >= 1.2 ? 'punchy' : 'balanced';
-      const toneLabels = new Map<string, string>([
-        ['faded', 'Soft Archival'],
-        ['balanced', '2383 Balanced'],
-        ['punchy', 'High-Contrast Print'],
-      ]);
-      const toneLabel = toneLabels.get(toneKey) ?? '2383 Balanced';
+      const toneLabel = FILM_PRINT_TONE_LABELS.get(toneKey) ?? '2383 Balanced';
       return `35mm Film Print · ${toneLabel} (Contrast ${contrast}, Sat ${sat}) · Grain ${grain} (${grainLabel}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -214,31 +473,41 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Warm Editorial 400', values: { warmth: 0.12, saturation: 1.06, grain: 8, crf: 20 } },
-      { label: 'Soft Pastel Daylight', values: { warmth: 0.08, saturation: 0.98, grain: 6, crf: 19 } },
-      { label: 'Golden Hour Portrait', values: { warmth: 0.18, saturation: 1.1, grain: 8, crf: 20 } },
-      { label: 'Rich Sunset Glow', values: { warmth: 0.26, saturation: 1.18, grain: 12, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Warm Editorial 400',
+        description:
+          'Signature Portra 400 editorial warmth (+0.12) with flattering 1.06 skin-tone saturation and subtle 8-strength analog fine grain.',
+        values: { warmth: 0.12, saturation: 1.06, grain: 8, crf: 20 },
+      },
+      {
+        label: 'Soft Pastel Daylight',
+        description:
+          'Airy outdoor pastel daylight look at CRF 19 with restrained 0.98 saturation, gentle +0.08 warmth, and whisper-fine grain.',
+        values: { warmth: 0.08, saturation: 0.98, grain: 6, crf: 19 },
+      },
+      {
+        label: 'Golden Hour Portrait',
+        description:
+          'Sun-kissed +0.18 golden-hour portrait grade with 1.10 warm skin radiance and balanced Portra 400 fine grain.',
+        values: { warmth: 0.18, saturation: 1.1, grain: 8, crf: 20 },
+      },
+      {
+        label: 'Rich Sunset Glow',
+        description:
+          'Deep +0.26 amber sunset warmth paired with 1.18 lush color richness and textured 12-strength medium-format analog grain.',
+        values: { warmth: 0.26, saturation: 1.18, grain: 12, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const warmth = clampNum(p.warmth, 0.12, 0, 0.35, 2);
       const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
       const grain = Math.round(clampNum(p.grain, 8, 0, 25, 0));
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const warmthKey = warmth <= 0.08 ? 'pastel' : warmth <= 0.16 ? 'editorial' : 'golden';
-      const warmthLabels = new Map<string, string>([
-        ['pastel', 'Soft Pastel'],
-        ['editorial', 'Editorial Warmth'],
-        ['golden', 'Golden Sunset'],
-      ]);
-      const warmthLabel = warmthLabels.get(warmthKey) ?? 'Editorial Warmth';
+      const warmthLabel = KODAK_PORTRA_WARMTH_LABELS.get(warmthKey) ?? 'Editorial Warmth';
       const grainKey = grain === 0 ? 'clean' : grain <= 8 ? 'fine' : 'textured';
-      const grainLabels = new Map<string, string>([
-        ['clean', 'Clean Digital'],
-        ['fine', 'Portra 400 Fine'],
-        ['textured', 'Textured Analog'],
-      ]);
-      const grainLabel = grainLabels.get(grainKey) ?? 'Portra 400 Fine';
+      const grainLabel = KODAK_PORTRA_GRAIN_LABELS.get(grainKey) ?? 'Portra 400 Fine';
       return `Kodak Portra 400 · ${warmthLabel} (Warmth ${warmth}, Sat ${sat}) · Grain ${grain} (${grainLabel}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -265,31 +534,41 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Vivid Landscape 50', values: { saturation: 1.38, contrast: 1.14, greenBoost: 0.08, crf: 20 } },
-      { label: 'Emerald Forest', values: { saturation: 1.46, contrast: 1.18, greenBoost: 0.18, crf: 19 } },
-      { label: 'Alpine Golden Hour', values: { saturation: 1.32, contrast: 1.1, greenBoost: 0.04, crf: 19 } },
-      { label: 'Ultra-Punchy Slide', values: { saturation: 1.64, contrast: 1.28, greenBoost: 0.14, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Vivid Landscape 50',
+        description:
+          'Signature Fuji Velvia 50 slide-film richness with 1.38 vivid saturation, 1.14 crisp contrast, and +0.08 emerald foliage lift.',
+        values: { saturation: 1.38, contrast: 1.14, greenBoost: 0.08, crf: 20 },
+      },
+      {
+        label: 'Emerald Forest',
+        description:
+          'Lush botanical slide emulation boosting foliage greens (+0.18) with 1.46 saturation and 1.18 canopy contrast at CRF 19.',
+        values: { saturation: 1.46, contrast: 1.18, greenBoost: 0.18, crf: 19 },
+      },
+      {
+        label: 'Alpine Golden Hour',
+        description:
+          'Balanced 1.32 mountain daylight saturation and gentle 1.10 contrast with subtle +0.04 foliage lift for clean alpine horizons.',
+        values: { saturation: 1.32, contrast: 1.1, greenBoost: 0.04, crf: 19 },
+      },
+      {
+        label: 'Ultra-Punchy Slide',
+        description:
+          'Maximum 1.64 hyper-saturated Velvia 50 slide punch with deep 1.28 contrast and +0.14 foliage separation for dramatic landscapes.',
+        values: { saturation: 1.64, contrast: 1.28, greenBoost: 0.14, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const sat = clampNum(p.saturation, 1.38, 1.0, 2.0, 2);
       const contrast = clampNum(p.contrast, 1.14, 0.9, 1.6, 2);
       const greenBoost = clampNum(p.greenBoost, 0.08, 0, 0.25, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const satKey = sat <= 1.32 ? 'balanced' : sat <= 1.5 ? 'vivid' : 'ultra';
-      const satLabels = new Map<string, string>([
-        ['balanced', 'Balanced Slide'],
-        ['vivid', 'Velvia 50 Vivid'],
-        ['ultra', 'Ultra-Punchy Slide'],
-      ]);
-      const satLabel = satLabels.get(satKey) ?? 'Velvia 50 Vivid';
+      const satLabel = FUJI_VELVIA_SAT_LABELS.get(satKey) ?? 'Velvia 50 Vivid';
       const foliageKey = greenBoost <= 0.05 ? 'subtle' : greenBoost <= 0.12 ? 'lush' : 'emerald';
-      const foliageLabels = new Map<string, string>([
-        ['subtle', 'Subtle Greens'],
-        ['lush', 'Lush Foliage'],
-        ['emerald', 'Deep Emerald'],
-      ]);
-      const foliageLabel = foliageLabels.get(foliageKey) ?? 'Lush Foliage';
+      const foliageLabel = FUJI_VELVIA_FOLIAGE_LABELS.get(foliageKey) ?? 'Lush Foliage';
       return `Fuji Velvia 50 · ${satLabel} (Sat ${sat}, Contrast ${contrast}) · Foliage +${greenBoost} (${foliageLabel}) · Quality CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
@@ -315,31 +594,41 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Archival Kodachrome 64', values: { contrast: 1.18, redRichness: 0.14, grain: 6, crf: 20 } },
-      { label: 'Street Documentary', values: { contrast: 1.26, redRichness: 0.18, grain: 10, crf: 20 } },
-      { label: 'Warm Nostalgia', values: { contrast: 1.1, redRichness: 0.24, grain: 8, crf: 19 } },
-      { label: 'Clean Museum Slide', values: { contrast: 1.14, redRichness: 0.1, grain: 2, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Archival Kodachrome 64',
+        description:
+          'Timeless Kodachrome 64 slide-film look combining 1.18 archival contrast, +0.14 signature crimson depth, and fine 6-strength slide grain.',
+        values: { contrast: 1.18, redRichness: 0.14, grain: 6, crf: 20 },
+      },
+      {
+        label: 'Street Documentary',
+        description:
+          'Gritty 1.26 photojournalism contrast with +0.18 bold Kodachrome reds and organic 10-strength documentary film grain.',
+        values: { contrast: 1.26, redRichness: 0.18, grain: 10, crf: 20 },
+      },
+      {
+        label: 'Warm Nostalgia',
+        description:
+          'Deep +0.24 vintage crimson midtone glow paired with gentle 1.10 contrast and classic 8-strength warm slide texture at CRF 19.',
+        values: { contrast: 1.1, redRichness: 0.24, grain: 8, crf: 19 },
+      },
+      {
+        label: 'Clean Museum Slide',
+        description:
+          'Near-lossless CRF 18 preservation grade with restrained +0.10 archival red richness, 1.14 contrast, and whisper-fine 2-strength grain.',
+        values: { contrast: 1.14, redRichness: 0.1, grain: 2, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.18, 0.9, 1.7, 2);
       const redRichness = clampNum(p.redRichness, 0.14, 0, 0.35, 2);
       const grain = Math.round(clampNum(p.grain, 6, 0, 24, 0));
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const redKey = redRichness <= 0.1 ? 'subtle' : redRichness <= 0.2 ? 'classic' : 'deep';
-      const redLabels = new Map<string, string>([
-        ['subtle', 'Clean Archival'],
-        ['classic', 'Classic K64 Reds'],
-        ['deep', 'Deep Kodachrome Reds'],
-      ]);
-      const redLabel = redLabels.get(redKey) ?? 'Classic K64 Reds';
+      const redLabel = KODACHROME_RED_LABELS.get(redKey) ?? 'Classic K64 Reds';
       const grainKey = grain <= 2 ? 'clean' : grain <= 8 ? 'fine' : 'textured';
-      const grainLabels = new Map<string, string>([
-        ['clean', 'Museum Clean'],
-        ['fine', 'Slide Fine Grain'],
-        ['textured', 'Documentary Grain'],
-      ]);
-      const grainLabel = grainLabels.get(grainKey) ?? 'Slide Fine Grain';
+      const grainLabel = KODACHROME_GRAIN_LABELS.get(grainKey) ?? 'Slide Fine Grain';
       return `Kodachrome 64 · ${redLabel} (Contrast ${contrast}, Red +${redRichness}) · Grain ${grain} (${grainLabel}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -366,31 +655,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'ACES Rec.709 Standard', values: { highlightRolloff: 0.85, contrast: 1.12, saturation: 1.08, crf: 20 } },
-      { label: 'Soft Highlight Roll-Off', values: { highlightRolloff: 0.7, contrast: 1.04, saturation: 1.0, crf: 19 } },
-      { label: 'High-Contrast Cinema', values: { highlightRolloff: 0.9, contrast: 1.28, saturation: 1.12, crf: 20 } },
-      { label: 'Vivid Commercial', values: { highlightRolloff: 0.95, contrast: 1.16, saturation: 1.28, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'ACES Rec.709 Standard',
+        description: 'Balanced 0.85 ACES filmic highlight roll-off with Rec.709 S-curve contrast and natural color',
+        values: { highlightRolloff: 0.85, contrast: 1.12, saturation: 1.08, crf: 20 },
+      },
+      {
+        label: 'Soft Highlight Roll-Off',
+        description: 'Gentle 0.70 highlight compression preserving bright sky and studio specular detail',
+        values: { highlightRolloff: 0.7, contrast: 1.04, saturation: 1.0, crf: 19 },
+      },
+      {
+        label: 'High-Contrast Cinema',
+        description: 'Punchy 1.28 theatrical S-curve with deep blacks and rich cinema highlight roll-off',
+        values: { highlightRolloff: 0.9, contrast: 1.28, saturation: 1.12, crf: 20 },
+      },
+      {
+        label: 'Vivid Commercial',
+        description: 'Crisp 0.95 specular curve with 1.28× vibrant commercial color saturation',
+        values: { highlightRolloff: 0.95, contrast: 1.16, saturation: 1.28, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const rolloff = clampNum(p.highlightRolloff, 0.85, 0.5, 1.2, 2);
       const contrast = clampNum(p.contrast, 1.12, 0.8, 1.6, 2);
       const sat = clampNum(p.saturation, 1.08, 0.5, 1.6, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const rolloffKey = rolloff <= 0.75 ? 'soft' : rolloff <= 0.9 ? 'filmic' : 'bright';
-      const rolloffLabels = new Map<string, string>([
-        ['soft', 'Soft Highlight Compression'],
-        ['filmic', 'ACES Filmic Roll-Off'],
-        ['bright', 'Bright Specular Curve'],
-      ]);
-      const rolloffLabel = rolloffLabels.get(rolloffKey) ?? 'ACES Filmic Roll-Off';
+      const rolloffLabel = ACES_ROLLOFF_LABELS.get(rolloffKey) ?? 'ACES Filmic Roll-Off';
       const contrastKey = contrast <= 1.08 ? 'gentle' : contrast <= 1.2 ? 'balanced' : 'punchy';
-      const contrastLabels = new Map<string, string>([
-        ['gentle', 'Gentle S-Curve'],
-        ['balanced', 'Rec.709 Balanced'],
-        ['punchy', 'Cinema Contrast'],
-      ]);
-      const contrastLabel = contrastLabels.get(contrastKey) ?? 'Rec.709 Balanced';
+      const contrastLabel = ACES_CONTRAST_LABELS.get(contrastKey) ?? 'Rec.709 Balanced';
       return `ACES Filmic Tone Map · ${rolloffLabel} (Roll-Off ${rolloff}) · ${contrastLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -420,10 +715,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'S-Log3 Standard', values: { profile: 'slog3', contrast: 1.38, saturation: 1.4, gamma: 0.88, crf: 19 } },
-      { label: 'C-Log Natural', values: { profile: 'clog', contrast: 1.25, saturation: 1.28, gamma: 0.94, crf: 19 } },
-      { label: 'V-Log Cinema', values: { profile: 'vlog', contrast: 1.32, saturation: 1.36, gamma: 0.9, crf: 18 } },
-      { label: 'D-Log Vivid', values: { profile: 'dlog', contrast: 1.35, saturation: 1.45, gamma: 0.9, crf: 19 } },
+      {
+        label: 'S-Log3 Standard',
+        description:
+          'Standard Sony S-Log3 to Rec.709 S-curve normalization with 1.38 contrast, 1.40 saturation, and 0.88 gamma for balanced highlights.',
+        values: { profile: 'slog3', contrast: 1.38, saturation: 1.4, gamma: 0.88, crf: 19 },
+      },
+      {
+        label: 'C-Log Natural',
+        description:
+          'Natural Canon C-Log to Rec.709 tone mapping with gentle 1.25 contrast and accurate skin-tone midtone gamma at 0.94.',
+        values: { profile: 'clog', contrast: 1.25, saturation: 1.28, gamma: 0.94, crf: 19 },
+      },
+      {
+        label: 'V-Log Cinema',
+        description:
+          'Cinema-ready Panasonic V-Log conversion at near-lossless CRF 18 with 1.32 contrast and 1.36 broadcast color recovery.',
+        values: { profile: 'vlog', contrast: 1.32, saturation: 1.36, gamma: 0.9, crf: 18 },
+      },
+      {
+        label: 'D-Log Vivid',
+        description:
+          'Punchy DJI D-Log aerial Rec.709 conversion with 1.45 landscape saturation lift and crisp 1.35 daylight contrast.',
+        values: { profile: 'dlog', contrast: 1.35, saturation: 1.45, gamma: 0.9, crf: 19 },
+      },
     ]),
     getLiveStatus: (p) => {
       const profile = sanitizeOption(p.profile, ['slog3', 'clog', 'vlog', 'dlog'] as const, 'slog3');
@@ -431,13 +746,7 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const sat = clampNum(p.saturation, 1.35, 1.0, 2.0, 2);
       const gamma = clampNum(p.gamma, 0.92, 0.65, 1.35, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
-      const profileLabels: ReadonlyMap<string, string> = new Map([
-        ['slog3', 'Sony S-Log3'],
-        ['clog', 'Canon C-Log'],
-        ['vlog', 'Panasonic V-Log'],
-        ['dlog', 'DJI D-Log'],
-      ]);
-      const profileLabel = profileLabels.get(profile) ?? 'Sony S-Log3';
+      const profileLabel = LOG_TO_REC709_PROFILE_LABELS.get(profile) ?? 'Sony S-Log3';
       return `Log to Rec.709 · ${profileLabel} · Contrast ${contrast} · Sat ${sat} · Gamma ${gamma} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -462,31 +771,41 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Broadcast SDR Rec.709', values: { highlightCompress: 0.88, contrast: 1.22, saturation: 1.28, crf: 20 } },
-      { label: 'Soft Highlight Recovery', values: { highlightCompress: 0.74, contrast: 1.1, saturation: 1.15, crf: 19 } },
-      { label: 'Punchy Web SDR', values: { highlightCompress: 0.91, contrast: 1.34, saturation: 1.35, crf: 20 } },
-      { label: 'Vivid Social SDR', values: { highlightCompress: 0.94, contrast: 1.38, saturation: 1.5, crf: 20 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Broadcast SDR Rec.709',
+        description:
+          'Balanced 0.88 Rec.709 highlight knee with 1.22 SDR contrast and 1.28 color recovery for clean standard-display delivery.',
+        values: { highlightCompress: 0.88, contrast: 1.22, saturation: 1.28, crf: 20 },
+      },
+      {
+        label: 'Soft Highlight Recovery',
+        description:
+          'Strong 0.74 highlight compression preserving bright sky and specular HDR detail with natural 1.10 contrast at CRF 19.',
+        values: { highlightCompress: 0.74, contrast: 1.1, saturation: 1.15, crf: 19 },
+      },
+      {
+        label: 'Punchy Web SDR',
+        description:
+          'Crisp 1.34 web-ready SDR contrast and 1.35 balanced saturation recovery paired with a 0.91 highlight roll-off knee.',
+        values: { highlightCompress: 0.91, contrast: 1.34, saturation: 1.35, crf: 20 },
+      },
+      {
+        label: 'Vivid Social SDR',
+        description:
+          'Open 0.94 HDR highlight roll-off with 1.38 high-impact contrast and 1.50 vivid gamut recovery for social feeds.',
+        values: { highlightCompress: 0.94, contrast: 1.38, saturation: 1.5, crf: 20 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const hc = clampNum(p.highlightCompress, 0.88, 0.65, 1.1, 2);
       const contrast = clampNum(p.contrast, 1.22, 0.9, 1.7, 2);
       const sat = clampNum(p.saturation, 1.28, 0.8, 1.8, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const hcKey = hc <= 0.8 ? 'strong' : hc <= 0.92 ? 'broadcast' : 'open';
-      const hcLabels = new Map<string, string>([
-        ['strong', 'Strong Highlight Recovery'],
-        ['broadcast', 'Broadcast Rec.709 Knee'],
-        ['open', 'Open SDR Highlights'],
-      ]);
-      const hcLabel = hcLabels.get(hcKey) ?? 'Broadcast Rec.709 Knee';
+      const hcLabel = HDR_TO_SDR_KNEE_LABELS.get(hcKey) ?? 'Broadcast Rec.709 Knee';
       const satKey = sat <= 1.18 ? 'natural' : sat <= 1.38 ? 'balanced' : 'vivid';
-      const satLabels = new Map<string, string>([
-        ['natural', 'Natural Color'],
-        ['balanced', 'Balanced Recovery'],
-        ['vivid', 'Vivid Gamut'],
-      ]);
-      const satLabel = satLabels.get(satKey) ?? 'Balanced Recovery';
+      const satLabel = HDR_TO_SDR_SAT_LABELS.get(satKey) ?? 'Balanced Recovery';
       return `HDR to SDR Tone Map · ${hcLabel} (Knee ${hc}) · ${satLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -509,31 +828,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Natural HDR Lift', values: { contrast: 1.16, brightness: 0.03, saturation: 1.18, crf: 19 } },
-      { label: 'Cinema HDR Pop', values: { contrast: 1.24, brightness: 0.04, saturation: 1.26, crf: 20 } },
-      { label: 'OLED Vivid Peak', values: { contrast: 1.4, brightness: 0.08, saturation: 1.46, crf: 20 } },
-      { label: 'Specular Sports HDR', values: { contrast: 1.32, brightness: 0.11, saturation: 1.34, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Natural HDR Lift',
+        description: 'Subtle +3% peak luminance lift and natural 1.18× gamut vibrance for clean SDR expansion',
+        values: { contrast: 1.16, brightness: 0.03, saturation: 1.18, crf: 19 },
+      },
+      {
+        label: 'Cinema HDR Pop',
+        description: 'Balanced 1.24 dynamic contrast and +4% specular boost for rich theatrical HDR impact',
+        values: { contrast: 1.24, brightness: 0.04, saturation: 1.26, crf: 20 },
+      },
+      {
+        label: 'OLED Vivid Peak',
+        description: 'High-impact 1.40 contrast, +8% peak luminance, and 1.46× wide gamut pop for OLED displays',
+        values: { contrast: 1.4, brightness: 0.08, saturation: 1.46, crf: 20 },
+      },
+      {
+        label: 'Specular Sports HDR',
+        description: 'Bright +11% specular highlight lift and crisp 1.32 contrast for outdoor sports and action clips',
+        values: { contrast: 1.32, brightness: 0.11, saturation: 1.34, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.24, 1.0, 1.7, 2);
       const brightness = clampNum(p.brightness, 0.04, 0, 0.2, 2);
       const sat = clampNum(p.saturation, 1.26, 1.0, 1.8, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const peakKey = brightness <= 0.03 ? 'subtle' : brightness <= 0.07 ? 'cinema' : 'vivid';
-      const peakLabels = new Map<string, string>([
-        ['subtle', 'Subtle Peak Lift'],
-        ['cinema', 'Cinema Specular Boost'],
-        ['vivid', 'High-Peak OLED Pop'],
-      ]);
-      const peakLabel = peakLabels.get(peakKey) ?? 'Cinema Specular Boost';
+      const peakLabel = SDR_TO_HDR_PEAK_LABELS.get(peakKey) ?? 'Cinema Specular Boost';
       const gamutKey = sat <= 1.2 ? 'natural' : sat <= 1.38 ? 'expanded' : 'vivid';
-      const gamutLabels = new Map<string, string>([
-        ['natural', 'Natural Gamut'],
-        ['expanded', 'Expanded Gamut'],
-        ['vivid', 'Vivid Wide Gamut'],
-      ]);
-      const gamutLabel = gamutLabels.get(gamutKey) ?? 'Expanded Gamut';
+      const gamutLabel = SDR_TO_HDR_GAMUT_LABELS.get(gamutKey) ?? 'Expanded Gamut';
       return `SDR to HDR Look · ${peakLabel} (+${Math.round(brightness * 100)}% Peak) · ${gamutLabel} (Contrast ${contrast}, Sat ${sat}) · Quality CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
@@ -563,30 +888,35 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Neutral Broadcast Match', values: { targetLook: 'neutral', strength: 0.5, crf: 20 } },
-      { label: 'Warm Daylight Grade', values: { targetLook: 'warm', strength: 0.65, crf: 19 } },
-      { label: 'Cool Studio Balance', values: { targetLook: 'cool', strength: 0.6, crf: 20 } },
-      { label: 'High-Key Commercial', values: { targetLook: 'bright', strength: 0.75, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Neutral Broadcast Match',
+        description: 'Balanced 50% tonal histogram normalization for clean multi-camera broadcast shot matching',
+        values: { targetLook: 'neutral', strength: 0.5, crf: 20 },
+      },
+      {
+        label: 'Warm Daylight Grade',
+        description: 'Cohesive 65% warm golden-daylight midtone shift for outdoor and lifestyle B-roll continuity',
+        values: { targetLook: 'warm', strength: 0.65, crf: 19 },
+      },
+      {
+        label: 'Cool Studio Balance',
+        description: 'Crisp 60% cool studio color-temperature alignment for tech reviews and indoor interviews',
+        values: { targetLook: 'cool', strength: 0.6, crf: 20 },
+      },
+      {
+        label: 'High-Key Commercial',
+        description: 'Bright 75% high-key highlight lift and uniform tonal distribution for product and ad spots',
+        values: { targetLook: 'bright', strength: 0.75, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const targetLook = sanitizeOption(p.targetLook, ['neutral', 'warm', 'cool', 'bright'] as const, 'neutral');
       const strength = clampNum(p.strength, 0.5, 0.1, 1, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const profileLabels = new Map<string, string>([
-        ['neutral', 'Neutral Broadcast'],
-        ['warm', 'Warm Daylight'],
-        ['cool', 'Cool Studio'],
-        ['bright', 'High-Key Bright'],
-      ]);
-      const profileLabel = profileLabels.get(targetLook) ?? 'Neutral Broadcast';
+      const profileLabel = COLOR_MATCH_PROFILE_LABELS.get(targetLook) ?? 'Neutral Broadcast';
       const intensityKey = strength <= 0.35 ? 'subtle' : strength <= 0.7 ? 'balanced' : 'strong';
-      const intensityLabels = new Map<string, string>([
-        ['subtle', 'Subtle Match'],
-        ['balanced', 'Balanced Match'],
-        ['strong', 'Strong Match'],
-      ]);
-      const intensityLabel = intensityLabels.get(intensityKey) ?? 'Balanced Match';
+      const intensityLabel = COLOR_MATCH_INTENSITY_LABELS.get(intensityKey) ?? 'Balanced Match';
       return `Color Match · ${profileLabel} · ${intensityLabel} (${Math.round(strength * 100)}%) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -613,10 +943,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Fix Tungsten (Cool Down)', values: { warmth: -0.18, tint: 0, autoBalance: false, crf: 20 } },
-      { label: 'Fix Fluorescent (Add Magenta)', values: { warmth: 0.04, tint: 0.12, autoBalance: false, crf: 20 } },
-      { label: 'Warm Daylight', values: { warmth: 0.14, tint: 0.02, autoBalance: false, crf: 19 } },
-      { label: 'Neutral Studio Auto', values: { warmth: 0, tint: 0, autoBalance: true, crf: 18 } },
+      {
+        label: 'Fix Tungsten (Cool Down)',
+        description:
+          'Neutralizes heavy orange indoor tungsten bulbs with a -0.18 cool temperature shift while preserving natural skin tones.',
+        values: { warmth: -0.18, tint: 0, autoBalance: false, crf: 20 },
+      },
+      {
+        label: 'Fix Fluorescent (Add Magenta)',
+        description:
+          'Counteracts sickly green office fluorescent casts using +0.12 magenta tint compensation and gentle +0.04 warmth.',
+        values: { warmth: 0.04, tint: 0.12, autoBalance: false, crf: 20 },
+      },
+      {
+        label: 'Warm Daylight',
+        description:
+          'Adds +0.14 golden sunlight warmth and +0.02 subtle tint polish at CRF 19 for overcast or cool shaded exteriors.',
+        values: { warmth: 0.14, tint: 0.02, autoBalance: false, crf: 19 },
+      },
+      {
+        label: 'Neutral Studio Auto',
+        description:
+          'Applies automatic gray-world histogram normalization at CRF 18 with zero manual bias for clean multi-camera studio balance.',
+        values: { warmth: 0, tint: 0, autoBalance: true, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const w = clampNum(p.warmth, 0, -0.4, 0.4, 2);
@@ -624,17 +974,8 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const autoKey = p.autoBalance ? 'auto' : 'manual';
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const tempKey = w < -0.02 ? 'cool' : w > 0.02 ? 'warm' : 'neutral';
-      const tempLabels: ReadonlyMap<string, string> = new Map([
-        ['cool', 'Cool Tungsten Fix'],
-        ['neutral', 'Neutral Temp'],
-        ['warm', 'Warm Daylight'],
-      ]);
-      const autoLabels: ReadonlyMap<string, string> = new Map([
-        ['auto', 'Auto Gray-World On'],
-        ['manual', 'Manual Cast Fix'],
-      ]);
-      const tempLabel = tempLabels.get(tempKey) ?? 'Neutral Temp';
-      const autoLabel = autoLabels.get(autoKey) ?? 'Auto Gray-World On';
+      const tempLabel = WHITE_BALANCE_TEMP_LABELS.get(tempKey) ?? 'Neutral Temp';
+      const autoLabel = WHITE_BALANCE_AUTO_LABELS.get(autoKey) ?? 'Auto Gray-World On';
       const wStr = w >= 0 ? `+${w.toFixed(2)}` : w.toFixed(2);
       const tStr = t >= 0 ? `+${t.toFixed(2)}` : t.toFixed(2);
       return `White Balance · ${tempLabel} (Temp ${wStr}, Tint ${tStr}) · ${autoLabel} · Quality CRF ${crf}`;
@@ -660,31 +1001,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Natural Portrait Warmth', values: { warmth: 0.08, saturation: 1.06, soften: 1.5, crf: 20 } },
-      { label: 'Reduce Redness & Cool', values: { warmth: -0.08, saturation: 0.96, soften: 1.0, crf: 19 } },
-      { label: 'Golden Hour Glow', values: { warmth: 0.16, saturation: 1.14, soften: 2.0, crf: 19 } },
-      { label: 'Crisp Studio Interview', values: { warmth: 0.04, saturation: 1.02, soften: 0.5, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Natural Portrait Warmth',
+        description: 'Healthy +0.08 portrait warmth with 1.06× natural skin saturation and subtle 1.5 smoothing',
+        values: { warmth: 0.08, saturation: 1.06, soften: 1.5, crf: 20 },
+      },
+      {
+        label: 'Reduce Redness & Cool',
+        description: 'Calms flushed skin with -0.08 cool correction, 0.96× restrained saturation, and light smoothing',
+        values: { warmth: -0.08, saturation: 0.96, soften: 1.0, crf: 19 },
+      },
+      {
+        label: 'Golden Hour Glow',
+        description: 'Sunlit +0.16 golden warmth with 1.14× vibrant skin tone and 2.0 soft retouching',
+        values: { warmth: 0.16, saturation: 1.14, soften: 2.0, crf: 19 },
+      },
+      {
+        label: 'Crisp Studio Interview',
+        description: 'Clean +0.04 studio warmth, 1.02× broadcast-accurate skin color, and crisp 0.5 texture retention',
+        values: { warmth: 0.04, saturation: 1.02, soften: 0.5, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const warmth = clampNum(p.warmth, 0.08, -0.2, 0.25, 2);
       const sat = clampNum(p.saturation, 1.06, 0.7, 1.5, 2);
       const soften = clampNum(p.soften, 1.5, 0, 5, 1);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const toneKey = warmth < -0.02 ? 'cool' : warmth <= 0.1 ? 'natural' : 'golden';
-      const toneLabels: ReadonlyMap<string, string> = new Map([
-        ['cool', 'Redness Reduce'],
-        ['natural', 'Natural Portrait'],
-        ['golden', 'Golden Warmth'],
-      ]);
       const smoothKey = soften <= 0.5 ? 'crisp' : soften <= 2 ? 'subtle' : 'soft';
-      const smoothLabels: ReadonlyMap<string, string> = new Map([
-        ['crisp', 'Crisp Texture'],
-        ['subtle', 'Subtle Smoothing'],
-        ['soft', 'Soft Retouch'],
-      ]);
-      const toneLabel = toneLabels.get(toneKey) ?? 'Natural Portrait';
-      const smoothLabel = smoothLabels.get(smoothKey) ?? 'Subtle Smoothing';
+      const toneLabel = SKIN_TONE_TONE_LABELS.get(toneKey) ?? 'Natural Portrait';
+      const smoothLabel = SKIN_TONE_SMOOTH_LABELS.get(smoothKey) ?? 'Subtle Smoothing';
       const warmthStr = warmth >= 0 ? `+${warmth.toFixed(2)}` : warmth.toFixed(2);
       return `Skin Tone Fix · ${toneLabel} (Warmth ${warmthStr}, Sat ${sat}) · ${smoothLabel} (${soften}) · Quality CRF ${crf}`;
     },
@@ -719,28 +1066,40 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'PiP Compact (360×200)', values: { layout: 'overlay', opacity: '360x200', crf: 22 } },
-      { label: 'PiP Large (540×300)', values: { layout: 'overlay', opacity: '540x300', crf: 19 } },
-      { label: 'Full-Screen Parade (CRF 18)', values: { layout: 'fullscreen', opacity: '540x300', crf: 18 } },
-      { label: 'Quick Review Overlay (CRF 25)', values: { layout: 'overlay', opacity: '360x200', crf: 25 } },
+      {
+        label: 'PiP Compact (360×200)',
+        description:
+          'Corner picture-in-picture RGB parade overlay for live channel balance checks without obstructing the main frame.',
+        values: { layout: 'overlay', opacity: '360x200', crf: 22 },
+      },
+      {
+        label: 'PiP Large (540×300)',
+        description:
+          'Expanded high-detail RGB parade overlay for spotting subtle shadow tints and highlight channel clipping.',
+        values: { layout: 'overlay', opacity: '540x300', crf: 19 },
+      },
+      {
+        label: 'Full-Screen Parade (CRF 18)',
+        description:
+          'Dedicated full-frame RGB parade scope export at near-lossless CRF 18 for colorist QC and grading sign-off.',
+        values: { layout: 'fullscreen', opacity: '540x300', crf: 18 },
+      },
+      {
+        label: 'Quick Review Overlay (CRF 25)',
+        description:
+          'Lightweight compact parade burn-in at fast CRF 25 for quick client review dailies and social checks.',
+        values: { layout: 'overlay', opacity: '360x200', crf: 25 },
+      },
     ]),
     getLiveStatus: (p) => {
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
       const scopeSize = sanitizeOption(p.opacity, ['360x200', '540x300'] as const, '360x200');
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const layoutLabels: ReadonlyMap<string, string> = new Map([
-        ['overlay', 'PiP Overlay'],
-        ['fullscreen', 'Full-Screen RGB Parade'],
-      ]);
-      const sizeLabels: ReadonlyMap<string, string> = new Map([
-        ['360x200', 'Compact (360×200)'],
-        ['540x300', 'Large (540×300)'],
-      ]);
-      const layoutLabel = layoutLabels.get(layout) ?? 'PiP Overlay';
+      const layoutLabel = RGB_PARADE_LAYOUT_LABELS.get(layout) ?? 'PiP Overlay';
       const sizeLabel =
         layout === 'fullscreen'
           ? 'Full Frame'
-          : (sizeLabels.get(scopeSize) ?? 'Compact (360×200)');
+          : (RGB_PARADE_SIZE_LABELS.get(scopeSize) ?? 'Compact (360×200)');
       return `RGB Parade Scope · ${layoutLabel} · ${sizeLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -774,26 +1133,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Vivid Corner Overlay', values: { mode: 'color3', layout: 'overlay', crf: 22 } },
-      { label: 'Balanced Corner Overlay', values: { mode: 'color2', layout: 'overlay', crf: 19 } },
-      { label: 'Full-Screen Vivid Scope', values: { mode: 'color3', layout: 'fullscreen', crf: 18 } },
-      { label: 'Grayscale Trace Full-Screen', values: { mode: 'gray', layout: 'fullscreen', crf: 19 } },
+      {
+        label: 'Vivid Corner Overlay',
+        description:
+          'Vivid Color 3 chrominance vectorscope pinned to the corner for instant skin-tone I-line and hue checks.',
+        values: { mode: 'color3', layout: 'overlay', crf: 22 },
+      },
+      {
+        label: 'Balanced Corner Overlay',
+        description:
+          'Balanced Color 2 vectorscope corner overlay at CRF 19 for clean broadcast saturation verification.',
+        values: { mode: 'color2', layout: 'overlay', crf: 19 },
+      },
+      {
+        label: 'Full-Screen Vivid Scope',
+        description:
+          'Full 512×512 Color 3 vectorscope export at CRF 18 for dedicated chroma gamut and color-matching analysis.',
+        values: { mode: 'color3', layout: 'fullscreen', crf: 18 },
+      },
+      {
+        label: 'Grayscale Trace Full-Screen',
+        description:
+          'High-contrast monochrome vectorscope trace showing raw pixel density distribution across the hue wheel.',
+        values: { mode: 'gray', layout: 'fullscreen', crf: 19 },
+      },
     ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['color3', 'color2', 'gray'] as const, 'color3');
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const modeLabels: ReadonlyMap<string, string> = new Map([
-        ['color3', 'Color 3 (Vivid)'],
-        ['color2', 'Color 2 (Balanced)'],
-        ['gray', 'Grayscale Trace'],
-      ]);
-      const layoutLabels: ReadonlyMap<string, string> = new Map([
-        ['overlay', 'Corner Overlay (260×260)'],
-        ['fullscreen', 'Full-Screen (512×512)'],
-      ]);
-      const modeLabel = modeLabels.get(mode) ?? 'Color 3 (Vivid)';
-      const layoutLabel = layoutLabels.get(layout) ?? 'Corner Overlay (260×260)';
+      const modeLabel = VECTORSCOPE_MODE_LABELS.get(mode) ?? 'Color 3 (Vivid)';
+      const layoutLabel = VECTORSCOPE_LAYOUT_LABELS.get(layout) ?? 'Corner Overlay (260×260)';
       return `Vectorscope · ${modeLabel} · ${layoutLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -825,25 +1195,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Column Luma Overlay', values: { mode: 'column', layout: 'overlay', crf: 22 } },
-      { label: 'Row Scan Overlay', values: { mode: 'row', layout: 'overlay', crf: 20 } },
-      { label: 'Full-Screen Column Scope', values: { mode: 'column', layout: 'fullscreen', crf: 18 } },
-      { label: 'Full-Screen Row Scan', values: { mode: 'row', layout: 'fullscreen', crf: 19 } },
+      {
+        label: 'Column Luma Overlay',
+        description:
+          'Standard vertical column luma waveform pinned to the corner for real-time highlight clipping and shadow exposure checks.',
+        values: { mode: 'column', layout: 'overlay', crf: 22 },
+      },
+      {
+        label: 'Row Scan Overlay',
+        description:
+          'Horizontal row-scan luma waveform corner overlay at CRF 20 for evaluating top-to-bottom sky and foreground gradients.',
+        values: { mode: 'row', layout: 'overlay', crf: 20 },
+      },
+      {
+        label: 'Full-Screen Column Scope',
+        description:
+          'Dedicated full-frame column luminance waveform export at near-lossless CRF 18 for broadcast IRE exposure QC.',
+        values: { mode: 'column', layout: 'fullscreen', crf: 18 },
+      },
+      {
+        label: 'Full-Screen Row Scan',
+        description:
+          'Full-frame horizontal row-scan luminance scope at CRF 19 for analyzing vertical lighting falloff and studio uniformity.',
+        values: { mode: 'row', layout: 'fullscreen', crf: 19 },
+      },
     ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['column', 'row'] as const, 'column');
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
-      const modeLabels: ReadonlyMap<string, string> = new Map([
-        ['column', 'Column (Standard Luma)'],
-        ['row', 'Row (Horizontal Scan)'],
-      ]);
-      const layoutLabels: ReadonlyMap<string, string> = new Map([
-        ['overlay', 'Corner Overlay (360×200)'],
-        ['fullscreen', 'Full-Screen Waveform'],
-      ]);
-      const modeLabel = modeLabels.get(mode) ?? 'Column (Standard Luma)';
-      const layoutLabel = layoutLabels.get(layout) ?? 'Corner Overlay (360×200)';
+      const modeLabel = WAVEFORM_MONITOR_MODE_LABELS.get(mode) ?? 'Column (Standard Luma)';
+      const layoutLabel = WAVEFORM_MONITOR_LAYOUT_LABELS.get(layout) ?? 'Corner Overlay (360×200)';
       return `Waveform Monitor · ${modeLabel} · ${layoutLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -872,29 +1254,39 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Standard IRE (Viridis)', values: { preset: 'viridis', contrast: 1.0, crf: 20 } },
-      { label: 'High-Precision Turbo', values: { preset: 'turbo', contrast: 1.05, crf: 19 } },
-      { label: 'Shadow Detail (Magma)', values: { preset: 'magma', contrast: 1.15, crf: 19 } },
-      { label: 'High-Gain Clip Check', values: { preset: 'turbo', contrast: 1.35, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Standard IRE (Viridis)',
+        description:
+          'Balanced Viridis false-color exposure map at unity gain for quick broadcast IRE checks.',
+        values: { preset: 'viridis', contrast: 1.0, crf: 20 },
+      },
+      {
+        label: 'High-Precision Turbo',
+        description:
+          'High-contrast Turbo spectrum palette that separates subtle midtone and skin-tone IRE bands.',
+        values: { preset: 'turbo', contrast: 1.05, crf: 19 },
+      },
+      {
+        label: 'Shadow Detail (Magma)',
+        description:
+          'Magma thermal luminance palette tuned to inspect crushed shadows and low-key roll-off.',
+        values: { preset: 'magma', contrast: 1.15, crf: 19 },
+      },
+      {
+        label: 'High-Gain Clip Check',
+        description:
+          'Boosted 1.35× Turbo false-color gain to immediately spot specular clipping and hot highlights.',
+        values: { preset: 'turbo', contrast: 1.35, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(p.preset, ['viridis', 'turbo', 'magma'] as const, 'viridis');
       const contrast = clampNum(p.contrast, 1.0, 0.7, 1.5, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const paletteLabels: ReadonlyMap<string, string> = new Map([
-        ['viridis', 'Viridis (Exposure Zones)'],
-        ['turbo', 'Turbo (High Precision)'],
-        ['magma', 'Magma (Shadow Detail)'],
-      ]);
       const gainKey = contrast < 0.95 ? 'soft' : contrast <= 1.15 ? 'neutral' : 'boosted';
-      const gainLabels: ReadonlyMap<string, string> = new Map([
-        ['soft', 'Soft Gain'],
-        ['neutral', 'Neutral Gain'],
-        ['boosted', 'High-Gain Clip Check'],
-      ]);
-      const paletteLabel = paletteLabels.get(preset) ?? 'Viridis (Exposure Zones)';
-      const gainLabel = gainLabels.get(gainKey) ?? 'Neutral Gain';
+      const paletteLabel = FALSE_COLOR_PALETTE_LABELS.get(preset) ?? 'Viridis (Exposure Zones)';
+      const gainLabel = FALSE_COLOR_GAIN_LABELS.get(gainKey) ?? 'Neutral Gain';
       return `False Color Exposure · ${paletteLabel} · ${gainLabel} (${contrast.toFixed(2)}×) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -918,28 +1310,39 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Broadcast Safe (90% IRE)', values: { ire: 90, highlightMode: 'red', crf: 20 } },
-      { label: 'Skin Highlight Guard (75% IRE)', values: { ire: 75, highlightMode: 'red', crf: 19 } },
-      { label: 'Strict Clip Alert (95% IRE)', values: { ire: 95, highlightMode: 'red', crf: 19 } },
-      { label: 'Pure White Blowout (100% IRE)', values: { ire: 100, highlightMode: 'white', crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Broadcast Safe (90% IRE)',
+        description:
+          'Flags highlights above 90% IRE in bright red to keep Rec.709 broadcast headroom clean.',
+        values: { ire: 90, highlightMode: 'red', crf: 20 },
+      },
+      {
+        label: 'Skin Highlight Guard (75% IRE)',
+        description:
+          'Protects portrait skin highlights at 75% IRE before facial roll-off clips on bright sets.',
+        values: { ire: 75, highlightMode: 'red', crf: 19 },
+      },
+      {
+        label: 'Strict Clip Alert (95% IRE)',
+        description:
+          'Tight 95% IRE red alert threshold for HDR-to-SDR mastering and bright outdoor daylight.',
+        values: { ire: 95, highlightMode: 'red', crf: 19 },
+      },
+      {
+        label: 'Pure White Blowout (100% IRE)',
+        description:
+          'Marks absolute 100% IRE sensor blowout pixels in pure white for final legalizer QC.',
+        values: { ire: 100, highlightMode: 'white', crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const ire = Math.round(clampNum(p.ire, 90, 65, 100, 0));
       const mode = sanitizeOption(p.highlightMode, ['red', 'white'] as const, 'red');
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const zoneKey = ire <= 75 ? 'skin' : ire <= 90 ? 'broadcast' : 'peak';
-      const zoneLabels: ReadonlyMap<string, string> = new Map([
-        ['skin', 'Skin Highlight Guard'],
-        ['broadcast', 'Broadcast Safe'],
-        ['peak', 'Peak Clipping Alert'],
-      ]);
-      const modeLabels: ReadonlyMap<string, string> = new Map([
-        ['red', 'Bright Red Alert'],
-        ['white', 'Pure White Blowout'],
-      ]);
-      const zoneLabel = zoneLabels.get(zoneKey) ?? 'Broadcast Safe';
-      const modeLabel = modeLabels.get(mode) ?? 'Bright Red Alert';
+      const zoneLabel = ZEBRA_ZONE_LABELS.get(zoneKey) ?? 'Broadcast Safe';
+      const modeLabel = ZEBRA_MODE_LABELS.get(mode) ?? 'Bright Red Alert';
       return `Zebra Clipping Monitor · ${ire}% IRE (${zoneLabel}) · ${modeLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -964,31 +1367,41 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Shadow Lift (+0.7 EV)', values: { ev: 0.7, gamma: 1.15, contrast: 1.04, crf: 20 } },
-      { label: 'Low-Light Rescue (+1.5 EV)', values: { ev: 1.5, gamma: 1.35, contrast: 1.08, crf: 19 } },
-      { label: 'Highlight Tame (-0.8 EV)', values: { ev: -0.8, gamma: 0.92, contrast: 1.05, crf: 19 } },
-      { label: 'Balanced Daylight (+0.3 EV)', values: { ev: 0.3, gamma: 1.05, contrast: 1.02, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Shadow Lift (+0.7 EV)',
+        description:
+          'Gentle +0.7 EV exposure lift with 1.15 shadow-recovery gamma and 1.04 contrast for mildly underexposed indoor clips.',
+        values: { ev: 0.7, gamma: 1.15, contrast: 1.04, crf: 20 },
+      },
+      {
+        label: 'Low-Light Rescue (+1.5 EV)',
+        description:
+          'Deep +1.5 EV low-light exposure rescue with 1.35 lifted shadow gamma and 1.08 midtone contrast at CRF 19.',
+        values: { ev: 1.5, gamma: 1.35, contrast: 1.08, crf: 19 },
+      },
+      {
+        label: 'Highlight Tame (-0.8 EV)',
+        description:
+          'Pulls back overexposed highlights by -0.8 EV with grounded 0.92 deep-shadow gamma and 1.05 crisp contrast at CRF 19.',
+        values: { ev: -0.8, gamma: 0.92, contrast: 1.05, crf: 19 },
+      },
+      {
+        label: 'Balanced Daylight (+0.3 EV)',
+        description:
+          'Subtle +0.3 EV daylight exposure polish with natural 1.05 gamma and near-lossless CRF 18 broadcast-clean contrast.',
+        values: { ev: 0.3, gamma: 1.05, contrast: 1.02, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const ev = clampNum(p.ev, 0.5, -2.5, 2.5, 1);
       const gamma = clampNum(p.gamma, 1.05, 0.5, 2.0, 2);
       const contrast = clampNum(p.contrast, 1.0, 0.7, 1.5, 2);
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const evKey = ev < -0.2 ? 'tame' : ev <= 0.8 ? 'balanced' : 'rescue';
-      const evLabels: ReadonlyMap<string, string> = new Map([
-        ['tame', 'Highlight Tame'],
-        ['balanced', 'Balanced Exposure'],
-        ['rescue', 'Low-Light Rescue'],
-      ]);
       const gammaKey = gamma < 0.98 ? 'deep' : gamma <= 1.18 ? 'natural' : 'lifted';
-      const gammaLabels: ReadonlyMap<string, string> = new Map([
-        ['deep', 'Deep Shadows'],
-        ['natural', 'Natural Gamma'],
-        ['lifted', 'Shadow Lift'],
-      ]);
-      const evLabel = evLabels.get(evKey) ?? 'Balanced Exposure';
-      const gammaLabel = gammaLabels.get(gammaKey) ?? 'Natural Gamma';
+      const evLabel = EXPOSURE_FIX_EV_LABELS.get(evKey) ?? 'Balanced Exposure';
+      const gammaLabel = EXPOSURE_FIX_GAMMA_LABELS.get(gammaKey) ?? 'Natural Gamma';
       const evStr = ev >= 0 ? `+${ev.toFixed(1)}` : ev.toFixed(1);
       return `Exposure Fix · ${evLabel} (${evStr} EV) · ${gammaLabel} (Gamma ${gamma}, Contrast ${contrast}) · Quality CRF ${crf}`;
     },
@@ -1016,10 +1429,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Gold & Indigo', values: { highlightWarmth: 0.22, shadowCool: 0.2, saturation: 1.08, crf: 20 } },
-      { label: 'Mint & Peach', values: { highlightWarmth: 0.14, shadowCool: 0.12, saturation: 1.12, crf: 20 } },
-      { label: 'Reverse Cool/Warm', values: { highlightWarmth: -0.18, shadowCool: -0.15, saturation: 1.0, crf: 19 } },
-      { label: 'Subtle Editorial Split', values: { highlightWarmth: 0.1, shadowCool: 0.1, saturation: 1.04, crf: 18 } },
+      {
+        label: 'Gold & Indigo',
+        description:
+          'Warm golden highlights paired with deep indigo shadows and gentle saturation lift for dramatic cinema contrast.',
+        values: { highlightWarmth: 0.22, shadowCool: 0.2, saturation: 1.08, crf: 20 },
+      },
+      {
+        label: 'Mint & Peach',
+        description:
+          'Soft peach highlights balanced with cool mint shadows and vibrant 1.12 saturation for stylized editorial visuals.',
+        values: { highlightWarmth: 0.14, shadowCool: 0.12, saturation: 1.12, crf: 20 },
+      },
+      {
+        label: 'Reverse Cool/Warm',
+        description:
+          'Inverted cool cyan highlights with warm amber shadows at neutral saturation for sci-fi and twilight grading.',
+        values: { highlightWarmth: -0.18, shadowCool: -0.15, saturation: 1.0, crf: 19 },
+      },
+      {
+        label: 'Subtle Editorial Split',
+        description:
+          'Restrained warm-highlight and cool-shadow separation at CRF 18 for polished documentary and commercial delivery.',
+        values: { highlightWarmth: 0.1, shadowCool: 0.1, saturation: 1.04, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const hw = clampNum(p.highlightWarmth, 0.18, -0.4, 0.4, 2);
@@ -1027,19 +1460,9 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       const sat = clampNum(p.saturation, 1.05, 0.5, 1.6, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const hiKey = hw > 0.02 ? 'warm' : hw < -0.02 ? 'cool' : 'neutral';
-      const hiLabels: ReadonlyMap<string, string> = new Map([
-        ['warm', 'Warm Highlights'],
-        ['cool', 'Cool Highlights'],
-        ['neutral', 'Neutral Highlights'],
-      ]);
       const shKey = sc > 0.02 ? 'cool' : sc < -0.02 ? 'warm' : 'neutral';
-      const shLabels: ReadonlyMap<string, string> = new Map([
-        ['cool', 'Cool Shadows'],
-        ['warm', 'Warm Shadows'],
-        ['neutral', 'Neutral Shadows'],
-      ]);
-      const hiLabel = hiLabels.get(hiKey) ?? 'Warm Highlights';
-      const shLabel = shLabels.get(shKey) ?? 'Cool Shadows';
+      const hiLabel = SPLIT_TONE_HIGHLIGHT_LABELS.get(hiKey) ?? 'Warm Highlights';
+      const shLabel = SPLIT_TONE_SHADOW_LABELS.get(shKey) ?? 'Cool Shadows';
       const hwStr = hw >= 0 ? `+${hw.toFixed(2)}` : hw.toFixed(2);
       const scStr = sc >= 0 ? `+${sc.toFixed(2)}` : sc.toFixed(2);
       return `Split Toning · ${hiLabel} (${hwStr}) · ${shLabel} (${scStr}) · Sat ${sat} · Quality CRF ${crf}`;

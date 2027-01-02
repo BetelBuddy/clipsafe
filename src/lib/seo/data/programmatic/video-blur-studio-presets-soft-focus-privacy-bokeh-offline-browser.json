@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-blur-studio-presets-soft-focus-privacy-bokeh-offline-browser",
+  "routeType": "guides",
+  "slug": "video-blur-studio-presets-soft-focus-privacy-bokeh-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/blur",
+  "ctaLabel": "Open Blur Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Blur Video With Soft Focus, Privacy & Bokeh Studio Presets Offline | ClipSafe",
+  "description": "Apply 4 studio video blur presets—Soft Focus (3 px), Background Bokeh (8 px), Privacy Blur (12 px), and Heavy Censorship (24 px Box Blur)—with live preview, 100% offline in your browser.",
+  "h1": "Blur Video With Soft Focus, Privacy & Bokeh Studio Presets Offline",
+  "subtitle": "Smooth harsh footage, build optical-style background plates, or redact sensitive screens using Gaussian, Box, and directional motion blur in ClipSafe (/app/blur).",
+  "directAnswer": "Open ClipSafe's Blur Video tool (/app/blur), drop your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Soft Focus (3 px Gaussian), Background Bokeh (8 px Gaussian), Privacy Blur (12 px Gaussian), or Heavy Censorship (24 px Box Blur). Preview the diffusion live, inspect the real-time telemetry readout, and export locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Screen Recordings, Tutorials, Vlogs, Interviews, or Background Plates (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Gaussian, Box, or Motion-Blurred MP4/WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Blur Presets vs. Trial-and-Error Sigma Guessing",
+      "from": "Re-encoding clips repeatedly to guess whether a blur radius is strong enough to hide credentials or gentle enough for soft focus",
+      "to": "One-click Soft Focus (3 px), Background Bokeh (8 px), Privacy Blur (12 px), and Heavy Censorship (24 px) presets with instant CSS live preview"
+    },
+    {
+      "aspect": "4 FFmpeg Blur Algorithms vs. Single Fixed Filter",
+      "from": "Being stuck with a single slow blur filter that cannot create directional streaks or fast heavy redaction",
+      "to": "Switch seamlessly between smooth Gaussian (gblur), fast Box Blur (boxblur), Horizontal Motion Blur, and Vertical Motion Blur"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy vs. Cloud Redaction Sites",
+      "from": "Uploading unredacted screen recordings containing emails, API keys, or faces to a third-party server just to blur them",
+      "to": "100% client-side FFmpeg.wasm encoding so sensitive footage never leaves your computer"
+    }
+  ],
+  "pitfalls": [
+    "Never upload sensitive screen recordings to cloud blur tools—use ClipSafe's /app/blur so unredacted frames stay strictly on your local machine.",
+    "Pick Heavy Censorship (24 px Box Blur) when redacting readable text, API tokens, or license plates so deblurring tools cannot recover characters.",
+    "Use Soft Focus (3 px Gaussian) on overly sharp webcam or screen footage to calm moire and aliasing without destroying UI legibility.",
+    "Select Background Bokeh (8 px Gaussian) when creating clean lyric-video or podcast background plates before compositing in /editor."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in ClipSafe Blur Tool (/app/blur)",
+      "text": "Drag and drop your MP4, MOV, or WebM video into /app/blur—nothing is uploaded to any server."
+    },
+    {
+      "name": "Select a Studio Blur Preset",
+      "text": "Click Soft Focus, Background Bokeh, Privacy Blur, or Heavy Censorship to set the ideal algorithm and pixel radius immediately."
+    },
+    {
+      "name": "Fine-Tune Algorithm, Strength & CRF Quality",
+      "text": "Optionally switch to Horizontal or Vertical Motion Blur, adjust Blur Strength (1–30 px), and confirm the live status telemetry readout."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Click export to encode with FFmpeg.wasm using even-dimension safety and download your blurred video directly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Gaussian Blur and Box Blur in /app/blur?",
+      "answer": "Gaussian Blur (gblur) produces smooth, optical lens-like falloff ideal for bokeh and soft focus, while Box Blur (boxblur) renders faster at heavy 24 px redaction radii."
+    },
+    {
+      "question": "Can I create horizontal or vertical motion blur streaks?",
+      "answer": "Yes. Choose Horizontal Motion Blur or Vertical Motion Blur in the Blur Algorithm selector to apply asymmetric directional sigma blur."
+    },
+    {
+      "question": "Will ClipSafe preserve my video dimensions for H.264 compatibility?",
+      "answer": "Yes. ClipSafe automatically enforces even frame dimensions alongside your blur filtergraph so exported MP4 and WebM clips play cleanly everywhere."
+    },
+    {
+      "question": "Are my unblurred private videos uploaded to a cloud server?",
+      "answer": "Never. All previewing and FFmpeg.wasm encoding happen 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/blur",
+    "/editor",
+    "/guides/video-sharpen-unsharp-mask-kernel-studio-presets-offline-browser"
+  ]
+}

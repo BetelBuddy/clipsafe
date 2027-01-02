@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-shadow-highlight-recovery-backlit-rescue-offline-browser",
+  "routeType": "guides",
+  "slug": "video-shadow-highlight-recovery-backlit-rescue-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Shadow/Highlight Recovery in Editor",
+  "secondaryCtaPath": "/app/exposure-fix",
+  "secondaryCtaLabel": "Launch Standalone Exposure Fix Tool",
+  "title": "Video Shadow & Highlight Recovery for Backlit Clips Offline | ClipSafe",
+  "description": "Rescue underexposed backlit interviews and recover blown window highlights locally in your browser with smooth Hermite luma masks and Rec.709 color preservation—zero uploads.",
+  "h1": "Video Shadow & Highlight Recovery for Backlit Clips Offline in Browser",
+  "subtitle": "Lift dark silhouettes and tame bright backgrounds simultaneously using smooth Hermite shadow/highlight pivots inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your backlit video locally, open Video Scopes, and expand Shadow/Highlight Recovery & Local Tone. Click Backlit Interview Rescue, Bright Sky Highlight Save, Cinematic Local Dynamic Range, or Subtle Midtone Punch, then fine-tune Shadows (-100..+100), Highlights (-100..+100), Midtone Contrast (-50..+50), and Mix (%) with Rec.709 chroma preservation and deterministic FFmpeg curves/eq export—100% offline with zero uploads.",
+  "sourceFormat": "Backlit Interviews, Window-Lit Podcasts, Outdoor Vlogs, or High-Contrast Clips (MP4, MOV, WebM)",
+  "targetFormat": "Balanced Shadow-Lifted & Highlight-Protected Video With Preserved Skin Chroma (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Hermite Luma-Masked Recovery vs. Global Brightness Boost",
+      "from": "Raising global brightness washes out blacks into gray haze and clips bright window backgrounds to flat white",
+      "to": "Smooth C1 Hermite shadow (15–55%) and highlight (55–90%) luma masks lift dark faces while independently rolling off bright skies"
+    },
+    {
+      "aspect": "Rec.709 Luminance-Ratio Color Preservation vs. Desaturated Lift",
+      "from": "Additive shadow lifts turn skin tones chalky and muddy while highlight pull-downs shift skies to dull gray",
+      "to": "Configurable Rec.709 luminance-ratio gain scaling (Color Preserve 0–100%) keeps natural skin saturation and sky hue intact"
+    },
+    {
+      "aspect": "100% Local Browser RGBA Engine vs. Cloud Video Enhancement Uploads",
+      "from": "Uploading private interviews, client shoots, or family footage to third-party cloud auto-exposure servers",
+      "to": "Zero-dependency local RGBA recovery engine and deterministic FFmpeg curves/eq export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Shadows above +70 on heavily compressed 8-bit footage, which can expose macroblocking noise in dark backgrounds—pair with mild Midtone Contrast (+8 to +15) to keep blacks anchored.",
+    "Use Backlit Interview Rescue (Shadows +58, Highlights -42, Color Preserve 82%) as a balanced starting point before dialing Mix (%) down to 70–85% for natural realism.",
+    "Always toggle Bypass in the Shadow/Highlight Recovery panel while watching the Rec.709 Luma Waveform to verify clipped blacks and clipped whites drop cleanly.",
+    "Need a fast single-clip EV stop and gamma correction without opening the full timeline? Launch ClipSafe's standalone Exposure Fix tool (/app/exposure-fix)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Clip",
+      "text": "Navigate to /editor and load your backlit video file locally. Your media never leaves your browser."
+    },
+    {
+      "name": "Open Video Scopes & Expand Shadow/Highlight Recovery",
+      "text": "Open the Video Scopes panel to monitor luma clipping and expand Shadow/Highlight Recovery & Local Tone."
+    },
+    {
+      "name": "Select Backlit Interview Rescue or Bright Sky Highlight Save",
+      "text": "Click a studio preset to load calibrated shadow/highlight pivots, Rec.709 color preservation, and smooth Hermite roll-off."
+    },
+    {
+      "name": "Fine-Tune Shadows, Highlights, Midtone Contrast & Mix",
+      "text": "Adjust Shadows, Highlights, Midtone Contrast, and Mix (%), A/B compare with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Shadow/Highlight Recovery differ from simple Exposure or Brightness?",
+      "answer": "Global exposure shifts every pixel equally, which blows out bright areas when rescuing dark subjects. Shadow/Highlight Recovery uses smooth Hermite luminance masks so dark shadows lift while bright highlights compress independently."
+    },
+    {
+      "question": "Can it recover detail from completely clipped pure white (255) pixels?",
+      "answer": "No algorithm can invent sensor data lost to hard clipping, but Highlight Rolloff Protect smoothly brings near-clipped skies and specular edges (210–250) back into visible tonal gradation without harsh banding."
+    },
+    {
+      "question": "Does ClipSafe upload my video when applying shadow and highlight recovery?",
+      "answer": "Never. Both the real-time RGBA recovery preview and the FFmpeg curves/eq export run 100% locally in your browser with zero uploads."
+    },
+    {
+      "question": "Should I apply Shadow/Highlight Recovery before or after creative color grading?",
+      "answer": "Apply Shadow/Highlight Recovery first to balance tonal distribution and protect dynamic range, then follow with creative LUTs or HDR-to-SDR tone mapping."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/exposure-fix",
+    "/app/hdr-to-sdr",
+    "/app/false-color"
+  ]
+}

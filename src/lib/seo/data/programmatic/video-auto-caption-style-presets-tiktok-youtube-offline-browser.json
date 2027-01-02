@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-auto-caption-style-presets-tiktok-youtube-offline-browser",
+  "routeType": "guides",
+  "slug": "video-auto-caption-style-presets-tiktok-youtube-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/auto-caption-style",
+  "ctaLabel": "Open Auto Caption Style Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Style Video Subtitles With TikTok, YouTube & News Presets Offline | ClipSafe",
+  "description": "Apply viral creator caption styles—TikTok Viral Bold, YouTube Clean White, Broadcast News Bar, and Minimal Cinema—to .SRT/.VTT subtitles or single-line text 100% offline.",
+  "h1": "Style Video Subtitles With TikTok, YouTube & News Presets Offline",
+  "subtitle": "Turn raw .SRT/.VTT files or on-device Whisper transcripts into polished, platform-ready burned captions with ClipSafe's Auto Caption Style tool (/app/auto-caption-style).",
+  "directAnswer": "Open ClipSafe's Auto Caption Style Presets tool (/app/auto-caption-style), drop your video and optional .SRT/.VTT subtitle file (or generate timed captions on-device with Whisper), and choose TikTok Viral Bold, YouTube Clean White, Broadcast News Bar, or Minimal Cinema. ClipSafe compiles styled ASS subtitles and burns them offline in your browser.",
+  "sourceFormat": "Talking-Head Videos, Podcasts, News Clips, or Reels With Optional .SRT/.VTT Subtitles (MP4, MOV, WebM)",
+  "targetFormat": "Video With Styled Creator or Broadcast Burned-In Captions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Platform-Ready Caption Styles vs. Plain Default Subtitles",
+      "from": "Tiny unstyled white subtitles that disappear over bright backgrounds or look dated on social feeds",
+      "to": "Curated TikTok Bold Yellow, YouTube Clean White pill, Broadcast News navy bar, and Minimal Cinema presets"
+    },
+    {
+      "aspect": "On-Device Whisper & .SRT/.VTT Support vs. Cloud Captioning SaaS",
+      "from": "Paying per-minute cloud transcription fees and uploading unreleased videos to external servers",
+      "to": "Private on-device Whisper captioning and local .SRT/.VTT ASS burn-in running entirely in your browser"
+    },
+    {
+      "aspect": "Live Telemetry & Instant Preview vs. Guess-and-Re-Render",
+      "from": "Exporting repeatedly to check font size, uppercase transform, or background bar contrast",
+      "to": "Instant live status readout and preview overlay before committing a single local encode"
+    }
+  ],
+  "pitfalls": [
+    "Use TikTok Viral Bold (58px uppercase yellow with 5px black outline) for 9:16 vertical videos so captions clear bottom app icons.",
+    "Pick YouTube Clean White (46px, CRF 18) for 16:9 widescreen tutorials where readability over UI screencasts matters most.",
+    "When uploading an .SRT or .VTT file, verify it contains valid timestamped cues—ClipSafe validates your subtitle file before encoding.",
+    "Leave the subtitle upload empty if you only need a quick styled single-line hook or call-to-action banner."
+  ],
+  "howTo": [
+    {
+      "name": "Open Auto Caption Style Tool (/app/auto-caption-style)",
+      "text": "Load your MP4, MOV, or WebM clip into ClipSafe. Everything runs locally without uploading your media."
+    },
+    {
+      "name": "Attach .SRT/.VTT Subtitles or Enter Single-Line Text",
+      "text": "Upload a timed .srt/.vtt file, generate captions on-device with Whisper, or type a single-line caption in the text field."
+    },
+    {
+      "name": "Select One of 4 Frozen Studio Caption Styles",
+      "text": "Click TikTok Viral Bold, YouTube Clean White, Broadcast News Bar, or Minimal Cinema and adjust Font Size (20–110px) if needed."
+    },
+    {
+      "name": "Burn Styled Captions Locally in Browser",
+      "text": "Click Export to render crisp ASS-styled burned captions via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which caption styles are included in Auto Caption Style Presets?",
+      "answer": "Four studio styles: TikTok Viral Bold (58px uppercase yellow), YouTube Clean White (46px white on dark pill), Broadcast News Bar (40px uppercase on navy bar), and Minimal Cinema (36px soft white with drop shadow)."
+    },
+    {
+      "question": "Can I use this tool with my own .SRT or .VTT subtitle file?",
+      "answer": "Yes. Upload any valid .srt or .vtt file and ClipSafe converts every timed cue into a styled ASS subtitle burn-in automatically."
+    },
+    {
+      "question": "Does Auto Caption Style work without an .SRT file?",
+      "answer": "Yes. When no subtitle file is attached, it styles and burns your single-line caption text directly using the chosen preset."
+    },
+    {
+      "question": "Is my video or subtitle transcript uploaded anywhere?",
+      "answer": "Never. Both subtitle parsing and FFmpeg.wasm video encoding execute 100% offline in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/auto-caption-style",
+    "/editor",
+    "/app/karaoke-captions",
+    "/app/caption-box"
+  ]
+}

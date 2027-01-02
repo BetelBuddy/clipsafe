@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-3d-cube-lut-import-color-grade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-3d-cube-lut-import-color-grade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/lut-import",
+  "ctaLabel": "Open LUT Import (.cube) Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Apply 3D .cube & .3dl LUTs to Video With Studio Presets Offline | ClipSafe",
+  "description": "Import custom .cube or .3dl 3D LUTs onto any video with selectable tetrahedral or trilinear interpolation, 4 studio presets, and contrast/saturation fine-tuning—100% offline.",
+  "h1": "Apply 3D .cube & .3dl LUTs to Video With Studio Presets Offline",
+  "subtitle": "Grade camera masters with real 3D .cube LUTs or built-in cinema looks directly in your browser using ClipSafe's LUT Import tool (/app/lut-import)—zero cloud uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's LUT Import (.cube) tool (/app/lut-import), drop your video and optional .cube or .3dl LUT file, and choose Cinema Teal & Gold, Moody Nordic, Warm Blockbuster, or Clean Commercial. Select Tetrahedral, Trilinear, or Nearest 3D interpolation, fine-tune Contrast (0.70–1.60) and Saturation (0.50–1.80), and export at CRF 18–20 completely offline.",
+  "sourceFormat": "Camera Masters, Graded Clips, or Creative Footage + .cube / .3dl 3D LUTs (MP4, MOV, WebM, MKV)",
+  "targetFormat": "3D LUT-Graded Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Tetrahedral 3D LUT Interpolation vs. Coarse Trilinear/Nearest",
+      "from": "Fast nearest-neighbor LUT lookups that introduce harsh color banding in smooth skin tones and sky gradients",
+      "to": "Selectable Tetrahedral interpolation for smooth, cinema-accurate 3D color-cube transitions alongside fast Trilinear preview options"
+    },
+    {
+      "aspect": "4 Studio Presets + Built-In Fallback Grades vs. Blank Tool State",
+      "from": "Manual filter setup that stalls if you want to preview a grade before loading a custom .cube file",
+      "to": "4 one-click presets (Cinema Teal & Gold, Moody Nordic, Warm Blockbuster, Clean Commercial) with live status telemetry and post-LUT eq fine-tuning"
+    },
+    {
+      "aspect": "100% Local FFmpeg.wasm Processing vs. Cloud LUT Graders",
+      "from": "Uploading private client footage and proprietary paid .cube LUT packs to third-party web servers",
+      "to": "Zero-upload browser-local lut3d grading that keeps both your footage and your licensed .cube LUTs strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Use Tetrahedral interpolation for final client exports to preserve smooth skin-tone roll-off and prevent sky banding.",
+    "Make sure your source footage color space (Rec.709 vs. Log) matches what your .cube LUT expects; normalize Log clips first if using a Rec.709 creative LUT.",
+    "Use subtle Contrast (1.02–1.12) and Saturation (0.92–1.15) post-LUT fine-tuning to adapt a strong .cube LUT to bright or overcast scenes.",
+    "Choose Clean Commercial (CRF 18) when delivering graded masters that will undergo additional editing or platform re-compression."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe LUT Import (.cube) (/app/lut-import)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—no files ever leave your machine."
+    },
+    {
+      "name": "Attach a .cube / .3dl LUT or Pick a Studio Preset",
+      "text": "Upload your custom .cube or .3dl 3D LUT file, or click Cinema Teal & Gold, Moody Nordic, Warm Blockbuster, or Clean Commercial."
+    },
+    {
+      "name": "Select Interpolation & Fine-Tune Contrast and Saturation",
+      "text": "Choose Tetrahedral or Trilinear interpolation and adjust Contrast, Saturation, and Quality CRF while reading live status telemetry."
+    },
+    {
+      "name": "Export Graded Video Offline",
+      "text": "Render your color-graded video locally via FFmpeg.wasm with zero accounts, zero uploads, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which 3D LUT file formats does ClipSafe support?",
+      "answer": "ClipSafe's LUT Import tool supports standard .cube and .3dl 3D LUT files from DaVinci Resolve, Adobe Premiere Pro, Final Cut Pro, and camera manufacturers."
+    },
+    {
+      "question": "What is the difference between Tetrahedral and Trilinear interpolation?",
+      "answer": "Tetrahedral interpolation divides each LUT cube cell into 6 tetrahedra for higher color accuracy and smoother gradients, especially on skin tones. Trilinear interpolation is slightly faster while still delivering smooth results."
+    },
+    {
+      "question": "Are my custom paid .cube LUT files uploaded anywhere?",
+      "answer": "No. Both your video and your .cube/.3dl LUT file are mounted strictly in local browser memory for FFmpeg.wasm and are never transmitted over the network."
+    },
+    {
+      "question": "Can I use LUT Import even if I do not have a .cube file handy?",
+      "answer": "Yes. All 4 built-in studio presets (Cinema Teal & Gold, Moody Nordic, Warm Blockbuster, and Clean Commercial) apply curated fallback color grades automatically when no external LUT is attached."
+    }
+  ],
+  "relatedPaths": [
+    "/app/lut-import",
+    "/app/log-to-rec709",
+    "/app/cinematic-orange-teal",
+    "/editor"
+  ]
+}

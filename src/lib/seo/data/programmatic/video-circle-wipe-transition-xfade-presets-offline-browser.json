@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-circle-wipe-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-circle-wipe-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/circle-wipe-transition",
+  "ctaLabel": "Open Circle Wipe Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Circle Wipe Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create smooth FFmpeg xfade=circleopen circular iris wipe transitions between two clips or single-clip iris reveals with 4 studio presets (Snappy Spotlight 0.4s, Classic Cinema 1.0s, Slow Aperture 2.0s, Vertical Shorts 0.5s)—100% offline.",
+  "h1": "Add Circle Wipe Video Transitions With Studio Presets Offline",
+  "subtitle": "Reveal your next scene with an expanding circular iris wipe between two clips—or animate a single-clip spotlight intro—using calibrated studio presets, live telemetry, and zero uploads.",
+  "directAnswer": "Open ClipSafe's Circle Wipe Transition tool (/app/circle-wipe-transition), drop one video clip (for a single-clip circular iris intro) or two clips (for a true 2-clip FFmpeg xfade=circleopen transition), and select from 4 studio presets: Snappy Spotlight Iris (0.4s), Classic Cinema Circle (1.0s), Theatrical Slow Aperture (2.0s), or Vertical Shorts Circle Pop (0.5s). Export locally with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade=circleopen Circular Iris Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Expanding FFmpeg xfade=circleopen Iris vs. Plain Dissolves",
+      "from": "Generic crossfades that lack visual focus on central subjects and intros",
+      "to": "Centered expanding circular iris transitions with automatic scaling, padding, 30 fps sync, and clean yuv420p output"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Trial & Error",
+      "from": "Manually adjusting duration, resolution, canvas color, and CRF every time you build a reveal",
+      "to": "One-click Snappy Spotlight (0.4s), Classic Cinema (1.0s), Slow Aperture (2.0s), and Vertical Shorts (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Video Editors",
+      "from": "Uploading private clips to external servers with export caps and watermarks",
+      "to": "Zero-upload FFmpeg.wasm processing locally in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Transition Start Time (Offset) at least 0.5 seconds before Clip 1 ends so the circular iris completes its expansion.",
+    "Use Snappy Spotlight Iris (0.4s) for high-energy creator hooks, comedic punchlines, and gaming highlight reveals.",
+    "Select Vertical Shorts Circle Pop (0.5s) for native 9:16 TikTok, Reels, and YouTube Shorts focus reveals.",
+    "Verify Single-Clip Intro vs. 2-Clip xfade mode, duration pace, resolution, and CRF in the live status bar before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Circle Wipe Transition (/app/circle-wipe-transition)",
+      "text": "Load your first video clip locally in your browser; optionally attach a second clip for a true 2-clip FFmpeg xfade=circleopen transition."
+    },
+    {
+      "name": "Choose One of the 4 Studio Presets",
+      "text": "Click Snappy Spotlight Iris (0.4s), Classic Cinema Circle (1.0s), Theatrical Slow Aperture (2.0s), or Vertical Shorts Circle Pop (0.5s)."
+    },
+    {
+      "name": "Confirm Offset, Resolution & Live Status",
+      "text": "Inspect the live status readout displaying clip mode, transition pace, output resolution, canvas color, and CRF."
+    },
+    {
+      "name": "Render & Save 100% Offline",
+      "text": "Run the FFmpeg xfade=circleopen filtergraph locally in WebAssembly and download your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use Circle Wipe Transition on a single video clip?",
+      "answer": "Yes. With one clip loaded, ClipSafe generates an expanding circular iris reveal from your chosen canvas color while preserving the original audio track."
+    },
+    {
+      "question": "Does ClipSafe match mismatched clip resolutions automatically?",
+      "answer": "Yes. Both clips are automatically scaled, padded to keep aspect ratios intact, and normalized to 30 fps at 720p, 1080p, or 9:16 Vertical before xfade=circleopen runs."
+    },
+    {
+      "question": "Which Circle Wipe preset works best for classic film intros?",
+      "answer": "Classic Cinema Circle (1.0s) or Theatrical Slow Aperture (2.0s) delivers a smooth 1080p expanding iris sweep ideal for vintage-style openings and storytelling."
+    },
+    {
+      "question": "Are my video files uploaded to a server?",
+      "answer": "No. Every Circle Wipe transition renders 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/circle-wipe-transition",
+    "/app/wipe-right-transition",
+    "/app/wipe-left-transition",
+    "/editor"
+  ]
+}

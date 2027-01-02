@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-solid-border-picture-frame-video-offline-browser",
+  "routeType": "guides",
+  "slug": "add-solid-border-picture-frame-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/border-frame",
+  "ctaLabel": "Open Border / Picture Frame Tool",
+  "secondaryCtaPath": "/app/pad",
+  "secondaryCtaLabel": "Launch Video Pad / Letterbox Tool",
+  "title": "Add Solid Border or Picture Frame Around Video Offline | ClipSafe",
+  "description": "Wrap any video in a crisp Polaroid white, cinema matte black, accent gold, or gallery charcoal border frame with even-pixel padding locally in your browser—zero uploads.",
+  "h1": "Add a Solid Border or Picture Frame Around Video Privately in Your Browser",
+  "subtitle": "Frame social reels, portfolio showcases, and editorial clips with clean even-pixel borders using ClipSafe's Border / Picture Frame tool (/app/border-frame) with 4 studio presets—100% offline.",
+  "directAnswer": "Open ClipSafe's Border / Picture Frame tool (/app/border-frame), load your video locally, pick one of 4 calibrated presets (Polaroid White 32px, Cinema Matte 40px, Accent Gold 16px, or Gallery Charcoal 24px), and click Process. ClipSafe automatically enforces even-pixel dimensions and pads all four edges cleanly via FFmpeg.wasm—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Social Clips, Design Portfolio Demos, Product Showcases, or Editorial Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cleanly Framed Video With Uniform Even-Pixel Solid Border & Watermark-Free Export (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Even-Pixel Safe Border Padding",
+      "from": "Manual padding math that produces odd video dimensions and breaks H.264/yuv420p playback on mobile devices",
+      "to": "Automatic even-pixel rounding on both source dimensions and border thickness (4–160px) for guaranteed universal playback"
+    },
+    {
+      "aspect": "4 Calibrated Gallery & Cinema Presets",
+      "from": "Rebuilding border templates from scratch in heavy desktop editors for every social post",
+      "to": "4 one-click presets (Polaroid White 32px, Cinema Matte 40px, Accent Gold 16px, Gallery Charcoal 24px) with live padding & color status readout"
+    },
+    {
+      "aspect": "100% Local Zero-Upload Privacy",
+      "from": "Uploading unreleased design demos or client campaign videos to online framing websites",
+      "to": "Pure client-side FFmpeg.wasm framing directly in your browser—zero uploads, zero accounts, zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Polaroid White (32px) or Gallery Charcoal (24px) for clean portfolio and UI product demos on dark or light web pages.",
+    "Keep border thickness between 16px and 40px on 1080p footage so the frame enhances composition without shrinking the subject.",
+    "Export at CRF 18–20 when using high-contrast borders like Accent Gold (#f59e0b) so sharp border edges stay crisp without chroma ringing.",
+    "Need asymmetric letterboxing or aspect-ratio conversion (such as 16:9 to 9:16)? Try ClipSafe's Video Pad / Letterbox tool (/app/pad)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Border / Picture Frame & Select Your Video",
+      "text": "Navigate to /app/border-frame and drop your video locally. Your file never leaves your device."
+    },
+    {
+      "name": "Pick a Studio Frame Preset or Custom Color",
+      "text": "Choose Polaroid White (32px), Cinema Matte (40px), Accent Gold (16px), or Gallery Charcoal (24px), or dial any custom thickness (4–160px) and hex color."
+    },
+    {
+      "name": "Check the Live Padding & Quality Readout",
+      "text": "Confirm your exact even-pixel border thickness, color label, and CRF quality in the live status bar."
+    },
+    {
+      "name": "Export Your Framed Video Offline",
+      "text": "Click Process to render locally in-browser via FFmpeg.wasm and download your watermark-free framed video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does adding a border crop any part of my original video?",
+      "answer": "No. ClipSafe uses FFmpeg's pad filter to add uniform solid-color padding around the outside of your frame, preserving 100% of your original footage."
+    },
+    {
+      "question": "Why does even-pixel border padding matter?",
+      "answer": "Standard H.264 yuv420p video requires even width and height. ClipSafe automatically rounds both the video frame and border thickness to even pixel counts so exports play smoothly everywhere."
+    },
+    {
+      "question": "Does ClipSafe upload my video to add a picture frame?",
+      "answer": "No. All framing and encoding happens 100% locally in your browser with zero server uploads."
+    },
+    {
+      "question": "Is ClipSafe's video border tool free and watermark-free?",
+      "answer": "Yes. ClipSafe is completely free, requires no login, and never adds watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/border-frame",
+    "/app/pad",
+    "/app/aspect-ratio",
+    "/app/blur-background"
+  ]
+}

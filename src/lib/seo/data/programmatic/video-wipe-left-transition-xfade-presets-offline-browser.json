@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-wipe-left-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-wipe-left-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/wipe-left-transition",
+  "ctaLabel": "Open Wipe Left Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Wipe Left Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create clean FFmpeg xfade=wipeleft horizontal wipe transitions between two clips or single-clip wipe reveals with 4 studio presets (Snappy Newsroom 0.4s, Editorial Chapter 0.9s, Classic Wipe 1.8s, Vertical Shorts 0.5s)—100% offline.",
+  "h1": "Add Wipe Left Video Transitions With Studio Presets Offline",
+  "subtitle": "Sweep a crisp horizontal wipe-left edge between two clips—or animate a single-clip wipe-left reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Wipe Left Transition tool (/app/wipe-left-transition), drop one video clip (for a single-clip wipe-left intro) or two clips (for a true 2-clip FFmpeg xfade=wipeleft transition), and pick from 4 studio presets: Snappy Newsroom Wipe (0.4s), Editorial Chapter Wipe (0.9s), Cinematic Classic Wipe (1.8s), or Vertical Shorts Wipe Left (0.5s). Export locally with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Clean FFmpeg xfade=wipeleft Horizontal Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Clean FFmpeg xfade=wipeleft vs. Abrupt Hard Cuts",
+      "from": "Jarring scene jumps in before/after showcases, tutorials, and broadcast segments",
+      "to": "Razor-sharp horizontal wipe-left reveals with automatic scaling, letterbox padding, 30 fps sync, and yuv420p output"
+    },
+    {
+      "aspect": "4 Calibrated Presets vs. Manual Trial & Error",
+      "from": "Re-tuning duration, output resolution, canvas color, and CRF on every export",
+      "to": "One-click Snappy Newsroom (0.4s), Editorial Chapter (0.9s), Classic Wipe (1.8s), and Vertical Shorts (0.5s) presets with live telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Video Editors",
+      "from": "Uploading private clips to third-party servers with export limits and watermarks",
+      "to": "Zero-upload FFmpeg.wasm processing locally in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Transition Start Time (Offset) at least 0.5 seconds before Clip 1 finishes so the horizontal wipe completes cleanly.",
+    "Use Snappy Newsroom Wipe (0.4s) for high-tempo before/after comparisons and color-grading reveals.",
+    "Choose Vertical Shorts Wipe Left (0.5s) for native 9:16 TikTok, Reels, and YouTube Shorts transformations.",
+    "Inspect the live status bar to confirm Single-Clip Intro vs. 2-Clip xfade mode, pace, resolution, and CRF before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Wipe Left Transition (/app/wipe-left-transition)",
+      "text": "Load your first video clip locally in your browser; optionally attach a second clip for a true 2-clip FFmpeg xfade=wipeleft cut."
+    },
+    {
+      "name": "Choose One of the 4 Studio Presets",
+      "text": "Click Snappy Newsroom Wipe (0.4s), Editorial Chapter Wipe (0.9s), Cinematic Classic Wipe (1.8s), or Vertical Shorts Wipe Left (0.5s)."
+    },
+    {
+      "name": "Confirm Offset, Resolution & Live Status",
+      "text": "Check the live status readout displaying clip mode, transition duration pace, output resolution, canvas color, and CRF."
+    },
+    {
+      "name": "Render & Save 100% Offline",
+      "text": "Run the FFmpeg xfade=wipeleft filtergraph locally inside WebAssembly and download your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Wipe Left Transition work with just one video clip?",
+      "answer": "Yes. With one clip loaded, ClipSafe creates an animated horizontal wipe-left reveal from your chosen canvas color while keeping the original audio track intact."
+    },
+    {
+      "question": "How does ClipSafe handle clips with different resolutions?",
+      "answer": "Both clips are automatically scaled, padded to preserve aspect ratio, and normalized to 30 fps at your selected output resolution (720p, 1080p, or 9:16 Vertical) before xfade=wipeleft runs."
+    },
+    {
+      "question": "Which Wipe Left preset is best for before-and-after edits?",
+      "answer": "Snappy Newsroom Wipe (0.4s) or Editorial Chapter Wipe (0.9s) delivers a clean, high-clarity 1080p horizontal sweep ideal for visual comparisons."
+    },
+    {
+      "question": "Are my clips uploaded to a server during rendering?",
+      "answer": "No. Every Wipe Left transition renders 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/wipe-left-transition",
+    "/app/wipe-right-transition",
+    "/app/push-transition",
+    "/editor"
+  ]
+}

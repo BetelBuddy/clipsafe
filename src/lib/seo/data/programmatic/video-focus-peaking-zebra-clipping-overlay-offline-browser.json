@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-focus-peaking-zebra-clipping-overlay-offline-browser",
+  "routeType": "guides",
+  "slug": "video-focus-peaking-zebra-clipping-overlay-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Focus Peaking & Zebra Overlay in Editor",
+  "secondaryCtaPath": "/app/edge-detect",
+  "secondaryCtaLabel": "Launch Standalone Edge Detect Tool",
+  "title": "Video Focus Peaking & Zebra Highlight Clipping Overlay Offline | ClipSafe",
+  "description": "Detect razor-sharp focus planes with Sobel edge focus peaking and spot overexposed highlights or crushed shadows with diagonal zebra stripes locally in your browser—zero uploads.",
+  "h1": "Video Focus Peaking & Zebra Highlight Clipping Overlay Offline",
+  "subtitle": "Audit critical focus sharpness with Sobel edge peaking and catch clipped highlights (70–100 IRE) or shadow crush (0–15 IRE) inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your clip locally, open Video Scopes, and expand False-Color IRE & Focus Peaking. Click Broadcast Zebra 95% for deterministic diagonal zebra warning stripes above your chosen Zebra IRE (70–100%) and shadow crush stripes below Shadow Clip IRE (0–15%), or click Cinema Focus Peaking to highlight sharp Sobel edges above your Peaking Threshold (5–95%)—100% offline with zero uploads.",
+  "sourceFormat": "4K/1080p Camera Clips, Product Macro Shots, Interviews, Sports Action, or Cinema Dailies (MP4, MOV, WebM)",
+  "targetFormat": "Focus-Verified & Clip-Safe Video Dailies Audited Locally in Your Browser (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Sobel Focus Peaking vs. Zooming Manually",
+      "from": "Squinting at soft focus pulls or missed eye focus on high-DPI laptop screens",
+      "to": "Real-time Sobel luminance edge magnitude peaking with adjustable 5–95% threshold and monochrome background contrast"
+    },
+    {
+      "aspect": "Dual Highlight & Shadow Zebra Stripes",
+      "from": "Missing subtle blown-out whites or crushed black detail during fast timeline review",
+      "to": "Deterministic diagonal zebra patterns above 70–100 IRE and cool shadow-crush zebras below 0–15 IRE"
+    },
+    {
+      "aspect": "Zero-Upload Private Dailies Review",
+      "from": "Uploading raw camera dailies to cloud QC tools or paying for desktop monitor plugins",
+      "to": "100% offline browser-based focus peaking and zebra clipping engine with instant Bypass"
+    }
+  ],
+  "pitfalls": [
+    "Set Zebra IRE to 95% for general broadcast safety, or lower it to 70–75% when checking bright skin highlights on fair complexions.",
+    "Increase Peaking Threshold from 28% toward 45–60% on heavily textured scenes so only the crispest in-focus plane lights up.",
+    "Use Shadow Clip IRE (0–15%) to catch crushed blacks in dark interview backdrops before final color export.",
+    "Want to burn a stylized wireframe or neon edge-detect look directly into an exported clip? Use ClipSafe's standalone Edge Detect tool (/app/edge-detect)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Footage in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your video clip from local storage—nothing is uploaded."
+    },
+    {
+      "name": "Expand False-Color IRE & Focus Peaking in Video Scopes",
+      "text": "Open Video Scopes and expand the False-Color IRE & Focus Peaking panel."
+    },
+    {
+      "name": "Toggle Broadcast Zebra 95% or Cinema Focus Peaking",
+      "text": "Select Broadcast Zebra 95% to reveal diagonal highlight/shadow clipping stripes, or Cinema Focus Peaking to highlight sharp Sobel edges."
+    },
+    {
+      "name": "Dial In Zebra IRE, Shadow Clip, Peaking Threshold & Opacity",
+      "text": "Fine-tune the four accessible sliders to inspect critical focus and clipping margins, then click Bypass when finished."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Sobel Focus Peaking detect in-focus areas?",
+      "answer": "It runs a 3×3 Sobel gradient kernel across Rec.709 luminance to measure local edge sharpness, highlighting pixels whose normalized edge magnitude exceeds your Peaking Threshold (5–95%)."
+    },
+    {
+      "question": "What is the difference between Highlight Zebra and Shadow Clip Zebra?",
+      "answer": "Highlight zebras draw high-contrast monochrome diagonal stripes on pixels at or above Zebra IRE (70–100%), while Shadow Clip zebras draw cool blue diagonal stripes on crushed pixels at or below Shadow Clip IRE (0–15%)."
+    },
+    {
+      "question": "Can I control how strong the overlay appears over my video?",
+      "answer": "Yes. Use the Overlay Opacity slider (0–100%) to blend the zebra or peaking overlay cleanly over the frame, or click Bypass for bit-identical pass-through."
+    },
+    {
+      "question": "Does ClipSafe work completely offline?",
+      "answer": "Yes. All focus peaking, zebra clipping, and video editing operations execute locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/edge-detect",
+    "/app/sharpen",
+    "/app/color-balance"
+  ]
+}

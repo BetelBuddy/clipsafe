@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-zebra-stripes-highlight-clipping-monitor-offline-browser",
+  "routeType": "guides",
+  "slug": "video-zebra-stripes-highlight-clipping-monitor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/zebra-stripes",
+  "ctaLabel": "Launch Zebra Clipping Monitor",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor Scopes",
+  "title": "Zebra Stripes Video Highlight Clipping Monitor Offline | ClipSafe",
+  "description": "Highlight overexposed video pixels above 65–100% IRE in bright red or pure white using 4 broadcast studio presets locally in your browser with zero uploads.",
+  "h1": "Zebra Stripes Video Highlight Clipping Monitor Offline",
+  "subtitle": "Catch blown highlights, protect 75% IRE skin tones, and verify 90–100% IRE broadcast safety in ClipSafe's Zebra Clipping Monitor (/app/zebra-stripes)—100% offline.",
+  "directAnswer": "Open ClipSafe's Zebra Clipping Monitor (/app/zebra-stripes), load your video locally, and pick one of 4 studio presets—Broadcast Safe (90% IRE), Skin Highlight Guard (75% IRE), Strict Clip Alert (95% IRE), or Pure White Blowout (100% IRE)—or dial your exact Clipping Threshold (65–100% IRE) and Clip Indicator manually. ClipSafe flags overexposed pixels via FFmpeg.wasm LUT filters right in your browser with zero uploads.",
+  "sourceFormat": "Outdoor Daylight Video, Studio Portraits, HDR-to-SDR Masters, or Broadcast Clips (MP4, MOV, WebM)",
+  "targetFormat": "Zebra Clipping Alert Video Highlighting Overexposed IRE Pixels in Red or White (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Exact IRE Threshold Zebra Alerts vs. Guessing Highlight Roll-Off",
+      "from": "Bright skies and glossy foreheads look fine on small previews until highlight clipping ruins final delivery",
+      "to": "Pixel-accurate LUT thresholding marks every pixel above your chosen 65–100% IRE ceiling in unmistakable red or pure white"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets vs. Custom LUT Math",
+      "from": "Calculating 8-bit 0–255 luma cutoffs manually for 75% skin guard or 90% broadcast safe limits",
+      "to": "One-click Broadcast Safe (90% IRE), Skin Highlight Guard (75% IRE), Strict Clip Alert (95% IRE), and Pure White Blowout (100% IRE) presets"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud QC Tools",
+      "from": "Uploading client deliverables to remote servers just to run a highlight clipping check",
+      "to": "Zero-upload browser-side FFmpeg.wasm LUT processing with instant live IRE zone telemetry and no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Skin Highlight Guard (75% IRE) on bright studio interviews to spot hot cheekbones and foreheads before they lose skin texture.",
+    "Choose Broadcast Safe (90% IRE) for Rec.709 web and broadcast exports so bright clouds and reflections stay safely below hard clipping.",
+    "Switch to Pure White Blowout (100% IRE) when you only want to inspect hard sensor-clipped pixels rather than near-peak speculars.",
+    "Need full-frame luminance zone visualization across shadows, midtones, and highlights? Use ClipSafe's False Color Exposure tool (/app/false-color)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Zebra Clipping Monitor & Load Your Video",
+      "text": "Visit /app/zebra-stripes and drop your clip locally. All LUT analysis runs strictly inside your browser."
+    },
+    {
+      "name": "Select an IRE Clipping Preset",
+      "text": "Pick Broadcast Safe (90% IRE), Skin Highlight Guard (75% IRE), Strict Clip Alert (95% IRE), or Pure White Blowout (100% IRE)."
+    },
+    {
+      "name": "Adjust Threshold & Indicator Mode",
+      "text": "Fine-tune Clipping Threshold (65–100% IRE) and switch between Bright Red Alert or Pure White Blowout while monitoring live telemetry."
+    },
+    {
+      "name": "Export Your Clipping QC Video Privately",
+      "text": "Download your zebra-marked QC video locally via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What IRE threshold should I use for portrait skin highlights?",
+      "answer": "75% IRE (Skin Highlight Guard) is the standard broadcast benchmark for keeping bright skin highlights natural without specular washout."
+    },
+    {
+      "question": "What is the difference between Bright Red Alert and Pure White Blowout?",
+      "answer": "Bright Red Alert paints clipped pixels pure red (255, 0, 0) for instant visibility against bright skies, while Pure White Blowout clamps luma to 255 for clean legalizer inspection."
+    },
+    {
+      "question": "Does Zebra Clipping Monitor overwrite my original file?",
+      "answer": "No. It exports a new QC video file and never modifies your source clip."
+    },
+    {
+      "question": "Are my videos uploaded during zebra clipping analysis?",
+      "answer": "Never. ClipSafe runs 100% client-side in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/zebra-stripes",
+    "/app/false-color",
+    "/editor",
+    "/guides/video-false-color-exposure-ire-zones-offline-browser"
+  ]
+}

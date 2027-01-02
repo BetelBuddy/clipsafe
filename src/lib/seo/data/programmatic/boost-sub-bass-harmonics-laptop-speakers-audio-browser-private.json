@@ -1,0 +1,82 @@
+{
+  "path": "/guides/boost-sub-bass-harmonics-laptop-speakers-audio-browser-private",
+  "routeType": "guides",
+  "slug": "boost-sub-bass-harmonics-laptop-speakers-audio-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Launch Standalone Bass Boost Tool",
+  "title": "Boost Sub-Bass Harmonics for Laptop & Phone Speakers Offline (No Upload) | ClipSafe",
+  "description": "Add psychoacoustic 2nd and 3rd sub-bass harmonics, resonant sub-octave punch, and cinema LFE warmth locally in your browser with ClipSafe's Studio Editor Audio Mixer—100% private with zero uploads.",
+  "h1": "Boost Sub-Bass Harmonics for Laptop & Phone Speakers Privately in Your Browser",
+  "subtitle": "Make deep bass translate clearly on small laptop, phone, and earbud speakers using ClipSafe's Studio Editor Audio Mixer Sub-Bass Harmonics & Bass Enhancer (40–220 Hz crossover, 0–100% harmonic drive, Float32-safe ceiling)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer, and enable Sub-Bass Harmonics & Low-End Tightener. Choose the Laptop Speaker Bass preset (psychoacoustic 2nd & 3rd upper harmonics above 120 Hz, +3.5 dB punch, 32 Hz sub-sonic rumble guard) so thin laptop and phone speakers perceive rich, full low-end without distorting—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Thin Video Audio, Music Stems, Trailers, Podcasts, or Voiceovers Played on Laptop & Mobile Speakers (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Full, Psychoacoustically Enhanced Low-End Audio With Safe Headroom <= 0.99 (100% Browser-Local, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Psychoacoustic Harmonics vs Raw Bass EQ",
+      "from": "Cranking a 50 Hz EQ shelf until small laptop speakers rattle or clip while still sounding thin",
+      "to": "Synthesizing clean 2nd & 3rd upper-bass harmonics from the sub band (40–220 Hz) so human ears perceive deep bass even on tiny drivers"
+    },
+    {
+      "aspect": "Sub-Sonic Rumble Protection & Safety Ceiling",
+      "from": "Boosting sub-25 Hz DC rumble that wastes headroom and triggers harsh limiter pumping",
+      "to": "Built-in 15–60 Hz rumble high-pass guard and Float32-safe soft ceiling (<= 0.99) keeping every export distortion-free"
+    },
+    {
+      "aspect": "100% Private In-Browser DSP",
+      "from": "Uploading unreleased music videos, trailers, or client cuts to cloud audio enhancers",
+      "to": "Zero-dependency local DSP inside ClipSafe's Studio Editor (/editor) and standalone Bass Boost (/app/bass-boost)—zero uploads, works offline"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Bass Gain above +6 dB when Harmonic Drive is already above 65%; psychoacoustic overtones deliver perceived weight with far less headroom cost.",
+    "Always keep the Sub-Sonic Rumble Guard at 28–35 Hz for music and 45 Hz for dialogue so inaudible infrasonic energy never eats into loudness headroom.",
+    "Use Laptop Speaker Bass for YouTube, TikTok, and social edits, or switch to Cinema LFE Rumble (85 Hz crossover, 22 Hz HP) for trailers and big-screen sound design.",
+    "For quick single-file bass EQ without opening a multi-track timeline, use ClipSafe's standalone Bass Boost tool (/app/bass-boost)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor, drop your local video or audio file onto the timeline, and open the Audio Mixer panel. Nothing is uploaded."
+    },
+    {
+      "name": "Select a Sub-Bass Enhancer Preset",
+      "text": "Expand Sub-Bass Harmonics & Low-End Tightener and click Laptop Speaker Bass, Tight Club Sub, Podcast Chest Warmth, or Cinema LFE Rumble."
+    },
+    {
+      "name": "Dial In Crossover Cutoff, Harmonics & Gain",
+      "text": "Fine-tune Crossover Cutoff (40–220 Hz), Harmonics Drive (0–100%), Bass Gain (-6 to +12 dB), and Mono Low (0–100%) while reading the live summary."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Render your enhanced video or audio locally in your browser with ClipSafe's soft safety ceiling keeping output peaks cleanly below 0.99."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does psychoacoustic bass enhancement work better on laptop speakers than standard EQ?",
+      "answer": "Small laptop and smartphone speakers physically cannot reproduce 40–70 Hz fundamentals. By generating controlled 2nd and 3rd harmonics (80–210 Hz) from the sub-bass band, the brain reconstructs the missing fundamental pitch and perceives deep bass clearly."
+    },
+    {
+      "question": "Does ClipSafe upload my audio to enhance sub-bass harmonics?",
+      "answer": "No. ClipSafe's Sub-Bass Harmonics & Low-End Tightener runs 100% locally in your browser with zero server uploads and full offline PWA support."
+    },
+    {
+      "question": "What is the difference between Studio Editor Sub-Bass Harmonics and standalone Bass Boost?",
+      "answer": "Studio Editor (/editor) offers multi-mode psychoacoustic harmonics, sub-octave punch, mono-low stereo folding, and rumble protection inside a multi-track timeline, while standalone Bass Boost (/app/bass-boost) applies fast one-click FFmpeg low-shelf EQ to a single file."
+    },
+    {
+      "question": "Will boosting sub-bass harmonics cause digital clipping?",
+      "answer": "No. ClipSafe includes a configurable sub-sonic rumble high-pass guard (15–60 Hz) and a Float32-safe soft safety ceiling (<= 0.99 linear peak) to prevent harsh digital overs."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/app/equalizer",
+    "/app/loudnorm"
+  ]
+}

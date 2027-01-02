@@ -1,0 +1,82 @@
+{
+  "path": "/guides/podcast-interview-de-mud-vocal-intelligibility-eq-offline-browser",
+  "routeType": "guides",
+  "slug": "podcast-interview-de-mud-vocal-intelligibility-eq-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Interview Room De-Mud EQ in Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Launch Standalone 5-Band Equalizer",
+  "title": "Podcast & Interview Room De-Mud Vocal Intelligibility EQ Offline in Browser | ClipSafe",
+  "description": "Remove boxy 250–400 Hz room mud and low-end rumble from podcast interviews and live streams locally in your browser with dynamic presence EQ and zero uploads.",
+  "h1": "Remove Room Mud & Boost Podcast Interview Vocal Clarity Offline",
+  "subtitle": "Clean up boomy laptop mics, echoey conference rooms, and dense live streams using ClipSafe's Interview Room De-Mud & Vocal Cut-Through presets inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your interview or podcast recording locally, open the Audio Mixer, and select Interview Room De-Mud or Live Stream Vocal Cut-Through inside Voice Clarity & Broadcast Exciter. It automatically rolls off sub-110 Hz rumble, carves out boxy 280–300 Hz room resonance, lifts 3.2–3.8 kHz speech consonants, and guards 6.8 kHz sibilance—100% offline with zero uploads.",
+  "sourceFormat": "Remote Zoom/Podcast Interviews, Untreated Room Dialogue, or Live Stream VODs (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Clean, De-Muddied Spoken Dialogue With Studio Speech Intelligibility (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Targeted 250–400 Hz Room De-Mud vs. Thin High-Pass Only",
+      "from": "Aggressive high-pass filters alone that make voices sound tinny while leaving boxy chest resonance behind",
+      "to": "Calibrated 95–110 Hz rumble roll-off paired with a surgical -4 to -5.5 dB mud cut around 280–300 Hz"
+    },
+    {
+      "aspect": "Live Stream Vocal Cut-Through",
+      "from": "Voice tracks buried underneath game audio or background music beds",
+      "to": "+4.5 dB 3.8 kHz consonant presence lift with 60% sibilance guard so speech cuts through cleanly"
+    },
+    {
+      "aspect": "Zero-Upload Interview Confidentiality",
+      "from": "Sending embargoed executive interviews or medical/legal transcripts to third-party audio APIs",
+      "to": "100% local browser-based EQ and FFmpeg export with zero network transfers"
+    }
+  ],
+  "pitfalls": [
+    "Avoid cutting more than -6 to -7 dB in the 250–400 Hz band on naturally thin voices, or the dialogue can lose warmth.",
+    "Use Interview Room De-Mud for untreated offices and Live Stream Vocal Cut-Through when speech competes with loud music or gameplay.",
+    "Toggle Bypass frequently to verify your voice sounds cleaner and more intelligible at equal perceived volume.",
+    "Want manual control over 5 fixed bands (60 Hz to 12 kHz) for a single clip? Try ClipSafe's standalone 5-Band Equalizer (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Interview or Stream Clip in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and drag your local video or audio recording onto the timeline."
+    },
+    {
+      "name": "Open Audio Mixer → Voice Clarity & Broadcast Exciter",
+      "text": "Expand the Voice Clarity & Broadcast Exciter panel inside the Audio Mixer."
+    },
+    {
+      "name": "Apply Interview Room De-Mud or Live Stream Vocal Cut-Through",
+      "text": "Click Interview Room De-Mud for boxy room cleanup or Live Stream Vocal Cut-Through for maximum spoken presence."
+    },
+    {
+      "name": "Tune Mud Cut, Presence & Mix",
+      "text": "Adjust Mud Cut (dB), Presence (dB), Air Exciter (%), and Mix (%) until the live status readout hits your target clarity score."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do untreated room recordings sound muddy or boxy?",
+      "answer": "Small offices and reflective walls accumulate standing-wave energy between 250 Hz and 400 Hz while HVAC and desk vibrations add sub-100 Hz rumble, masking higher speech consonants."
+    },
+    {
+      "question": "When should I use Interview Room De-Mud vs. Live Stream Vocal Cut-Through?",
+      "answer": "Use Interview Room De-Mud for solo interviews or podcasts recorded in boomy spaces, and Live Stream Vocal Cut-Through when your voice must stand out over dense background music or game audio."
+    },
+    {
+      "question": "Will de-mudding work on video files without re-encoding video?",
+      "answer": "In standalone tools like /app/equalizer, ClipSafe copies the video stream losslessly while processing audio. In /editor, everything renders locally in your browser."
+    },
+    {
+      "question": "Is there a file size limit or account required?",
+      "answer": "No account, no watermark, and no cloud upload limits—processing runs entirely in your browser memory."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/noise-gate",
+    "/app/compressor"
+  ]
+}

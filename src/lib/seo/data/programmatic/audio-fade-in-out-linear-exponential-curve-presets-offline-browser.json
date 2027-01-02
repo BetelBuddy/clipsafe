@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-fade-in-out-linear-exponential-curve-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-fade-in-out-linear-exponential-curve-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-fade",
+  "ctaLabel": "Open Audio Fade In / Out Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Smooth Audio Fade In & Fade Out Curves to Video Offline | ClipSafe",
+  "description": "Eliminate abrupt audio clicks and harsh endings with Quick 0.5s, Smooth 1.5s, Cinematic 3s, and Fade Out Only linear, exponential, and logarithmic presets—100% offline.",
+  "h1": "Add Smooth Audio Fade In & Fade Out Curves to Video Offline",
+  "subtitle": "Shape polished linear, exponential, and logarithmic intro/outro audio fades without re-encoding video using ClipSafe's Audio Fade In / Out tool (/app/audio-fade)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Audio Fade In / Out tool (/app/audio-fade), drop your video or audio clip, and choose Quick 0.5s, Smooth 1.5s, Cinematic 3s, or Fade Out Only. ClipSafe builds an exact FFmpeg afade chain with linear, exponential, or logarithmic curves while preserving your video stream—100% locally in your browser.",
+  "sourceFormat": "Podcasts, YouTube Intros, Trailers, Music Beds, or Screen Recordings (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Smoothly Faded Audio & Stream-Copied Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Exponential & Logarithmic Fade Curves vs. Abrupt Hard Cuts",
+      "from": "Noticeable pops, clicks, and jarring silence drops at clip starts and endings",
+      "to": "Perceptually smooth linear, exponential, and logarithmic afade ramps matched to human hearing"
+    },
+    {
+      "aspect": "4 Curated Fade Presets vs. Manual Timeline Keyframing",
+      "from": "Opening a full DAW just to add a 1.5-second outro fade to a finished video",
+      "to": "One-click Quick 0.5s, Smooth 1.5s, Cinematic 3s, and Fade Out Only presets with automatic clip-duration outro timing"
+    },
+    {
+      "aspect": "Offline Stream-Copy Export vs. Cloud Audio Editors",
+      "from": "Uploading multi-gigabyte videos to web audio tools that re-compress video quality",
+      "to": "100% local FFmpeg.wasm processing with lossless video copy and instant download"
+    }
+  ],
+  "pitfalls": [
+    "Use Quick 0.5s (Linear) on spoken-word clips so you remove edit clicks without swallowing the first syllable of dialogue.",
+    "Choose Exponential curves for music beds and cinematic tails—they track human loudness perception more naturally than linear fades.",
+    "Select Fade Out Only when your video opens with an intentional impact sound or immediate narration hook.",
+    "Check the live status badge to confirm fade mode, duration, curve type, and detected clip length before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Audio Fade In / Out (/app/audio-fade)",
+      "text": "Load your MP4, MOV, WebM, WAV, or MP3 file directly in the browser with zero uploads."
+    },
+    {
+      "name": "Pick a Curated Fade Preset",
+      "text": "Click Quick 0.5s, Smooth 1.5s, Cinematic 3s, or Fade Out Only based on your pacing."
+    },
+    {
+      "name": "Customize Duration, Curve & Bitrate",
+      "text": "Adjust Fade Duration (0.2s–10s), switch between Linear, Exponential, or Logarithmic curves, and choose audio bitrate."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Render your smoothly faded clip in seconds with FFmpeg.wasm while copying the video stream losslessly."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which fade curve sounds most natural for music and trailers?",
+      "answer": "Exponential curves (used in Smooth 1.5s and Cinematic 3s) swell and decay smoothly in line with human loudness perception, whereas Logarithmic curves drop quickly and hold a gentle tail."
+    },
+    {
+      "question": "How does ClipSafe know where to start the Fade Out?",
+      "answer": "It reads your clip's exact duration locally in the browser and automatically schedules the FFmpeg afade out start time at totalDuration minus fadeDuration."
+    },
+    {
+      "question": "Can I fade only the end of a video without touching the beginning?",
+      "answer": "Yes. Click the Fade Out Only preset or set Fade Type to Fade Out Only so your opening transient stays untouched."
+    },
+    {
+      "question": "Does Audio Fade In / Out upload my media to the cloud?",
+      "answer": "No. All audio processing and stream-copy muxing happen 100% offline in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-fade",
+    "/editor",
+    "/guides/audio-volume-normalize-lufs-streaming-broadcast-presets-offline-browser"
+  ]
+}

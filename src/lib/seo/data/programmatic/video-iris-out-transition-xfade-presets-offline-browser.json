@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-iris-out-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-iris-out-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/iris-out-transition",
+  "ctaLabel": "Open Iris Out Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Iris Out Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create closing circular FFmpeg xfade=circleclose iris-out transitions between two clips or single-clip vignette closes with 4 studio presets (Snappy Iris Snap-Close 0.4s, Studio Vignette 1.0s, Silent-Film Iris 2.0s, Vertical Reels 0.5s)—100% offline.",
+  "h1": "Add Iris Out Video Transitions With Studio Presets Offline",
+  "subtitle": "Close your scene with a classic shrinking circular iris-out transition between two clips—or animate a nostalgic single-clip outro—with calibrated studio presets, live telemetry, and zero uploads.",
+  "directAnswer": "Open ClipSafe's Iris Out Transition tool (/app/iris-out-transition), drop one video clip (for a single-clip closing iris outro) or two clips (for a true 2-clip FFmpeg xfade=circleclose transition), and choose from 4 studio presets: Snappy Iris Snap-Close (0.4s), Studio Vignette Close (1.0s), Classic Silent-Film Iris Close (2.0s), or Vertical Reels Iris Close (0.5s). Export locally with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Closing FFmpeg xfade=circleclose Iris Out Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Closing FFmpeg xfade=circleclose Iris vs. Plain Dip-to-Black",
+      "from": "Flat fade-outs that miss the playful or theatrical punch of a focal closing vignette",
+      "to": "Shrinking circular iris-out transitions that focus the viewer's eye on the final beat with 30 fps yuv420p sync"
+    },
+    {
+      "aspect": "4 Studio Iris-Out Presets vs. Manual Circular Mask Keyframing",
+      "from": "Animating circular scale and feather keyframes manually on every chapter ending",
+      "to": "One-click Snappy Snap-Close (0.4s), Studio Vignette (1.0s), Classic Silent-Film (2.0s), and Vertical Reels (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm vs. Cloud Video Editors",
+      "from": "Uploading private clips to online render farms with queues and watermarked exports",
+      "to": "Private offline WebAssembly rendering in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Center your final subject or reaction shot in Clip 1 so the shrinking circular iris closes right onto the focal point.",
+    "Use Snappy Iris Snap-Close (0.4s) for comedic punchlines, snappy YouTube chapter exits, and fast vlog outros.",
+    "Select Vertical Reels Iris Close (0.5s) for native 9:16 TikTok endings, Instagram Reels cliffhangers, and YouTube Shorts.",
+    "Verify Single-Clip Intro vs. 2-Clip xfade mode, duration pace, resolution, and CRF in the live status readout before rendering."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Iris Out Transition (/app/iris-out-transition)",
+      "text": "Load your first video clip locally in your browser; optionally add a second clip for a true 2-clip FFmpeg xfade=circleclose iris transition."
+    },
+    {
+      "name": "Select One of the 4 Studio Presets",
+      "text": "Click Snappy Iris Snap-Close (0.4s), Studio Vignette Close (1.0s), Classic Silent-Film Iris Close (2.0s), or Vertical Reels Iris Close (0.5s)."
+    },
+    {
+      "name": "Review Offset, Canvas Color & Live Telemetry",
+      "text": "Check the live status bar for clip mode, transition duration pace, output resolution, canvas color, and CRF quality."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Execute the FFmpeg xfade=circleclose filtergraph locally in WebAssembly and save your watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use Iris Out Transition on a single video clip?",
+      "answer": "Yes. Loading a single clip renders an animated circular iris transition against your chosen canvas color while keeping the clip's original audio."
+    },
+    {
+      "question": "Does Iris Out Transition normalize mismatched clip resolutions?",
+      "answer": "Yes. ClipSafe automatically scales, pads to preserve aspect ratio, and normalizes both clips to 30 fps at 720p, 1080p, or 9:16 Vertical before applying xfade=circleclose."
+    },
+    {
+      "question": "Which preset works best for classic cinema or documentary endings?",
+      "answer": "Classic Silent-Film Iris Close (2.0s) exports at 1080p Full HD (CRF 18) with a deep charcoal #09090b canvas for a deliberate theatrical iris close."
+    },
+    {
+      "question": "Are my video files uploaded to a server to apply the transition?",
+      "answer": "No. Every Iris Out transition renders 100% locally in your browser via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/iris-out-transition",
+    "/app/iris-in-transition",
+    "/app/circle-wipe-transition",
+    "/editor"
+  ]
+}

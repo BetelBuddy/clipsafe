@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-anamorphic-streak-flare-panavision-cooke-offline-browser",
+  "routeType": "guides",
+  "slug": "video-anamorphic-streak-flare-panavision-cooke-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/cinematic-orange-teal",
+  "secondaryCtaLabel": "Try Standalone Cinematic Orange & Teal Tool",
+  "title": "Add Panavision & Cooke Anamorphic Streak Flares to Video Offline | ClipSafe",
+  "description": "Synthesize Panavision cyan-blue and Cooke golden-amber horizontal anamorphic lens streak flares driven by real specular highlights—100% locally in your browser.",
+  "h1": "Add Panavision & Cooke Anamorphic Streak Flares to Video Offline",
+  "subtitle": "Generate authentic horizontal specular lens streaks with calibrated threshold, tail length, squeeze ratio, and dry/wet mix inside ClipSafe's /editor—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Anamorphic Streak Flare & Oval Bokeh inside Video Scopes, and pick Panavision Blue Streak or Cooke Amber Anamorphic. Dial Streak Intensity (0–100%), Streak Threshold (140–250), Streak Length (10–100%), and Squeeze Ratio (1.33x–2.0x) for real-time O(W·H) bidirectional horizontal specular streak convolution and deterministic FFmpeg export—100% offline.",
+  "sourceFormat": "Spherical Mirrorless, Cinema Camera, or Smartphone Footage (MP4, MOV, WebM)",
+  "targetFormat": "Anamorphic Cinema Video With Specular Blue or Amber Horizontal Streak Flares (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Specular-Driven Bidirectional Streaks vs. Static Flare PNG Overlays",
+      "from": "Placing static lens-flare stock images that drift off light sources and ignore real scene highlights",
+      "to": "Real-time O(W·H) horizontal exponential streak convolution triggered directly by specular pixels above Streak Threshold (140–250)"
+    },
+    {
+      "aspect": "Panavision Blue & Cooke Amber Optical Modes vs. Single-Tint Glows",
+      "from": "Flat monochrome horizontal blurs that clip bright highlights into muddy washed-out bands",
+      "to": "Calibrated Blue Streak Flare and Amber Vintage Flare spectral tint curves screen-blended with 0–100% parallel Mix"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Paid Cloud VFX Suites",
+      "from": "Uploading multi-gigabyte camera masters to cloud subscription tools just to add anamorphic flare character",
+      "to": "Instant offline RGBA preview and matching FFmpeg split/lutrgb/gblur/blend export directly in your browser with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Lowering Streak Threshold below 165 on bright daytime skies can flood the entire frame with horizontal haze; keep Threshold between 188 and 215 for crisp practical light streaks.",
+    "Match Streak Length (10–100%) to the scene—nighttime car headlights and stage spotlights handle 70–85% reach, while subtle indoor lamps look more natural at 40–55%.",
+    "Use Panavision Blue Streak for cool sci-fi, neon, and tungsten/cyan contrast, and switch to Cooke Amber Anamorphic for warm golden-hour skin tones and vintage film emulations.",
+    "Always verify specular roll-off on ClipSafe's Rec.709 Luma Waveform and dial parallel Mix back to 75–90% if streaks compete with foreground dialogue subjects."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor) & Load Your Footage",
+      "text": "Import your MP4, MOV, or WebM clip locally into the timeline and open the Video Scopes & Color panel."
+    },
+    {
+      "name": "Choose Panavision Blue Streak or Cooke Amber Anamorphic",
+      "text": "Expand Anamorphic Streak Flare & Oval Bokeh and select either studio preset to activate calibrated horizontal specular streaks."
+    },
+    {
+      "name": "Refine Streak Threshold, Length & Squeeze Ratio",
+      "text": "Adjust Streak Threshold (140–250) to isolate only true specular light sources, then tune Streak Length and Squeeze Ratio (1.33x–2.0x)."
+    },
+    {
+      "name": "Balance Parallel Mix & Export 100% Offline",
+      "text": "Use the 0–100% Mix slider to blend the anamorphic optical layer with your original spherical lens image and render locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Panavision Blue Streak and Cooke Amber Anamorphic flares?",
+      "answer": "Panavision C-Series glass coatings produce signature cool cyan-blue horizontal streaks, while vintage Cooke anamorphic optics scatter warmer golden-amber streaks that flatter skin tones."
+    },
+    {
+      "question": "How does Streak Threshold (140–250) prevent midtones from flaring?",
+      "answer": "Only pixels whose peak luminance exceeds the configured Streak Threshold feed into the bidirectional horizontal convolution pass, leaving midtones and shadows untouched."
+    },
+    {
+      "question": "Can I combine anamorphic streaks with edge chromatic dispersion and oval bokeh?",
+      "answer": "Yes. ClipSafe's Phase 118 Anamorphic Optics engine integrates streak flares, squeeze-weighted elliptical oval bokeh, and lateral R/B edge dispersion in a single deterministic pass."
+    },
+    {
+      "question": "Does ClipSafe upload my video when adding anamorphic streak flares?",
+      "answer": "No. Both the real-time RGBA optical preview and the FFmpeg.wasm filtergraph export execute 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/cinematic-orange-teal",
+    "/app/vignette",
+    "/app/vintage"
+  ]
+}

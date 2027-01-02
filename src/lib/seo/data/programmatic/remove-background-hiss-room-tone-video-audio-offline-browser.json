@@ -1,0 +1,82 @@
+{
+  "path": "/guides/remove-background-hiss-room-tone-video-audio-offline-browser",
+  "routeType": "guides",
+  "slug": "remove-background-hiss-room-tone-video-audio-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Tape Hiss Scrub in Editor",
+  "secondaryCtaPath": "/app/de-esser",
+  "secondaryCtaLabel": "Launch Standalone Vocal De-Esser",
+  "title": "Remove Background Hiss & Room Tone From Video Audio Offline | ClipSafe",
+  "description": "Scrub high-frequency microphone hiss, noisy camera preamps, and continuous room tone from video audio using broadband hiss attenuation locally in your browser—zero uploads.",
+  "h1": "Remove Microphone Hiss and Room Tone From Video Audio Privately in Your Browser",
+  "subtitle": "Clean continuous white hiss and noisy camera preamps without dulling dialogue using ClipSafe's Studio Tape Hiss Scrub preset inside /editor or standalone De-Esser (/app/de-esser)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video locally, open the Audio Mixer, and select Studio Tape Hiss Scrub inside the Dynamic Spectral Noise Reduction & Hum/Buzz Notch panel. It combines high-frequency broadband hiss shelf attenuation above 4.2 kHz with smooth downward noise-floor expansion—100% offline with zero uploads.",
+  "sourceFormat": "DSLR/Mirrorless Camera Audio, Lavalier Mics, Budget USB Microphones, Archival Tape Transfers, or Noisy Room Recordings (MP4, MOV, WebM, WAV)",
+  "targetFormat": "Clean, Low-Hiss Video Audio With Preserved Speech Intelligibility & Soft Safety Ceiling (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Adaptive Broadband Hiss Shelf vs. Static Low-Pass Filter",
+      "from": "Static treble cut that makes voices sound muffled and underwater throughout the entire clip",
+      "to": "Dynamic high-shelf hiss attenuation that tightens during quiet room tone while preserving vocal consonants during speech"
+    },
+    {
+      "aspect": "Paired With Standalone Vocal De-Esser (/app/de-esser)",
+      "from": "Harsh 5–9 kHz sibilance standing out once background hiss is cleaned up",
+      "to": "4 frozen studio presets in /app/de-esser (Subtle Broadcast, Male Voice, Female Voice, Heavy Sibilance) with lossless video stream copy"
+    },
+    {
+      "aspect": "100% Offline Client-Side Workflow",
+      "from": "Waiting for slow video uploads to cloud noise-removal apps with watermarked free tiers",
+      "to": "Instant local processing directly in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Reduction (%) between 55% and 85% on DSLR preamp hiss so voices stay crisp without sounding muffled.",
+    "Raise Noise Floor (dB) slightly (e.g., from -42 dB to -34 dB) when continuous air-conditioning or tape hiss is loud.",
+    "If harsh S/Sh consonants become noticeable after hiss cleanup, follow up with ClipSafe's standalone Vocal De-Esser (/app/de-esser).",
+    "Always verify the cleaned track on both speakers and headphones using the Bypass toggle."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Clip in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your MP4, MOV, WebM, or WAV file directly from local storage."
+    },
+    {
+      "name": "Open the Spectral Denoise & Hum Notch Panel",
+      "text": "Expand the Dynamic Spectral Noise Reduction & Hum/Buzz Notch section inside the Audio Mixer."
+    },
+    {
+      "name": "Click Studio Tape Hiss Scrub",
+      "text": "Engage the Studio Tape Hiss Scrub preset to apply broadband high-frequency hiss shelf attenuation and downward noise-floor expansion."
+    },
+    {
+      "name": "Refine Reduction, Noise Floor & Mix",
+      "text": "Adjust Reduction (%), Noise Floor (dB), and Mix (%) until continuous hiss fades cleanly while speech remains clear."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do DSLR and mirrorless cameras add loud hiss to video audio?",
+      "answer": "Compact camera preamps have higher self-noise than dedicated audio recorders, creating broadband white hiss above 4 kHz—especially when auto-gain boosts quiet rooms."
+    },
+    {
+      "question": "Will Studio Tape Hiss Scrub make dialogue sound muffled?",
+      "answer": "No. The engine applies stronger high-frequency hiss shelf attenuation during quiet passages and relaxes during active speech so vocal clarity stays intact."
+    },
+    {
+      "question": "When should I also use the standalone Vocal De-Esser (/app/de-esser)?",
+      "answer": "Use /app/de-esser when harsh S and Sh sibilance between 5.5 kHz and 7.5 kHz pokes out after cleaning background hiss."
+    },
+    {
+      "question": "Is any part of my video uploaded to the cloud?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero uploads and no sign-up required."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/de-esser",
+    "/app/noise-gate",
+    "/app/equalizer"
+  ]
+}

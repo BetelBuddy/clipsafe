@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import {
   buildAtempoChain,
   buildFitScaleFilter,
@@ -28,6 +28,180 @@ import {
   withEvenDimensions,
 } from './videoFilterHelpers';
 
+const REMOVE_SILENCE_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['jumpcut', 'YouTube Jump-Cut'],
+  ['podcast', 'Podcast Tight'],
+  ['natural', 'Natural Speech'],
+  ['gentle', 'Gentle Dead Air'],
+]);
+
+const SCENE_DETECT_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['analyze', 'Timestamp Report (JSON)'],
+  ['keyframes', 'Keyframe Storyboard (ZIP)'],
+]);
+
+const SCENE_DETECT_SENSITIVITY_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['sensitive', 'Sensitive Cuts'],
+  ['standard', 'Standard Cuts'],
+  ['major', 'Major Scenes Only'],
+]);
+
+const FADE_TO_BLACK_STYLE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['quick', 'Quick Black'],
+  ['cinema', 'Cinema Black'],
+  ['white', 'Dreamy White'],
+  ['slow', 'Slow Fade'],
+]);
+
+const EXTRACT_SEGMENT_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['copy', 'Lossless Stream Copy'],
+  ['reencode', 'Frame-Accurate Re-encode'],
+]);
+
+const FLIP_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['hflip', 'Horizontal Mirror (L↔R)'],
+  ['vflip', 'Vertical Flip (Upside Down)'],
+  ['hflip,vflip', '180° Both Axes (H+V)'],
+]);
+
+const PAD_BG_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['solid', 'Solid Bars'],
+  ['blur', 'Blurred Video BG'],
+]);
+
+const FIT_CANVAS_MODE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['pad', 'Solid Pad'],
+  ['blur-pad', 'Blurred Video BG'],
+  ['crop', 'Center Crop'],
+  ['stretch', 'Stretch Fill'],
+]);
+
+const LENS_PROFILE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['barrel', 'Barrel Defish'],
+  ['pincushion', 'Pincushion Fix'],
+  ['neutral', 'Neutral Geometry'],
+]);
+
+const ASPECT_RATIO_DIM_MAP: ReadonlyMap<string, readonly [number, number]> = new Map<
+  string,
+  readonly [number, number]
+>([
+  ['16:9', [1920, 1080]],
+  ['9:16', [1080, 1920]],
+  ['1:1', [1080, 1080]],
+  ['4:5', [1080, 1350]],
+  ['4:3', [1440, 1080]],
+  ['21:9', [2560, 1080]],
+]);
+
+const ASPECT_RATIO_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['16:9', '16:9 Widescreen (1920×1080)'],
+  ['9:16', '9:16 Vertical (1080×1920)'],
+  ['1:1', '1:1 Square (1080×1080)'],
+  ['4:5', '4:5 Portrait (1080×1350)'],
+  ['4:3', '4:3 Classic (1440×1080)'],
+  ['21:9', '21:9 Ultrawide (2560×1080)'],
+]);
+
+const STEP_PRINT_STYLE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['subtle', 'Subtle Cinema'],
+  ['stop-motion', 'Stop Motion'],
+  ['strobe', 'Heavy Strobe'],
+]);
+
+const STEP_PRINT_TIMING_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['hold', 'Hold Duration'],
+  ['fast', 'Condensed Fast-Cut'],
+]);
+
+const SLOW_MOTION_SPEED_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['0.25', 'Dramatic 4× Slow'],
+  ['0.5', 'Cinematic 2× Slow'],
+  ['0.75', 'Gentle Slow'],
+]);
+
+const SLOW_MOTION_AUDIO_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['keep', 'pitch-preserved audio'],
+  ['mute', 'muted'],
+]);
+
+const TIMELAPSE_SPEED_TIER_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['4', 'Smooth Fast'],
+  ['8', 'Cinematic Lapse'],
+  ['16', 'Hyperlapse'],
+  ['32', 'Cloud / Sunset'],
+]);
+
+const TIMELAPSE_AUDIO_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['keep', 'sped-up audio'],
+  ['mute', 'muted'],
+]);
+
+const SCALE_2X_FACTOR_MAP: ReadonlyMap<string, number> = new Map<string, number>([
+  ['1.5', 1.5],
+  ['2', 2],
+  ['3', 3],
+]);
+
+const SCALE_2X_ALGORITHM_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['lanczos', 'Lanczos'],
+  ['bicubic', 'Bicubic'],
+  ['spline', 'Spline'],
+]);
+
+const FREEZE_FRAME_FPS_MAP: ReadonlyMap<string, number> = new Map<string, number>([
+  ['24', 24],
+  ['30', 30],
+  ['60', 60],
+]);
+
+const BOOMERANG_CYCLE_UNIT_LABELS: ReadonlyMap<number, string> = new Map<number, string>([
+  [1, 'cycle'],
+  [2, 'cycles'],
+  [3, 'cycles'],
+  [4, 'cycles'],
+  [5, 'cycles'],
+]);
+
+const BOOMERANG_PACE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['dream', 'Dreamy Slow-Mo'],
+  ['natural', 'Natural Flow'],
+  ['snappy', 'Snappy Social'],
+  ['hyper', 'Hyper Bounce'],
+]);
+
+const KEN_BURNS_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['zoom-in', 'Slow Zoom In'],
+  ['zoom-out', 'Slow Zoom Out'],
+  ['pan-right', 'Pan Left → Right'],
+  ['pan-left', 'Pan Right → Left'],
+]);
+
+const KEN_BURNS_RESOLUTION_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['1280x720', '1280×720 HD'],
+  ['1920x1080', '1920×1080 Full HD'],
+  ['1080x1080', '1080×1080 Square'],
+  ['1080x1920', '1080×1920 Vertical 9:16'],
+]);
+
+const ROTATE_ANGLE_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['90', 'Rotate 90° Clockwise'],
+  ['270', 'Rotate 90° Counter-Clockwise'],
+  ['180', 'Rotate 180° Upside Down'],
+  ['hflip', 'Flip Horizontal (Mirror)'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
+
 export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> = {
   // ==================== CUT & TRIM ====================
   RemoveSilenceTool: {
@@ -41,11 +215,43 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Podcast Tight', values: { threshold: -32, minDuration: 0.4, trimStart: true } },
-      { label: 'Natural Speech', values: { threshold: -38, minDuration: 0.8, trimStart: true } },
-      { label: 'Gentle', values: { threshold: -45, minDuration: 1.5, trimStart: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Podcast Tight (-32 dB)',
+        description: 'Removes pauses over 0.4s below -32 dB including leading dead air',
+        values: { threshold: -32, minDuration: 0.4, trimStart: true },
+      },
+      {
+        label: 'Natural Speech (-38 dB)',
+        description: 'Preserves conversational breath pauses while trimming dead gaps over 0.8s',
+        values: { threshold: -38, minDuration: 0.8, trimStart: true },
+      },
+      {
+        label: 'YouTube Jump-Cut (-30 dB)',
+        description: 'Fast-paced creator jump-cut trimming pauses over 0.3s below -30 dB',
+        values: { threshold: -30, minDuration: 0.3, trimStart: true },
+      },
+      {
+        label: 'Gentle Dead Air (-45 dB)',
+        description: 'Only removes extended silence over 1.5s below -45 dB without trimming intro',
+        values: { threshold: -45, minDuration: 1.5, trimStart: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const thresholdDb = Math.round(clampNum(p.threshold, -35, -60, -10, 0));
+      const minDur = clampNum(p.minDuration, 0.6, 0.1, 5, 1);
+      const profileKey =
+        thresholdDb >= -30 && minDur <= 0.35
+          ? 'jumpcut'
+          : thresholdDb >= -34 && minDur <= 0.5
+            ? 'podcast'
+            : thresholdDb <= -43 || minDur >= 1.2
+              ? 'gentle'
+              : 'natural';
+      const profileLabel = REMOVE_SILENCE_PROFILE_LABELS.get(profileKey) ?? 'Natural Speech';
+      const leadLabel = p.trimStart ? 'Trim Lead' : 'Keep Lead';
+      return `Remove Silence · ${profileLabel} · ${thresholdDb} dB · ≥${minDur.toFixed(1)}s · ${leadLabel}`;
+    },
     buildArgs: (p, ext) => {
       const startPart = p.trimStart ? `start_periods=1:start_duration=${p.minDuration}:start_threshold=${p.threshold}dB:` : '';
       const af = `silenceremove=${startPart}stop_periods=-1:stop_duration=${p.minDuration}:stop_threshold=${p.threshold}dB`;
@@ -70,11 +276,40 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       ] },
       { id: 'thumbWidth', label: 'Keyframe Width (ZIP mode)', type: 'slider', defaultValue: 640, min: 320, max: 1920, step: 80, unit: 'px' },
     ],
-    presets: [
-      { label: 'Sensitive Cuts', values: { threshold: 0.2 } },
-      { label: 'Standard Cuts', values: { threshold: 0.35 } },
-      { label: 'Major Scenes Only', values: { threshold: 0.55 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Sensitive Cuts (0.20)',
+        description: 'Detects subtle camera cuts and B-roll transitions at 0.20 threshold',
+        values: { threshold: 0.2, exportMode: 'analyze', thumbWidth: 640 },
+      },
+      {
+        label: 'Standard Cuts (0.35)',
+        description: 'Balanced scene cut detection at 0.35 threshold for typical edits',
+        values: { threshold: 0.35, exportMode: 'analyze', thumbWidth: 640 },
+      },
+      {
+        label: 'Major Scenes Only (0.55)',
+        description: 'Detects only hard scene transitions and chapter breaks at 0.55 threshold',
+        values: { threshold: 0.55, exportMode: 'analyze', thumbWidth: 640 },
+      },
+      {
+        label: 'HD Keyframe Storyboard (ZIP)',
+        description: 'Extracts 1280px PNG scene keyframes into a downloadable ZIP archive',
+        values: { threshold: 0.35, exportMode: 'keyframes', thumbWidth: 1280 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const th = clampNum(p.threshold, 0.35, 0.1, 0.8, 2);
+      const modeKey = String(p.exportMode ?? 'analyze');
+      const modeLabel = SCENE_DETECT_MODE_LABELS.get(modeKey) ?? 'Timestamp Report (JSON)';
+      const sensKey = th <= 0.25 ? 'sensitive' : th >= 0.5 ? 'major' : 'standard';
+      const sensLabel = SCENE_DETECT_SENSITIVITY_LABELS.get(sensKey) ?? 'Standard Cuts';
+      if (modeKey === 'keyframes') {
+        const w = ensureEven(clampNum(p.thumbWidth, 640, 320, 1920, 0), 320);
+        return `Scene Detect · ${sensLabel} (${th.toFixed(2)}) · ${modeLabel} · ${w}px`;
+      }
+      return `Scene Detect · ${sensLabel} (${th.toFixed(2)}) · ${modeLabel}`;
+    },
     buildArgs: (p) => {
       const th = Number(p.threshold);
       if (p.exportMode === 'keyframes') {
@@ -120,11 +355,44 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Quick 1s Black', values: { duration: 1, color: '#000000', fadeAudio: true } },
-      { label: 'Cinema 2.5s Black', values: { duration: 2.5, color: '#000000', fadeAudio: true } },
-      { label: 'Dreamy White', values: { duration: 2, color: '#ffffff', fadeAudio: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick 1s Black',
+        description: 'Snappy 1.0s fade to black with synchronized audio fade-out',
+        values: { duration: 1, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'Cinema 2.5s Black',
+        description: 'Theatrical 2.5s fade to black with smooth audio tail',
+        values: { duration: 2.5, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'Dreamy White (2s)',
+        description: 'Soft 2.0s fade to pure white for flashback or highlight endings',
+        values: { duration: 2, color: '#ffffff', fadeAudio: true },
+      },
+      {
+        label: 'Silent 4s Slow Fade',
+        description: 'Extended 4.0s visual fade to black while keeping original audio level',
+        values: { duration: 4, color: '#000000', fadeAudio: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const startSec = clampNum(p.start, 5, 0, 3600, 1);
+      const durSec = clampNum(p.duration, 2, 0.2, 10, 1);
+      const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000').toLowerCase();
+      const styleKey =
+        colorHex === '#ffffff' || colorHex === '0xffffff' || colorHex === 'white'
+          ? 'white'
+          : durSec <= 1.2
+            ? 'quick'
+            : durSec >= 3.5
+              ? 'slow'
+              : 'cinema';
+      const styleLabel = FADE_TO_BLACK_STYLE_LABELS.get(styleKey) ?? 'Cinema Black';
+      const audioLabel = p.fadeAudio ? 'Audio Fade' : 'Audio Intact';
+      return `Fade to Black · ${styleLabel} · Start ${startSec.toFixed(1)}s · ${durSec.toFixed(1)}s · ${audioLabel}`;
+    },
     validate: (p) => (Number(p.start) < 0 ? 'Fade start time cannot be negative.' : null),
     buildArgs: (p, ext) => {
       const color = sanitizeColor(String(p.color), 'black');
@@ -150,6 +418,36 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick 10s Intro (Copy)',
+        description: 'Instant lossless stream-copy of the first 10 seconds',
+        values: { start: 0, end: 10, mode: 'copy' },
+      },
+      {
+        label: 'Social 30s Hook (Copy)',
+        description: 'Lossless 30-second clip ready for Shorts, Reels, or TikTok',
+        values: { start: 0, end: 30, mode: 'copy' },
+      },
+      {
+        label: '60s Highlight (Copy)',
+        description: 'Lossless 60-second highlight extract with zero re-encoding',
+        values: { start: 0, end: 60, mode: 'copy' },
+      },
+      {
+        label: 'Frame-Accurate 15s (Re-encode)',
+        description: 'Exact frame-accurate 15-second cut via clean re-encoding',
+        values: { start: 0, end: 15, mode: 'reencode' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const startSec = clampNum(p.start, 0, 0, 36000, 1);
+      const endSec = clampNum(p.end, 10, 0.1, 36000, 1);
+      const durSec = Math.max(0, endSec - startSec);
+      const modeKey = String(p.mode ?? 'copy');
+      const modeLabel = EXTRACT_SEGMENT_MODE_LABELS.get(modeKey) ?? 'Lossless Stream Copy';
+      return `Extract Segment · ${startSec.toFixed(1)}s → ${endSec.toFixed(1)}s (${durSec.toFixed(1)}s) · ${modeLabel}`;
+    },
     validate: (p, ctx) => validateTimeRange(Number(p.start), Number(p.end), ctx.duration),
     buildArgs: (p, ext) => {
       const start = Math.max(0, Number(p.start));
@@ -221,29 +519,45 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '90° Clockwise', values: { angle: '90' } },
-      { label: '90° Counter-Clockwise', values: { angle: '270' } },
-      { label: '180° Upside Down', values: { angle: '180' } },
-      { label: 'Flip Horizontal', values: { angle: 'hflip' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '90° Clockwise',
+        description:
+          'Rotate footage 90° clockwise to convert sideways portrait phone recordings into upright viewing orientation.',
+        values: { angle: '90' },
+      },
+      {
+        label: '90° Counter-Clockwise',
+        description:
+          'Rotate footage 90° counter-clockwise (270° CW) to fix left-tilted camera mounts and vertical action clips.',
+        values: { angle: '270' },
+      },
+      {
+        label: '180° Upside Down',
+        description:
+          'Invert upside-down ceiling, gimbal, or dashcam recordings by 180° while keeping original width and height.',
+        values: { angle: '180' },
+      },
+      {
+        label: 'Flip Horizontal',
+        description:
+          'Mirror footage left-to-right to correct inverted selfie cameras, front-facing webcams, and studio demonstrations.',
+        values: { angle: 'hflip' },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const mode = sanitizeOption(p.angle, ['90', '180', '270', 'hflip', 'custom'] as const, '90');
       const hasDims = ctx.width > 0 && ctx.height > 0;
-      if (mode === '90') {
-        return `Rotate 90° Clockwise${hasDims ? ` · Output: ${ctx.height}×${ctx.width}` : ''}`;
+      if (mode === 'custom') {
+        const deg = clampNum(p.customDeg, 15, -180, 180, 0);
+        return `Custom rotation: ${deg}°${hasDims ? ` · Source: ${ctx.width}×${ctx.height}` : ''}`;
       }
-      if (mode === '270') {
-        return `Rotate 90° Counter-Clockwise${hasDims ? ` · Output: ${ctx.height}×${ctx.width}` : ''}`;
-      }
-      if (mode === '180') {
-        return `Rotate 180° Upside Down${hasDims ? ` · Output: ${ctx.width}×${ctx.height}` : ''}`;
-      }
-      if (mode === 'hflip') {
-        return `Flip Horizontal (Mirror)${hasDims ? ` · Output: ${ctx.width}×${ctx.height}` : ''}`;
-      }
-      const deg = clampNum(p.customDeg, 15, -180, 180, 0);
-      return `Custom rotation: ${deg}°${hasDims ? ` · Source: ${ctx.width}×${ctx.height}` : ''}`;
+      const angleLabel = ROTATE_ANGLE_LABELS.get(mode) ?? 'Rotate 90° Clockwise';
+      const swapsDims = mode === '90' || mode === '270';
+      const outDims = hasDims
+        ? ` · Output: ${swapsDims ? `${ctx.height}×${ctx.width}` : `${ctx.width}×${ctx.height}`}`
+        : '';
+      return `${angleLabel}${outDims}`;
     },
     getPreviewStyle: (p) => {
       if (p.angle === 'hflip') {
@@ -280,6 +594,34 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
+    presets: freezeToolPresets([
+      {
+        label: 'Mirror Horizontal (Selfie Fix)',
+        description: 'Flips video left-to-right to correct front-camera mirrored footage',
+        values: { direction: 'hflip', crf: 18 },
+      },
+      {
+        label: 'Vertical Flip (Upside Down)',
+        description: 'Flips video top-to-bottom for inverted camera mounts',
+        values: { direction: 'vflip', crf: 18 },
+      },
+      {
+        label: '180° Invert (Both Axes)',
+        description: 'Mirrors both horizontally and vertically for full 180-degree inversion',
+        values: { direction: 'hflip,vflip', crf: 18 },
+      },
+      {
+        label: 'Compact Mirror (CRF 23)',
+        description: 'Horizontal mirror with balanced CRF 23 web compression',
+        values: { direction: 'hflip', crf: 23 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const dirKey = String(p.direction ?? 'hflip');
+      const dirLabel = FLIP_DIRECTION_LABELS.get(dirKey) ?? 'Horizontal Mirror (L↔R)';
+      const crf = Math.round(clampNum(p.crf, 18, 14, 35, 0));
+      return `Flip Video · ${dirLabel} · CRF ${crf}`;
+    },
     getPreviewStyle: (p) => {
       if (p.direction === 'hflip') return { transform: 'scaleX(-1)' };
       if (p.direction === 'vflip') return { transform: 'scaleY(-1)' };
@@ -307,11 +649,42 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '1080p (16:9)', values: { w: 1920, h: 1080, bgMode: 'solid', color: '#000000' } },
-      { label: 'Vertical Blur (9:16)', values: { w: 1080, h: 1920, bgMode: 'blur', blurStrength: 24 } },
-      { label: 'Square (1:1)', values: { w: 1080, h: 1080, bgMode: 'solid', color: '#ffffff' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '1080p Letterbox (16:9)',
+        description: 'Classic 1920×1080 widescreen letterbox with matte black bars',
+        values: { w: 1920, h: 1080, bgMode: 'solid', color: '#000000' },
+      },
+      {
+        label: 'Vertical Blur (9:16)',
+        description: '1080×1920 Reels/Shorts frame with smooth 24px blurred video backdrop',
+        values: { w: 1080, h: 1920, bgMode: 'blur', blurStrength: 24 },
+      },
+      {
+        label: 'Square Feed (1:1 White)',
+        description: '1080×1080 square canvas with clean white gallery borders',
+        values: { w: 1080, h: 1080, bgMode: 'solid', color: '#ffffff' },
+      },
+      {
+        label: '4K Cinema Pillar (3840×2160)',
+        description: 'Ultra-HD 3840×2160 master canvas with solid black pillarbox bars',
+        values: { w: 3840, h: 2160, bgMode: 'solid', color: '#000000' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const w = ensureEven(clampNum(p.w, 1920, 128, 3840, 0), 128);
+      const h = ensureEven(clampNum(p.h, 1080, 128, 2160, 0), 128);
+      const bgKey = String(p.bgMode ?? 'solid');
+      const bgLabel = PAD_BG_MODE_LABELS.get(bgKey) ?? 'Solid Bars';
+      if (bgKey === 'blur') {
+        const blur = Math.round(clampNum(p.blurStrength, 24, 6, 50, 0));
+        return `Pad / Letterbox · ${w}×${h} · ${bgLabel} (${blur}px)`;
+      }
+      const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000')
+        .toLowerCase()
+        .replace(/^0x/, '#');
+      return `Pad / Letterbox · ${w}×${h} · ${bgLabel} (${colorHex})`;
+    },
     buildArgs: (p, ext) => {
       const w = ensureEven(clampNum(p.w, 1920, 128, 3840, 0), 128);
       const h = ensureEven(clampNum(p.h, 1080, 128, 2160, 0), 128);
@@ -344,23 +717,49 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'TikTok 9:16 Blur BG', values: { ratio: '9:16', fitMode: 'blur-pad', blurStrength: 24 } },
-      { label: 'Instagram 4:5 Crop', values: { ratio: '4:5', fitMode: 'crop' } },
-      { label: 'Square 1:1 Pad', values: { ratio: '1:1', fitMode: 'pad', color: '#000000' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'TikTok 9:16 Blur BG',
+        description: 'Converts to 1080×1920 vertical frame with smooth 24px blurred video backdrop',
+        values: { ratio: '9:16', fitMode: 'blur-pad', blurStrength: 24 },
+      },
+      {
+        label: 'Instagram 4:5 Crop',
+        description: 'Center-crops to 1080×1350 portrait feed dimensions with zero borders',
+        values: { ratio: '4:5', fitMode: 'crop' },
+      },
+      {
+        label: 'Square 1:1 Pad',
+        description: 'Fits into 1080×1080 square canvas with matte black letterbox/pillarbox bars',
+        values: { ratio: '1:1', fitMode: 'pad', color: '#000000' },
+      },
+      {
+        label: 'Cinema 21:9 Letterbox',
+        description: 'Ultrawide 2560×1080 cinematic canvas with solid black framing',
+        values: { ratio: '21:9', fitMode: 'pad', color: '#000000' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const ratio = sanitizeOption(p.ratio, ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9'] as const, '16:9');
+      const ratioLabel = ASPECT_RATIO_LABELS.get(ratio) ?? '16:9 Widescreen (1920×1080)';
+      const modeKey = sanitizeOption(p.fitMode, ['pad', 'blur-pad', 'crop', 'stretch'] as const, 'pad');
+      const modeLabel = FIT_CANVAS_MODE_LABELS.get(modeKey) ?? 'Solid Pad';
+      if (modeKey === 'blur-pad') {
+        const blur = Math.round(clampNum(p.blurStrength, 24, 6, 50, 0));
+        return `Aspect Ratio · ${ratioLabel} · ${modeLabel} (${blur}px)`;
+      }
+      if (modeKey === 'pad') {
+        const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000')
+          .toLowerCase()
+          .replace(/^0x/, '#');
+        return `Aspect Ratio · ${ratioLabel} · ${modeLabel} (${colorHex})`;
+      }
+      return `Aspect Ratio · ${ratioLabel} · ${modeLabel}`;
+    },
     buildArgs: (p, ext) => {
-      const dimMap: Record<string, [number, number]> = {
-        '16:9': [1920, 1080],
-        '9:16': [1080, 1920],
-        '1:1': [1080, 1080],
-        '4:5': [1080, 1350],
-        '4:3': [1440, 1080],
-        '21:9': [2560, 1080],
-      };
       const ratio = sanitizeOption(p.ratio, ['16:9', '9:16', '1:1', '4:5', '4:3', '21:9'] as const, '16:9');
       const fitMode = sanitizeOption(p.fitMode, ['pad', 'blur-pad', 'crop', 'stretch'] as const, 'pad');
-      const [w, h] = dimMap[ratio];
+      const [w, h] = ASPECT_RATIO_DIM_MAP.get(ratio) ?? [1920, 1080];
       if (fitMode === 'blur-pad') {
         const fc = buildBlurPadFilter(w, h, clampNum(p.blurStrength, 24, 6, 50, 0));
         return buildVideoFilterArgs(fc, p, ext, { filterComplex: true, prefix: 'aspect' });
@@ -389,27 +788,37 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '1.5× Gentle Boost', values: { factor: '1.5', algorithm: 'bicubic', sharpen: 0.2 } },
-      { label: '2× Crisp Lanczos', values: { factor: '2', algorithm: 'lanczos', sharpen: 0.4 } },
-      { label: '2× Smooth Spline', values: { factor: '2', algorithm: 'spline', sharpen: 0.1 } },
-      { label: '3× Max Detail', values: { factor: '3', algorithm: 'lanczos', sharpen: 0.8 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '1.5× Gentle Boost',
+        description:
+          'Balanced 1.5× Bicubic resolution lift with subtle 0.2 sharpening for clean 720p-to-1080p web upscales.',
+        values: { factor: '1.5', algorithm: 'bicubic', sharpen: 0.2 },
+      },
+      {
+        label: '2× Crisp Lanczos',
+        description:
+          'Sharp 2× Lanczos resampling with 0.4 detail recovery for crisp screen recordings, tutorials, and 1080p-to-4K delivery.',
+        values: { factor: '2', algorithm: 'lanczos', sharpen: 0.4 },
+      },
+      {
+        label: '2× Smooth Spline',
+        description:
+          'Artifact-free 2× Spline interpolation with gentle 0.1 sharpening to preserve natural skin tones and soft gradients.',
+        values: { factor: '2', algorithm: 'spline', sharpen: 0.1 },
+      },
+      {
+        label: '3× Max Detail',
+        description:
+          'High-magnification 3× Lanczos upscale with 0.8 unsharp clarity for legacy SD clips, retro captures, and pixel detail.',
+        values: { factor: '3', algorithm: 'lanczos', sharpen: 0.8 },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const factorKey = sanitizeOption(p.factor, ['1.5', '2', '3'] as const, '2');
-      const factorMap = new Map<string, number>([
-        ['1.5', 1.5],
-        ['2', 2],
-        ['3', 3],
-      ]);
-      const factor = factorMap.get(factorKey) ?? 2;
+      const factor = SCALE_2X_FACTOR_MAP.get(factorKey) ?? 2;
       const algKey = sanitizeOption(p.algorithm, ['lanczos', 'bicubic', 'spline'] as const, 'lanczos');
-      const algLabels = new Map<string, string>([
-        ['lanczos', 'Lanczos'],
-        ['bicubic', 'Bicubic'],
-        ['spline', 'Spline'],
-      ]);
-      const algName = algLabels.get(algKey) ?? 'Lanczos';
+      const algName = SCALE_2X_ALGORITHM_LABELS.get(algKey) ?? 'Lanczos';
       const sharp = clampNum(p.sharpen, 0.4, 0, 2, 1);
       const sharpLabel = sharp > 0 ? `${sharp.toFixed(1)} sharpen` : 'No sharpen';
       if (ctx.width > 0 && ctx.height > 0) {
@@ -442,11 +851,45 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'YouTube 1080p', values: { width: 1920, height: 1080, fitMode: 'pad' } },
-      { label: 'TikTok / Reels Blur', values: { width: 1080, height: 1920, fitMode: 'blur-pad', blurStrength: 24 } },
-      { label: 'Instagram Square', values: { width: 1080, height: 1080, fitMode: 'crop' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'YouTube 1080p Pad',
+        description: 'Fits any aspect ratio into a 1920×1080 canvas with matte black letterbox bars',
+        values: { width: 1920, height: 1080, fitMode: 'pad', color: '#000000' },
+      },
+      {
+        label: 'TikTok / Reels 9:16 Blur',
+        description: '1080×1920 vertical canvas with smooth 24px blurred video background fill',
+        values: { width: 1080, height: 1920, fitMode: 'blur-pad', blurStrength: 24 },
+      },
+      {
+        label: 'Instagram Square Crop',
+        description: '1080×1080 square frame center-cropped to fill edge-to-edge without bars',
+        values: { width: 1080, height: 1080, fitMode: 'crop' },
+      },
+      {
+        label: '4K Cinema Canvas (3840×2160)',
+        description: 'Ultra-HD 3840×2160 mastering frame with solid black pillarbox/letterbox padding',
+        values: { width: 3840, height: 2160, fitMode: 'pad', color: '#000000' },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const w = ensureEven(clampNum(p.width, 1920, 128, 3840, 0), 128);
+      const h = ensureEven(clampNum(p.height, 1080, 128, 2160, 0), 128);
+      const modeKey = String(p.fitMode ?? 'pad');
+      const modeLabel = FIT_CANVAS_MODE_LABELS.get(modeKey) ?? 'Solid Pad';
+      if (modeKey === 'blur-pad') {
+        const blur = Math.round(clampNum(p.blurStrength, 24, 6, 50, 0));
+        return `Fit to Canvas · ${w}×${h} · ${modeLabel} (${blur}px)`;
+      }
+      if (modeKey === 'pad') {
+        const colorHex = sanitizeColor(String(p.color ?? '#000000'), '#000000')
+          .toLowerCase()
+          .replace(/^0x/, '#');
+        return `Fit to Canvas · ${w}×${h} · ${modeLabel} (${colorHex})`;
+      }
+      return `Fit to Canvas · ${w}×${h} · ${modeLabel}`;
+    },
     buildArgs: (p, ext) => {
       const w = ensureEven(clampNum(p.width, 1920, 128, 3840, 0), 128);
       const h = ensureEven(clampNum(p.height, 1080, 128, 2160, 0), 128);
@@ -472,11 +915,39 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'GoPro Wide Fix', values: { k1: -0.24, k2: -0.04, cx: 0.5, cy: 0.5 } },
-      { label: 'Subtle Defish', values: { k1: -0.12, k2: -0.02, cx: 0.5, cy: 0.5 } },
-      { label: 'Pincushion Fix', values: { k1: 0.16, k2: 0.02, cx: 0.5, cy: 0.5 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'GoPro Wide Defish',
+        description: 'Strong negative k1/k2 barrel correction for ultra-wide action-camera footage',
+        values: { k1: -0.24, k2: -0.04, cx: 0.5, cy: 0.5 },
+      },
+      {
+        label: 'Subtle Wide-Angle Fix',
+        description: 'Gentle -0.12 barrel straightening for 16–24mm mirrorless and smartphone lenses',
+        values: { k1: -0.12, k2: -0.02, cx: 0.5, cy: 0.5 },
+      },
+      {
+        label: 'Telephoto Pincushion Fix',
+        description: 'Positive k1/k2 correction to relax inward-bowed telephoto zoom distortion',
+        values: { k1: 0.16, k2: 0.02, cx: 0.5, cy: 0.5 },
+      },
+      {
+        label: 'Drone Horizon Straighten',
+        description: 'Balanced -0.18 aerial wide-lens correction preserving crisp edge detail',
+        values: { k1: -0.18, k2: -0.03, cx: 0.5, cy: 0.5 },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const k1 = clampNum(p.k1, -0.2, -0.5, 0.5, 2);
+      const k2 = clampNum(p.k2, -0.05, -0.5, 0.5, 2);
+      const cx = clampNum(p.cx, 0.5, 0.2, 0.8, 2);
+      const cy = clampNum(p.cy, 0.5, 0.2, 0.8, 2);
+      const profileKey = k1 < -0.01 ? 'barrel' : k1 > 0.01 ? 'pincushion' : 'neutral';
+      const profileLabel = LENS_PROFILE_LABELS.get(profileKey) ?? 'Neutral Geometry';
+      const k1Str = k1 > 0 ? `+${k1.toFixed(2)}` : k1.toFixed(2);
+      const k2Str = k2 > 0 ? `+${k2.toFixed(2)}` : k2.toFixed(2);
+      return `Lens Correction · ${profileLabel} · k1 ${k1Str} · k2 ${k2Str} · Center (${cx.toFixed(2)}, ${cy.toFixed(2)})`;
+    },
     buildArgs: (p, ext) => {
       const cx = clampNum(p.cx, 0.5, 0.2, 0.8, 3);
       const cy = clampNum(p.cy, 0.5, 0.2, 0.8, 3);
@@ -542,20 +1013,38 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Cinematic 0.5×', values: { speed: '0.5', smoothBlend: false, outFps: '30', keepAudio: true } },
-      { label: 'Silky 60fps 0.5×', values: { speed: '0.5', smoothBlend: true, outFps: '60', keepAudio: true } },
-      { label: 'Dramatic 0.25×', values: { speed: '0.25', smoothBlend: true, outFps: '60', keepAudio: false } },
-      { label: 'Gentle 0.75×', values: { speed: '0.75', smoothBlend: false, outFps: '30', keepAudio: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Cinematic 0.5×',
+        description: 'Classic 2× slow motion at native 30 fps with pitch-preserved audio',
+        values: { speed: '0.5', smoothBlend: false, outFps: '30', keepAudio: true },
+      },
+      {
+        label: 'Silky 60fps 0.5×',
+        description: 'Smooth 2× slow motion with 60 fps optical frame blending and synced audio',
+        values: { speed: '0.5', smoothBlend: true, outFps: '60', keepAudio: true },
+      },
+      {
+        label: 'Dramatic 0.25×',
+        description: 'Ultra-slow 4× motion with 60 fps frame blending (muted for crisp B-roll)',
+        values: { speed: '0.25', smoothBlend: true, outFps: '60', keepAudio: false },
+      },
+      {
+        label: 'Gentle 0.75×',
+        description: 'Subtle 0.75× cinematic pacing with natural pitch-preserved dialogue',
+        values: { speed: '0.75', smoothBlend: false, outFps: '30', keepAudio: true },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
-      const speed = Number(sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5'));
+      const speedKey = sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5');
+      const speed = Number(speedKey);
       const outFps = Number(sanitizeOption(p.outFps, ['30', '60'] as const, '30'));
+      const tierLabel = SLOW_MOTION_SPEED_TIER_LABELS.get(speedKey) ?? 'Cinematic 2× Slow';
       const blendLabel = p.smoothBlend ? `${outFps} fps frame blend` : 'native frames';
-      const audioLabel = p.keepAudio ? 'pitch-preserved audio' : 'muted';
+      const audioLabel = SLOW_MOTION_AUDIO_LABELS.get(p.keepAudio ? 'keep' : 'mute') ?? 'muted';
       const estDuration =
         ctx.duration > 0 ? ` · Est. ${(ctx.duration / speed).toFixed(1)}s output` : '';
-      return `Slow Motion: ${speed}× speed · ${blendLabel} · ${audioLabel}${estDuration}`;
+      return `Slow Motion: ${speed}× speed (${tierLabel}) · ${blendLabel} · ${audioLabel}${estDuration}`;
     },
     buildArgs: (p, ext) => {
       const speed = Number(sanitizeOption(p.speed, ['0.25', '0.5', '0.75'] as const, '0.5'));
@@ -591,19 +1080,37 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: '4× Smooth 30fps', values: { speed: '4', fps: '30', keepAudio: false } },
-      { label: '8× Cinematic 24fps', values: { speed: '8', fps: '24', keepAudio: false } },
-      { label: '16× Hyperlapse 60fps', values: { speed: '16', fps: '60', keepAudio: false } },
-      { label: '32× Cloud / Sunset', values: { speed: '32', fps: '30', keepAudio: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: '4× Smooth 30fps',
+        description: 'Gentle 4× acceleration at 30 fps for cooking, art, and desk demos',
+        values: { speed: '4', fps: '30', keepAudio: false },
+      },
+      {
+        label: '8× Cinematic 24fps',
+        description: 'Filmic 8× timelapse at 24 fps for cityscapes and travel B-roll',
+        values: { speed: '8', fps: '24', keepAudio: false },
+      },
+      {
+        label: '16× Hyperlapse 60fps',
+        description: 'Silky 16× hyperlapse rendered at 60 fps for walking and driving shots',
+        values: { speed: '16', fps: '60', keepAudio: false },
+      },
+      {
+        label: '32× Cloud / Sunset',
+        description: 'Extreme 32× condensation at 30 fps for sunsets, clouds, and sky timelapses',
+        values: { speed: '32', fps: '30', keepAudio: false },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
-      const speed = Number(sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8'));
+      const speedKey = sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8');
+      const speed = Number(speedKey);
       const fps = Number(sanitizeOption(p.fps, ['24', '30', '60'] as const, '30'));
-      const audioLabel = p.keepAudio ? 'sped-up audio' : 'muted';
+      const tierLabel = TIMELAPSE_SPEED_TIER_LABELS.get(speedKey) ?? 'Cinematic Lapse';
+      const audioLabel = TIMELAPSE_AUDIO_LABELS.get(p.keepAudio ? 'keep' : 'mute') ?? 'muted';
       const estDuration =
         ctx.duration > 0 ? ` · Est. ${(ctx.duration / speed).toFixed(1)}s output` : '';
-      return `Timelapse: ${speed}× speedup · ${fps} fps · ${audioLabel}${estDuration}`;
+      return `Timelapse: ${speed}× speedup (${tierLabel}) · ${fps} fps · ${audioLabel}${estDuration}`;
     },
     buildArgs: (p, ext) => {
       const speed = Number(sanitizeOption(p.speed, ['4', '8', '16', '32'] as const, '8'));
@@ -628,19 +1135,43 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Instagram Bounce', values: { loops: 2, speed: 1.5 } },
-      { label: 'Smooth Single', values: { loops: 1, speed: 1 } },
-      { label: 'Slow-Mo Dream', values: { loops: 2, speed: 0.75 } },
-      { label: 'Hyper 4× Loop', values: { loops: 4, speed: 2 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Instagram Bounce',
+        description:
+          'Punchy 2-cycle forward-and-reverse bounce at 1.50× speed tailored for Stories, Reels, and social loops.',
+        values: { loops: 2, speed: 1.5 },
+      },
+      {
+        label: 'Smooth Single',
+        description:
+          'Clean 1-cycle real-time 1.00× forward-and-back boomerang ideal for product reveals and subtle motion.',
+        values: { loops: 1, speed: 1 },
+      },
+      {
+        label: 'Slow-Mo Dream',
+        description:
+          'Lush 2-cycle 0.75× slow-motion bounce for atmospheric hair flips, water splashes, and cinematic B-roll.',
+        values: { loops: 2, speed: 0.75 },
+      },
+      {
+        label: 'Hyper 4× Loop',
+        description:
+          'High-energy 4-cycle rapid bounce at 2.00× speed engineered for beat-synced edits and reaction GIFs.',
+        values: { loops: 4, speed: 2 },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const loops = Math.round(clampNum(p.loops, 2, 1, 5, 0));
       const speed = clampNum(p.speed, 1.25, 0.5, 3, 2);
       const passes = loops * 2;
+      const cycleUnit = BOOMERANG_CYCLE_UNIT_LABELS.get(loops) ?? 'cycles';
+      const paceKey =
+        speed < 1 ? 'dream' : speed <= 1.25 ? 'natural' : speed < 2 ? 'snappy' : 'hyper';
+      const paceLabel = BOOMERANG_PACE_LABELS.get(paceKey) ?? 'Snappy Social';
       const estDuration =
         ctx.duration > 0 ? ` · Est. ${((ctx.duration * passes) / speed).toFixed(1)}s output` : '';
-      return `Boomerang: ${loops} ${loops === 1 ? 'cycle' : 'cycles'} (${passes} passes) · ${speed.toFixed(2)}× speed${estDuration}`;
+      return `Boomerang: ${loops} ${cycleUnit} (${passes} passes) · ${speed.toFixed(2)}× speed (${paceLabel})${estDuration}`;
     },
     buildArgs: (p, ext) => {
       const loops = Math.round(clampNum(p.loops, 2, 1, 5, 0));
@@ -676,22 +1207,37 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Quick Pause (2s)', values: { duration: 2, fps: '30' } },
-      { label: 'Cinema Hold (3s / 24fps)', values: { duration: 3, fps: '24' } },
-      { label: 'Title Card (5s / 30fps)', values: { duration: 5, fps: '30' } },
-      { label: 'Smooth 60fps Hold (4s)', values: { duration: 4, fps: '60' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick Pause (2s)',
+        description:
+          'Snappy 2.0-second 30 fps still-frame hold ideal for comic beats, tutorial callouts, and reaction pauses.',
+        values: { duration: 2, fps: '30' },
+      },
+      {
+        label: 'Cinema Hold (3s / 24fps)',
+        description:
+          'Filmic 3.0-second hold rendered at 24 fps to match narrative cinema timelines and dramatic freeze endings.',
+        values: { duration: 3, fps: '24' },
+      },
+      {
+        label: 'Title Card (5s / 30fps)',
+        description:
+          'Extended 5.0-second 30 fps still backdrop with ample reading time for chapter titles, lower thirds, and end-screen CTAs.',
+        values: { duration: 5, fps: '30' },
+      },
+      {
+        label: 'Smooth 60fps Hold (4s)',
+        description:
+          'High-frame-rate 4.0-second 60 fps freeze clip engineered for seamless splicing into 60 fps gameplay and sports edits.',
+        values: { duration: 4, fps: '60' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const t = clampNum(p.time, 1, 0, 3600, 1);
       const dur = clampNum(p.duration, 3, 0.5, 15, 1);
       const fpsKey = sanitizeOption(p.fps, ['24', '30', '60'] as const, '30');
-      const fpsMap = new Map<string, number>([
-        ['24', 24],
-        ['30', 30],
-        ['60', 60],
-      ]);
-      const fps = fpsMap.get(fpsKey) ?? 30;
+      const fps = FREEZE_FRAME_FPS_MAP.get(fpsKey) ?? 30;
       const frames = Math.max(1, Math.round(dur * fps));
       return `Freeze @ ${t.toFixed(1)}s · Hold ${dur.toFixed(1)}s · ${fps} fps (${frames} frames · muted)`;
     },
@@ -715,11 +1261,36 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Cinema', values: { step: 3, preserveDuration: true } },
-      { label: 'Stop Motion', values: { step: 6, preserveDuration: true } },
-      { label: 'Heavy Strobe', values: { step: 10, preserveDuration: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Cinema (3f)',
+        description: 'Keeps every 3rd frame while holding original runtime for dreamy step-printed motion',
+        values: { step: 3, preserveDuration: true },
+      },
+      {
+        label: 'Stop Motion (6f)',
+        description: 'Classic posterize-time stop-motion stutter keeping every 6th frame',
+        values: { step: 6, preserveDuration: true },
+      },
+      {
+        label: 'Heavy Strobe (10f)',
+        description: 'Bold 10-frame strobe cadence for music videos and stylized transitions',
+        values: { step: 10, preserveDuration: true },
+      },
+      {
+        label: 'Hyper Cut (4f Fast)',
+        description: 'Drops 3 of every 4 frames without holding duration for punchy 4× jump-cut speed',
+        values: { step: 4, preserveDuration: false },
+      },
+    ]),
+    getLiveStatus: (p) => {
+      const step = Math.round(clampNum(p.step, 4, 2, 16, 0));
+      const styleKey = step <= 4 ? 'subtle' : step <= 8 ? 'stop-motion' : 'strobe';
+      const styleLabel = STEP_PRINT_STYLE_LABELS.get(styleKey) ?? 'Stop Motion';
+      const timingKey = p.preserveDuration === false ? 'fast' : 'hold';
+      const timingLabel = STEP_PRINT_TIMING_LABELS.get(timingKey) ?? 'Hold Duration';
+      return `Step Print · Every ${step} Frames · ${styleLabel} · ${timingLabel}`;
+    },
     buildArgs: (p, ext) => {
       const step = Math.round(clampNum(p.step, 4, 2, 16, 0));
       const base = p.preserveDuration
@@ -750,24 +1321,39 @@ export const CUT_TRIM_TRANSFORM_SPEED_CONFIGS: Record<string, FilterToolConfig> 
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Documentary Zoom In', values: { direction: 'zoom-in', zoomAmount: 1.25, resolution: '1280x720' } },
-      { label: 'Cinematic Zoom Out', values: { direction: 'zoom-out', zoomAmount: 1.35, resolution: '1920x1080' } },
-      { label: 'Vertical 9:16 Pan', values: { direction: 'pan-right', zoomAmount: 1.2, resolution: '1080x1920' } },
-      { label: '1080p Slow Reveal', values: { direction: 'pan-left', zoomAmount: 1.3, resolution: '1920x1080' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Documentary Zoom In',
+        description:
+          'Classic 1.25× slow center push-in at 1280×720 HD for archival photos, interviews, and explainer callouts.',
+        values: { direction: 'zoom-in', zoomAmount: 1.25, resolution: '1280x720' },
+      },
+      {
+        label: 'Cinematic Zoom Out',
+        description:
+          'Dramatic 1.35× Full HD 1080p pull-back reveal that opens smoothly from detail to full establishing context.',
+        values: { direction: 'zoom-out', zoomAmount: 1.35, resolution: '1920x1080' },
+      },
+      {
+        label: 'Vertical 9:16 Pan',
+        description:
+          'Steady left-to-right 1.20× pan formatted at 1080×1920 vertical 9:16 for Reels, Shorts, and TikTok stories.',
+        values: { direction: 'pan-right', zoomAmount: 1.2, resolution: '1080x1920' },
+      },
+      {
+        label: '1080p Slow Reveal',
+        description:
+          'Measured right-to-left 1.30× Full HD 1080p tracking pan ideal for landscape panoramas and title cards.',
+        values: { direction: 'pan-left', zoomAmount: 1.3, resolution: '1920x1080' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const direction = sanitizeOption(p.direction, ['zoom-in', 'zoom-out', 'pan-right', 'pan-left'] as const, 'zoom-in');
       const zMax = clampNum(p.zoomAmount, 1.25, 1.05, 1.6, 2);
       const size = sanitizeOption(p.resolution, ['1280x720', '1920x1080', '1080x1080', '1080x1920'] as const, '1280x720');
-      const directionLabels = new Map<string, string>([
-        ['zoom-in', 'Slow Zoom In'],
-        ['zoom-out', 'Slow Zoom Out'],
-        ['pan-right', 'Pan Left → Right'],
-        ['pan-left', 'Pan Right → Left'],
-      ]);
-      const dirLabel = directionLabels.get(direction) ?? 'Slow Zoom In';
-      return `Ken Burns: ${dirLabel} · Zoom ${zMax.toFixed(2)}× · Output ${size.replace('x', '×')} @ 30fps`;
+      const dirLabel = KEN_BURNS_DIRECTION_LABELS.get(direction) ?? 'Slow Zoom In';
+      const sizeLabel = KEN_BURNS_RESOLUTION_LABELS.get(size) ?? size.replace('x', '×');
+      return `Ken Burns: ${dirLabel} · Zoom ${zMax.toFixed(2)}× · Output ${sizeLabel} @ 30fps`;
     },
     buildArgs: (p, ext) => {
       const direction = sanitizeOption(p.direction, ['zoom-in', 'zoom-out', 'pan-right', 'pan-left'] as const, 'zoom-in');

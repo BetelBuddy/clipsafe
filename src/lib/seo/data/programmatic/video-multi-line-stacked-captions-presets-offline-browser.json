@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-multi-line-stacked-captions-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-multi-line-stacked-captions-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/multi-line-captions",
+  "ctaLabel": "Open Multi-Line Stacked Captions Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Studio Editor",
+  "title": "Create Multi-Line Stacked Video Captions With Spacing Presets Offline | ClipSafe",
+  "description": "Stack up to 3 clean caption lines on video with calibrated vertical line spacing and 4 studio presets (Standard 2-Line Stack, Compact 3-Line Subtitle, Bold Yellow Hook Stack, Airy Editorial Stack)—100% offline.",
+  "h1": "Create Multi-Line Stacked Video Captions With Spacing Presets Offline",
+  "subtitle": "Control line count, font size, vertical line spacing density, and text color in one click inside ClipSafe's Multi-Line Stacked Captions tool—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Multi-Line Stacked Captions tool (/app/multi-line-captions), load your video locally, enter up to 3 stacked caption lines, and choose from 4 studio presets: Standard 2-Line Stack (40px, 14px spacing), Compact 3-Line Subtitle (30px, 10px spacing), Bold Yellow Hook Stack (56px, 18px spacing), or Airy Editorial Stack (44px, 26px spacing). ClipSafe renders crisp multi-line drawtext filters 100% locally in your browser.",
+  "sourceFormat": "Tutorials, Interviews, Bilingual Subtitles, Reels, or Documentary Clips (MP4, MOV, WebM)",
+  "targetFormat": "Video With Clean 2-Line or 3-Line Stacked Captions & Controlled Line Spacing (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Multi-Line Spacing Presets vs. Cramped Single-Line Text",
+      "from": "Squeezing long sentences onto one overflowing line or manually calculating pixel Y-offsets for each line",
+      "to": "Up to 3 stacked lines with automatic bottom-up Y-offset calculation and 4 studio presets covering Tight, Balanced, and Airy spacing densities"
+    },
+    {
+      "aspect": "Real-Time Line Count & Density Telemetry vs. Blind Layout Guesswork",
+      "from": "Discovering after export that line spacing looks too tight or overlaps lower-third video elements",
+      "to": "Live status bar displaying active line count (1–3 lines), font size, spacing in pixels with density tier (Tight, Balanced, Airy), and CRF"
+    },
+    {
+      "aspect": "100% Offline Browser Burn-In vs. Subscription Caption Platforms",
+      "from": "Uploading client interviews and internal training videos to cloud servers for multi-line subtitle burn-in",
+      "to": "Private, watermark-free local FFmpeg.wasm rendering directly in your browser tab with full CRF quality control"
+    }
+  ],
+  "pitfalls": [
+    "Keep each individual line under 35–40 characters when stacking 3 lines so text stays centered and legible on mobile screens.",
+    "Use Compact 3-Line Subtitle (30px, 10px spacing) for bilingual or dense dialogue translations so stacked lines do not rise over the speaker's face.",
+    "Choose Airy Editorial Stack (44px, 26px spacing) when burning clean documentary title cards or quote overlays that need visual breathing room.",
+    "Leave Line 3 blank whenever a crisp 2-line rhythm is sufficient—ClipSafe automatically collapses unused lines and recalculates vertical anchoring."
+  ],
+  "howTo": [
+    {
+      "name": "Open Multi-Line Stacked Captions (/app/multi-line-captions)",
+      "text": "Load your local MP4, MOV, or WebM video into ClipSafe's Multi-Line Stacked Captions tool."
+    },
+    {
+      "name": "Enter 1 to 3 Caption Lines",
+      "text": "Fill in Line 1, Line 2, and optionally Line 3 for stacked commentary, bilingual subtitles, or multi-line social hooks."
+    },
+    {
+      "name": "Apply a Studio Stack Preset & Tune Line Spacing",
+      "text": "Select Standard 2-Line Stack, Compact 3-Line Subtitle, Bold Yellow Hook Stack, or Airy Editorial Stack, then fine-tune Font Size (16–96px) and Line Spacing (4–40px)."
+    },
+    {
+      "name": "Export Your Captioned Video 100% Offline",
+      "text": "Verify the live line-count and spacing density telemetry, then render and download your clean multi-line captioned video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How many stacked caption lines can I render at once?",
+      "answer": "ClipSafe's Multi-Line Stacked Captions tool supports 1, 2, or 3 stacked lines and automatically computes clean bottom-anchored vertical offsets for every active line."
+    },
+    {
+      "question": "What happens if I leave Line 3 empty?",
+      "answer": "Empty lines are automatically ignored—the tool stacks only your non-empty lines and updates the live telemetry readout to show the exact active line count."
+    },
+    {
+      "question": "How does Line Spacing (4–40px) classify spacing density?",
+      "answer": "Spacing under 12px is labeled Tight, 12–21px is Balanced, and 22px or higher is Airy, giving instant visual guidance before you render."
+    },
+    {
+      "question": "Does ClipSafe upload my video when burning multi-line stacked captions?",
+      "answer": "No. All caption layout calculations and FFmpeg.wasm video encoding happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/multi-line-captions",
+    "/app/uppercase-captions",
+    "/app/caption-size",
+    "/editor"
+  ]
+}

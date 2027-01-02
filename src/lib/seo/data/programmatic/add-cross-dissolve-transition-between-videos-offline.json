@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-cross-dissolve-transition-between-videos-offline",
+  "routeType": "guides",
+  "slug": "add-cross-dissolve-transition-between-videos-offline",
+  "toolKind": "cta",
+  "ctaPath": "/app/cross-dissolve",
+  "ctaLabel": "Open Cross Dissolve Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Cross Dissolve Transition Between Videos Offline (No Upload) | ClipSafe",
+  "description": "Blend two video clips with a smooth FFmpeg xfade cross-dissolve transition (0.6s Quick Cut, 1.5s Cinema Standard, 2.8s Dreamy Blend, or 4.0s Long Title) offline in your browser—zero uploads.",
+  "h1": "Add a Smooth Cross Dissolve Transition Between Two Videos Offline",
+  "subtitle": "Create seamless narrative scene dissolves between two clips—or a soft dissolve intro on a single clip—using Quick Cut (0.6s), Cinema Standard (1.5s), Dreamy Slow Blend (2.8s), and Long Title Dissolve (4.0s) presets in ClipSafe (/app/cross-dissolve).",
+  "directAnswer": "Open ClipSafe's Cross Dissolve tool (/app/cross-dissolve), drop Clip 1 plus an optional Clip 2, and pick a one-click studio preset—Quick Cut Dissolve (0.6s), Cinema Standard (1.5s), Dreamy Slow Blend (2.8s), or Long Title Dissolve (4.0s). ClipSafe normalizes frame rates and resolutions automatically and renders a smooth FFmpeg `xfade=transition=dissolve` blend locally in your browser—100% offline with zero uploads and zero watermarks.",
+  "sourceFormat": "Two Local Video Clips (Clip 1 + Clip 2) or a Single Clip for a Dissolve Intro (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Seamlessly Dissolved MP4 or WebM Video With Normalized Frame Rate & Aspect-Safe Framing (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Precision xfade Dissolve Presets & Timing",
+      "from": "Jarring hard cuts or rigid cloud editors that lock transition duration to a single 1-second default",
+      "to": "Four studio presets (Quick Cut 0.6s, Cinema Standard 1.5s, Dreamy Slow Blend 2.8s, Long Title Dissolve 4.0s) plus custom Dissolve Duration (0.3–5.0s) and Dissolve Start Offset controls"
+    },
+    {
+      "aspect": "Automatic Resolution & Frame-Rate Normalization",
+      "from": "FFmpeg xfade errors or stretched footage when dissolving between two clips shot on different cameras or frame rates",
+      "to": "Automatic aspect-preserving scale-and-pad normalization (`fps=30`, `yuv420p`, `setsar=1`) with live status readout showing pace, duration, mode, and offset"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy",
+      "from": "Uploading private event highlights, client rough cuts, or travel reels to online video joiners with watermarks",
+      "to": "100% browser-side FFmpeg.wasm processing that works completely offline as a PWA—zero server uploads, no account, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Dissolve Start (Clip 1) at least 0.5 seconds before the end of Clip 1 (for example, 3.0s on a 5-second clip with a 1.5s dissolve) so the xfade overlap completes cleanly before Clip 1 runs out of frames.",
+    "Use Quick Cut Dissolve (0.6s) for upbeat montages and B-roll sequences, and reserve Dreamy Slow Blend (2.8s) or Long Title Dissolve (4.0s) for documentary time-passages and opening credits.",
+    "Drop only a single clip if you want a clean black-to-video dissolve intro—ClipSafe automatically switches to 1-Clip Fade-In Intro mode while preserving your original audio track.",
+    "When chaining multiple clips with per-seam transitions and synchronized audio crossfades, open your footage in ClipSafe's multi-track Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Clip 1 and Optional Clip 2 Locally",
+      "text": "Open ClipSafe's Cross Dissolve tool (/app/cross-dissolve) and drop your first video clip, then optionally add a second clip in the Second Video Clip slot. Both files remain strictly on your device."
+    },
+    {
+      "name": "Pick a Cross Dissolve Pace Preset",
+      "text": "Click Quick Cut Dissolve (0.6s), Cinema Standard (1.5s), Dreamy Slow Blend (2.8s), or Long Title Dissolve (4.0s) to configure dissolve duration, start offset, and CRF quality."
+    },
+    {
+      "name": "Adjust Dissolve Duration & Start Offset",
+      "text": "Fine-tune Dissolve Duration (0.3–5.0 s) and Dissolve Start (Clip 1) to place the exact transition seam while checking the live Cross Dissolve status readout."
+    },
+    {
+      "name": "Render Offline & Download Locally",
+      "text": "Run local FFmpeg.wasm `xfade` rendering in your browser—even with Wi-Fi turned off—and download your watermark-free dissolved video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe's Cross Dissolve tool work offline without uploading my videos?",
+      "answer": "Yes. Once ClipSafe and FFmpeg.wasm are cached in your browser, Cross Dissolve runs 100% locally and offline on your device with zero server uploads."
+    },
+    {
+      "question": "Can I dissolve between two videos that have different resolutions or aspect ratios?",
+      "answer": "Yes. ClipSafe automatically normalizes both clips to matching even dimensions, square pixels (`setsar=1`), and 30 fps `yuv420p` with aspect-safe black padding so FFmpeg `xfade` succeeds cleanly without stretching."
+    },
+    {
+      "question": "What happens if I only upload one video clip to Cross Dissolve?",
+      "answer": "With one clip loaded, ClipSafe automatically enters 1-Clip Fade-In Intro mode, generating a smooth dissolve from black into your clip while keeping your original audio track intact."
+    },
+    {
+      "question": "Is ClipSafe's Cross Dissolve transition tool free and watermark-free?",
+      "answer": "Yes. ClipSafe is completely free, open source (MIT), requires no account or sign-up, and never adds watermarks to exported videos."
+    }
+  ],
+  "relatedPaths": [
+    "/app/cross-dissolve",
+    "/app/fade-black-transition",
+    "/guides/add-smooth-transitions-between-video-clips-online",
+    "/guides/apply-equal-power-audio-crossfades-and-film-dissolves-browser"
+  ]
+}

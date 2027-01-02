@@ -1,5 +1,11 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
 
 export interface RouteErrorBoundaryProps {
   children: ReactNode;
@@ -84,68 +90,59 @@ export class RouteErrorBoundary extends Component<
         aria-live="assertive"
         className={
           compact
-            ? 'my-8 mx-auto max-w-lg rounded-2xl border border-border bg-card p-6 text-center shadow-subtle'
+            ? 'my-8 mx-auto max-w-lg'
             : 'min-h-screen flex items-center justify-center bg-background p-6'
         }
       >
-        <div
+        <Card
+          padding={0}
           className={
             compact
-              ? 'space-y-4'
-              : 'w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-elevated space-y-4'
+              ? 'rounded-2xl border-border bg-card p-6 text-center shadow-subtle'
+              : 'w-full max-w-md rounded-2xl border-border bg-card p-8 text-center shadow-elevated'
           }
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <svg
-              className="h-6 w-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-              <line x1="12" y1="9" x2="12" y2="13" />
-              <line x1="12" y1="17" x2="12.01" y2="17" />
-            </svg>
-          </div>
+          <VStack align="center" gap={4}>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+              <svg
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
 
-          <div className="space-y-1.5">
-            <h1 className="text-lg font-semibold text-foreground">
-              {isChunkError ? 'Failed to load this page' : 'Something went wrong'}
-            </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              {isChunkError
-                ? 'A required app module could not be fetched (for example, after an update or while offline). Reload the page to fetch the latest assets.'
-                : 'An unexpected error interrupted this view. Your local files remain safe on your device.'}
-            </p>
-          </div>
+            <VStack gap={1}>
+              <Heading level={1} className="text-lg font-semibold text-foreground">
+                {isChunkError ? 'Failed to load this page' : 'Something went wrong'}
+              </Heading>
+              <Text as="p" className="text-sm text-muted-foreground leading-relaxed">
+                {isChunkError
+                  ? 'A required app module could not be fetched (for example, after an update or while offline). Reload the page to fetch the latest assets.'
+                  : 'An unexpected error interrupted this view. Your local files remain safe on your device.'}
+              </Text>
+            </VStack>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            <button
-              type="button"
-              onClick={this.handleReload}
-              className="inline-flex items-center justify-center min-h-9 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Reload Page
-            </button>
-            <button
-              type="button"
-              onClick={this.handleReset}
-              className="inline-flex items-center justify-center min-h-9 px-4 py-2 rounded-lg border border-border bg-background text-foreground text-sm font-medium hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Try Again
-            </button>
-            <a
-              href="/tools"
-              className="inline-flex items-center justify-center min-h-9 px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              Back to Tools
-            </a>
-          </div>
-        </div>
+            <HStack wrap="wrap" align="center" justify="center" gap={2} className="pt-2">
+              <AstryxButton type="button" variant="primary" label="Reload Page" onClick={this.handleReload} />
+              <AstryxButton type="button" variant="secondary" label="Try Again" onClick={this.handleReset} />
+              <a
+                href="/tools"
+                className="inline-flex items-center justify-center min-h-9 px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Back to Tools
+              </a>
+            </HStack>
+          </VStack>
+        </Card>
       </div>
     );
   }

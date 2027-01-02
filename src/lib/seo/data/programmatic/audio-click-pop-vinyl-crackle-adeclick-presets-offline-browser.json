@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-click-pop-vinyl-crackle-adeclick-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-click-pop-vinyl-crackle-adeclick-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-click-remove",
+  "ctaLabel": "Open Audio Click & Pop Remover",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Audio Mixer",
+  "title": "Audio Click, Pop & Vinyl Crackle Remover Presets Offline in Browser | ClipSafe",
+  "description": "Repair microphone mouth clicks, digital glitches, and vinyl crackle using FFmpeg adeclick with 4 calibrated studio presets locally in your browser—zero uploads.",
+  "h1": "Audio Click, Pop & Vinyl Crackle Remover Presets Offline in Browser",
+  "subtitle": "Clean sharp impulse spikes, voiceover mouth ticks, and static pops with ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove)—100% offline.",
+  "directAnswer": "Open ClipSafe's Audio Click & Pop Remover (/app/audio-click-remove), drop your local video or audio clip, and select one of 4 calibrated presets: Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, or Studio Master 320k. Fine-tune Click Detection Sensitivity (1–10) and Analysis Window (20–100 ms) with live Aggressive/Balanced/Gentle status feedback—100% offline via FFmpeg adeclick with zero uploads.",
+  "sourceFormat": "Voiceovers With Mouth Clicks, Vinyl Transfers, Podcast Interviews, or Glitchy Camera Audio (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Smooth, Click-Free Audio With Repaired Impulse Transients (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Autoregressive FFmpeg adeclick Repair vs. Manual Volume Automation",
+      "from": "Zooming in sample-by-sample to manually mute dozens of mouth ticks and static pops across an hour-long recording",
+      "to": "Automated FFmpeg adeclick impulse detection and waveform interpolation across customizable 20–100 ms analysis windows"
+    },
+    {
+      "aspect": "4 Sensitivity & Window Presets vs. Over-Softened Transients",
+      "from": "Setting click detection too aggressively and dulling crisp acoustic plucks or snare attacks",
+      "to": "Calibrated Light Voice Pops (Gentle 3.5), Balanced De-Click (2.0), Vinyl Crackle Repair (Aggressive 1.5), and Studio Master 320k presets"
+    },
+    {
+      "aspect": "100% Offline Local Repair vs. Cloud Audio Cleanup Subscriptions",
+      "from": "Uploading client podcasts or archival vinyl rips to paid cloud restoration platforms",
+      "to": "Zero-upload browser-local FFmpeg.wasm audio click and pop restoration that keeps every file private"
+    }
+  ],
+  "pitfalls": [
+    "Lower threshold values (1.0–1.5) are more sensitive/aggressive—start with Balanced De-Click (2.0) or Light Voice Pops (3.5) on spoken vocals so consonants stay crisp.",
+    "Use Vinyl Crackle Repair (1.5 threshold, 70 ms window) for dense record static, then audition acoustic transients to ensure no dulling.",
+    "Select Studio Master 320k when repairing music stems or archival transfers that will undergo further mastering.",
+    "If AC power-line buzz is also present alongside clicks, strip electrical hum first in /app/audio-hum-remove or polish in /editor."
+  ],
+  "howTo": [
+    {
+      "name": "Open Audio Click & Pop Remover & Drop Your File",
+      "text": "Navigate to /app/audio-click-remove and drop your local video or audio recording—files stay strictly on your device."
+    },
+    {
+      "name": "Pick One of 4 Calibrated De-Click Presets",
+      "text": "Select Light Voice Pops, Balanced De-Click, Vinyl Crackle Repair, or Studio Master 320k to match your source material."
+    },
+    {
+      "name": "Check Live Sensitivity Tier & Analysis Window",
+      "text": "Review the live status bar showing Threshold (Aggressive/Balanced/Gentle), analysis window in ms, and output bitrate."
+    },
+    {
+      "name": "Export Clean, Click-Free Audio Locally",
+      "text": "Run FFmpeg.wasm adeclick repair in-browser while keeping video stream copy lossless, then download your repaired file."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Click Detection Sensitivity work in FFmpeg adeclick?",
+      "answer": "Lower threshold numbers detect smaller impulse spikes (more aggressive repair), while higher threshold numbers only repair loud, sharp clicks and pops (gentler on natural transients)."
+    },
+    {
+      "question": "Does Audio Click & Pop Remover re-encode my video?",
+      "answer": "No. Video streams are copied losslessly while FFmpeg adeclick repairs only the audio track."
+    },
+    {
+      "question": "Are my audio or video files uploaded to a server?",
+      "answer": "Never. ClipSafe runs all click and pop repair 100% locally in your browser."
+    },
+    {
+      "question": "Can I combine de-clicking with EQ and loudness normalization?",
+      "answer": "Yes. Remove clicks first in /app/audio-click-remove, then shape tone with Baxandall Tilt EQ in /editor or normalize LUFS in /app/loudnorm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-click-remove",
+    "/app/audio-hum-remove",
+    "/app/denoise",
+    "/editor"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/cinema-239-letterbox-matte-bars-framing-guides-offline-browser",
+  "routeType": "guides",
+  "slug": "cinema-239-letterbox-matte-bars-framing-guides-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/border-frame",
+  "secondaryCtaLabel": "Open Border Frame Tool",
+  "title": "Add 2.39:1 Cinema Letterbox Matte Bars & Safe Guides Offline in Browser | ClipSafe",
+  "description": "Frame spherical 16:9 footage into DCI 2.39:1 widescreen, 1.90:1 IMAX, or 1.33:1 Academy pillarbox with adjustable cinema matte opacity, soft feathered edges, and framing guides—100% offline.",
+  "h1": "Add 2.39:1 Cinema Letterbox Matte Bars & Safe Guides Offline in Browser",
+  "subtitle": "Deliver theatrical 2.39:1 letterbox mattes, 1.90:1 IMAX framing, and custom aspect overlays with vertical Pan Y tilt control inside ClipSafe—no uploads, no watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Anamorphic De-Squeeze & Cinema Matte panel in Video Scopes, and select DCI 2.39 Letterbox Matte. You can adjust Target Aspect from 1.33:1 to 2.76:1, shift vertical composition with Pan Y (-50% to +50%), tune Matte Opacity (0%–100%) and Matte Softness (0–16px), and enable Safe Guides—all processed 100% locally in your browser.",
+  "sourceFormat": "Standard 16:9 Spherical Video, Music Videos, Trailers, or Short Films (MP4, MOV, WebM)",
+  "targetFormat": "DCI 2.39:1 Letterboxed or Custom Cinema-Matted Video Master (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dynamic Matte Engine + Vertical Pan vs. Static PNG Letterbox Overlays",
+      "from": "Dropping a fixed black-bar PNG on top of 16:9 video that cannot shift vertical framing or soften bar transitions",
+      "to": "Real-time aspect framing with Pan X/Y reframing, 0–100% matte opacity, and 0–16px smoothstep edge feathering"
+    },
+    {
+      "aspect": "Both Letterbox & Pillarbox Support vs. Widescreen-Only Croppers",
+      "from": "Tools locked to 2.39:1 that cannot frame 1.33:1 Academy or 1.66:1 European widescreen pillarbox looks",
+      "to": "Continuous 1.33:1 to 2.76:1 Target Aspect range automatically switching between letterbox and pillarbox mattes"
+    },
+    {
+      "aspect": "Zero-Upload Browser Editing vs. Subscription NLE Suites",
+      "from": "Installing heavy desktop suites or uploading trailers to online watermarked editors just to add cinema bars",
+      "to": "Instant 100% browser-side matte framing and clean FFmpeg.wasm export with zero watermarks or sign-ups"
+    }
+  ],
+  "pitfalls": [
+    "Use Cinema Matte Crop mode (1.00x squeeze) for standard spherical lenses so footage is not horizontally stretched.",
+    "Adjust Pan Y to preserve headroom when framing 16:9 talking-head shots into a wider 2.39:1 CinemaScope window.",
+    "Set Matte Opacity to 75%–85% with Safe Guides enabled while reviewing framing, then raise Matte Opacity to 100% for final delivery.",
+    "Verify that subtitles or lower-third banners sit cleanly inside the active cinema window rather than overlapping the black bars."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your 16:9 Footage Into ClipSafe (/editor)",
+      "text": "Drag and drop your video into ClipSafe's Studio Editor. Processing happens exclusively in local browser memory."
+    },
+    {
+      "name": "Open the Anamorphic De-Squeeze & Cinema Matte Panel",
+      "text": "Inside the Video Scopes drawer, open Anamorphic De-Squeeze & Cinema Matte and select DCI 2.39 Letterbox Matte."
+    },
+    {
+      "name": "Dial Target Aspect, Pan Y & Matte Softness",
+      "text": "Choose 2.39:1 for CinemaScope, 1.90:1 for IMAX, or 1.33:1 for Academy pillarbox, then fine-tune Pan Y and Matte Opacity."
+    },
+    {
+      "name": "Preview Safe Guides & Export Cleanly Offline",
+      "text": "Check composition with the Safe Guides toggle, switch guides off for mastering, and export directly to MP4 or WebM locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between 2.39:1 DCI Scope and 1.90:1 IMAX framing?",
+      "answer": "DCI 2.39:1 (CinemaScope) applies classic widescreen top-and-bottom letterbox bars on 16:9 footage, while 1.90:1 IMAX preserves much taller vertical image height with minimal matte coverage."
+    },
+    {
+      "question": "Can I create semi-transparent cinema matte bars for client framing review?",
+      "answer": "Yes. Lower Matte Opacity to 70%–85% and toggle Safe Guides on so clients can see both the cropped cinema frame and the surrounding sensor overscan."
+    },
+    {
+      "question": "Does the engine support 4:3 Academy pillarbox mattes too?",
+      "answer": "Yes. Setting Target Aspect to 1.33:1 on a 16:9 video automatically applies left-and-right pillarbox cinema mattes."
+    },
+    {
+      "question": "Is there any watermark on letterboxed videos exported from ClipSafe?",
+      "answer": "No. ClipSafe is 100% free, open-source, and runs offline in your browser with zero watermarks or account walls."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/border-frame",
+    "/app/crop",
+    "/app/blur-background"
+  ]
+}

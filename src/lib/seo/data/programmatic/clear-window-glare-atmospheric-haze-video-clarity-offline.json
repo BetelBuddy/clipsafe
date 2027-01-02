@@ -1,0 +1,82 @@
+{
+  "path": "/guides/clear-window-glare-atmospheric-haze-video-clarity-offline",
+  "routeType": "guides",
+  "slug": "clear-window-glare-atmospheric-haze-video-clarity-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Clarity & Dehaze in Studio Editor",
+  "secondaryCtaPath": "/app/sharpen",
+  "secondaryCtaLabel": "Launch Video Sharpen Tool",
+  "title": "Clear Window Glare, Backlit Veil & Atmospheric Haze From Video Offline | ClipSafe",
+  "description": "Remove milky glass reflections, backlit veiling glare, and washed-out indoor haze from video locally in your browser using ClipSafe's Soft Mist Recovery & Clarity engine—zero uploads.",
+  "h1": "Clear Window Glare, Backlit Veil, and Atmospheric Haze From Video Offline",
+  "subtitle": "Restore deep midtone clarity and clean black points on footage shot through airplane windows, car windshields, or hazy stage lighting using ClipSafe's Window Glare Clear preset in /editor—100% private.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), drop your clip shot through glass or bright backlight, and click the Window Glare Clear preset inside the Dehaze & Atmospheric Clarity panel. ClipSafe's Soft Mist Recovery mode removes milky veiling glare while keeping skin tones neutral and highlights smooth—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Milky Glass-Shot Video, Airplane Window Footage, Dashcam Windshield Glare, or Backlit Interview Clips (MP4, MOV, WebM)",
+  "targetFormat": "Clean, Punchy, Restored-Clarity Video With Natural Midtones & Zero Veiling Haze (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Targeted Soft Mist & Veiling Glare Removal",
+      "from": "Heavy-handed contrast boosts that clip bright window highlights and turn faces overly orange",
+      "to": "Soft Mist Recovery mode tuned to lift milky veil haze with neutral atmospheric tint (-4) and 50% sky/highlight protection"
+    },
+    {
+      "aspect": "Independent Clarity & Mix Blending",
+      "from": "All-or-nothing dehaze filters that look artificial on indoor interviews and dashcam footage",
+      "to": "Separate Dehaze (%), Clarity (%), Sky Protect (%), and wet/dry Mix (%) sliders with instant Bypass comparison"
+    },
+    {
+      "aspect": "Private Offline Browser Processing",
+      "from": "Uploading personal dashcam, travel, or client interview clips to cloud video enhancers",
+      "to": "100% browser-local execution with zero server uploads, no sign-up, and watermark-free downloads"
+    }
+  ],
+  "pitfalls": [
+    "Start with Window Glare Clear (+46% Dehaze, 44% Clarity, 95% Mix) before dialing higher, as milky glass haze recovers best at moderate strength.",
+    "Toggle Bypass on and off while watching dark jacket or hair shadows to ensure you restore true black without crushing shadow detail.",
+    "If windshield footage also looks soft due to lens focus, follow up with ClipSafe's standalone Video Sharpen tool (/app/sharpen).",
+    "For noisy low-light car or night-window recordings, clean sensor grain first with Denoise (/app/denoise) so clarity does not accentuate ISO noise."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Glare-Affected Clip in /editor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, or WebM video. Nothing is uploaded."
+    },
+    {
+      "name": "Apply the Window Glare Clear Preset",
+      "text": "In the Scopes & Color panel, click Window Glare Clear under Dehaze & Atmospheric Clarity to engage Soft Mist Recovery."
+    },
+    {
+      "name": "Dial Clarity (%) & Mix (%) to Taste",
+      "text": "Fine-tune Clarity (%) for midtone punch and Mix (%) for natural blending, using the Bypass button to A/B compare against the original frame."
+    },
+    {
+      "name": "Export Your Restored Video Locally",
+      "text": "Render and download your crisp, glare-cleared video directly from your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can dehaze fix milky contrast from shooting through an airplane or car window?",
+      "answer": "Yes. Window veiling glare acts optically like thin atmospheric haze, raising the dark-channel floor. ClipSafe's Window Glare Clear preset removes that milky veil and restores natural midtone contrast."
+    },
+    {
+      "question": "Will clearing backlit haze ruin skin tones in interviews?",
+      "answer": "Window Glare Clear uses a gentle Soft Mist Recovery curve with neutral tint and 50% highlight protection, keeping skin tones balanced. You can also lower Mix (%) to 60–80% for subtle portrait polish."
+    },
+    {
+      "question": "Does ClipSafe work offline without uploading my dashcam or private footage?",
+      "answer": "Yes. Every frame is processed locally in your browser with zero network uploads, making it safe for private dashcam, travel, or NDA clips."
+    },
+    {
+      "question": "Can I combine Dehaze with Video Sharpen or Denoise?",
+      "answer": "Yes. You can pair Dehaze & Atmospheric Clarity in /editor with ClipSafe's standalone Sharpen (/app/sharpen), Denoise (/app/denoise), or Auto Enhance (/app/auto-enhance) tools."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/sharpen",
+    "/app/auto-enhance",
+    "/app/denoise"
+  ]
+}

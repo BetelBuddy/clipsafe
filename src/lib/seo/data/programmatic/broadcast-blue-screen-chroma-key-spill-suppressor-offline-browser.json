@@ -1,0 +1,82 @@
+{
+  "path": "/guides/broadcast-blue-screen-chroma-key-spill-suppressor-offline-browser",
+  "routeType": "guides",
+  "slug": "broadcast-blue-screen-chroma-key-spill-suppressor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Blue Screen Keyer in Editor",
+  "secondaryCtaPath": "/app/chroma-key",
+  "secondaryCtaLabel": "Launch Standalone Chroma Key Tool",
+  "title": "Broadcast Blue-Screen Chroma Key & Blue Despill Offline | ClipSafe",
+  "description": "Key out blue-screen studio backdrops cleanly with Rec.709 YCbCr chroma-distance keying, blue spill suppression, and edge matte refinement locally in your browser—zero uploads.",
+  "h1": "Key Broadcast Blue-Screen Video and Remove Blue Spill Privately in Your Browser",
+  "subtitle": "Isolate subjects filmed against cobalt blue cycloramas—even when wearing green wardrobe—using ClipSafe's Broadcast Blue Screen preset inside /editor, 100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), import your blue-screen footage locally, open Video Scopes, and click Broadcast Blue Screen in the Chromatic Keyer & Spill Suppressor panel. ClipSafe computes Rec.709 YCbCr chroma distance against studio blue, feathers edges smoothly, and applies luminance-preserving blue spill suppression—100% offline with zero uploads.",
+  "sourceFormat": "Blue-Screen Studio Interviews, Product Shoots With Green Props, VFX Plates, or Broadcast Segments (MP4, MOV, WebM)",
+  "targetFormat": "Broadcast-Clean Blue-Screen Alpha Matte With Natural Skin Tones & Zero Blue Fringe (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Blue-Screen Calibration for Green Wardrobe & Foliage",
+      "from": "Green-screen keyers that accidentally punch holes through plants, green jackets, or emerald packaging",
+      "to": "Dedicated Broadcast Blue Screen YCbCr keying mode that cleanly removes blue backdrops while preserving all green foreground elements"
+    },
+    {
+      "aspect": "Luminance-Preserving Blue Despill",
+      "from": "Cold cyan/blue reflections lingering on metallic props, white shirts, and jawline edges",
+      "to": "Targeted blue-channel spill suppression that neutralizes excess blue toward the R/G average without shifting skin tones"
+    },
+    {
+      "aspect": "Instant Matte Inspection & Offline Speed",
+      "from": "Slow cloud upload queues or complex desktop node graphs just to test a blue-screen plate",
+      "to": "Zero-upload browser keying with one-click Matte preview, live Keyed/Edge/FG percentages, and watermark-free export"
+    }
+  ],
+  "pitfalls": [
+    "Blue screens reflect less light than green screens, so slightly higher Smoothness (20–30%) helps prevent noisy shadow edges on darker blue cycloramas.",
+    "Check denim jeans or navy blazers in Matte preview—if foreground areas turn gray, reduce Similarity slightly and increase Edge Choke gently.",
+    "After keying blue spill, warm up foreground midtones subtly with Color Balance (/app/color-balance) to match warm background plates.",
+    "For quick single-clip blue-screen replacement onto a solid color, use the standalone Chroma Key tool (/app/chroma-key) with the Blue Screen → White preset."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Blue-Screen Footage in ClipSafe Editor",
+      "text": "Open /editor and drop your blue-screen clip onto the local timeline with zero cloud uploads."
+    },
+    {
+      "name": "Select the Broadcast Blue Screen Studio Preset",
+      "text": "In the Video Scopes panel under Chromatic Keyer & Spill Suppressor, click Broadcast Blue Screen."
+    },
+    {
+      "name": "Verify Matte Cleanliness With Matte Preview",
+      "text": "Toggle Matte to confirm pure black background removal and solid white subject opacity without denim or shadow dropouts."
+    },
+    {
+      "name": "Dial In Blue Spill Suppression & Edge Choke",
+      "text": "Adjust Spill Suppress (%) and Edge Choke until jawline and hair edges look natural against your target background."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use Blue Screen keying instead of Green Screen?",
+      "answer": "Blue-screen keying is ideal when your subject wears green clothing, holds plants or green products, or when filming night/moody scenes where blue spill blends more naturally than bright green."
+    },
+    {
+      "question": "Does Broadcast Blue Screen protect warm skin tones?",
+      "answer": "Yes. Rec.709 YCbCr chroma-distance keying separates pure blue cleanly from the warm red/orange skin-tone vector, and blue despill only clamps pixels where blue exceeds the R/G average."
+    },
+    {
+      "question": "Can I also replace a blue screen with a solid background in one step?",
+      "answer": "Yes. ClipSafe's standalone Chroma Key tool (/app/chroma-key) includes a one-click Blue Screen → White preset with FFmpeg YUV chromakey and blue despill."
+    },
+    {
+      "question": "Is ClipSafe completely private and free?",
+      "answer": "Yes. All video processing happens locally inside your browser with zero uploads, no sign-up, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chroma-key",
+    "/app/color-balance",
+    "/app/blur-background"
+  ]
+}

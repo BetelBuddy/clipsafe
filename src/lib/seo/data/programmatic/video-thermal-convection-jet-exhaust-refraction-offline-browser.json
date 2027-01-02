@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-thermal-convection-jet-exhaust-refraction-offline-browser",
+  "routeType": "guides",
+  "slug": "video-thermal-convection-jet-exhaust-refraction-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/blur",
+  "secondaryCtaLabel": "Open Video Blur Tool",
+  "title": "Add Jet Exhaust Plume & Volcanic Thermal Convection Distortion Offline | ClipSafe",
+  "description": "Simulate high-frequency afterburner jet exhaust plumes and buoyant volcanic thermal ripples with soft atmospheric blur and dispersion—100% offline in your browser.",
+  "h1": "Add Jet Exhaust Plume & Volcanic Thermal Convection Distortion Offline",
+  "subtitle": "Craft intense turbine exhaust shear and volcanic lava convection waves inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Optical Heat-Haze & Mirage Refraction inside Video Scopes, and select Afterburner Jet Plume or Lava Convection Wave. Adjust Refractive Displacement (10–20 px), Wave Frequency (5.5–9.0), Convection Turbulence (75%–95%), Thermal Soft Blur, and Chromatic Dispersion to create realistic high-energy thermal plumes completely offline.",
+  "sourceFormat": "Aviation Clips, Action VFX Shots, Fire & Lava Footage, or Sci-Fi Renders (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Jet Exhaust Plume & Volcanic Thermal Distortion Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Radial Plume Falloff vs. Full-Frame Blur Filters",
+      "from": "Applying a uniform Gaussian blur that softens the entire aircraft or volcanic terrain",
+      "to": "Mode-specific radial plume falloff and multi-octave convection shear that focus intense distortion along the exhaust core"
+    },
+    {
+      "aspect": "Coupled Thermal Blur + Chromatic Split vs. Raw Distortion",
+      "from": "Sharp, overly crisp warped edges that betray digital displacement maps immediately",
+      "to": "4-tap bilinear thermal soft blur paired with subtle R/B optical dispersion that mimics turbulent superheated air density"
+    },
+    {
+      "aspect": "Offline Browser Engine vs. Heavy Desktop Compositors",
+      "from": "Installing multi-gigabyte compositing suites just to add heat distortion to a short action shot",
+      "to": "Instant zero-install browser workflow with bounded FFmpeg.wasm geq/rgbashift/gblur export and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Raise Wave Frequency above 6.0 and Turbulence above 75% for jet afterburners so the exhaust plume exhibits rapid high-frequency shear instead of slow desert waves.",
+    "Pair 30%–45% Thermal Soft Blur with high Displacement (12–18 px) so turbulent air naturally diffuses background detail behind the exhaust.",
+    "Use Lava Convection Wave mode when you need wider vertical coverage and a warmer atmospheric lift above molten or fire-lit scenes.",
+    "Watch the live Eff Disp and Chroma telemetry badges to keep refraction strong without smearing key foreground subjects."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Action or Aviation Footage in Studio Editor (/editor)",
+      "text": "Drag your MP4, MOV, WebM, or MKV clip into ClipSafe—everything stays 100% private on your device."
+    },
+    {
+      "name": "Select Afterburner Jet Plume or Lava Convection Wave",
+      "text": "Expand Optical Heat-Haze & Mirage Refraction inside Video Scopes and click Afterburner Jet Plume or Lava Convection Wave."
+    },
+    {
+      "name": "Tune Frequency, Turbulence, Soft Blur & Temporal Phase",
+      "text": "Fine-tune Displacement, Wave Frequency, Convection Turbulence, Thermal Soft Blur, and Temporal Phase until the plume matches your shot speed."
+    },
+    {
+      "name": "Export Locally via FFmpeg.wasm",
+      "text": "Render your finished VFX plate offline in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is Jet Exhaust Plume mode different from Desert Horizon Mirage mode?",
+      "answer": "Jet Exhaust Plume combines stronger horizontal shear, higher multi-octave turbulence scaling, and radial plume weighting centered in the frame, whereas Desert Horizon Mirage emphasizes wide lower-mid horizon bands."
+    },
+    {
+      "question": "What FFmpeg filter chain does ClipSafe generate for heat-haze export?",
+      "answer": "ClipSafe generates a bounded numeric geq wave-displacement chain with optional rgbashift chromatic dispersion and gblur thermal softening, or 'null' when bypassed."
+    },
+    {
+      "question": "Can I quickly compare the distorted frame against the original?",
+      "answer": "Yes. Click the Bypass button at the top of the panel at any time to toggle bit-identical bypass without losing your timeline position."
+    },
+    {
+      "question": "Does ClipSafe add a watermark or require an account?",
+      "answer": "No. ClipSafe is 100% free, browser-local, account-free, and never adds watermarks to your exports."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/blur",
+    "/app/chromatic-aberration",
+    "/guides/video-heat-haze-shimmer-atmospheric-mirage-offline-browser"
+  ]
+}

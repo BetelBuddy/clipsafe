@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-motion-blur-tilt-shift-video-browser",
+  "routeType": "guides",
+  "slug": "add-motion-blur-tilt-shift-video-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Motion Blur & Tilt-Shift Engine in Editor",
+  "secondaryCtaPath": "/app/motion-blur",
+  "secondaryCtaLabel": "Launch Standalone Motion Blur Tool",
+  "title": "Add Motion Blur & Tilt-Shift Depth of Field to Video in Browser | ClipSafe",
+  "description": "Apply directional whip-pan motion blur, dramatic radial zoom blur, miniature tilt-shift focus bands, and cinematic portrait depth of field to video—100% locally in your browser with zero uploads.",
+  "h1": "Add Motion Blur & Tilt-Shift Depth of Field to Video Privately in Your Browser",
+  "subtitle": "Create Action Whip Pan blur, Dramatic Radial Zoom streaks, Miniature Tilt-Shift dioramas, and Cinematic Portrait DoF directly inside ClipSafe's Studio Editor or standalone tools—zero uploads.",
+  "directAnswer": "Load your clip in ClipSafe's Studio Video Editor (/editor), open the Video Scopes panel, and expand the Motion Blur & Tilt-Shift DoF section to pick Action Whip Pan, Dramatic Radial Zoom, Miniature Tilt-Shift, or Cinematic Portrait DoF—or use the dedicated /app/motion-blur and /app/tilt-shift tools. All blur kernels and FFmpeg.wasm exports run locally in your browser with zero cloud uploads or watermarks.",
+  "sourceFormat": "Sharp 24/30/60 fps MP4, MOV, WebM, Drone Aerials, Action Camera, or Talking-Head Video",
+  "targetFormat": "Cinematic Motion-Blurred, Radial Zoom, or Shallow Depth-of-Field Tilt-Shift Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Blur Modes & Optical Control",
+      "from": "Single uniform Gaussian blur that softens the entire frame indiscriminately",
+      "to": "Dedicated Directional Motion Blur (angle + strength), Radial Zoom Blur, Horizontal Tilt-Shift focus band, and Elliptical Portrait DoF with adjustable feather"
+    },
+    {
+      "aspect": "Edge & Transparency Handling",
+      "from": "Dark border halos and corrupted alpha channels on overlaid graphics",
+      "to": "Pure non-mutating RGBA pixel sampling with clamped edge coordinates and verbatim alpha channel preservation"
+    },
+    {
+      "aspect": "Privacy & Offline Reliability",
+      "from": "Uploading high-bitrate 4K drone or client footage to cloud VFX tools",
+      "to": "Zero-upload browser-native processing that works offline once loaded with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "For realistic Miniature Tilt-Shift dioramas, start with elevated wide-angle drone or cityscape footage and keep Focus Position aligned with your main street or subject.",
+    "Match Directional Motion Blur angle to your camera's actual pan direction (0° horizontal for whip pans, 90° vertical for fast tilts) to avoid unnatural smearing.",
+    "Keep Feather (%) between 20% and 35% in Portrait DoF so the transition from crisp subject to soft bokeh background looks optically natural.",
+    "Use the standalone /app/tilt-shift or /app/motion-blur tool for fast one-clip exports, or /editor when combining DoF with color grading and audio."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Video Locally",
+      "text": "Open /editor (or standalone /app/motion-blur and /app/tilt-shift) and drop your video file. Media stays strictly on your device."
+    },
+    {
+      "name": "Open Motion Blur & Tilt-Shift DoF",
+      "text": "Inside the Studio Editor's Video Scopes panel, expand the collapsible Motion Blur & Tilt-Shift DoF section."
+    },
+    {
+      "name": "Pick a Curated Optical Preset",
+      "text": "Choose Action Whip Pan, Dramatic Radial Zoom, Miniature Tilt-Shift, or Cinematic Portrait DoF to configure mode, radius, angle, and focus band automatically."
+    },
+    {
+      "name": "Refine Focus Band & Export",
+      "text": "Fine-tune Strength, Angle, Focus Position, and Feather, verify with Bypass A/B, and export your watermark-free video locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I add both directional motion blur and tilt-shift miniature blur in ClipSafe?",
+      "answer": "Yes. ClipSafe's Motion Blur & Tilt-Shift DoF Engine supports Directional Motion Blur, Radial Zoom Blur, Tilt-Shift Horizontal Focus Band, and Elliptical Portrait DoF, alongside dedicated standalone /app/motion-blur and /app/tilt-shift tools."
+    },
+    {
+      "question": "Does ClipSafe upload my 4K drone or action footage to render blur?",
+      "answer": "No. All pixel blur sampling and FFmpeg.wasm encoding happen 100% locally inside your web browser with zero server uploads."
+    },
+    {
+      "question": "What presets help achieve a miniature toy-town tilt-shift look?",
+      "answer": "Select the Miniature Tilt-Shift preset in the Studio Editor—or City Diorama / Toy Town Strong in /app/tilt-shift—to isolate a sharp horizontal focus strip while softly blurring foreground and background."
+    },
+    {
+      "question": "Can I preview before-and-after blur without losing my settings?",
+      "answer": "Yes. Use the Bypass button in the Motion Blur & Tilt-Shift DoF panel to compare your original sharp footage against the blurred look without destructive edits."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/motion-blur",
+    "/app/tilt-shift",
+    "/guides/add-tilt-shift-miniature-effect-to-video-online-privately"
+  ]
+}

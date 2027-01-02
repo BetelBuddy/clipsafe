@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-dynamic-chorus-ensemble-doubler-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-dynamic-chorus-ensemble-doubler-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Dynamic Chorus & Doubler in Editor",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Launch Standalone Stereo Widener Tool",
+  "title": "Audio Dynamic Chorus & Vocal Ensemble Doubler Offline in Browser | ClipSafe",
+  "description": "Thicken vocals, synths, and guitars with a multi-tap LFO-modulated fractional delay chorus and 4-voice ensemble doubler locally in your browser—zero uploads.",
+  "h1": "Audio Dynamic Chorus & Vocal Ensemble Doubler Offline in Your Browser",
+  "subtitle": "Add studio vocal doubling, lush 80s analog BBD chorus, or 4-voice cinematic string ensemble width inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio clip locally, open the Audio Mixer, and expand Dynamic Chorus, Doubler & Haas Delay. Pick Subtle Vocal Doubler, Lush 80s BBD Chorus, Cinematic String Ensemble, or Tight Haas Widen, then adjust Rate (Hz), Depth (ms), Base Delay (ms), and Wet Mix (%) with mono-safe LP/HP feedback damping and <= 0.99 soft ceiling limiting—100% offline with zero uploads.",
+  "sourceFormat": "Lead Vocals, Narration, Synths, Acoustic Guitars, or Video Tracks (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Thickened Stereo Vocal Double, Analog BBD Chorus, or 4-Voice Ensemble Audio (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Multi-Tap LFO Fractional Delay & Stereo Decorrelation vs. Static Delay",
+      "from": "Static copies that introduce hollow comb-filtering artifacts and metallic phase cancellation when summed to mono",
+      "to": "Quadrature LFO-modulated fractional delay taps with per-voice phase offsets and mono-safe high-pass sub-bass protection"
+    },
+    {
+      "aspect": "Analog BBD Low-Pass Damping & Float32 Soft Ceiling",
+      "from": "Harsh digital high-frequency ringing and clipped transients when stacking multiple wet chorus voices",
+      "to": "One-pole low-pass/high-pass feedback damping paired with an automatic <= 0.99 Float32 soft ceiling and bit-identical Bypass"
+    },
+    {
+      "aspect": "100% Private Local Browser DSP & FFmpeg Export",
+      "from": "Uploading unreleased vocal stems or client video edits to cloud audio effects processors",
+      "to": "Zero-dependency client-side WebAudio/Float32 DSP and validated FFmpeg chorus filtergraph export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Wet Mix between 25% and 40% on lead dialogue or narration so consonants remain centered and intelligible while gaining subtle stereo width.",
+    "Use Lush 80s BBD Chorus (4.8 kHz low-pass damping) on bright synths and electric guitars to avoid harsh high-frequency shimmer.",
+    "Verify mono translation on dense mixes—ClipSafe's high-pass wet damping keeps low-end sub-bass centered and punchy.",
+    "Need quick single-clip mid/side stereo expansion without modulation? Use ClipSafe's standalone Stereo Widener (/app/stereo-widen)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Clip",
+      "text": "Navigate to /editor and load your local video or audio track. All media stays strictly on your device."
+    },
+    {
+      "name": "Open the Audio Mixer & Expand Dynamic Chorus & Doubler",
+      "text": "Open the Audio Mixer panel and expand the Dynamic Chorus, Doubler & Haas Delay section."
+    },
+    {
+      "name": "Select a Studio Chorus or Ensemble Preset",
+      "text": "Click Subtle Vocal Doubler, Lush 80s BBD Chorus, or Cinematic String Ensemble to load curated multi-tap LFO parameters."
+    },
+    {
+      "name": "Dial In Rate, Depth, Base Delay & Wet Mix",
+      "text": "Fine-tune the four sliders and toggle Bypass to A/B compare stereo richness before exporting."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between a Vocal Doubler and an Analog BBD Chorus?",
+      "answer": "A vocal doubler uses shorter delays (10–18 ms) and gentler LFO modulation to mimic a natural second vocal take without obvious pitch warble. An analog BBD chorus uses deeper modulation, feedback, and warmer low-pass damping for classic 80s shimmer."
+    },
+    {
+      "question": "Will adding chorus make my mix muddy on mono phone speakers?",
+      "answer": "ClipSafe applies high-pass damping on the wet delay path so sub-bass stays mono-tight, and decorrelates L/R LFO phases to minimize destructive mono cancellation."
+    },
+    {
+      "question": "Does ClipSafe upload my vocal stems or videos to a cloud server?",
+      "answer": "Never. All chorus/ensemble DSP and FFmpeg exports run 100% locally inside your browser."
+    },
+    {
+      "question": "Can I combine Dynamic Chorus with Loudness Normalization?",
+      "answer": "Yes. Shape your stereo vocal or synth texture in /editor and finish with broadcast EBU R128 loudness normalization in /app/loudnorm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/app/echo",
+    "/app/loudnorm"
+  ]
+}

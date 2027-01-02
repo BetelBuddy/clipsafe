@@ -1,0 +1,82 @@
+{
+  "path": "/guides/create-super8-vintage-film-gate-weave-effect-online",
+  "routeType": "guides",
+  "slug": "create-super8-vintage-film-gate-weave-effect-online",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Super8 Film Engine in Studio Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Launch Standalone Vintage Filter Tool",
+  "title": "Create Super8 Vintage Film Grain, Dust & Gate Weave Effect Online | ClipSafe",
+  "description": "Transform digital video into authentic Super8 home-reel footage with heavy organic silver-halide grain, archival dust speckles, and projector gate weave (0–4 px) in your browser—zero uploads.",
+  "h1": "Create a Super8 Vintage Film Grain, Dust & Gate Weave Effect Privately Online",
+  "subtitle": "Emulate classic 8mm home-movie projectors with the Super8 Home Reel preset—combining coarse 3.1 px silver-halide grain, chromatic dye texture, 48% archival dust, and 1.8 px gate weave inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your video in ClipSafe's Studio Video Editor (/editor), open the Video Scopes panel, and expand Film Grain & 35mm Texture. Click the Super8 Home Reel preset to immediately apply warm coarse Super8 grain (82% intensity, 3.1 px grain size, 45% chroma grain), archival dust speckles (48%), and organic projector gate weave (1.8 px), then fine-tune any slider and export locally with zero uploads and zero watermarks.",
+  "sourceFormat": "Modern Smartphone, Action-Cam, Mirrorless, or Travel Video (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Authentic Super8 Vintage Home-Reel Video With Coarse Grain, Archival Dust & Gate Weave (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Authentic Super8 Gate Weave, Dust & Coarse Grain",
+      "from": "Generic sepia color filters that tint footage yellow without real film grain structure, dust speckles, or mechanical gate movement",
+      "to": "Dedicated `super8-vintage` stock preset combining 3.1 px silver-halide grain clusters, 45% chromatic dye grain, 48% organic dust/hair speckles, and 1.8 px deterministic gate-weave micro-jitter"
+    },
+    {
+      "aspect": "Repeatable Frame-Seed Determinism & Live Sliders",
+      "from": "Unpredictable random noise generators or heavy desktop plugin suites that require paid subscriptions",
+      "to": "Deterministic 32-bit integer hashing per frame seed with instant sliders for Intensity (0–100%), Grain Size (0.5–4.0 px), Dust (0–100%), and Gate Weave (0–4 px) plus one-click Bypass A/B checking"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading personal family memories, wedding reels, or music-video B-roll to cloud retro-filter apps",
+      "to": "100% browser-side deterministic RGBA processing and FFmpeg.wasm export—zero server uploads, no account required, works offline as a PWA"
+    }
+  ],
+  "pitfalls": [
+    "Keep Gate Weave (px) between 1.0 px and 2.2 px (Super8 Home Reel defaults to 1.8 px) so frames feel like a real mechanical film gate without triggering motion sickness on handheld footage.",
+    "Pair Super8 Home Reel with ClipSafe's Film Halation & Bloom panel or a gentle warm color grade in /editor to recreate the red-orange highlight glow of vintage Kodachrome and Ektachrome reversal stocks.",
+    "If your footage contains fast pans or small on-screen text, reduce Grain Size from 3.1 px toward 2.0 px and dial Dust below 30% so titles remain legible.",
+    "Use 4:3 framing or a subtle vignette alongside Super8 Home Reel to complete the classic home-movie projector look before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Digital Footage Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your smartphone, mirrorless, or travel MP4/MOV clip onto the timeline. Your video never leaves your browser."
+    },
+    {
+      "name": "Open Film Grain & 35mm Texture",
+      "text": "Launch the Video Scopes panel inside /editor and expand the collapsible Film Grain & 35mm Texture section."
+    },
+    {
+      "name": "Apply the Super8 Home Reel Preset",
+      "text": "Click Super8 Home Reel to engage warm coarse `super8-vintage` grain (82%, 3.1 px), 48% archival dust speckles, and 1.8 px projector gate weave in one click."
+    },
+    {
+      "name": "Dial Gate Weave, Dust & Export Locally",
+      "text": "Fine-tune Intensity, Grain Size, Dust, and Gate Weave sliders, toggle Bypass to compare against your original footage, and export your watermark-free Super8 reel locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does creating a Super8 vintage film effect in ClipSafe upload my videos?",
+      "answer": "No. ClipSafe processes Super8 grain, dust speckles, gate weave, and FFmpeg.wasm export 100% locally inside your web browser. Your personal videos never leave your device."
+    },
+    {
+      "question": "What is projector gate weave in Super8 film emulation?",
+      "answer": "Gate weave is the subtle horizontal and vertical micro-jitter caused by film perforations moving through a mechanical camera or projector gate. ClipSafe models deterministic gate weave from 0 to 4 pixels so digital footage gains organic analog motion."
+    },
+    {
+      "question": "Can I combine Super8 Home Reel with other vintage effects like halation or color grading?",
+      "answer": "Yes. Inside ClipSafe's Studio Editor (/editor), you can layer Super8 Home Reel with Film Halation & Bloom, Vintage Film color presets, and custom vignettes in a single non-destructive timeline."
+    },
+    {
+      "question": "Is ClipSafe's Super8 vintage film effect free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), requires zero sign-up, works offline once loaded, and never stamps watermarks onto your exported videos."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/guides/add-35mm-film-grain-dust-video-browser-private",
+    "/guides/add-16mm-film-scratches-dust-and-crt-scanlines-browser-video"
+  ]
+}

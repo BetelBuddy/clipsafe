@@ -1,5 +1,8 @@
 import { Link, useInRouterContext } from 'react-router-dom';
 import { AlertTriangle, Info, ArrowRight } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import {
   evaluateFileSizeGuard,
   evaluateFormatDecodeGuidance,
@@ -32,13 +35,15 @@ export function MediaGuardBanner({
   if (!sizeWarning && !formatGuidance) return null;
 
   return (
-    <div className={cn('space-y-2', className)}>
+    <VStack gap={2} className={cn(className)}>
       {sizeWarning && (
-        <div
+        <HStack
+          align="start"
+          gap={2}
           role={sizeWarning.role}
           data-testid="large-file-guard-banner"
           className={cn(
-            'rounded-xl border text-left flex items-start gap-2.5',
+            'rounded-xl border text-left',
             compact ? 'px-2.5 py-2 text-2xs' : 'px-3.5 py-2.5 text-xs',
             sizeWarning.severity === 'critical'
               ? 'border-destructive/40 bg-destructive/10 text-destructive'
@@ -46,26 +51,28 @@ export function MediaGuardBanner({
           )}
         >
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-0.5 min-w-0">
-            <p className="font-semibold">{sizeWarning.title}</p>
-            <p className="opacity-90 leading-relaxed">{sizeWarning.message}</p>
-          </div>
-        </div>
+          <VStack gap={0} className="space-y-0.5 min-w-0">
+            <Text as="p" weight="semibold">{sizeWarning.title}</Text>
+            <Text as="p" className="opacity-90 leading-relaxed">{sizeWarning.message}</Text>
+          </VStack>
+        </HStack>
       )}
 
       {formatGuidance && (
-        <div
+        <HStack
+          align="start"
+          gap={2}
           role="status"
           data-testid="format-guidance-banner"
           className={cn(
-            'rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-left flex items-start gap-2.5',
+            'rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-left',
             compact ? 'px-2.5 py-2 text-2xs' : 'px-3.5 py-2.5 text-xs',
           )}
         >
           <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="space-y-1 min-w-0 flex-1">
-            <p className="font-semibold">{formatGuidance.title}</p>
-            <p className="opacity-90 leading-relaxed">{formatGuidance.message}</p>
+          <VStack gap={1} className="min-w-0 flex-1">
+            <Text as="p" weight="semibold">{formatGuidance.title}</Text>
+            <Text as="p" className="opacity-90 leading-relaxed">{formatGuidance.message}</Text>
             {showConvertLink && (
               inRouter ? (
                 <Link
@@ -85,9 +92,9 @@ export function MediaGuardBanner({
                 </a>
               )
             )}
-          </div>
-        </div>
+          </VStack>
+        </HStack>
       )}
-    </div>
+    </VStack>
   );
 }

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-lith-print-infective-development-darkroom-offline-browser",
+  "routeType": "guides",
+  "slug": "video-lith-print-infective-development-darkroom-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/bw",
+  "secondaryCtaLabel": "Open Black & White Tool",
+  "title": "Grade Video With Lith-Print Infective Development Darkroom Presets Offline | ClipSafe",
+  "description": "Emulate authentic silver-gelatin lith-print infective shadow bloom, warm peach highlights, and developer snatch-point roll-off locally in your browser with zero uploads.",
+  "h1": "Grade Video With Lith-Print Infective Development Darkroom Presets Offline",
+  "subtitle": "Shape infectious shadow-toe blackening, highlight snatch points (15–85%), warmth tint shifts, and deterministic fiber grain in ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Lith-Print, Sabattier Solarization & Split-Grade Darkroom panel in Video Scopes, and choose Warm Infectious Lith, High-Key Bromoil, or Soft Warmtone Fiber. Adjust Infectious Shadow Bloom (0–100%), Highlight Snatch Point (15–85%), Darkroom Warmth/Selenium Tint, and Silver-Halide Paper Grain with live telemetry badges and 100% local offline FFmpeg export.",
+  "sourceFormat": "Music Videos, Art-House Cinema, Documentary Portraits, or Narrative B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Lith-Print Silver-Gelatin Darkroom Graded MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Authentic Infectious Shadow Toe & Snatch Point vs. Basic Sepia Filter",
+      "from": "Flat monochrome filters that tint the entire frame uniformly without accelerating shadow density or preserving creamy warm highlights",
+      "to": "Physically inspired infectious shadow-toe acceleration paired with developer snatch-point highlight roll-off and split-tone darkroom warmth"
+    },
+    {
+      "aspect": "Live Darkroom Telemetry HUD vs. Blind Curve Guessing",
+      "from": "Tweaking arbitrary contrast sliders without knowing shadow toe bloom, contrast ratio, or warmth shift",
+      "to": "Real-time Toe Bloom, Sabattier threshold, Snatch point, Split-Grade ratio, and Kelvin tint telemetry badges"
+    },
+    {
+      "aspect": "100% Browser-Local Processing vs. Cloud Film-Emulation Platforms",
+      "from": "Uploading unreleased footage to paid cloud servers with subscription watermarks and slow render queues",
+      "to": "Zero-upload client-side processing with deterministic silver-halide grain and bounded FFmpeg filtergraph parity"
+    }
+  ],
+  "pitfalls": [
+    "Pulling Highlight Snatch Point too low (below 35%) on bright skies can compress midtones; keep Warm Infectious Lith near 60–68% for luminous skin tones.",
+    "Pair Infectious Shadow Bloom (65–80%) with moderate Silver-Halide Paper Grain (25–40%) so deep blacks stay tactile rather than banded after H.264 compression.",
+    "Use the Tone Map diagnostic toggle to inspect which shadow regions are receiving infectious toe bloom before locking in your final mix.",
+    "For quick one-clip monochrome grading without multi-track editing, try ClipSafe's standalone Black & White tool (/app/bw)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV footage onto the local timeline—your source media stays 100% private on your device."
+    },
+    {
+      "name": "Expand the Lith-Print & Sabattier Darkroom Panel",
+      "text": "Open Video Scopes and expand Lith-Print, Sabattier Solarization & Split-Grade Darkroom, then click Warm Infectious Lith or Soft Warmtone Fiber."
+    },
+    {
+      "name": "Dial Infectious Shadow Bloom & Highlight Snatch Point",
+      "text": "Tune Infectious Shadow Bloom (0–100%), Highlight Snatch Point (15–85%), Warmth Tint, and Silver-Halide Paper Grain while monitoring live telemetry badges."
+    },
+    {
+      "name": "Export Offline With FFmpeg Filtergraph Parity",
+      "text": "Render your graded sequence locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is infective development in traditional lith printing?",
+      "answer": "In darkroom lith printing, heavily diluted developer causes shadow areas to accelerate exponentially into rich blacks while highlights develop slowly in warm peach and amber tones until pulled at the snatch point."
+    },
+    {
+      "question": "Does ClipSafe's lith-print engine use deterministic film grain?",
+      "answer": "Yes. The silver-halide paper grain generator is 100% deterministic with zero random drift, ensuring repeatable frame-to-frame darkroom texture."
+    },
+    {
+      "question": "Can I blend the lith-print look with my original color footage?",
+      "answer": "Yes. Use the Dry / Wet Mix slider (0–100%) to dial in subtle tinted monochrome or a full 100% darkroom silver-gelatin print."
+    },
+    {
+      "question": "Are my video files uploaded anywhere during darkroom grading?",
+      "answer": "Never. All scopes, real-time previews, and FFmpeg exports run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bw",
+    "/guides/video-sabattier-solarization-split-grade-darkroom-offline-browser"
+  ]
+}

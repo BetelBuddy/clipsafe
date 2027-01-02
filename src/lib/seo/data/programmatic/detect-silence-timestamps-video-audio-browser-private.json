@@ -1,0 +1,82 @@
+{
+  "path": "/guides/detect-silence-timestamps-video-audio-browser-private",
+  "routeType": "guides",
+  "slug": "detect-silence-timestamps-video-audio-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/silence-detect",
+  "ctaLabel": "Open Silence Detector Tool",
+  "secondaryCtaPath": "/app/noise-gate",
+  "secondaryCtaLabel": "Launch Standalone Noise Gate Tool",
+  "title": "Detect Silence Timestamps in Video & Audio in Browser (Private) | ClipSafe",
+  "description": "Scan any local MP4, MOV, WAV, or MP3 file to list every silent interval with exact start, end, and duration timestamps using FFmpeg.wasm silencedetect and 4 studio presets—100% private with zero uploads.",
+  "h1": "Detect Silence Timestamps in Video & Audio Privately in Your Browser",
+  "subtitle": "Pinpoint every pause, dead-air gap, and quiet segment with exact start/end timestamps, total silence percentage, and downloadable JSON using Strict Podcast, Standard Speech, Fast Jump-Cut, or Dead Air Only presets in ClipSafe (/app/silence-detect).",
+  "directAnswer": "Open ClipSafe's Silence Detector (/app/silence-detect), drop your local video or audio file, choose a preset—Strict Podcast (-30 dB, 0.5s), Standard Speech (-35 dB, 0.8s), Fast Jump-Cut (-28 dB, 0.3s), or Dead Air Only (-48 dB, 2.0s)—and click Detect Silent Intervals to generate a timestamped table (Start, End, Duration) and raw JSON report locally via FFmpeg.wasm silencedetect with zero uploads.",
+  "sourceFormat": "Any Local Video or Audio Recording With Speech or Pauses (MP4, MOV, WebM, MKV, WAV, MP3, or M4A)",
+  "targetFormat": "Timestamped Silence Report Table & Structured JSON (Start, End, Duration, Total Silence %, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Exact FFmpeg silencedetect Timestamps & % Breakdown",
+      "from": "Scrubbing through hour-long podcasts, lectures, or interviews manually on a waveform to find dead air and awkward pauses",
+      "to": "Automated FFmpeg.wasm silencedetect scan listing every silent interval (#, Start, End, Duration), total silence seconds, percentage of total runtime, and exportable raw JSON"
+    },
+    {
+      "aspect": "4 Calibrated Speech & Dead-Air Presets",
+      "from": "Trial-and-error decibel thresholds and minimum-duration flags on the command line that miss quiet breaths or chop off soft words",
+      "to": "4 studio presets (Strict Podcast -30 dB / 0.5s, Standard Speech -35 dB / 0.8s, Fast Jump-Cut -28 dB / 0.3s, Dead Air Only -48 dB / 2.0s) plus fine -60 to -10 dB and 0.1s–5.0s sliders"
+    },
+    {
+      "aspect": "100% Zero-Upload Private Audio Analysis",
+      "from": "Uploading confidential client interviews, medical dictations, or unreleased podcast episodes to cloud silence-detection services",
+      "to": "100% client-side FFmpeg.wasm audio scanning in browser memory—zero server uploads, no account required, and works offline once loaded"
+    }
+  ],
+  "pitfalls": [
+    "If your room has noticeable air-conditioner hum or laptop fan noise, lower the threshold or clean the floor first with ClipSafe's Noise Gate (/app/noise-gate) before running Strict Podcast (-30 dB, 0.5s).",
+    "Use Fast Jump-Cut (-28 dB, 0.3s) for energetic YouTube talking-head edits where even short 300ms breaths should be flagged for tight pacing.",
+    "Choose Dead Air Only (-48 dB, 2.0s) when auditing broadcast masters or long webinar recordings to catch accidental muted-mic dropouts without flagging natural speech pauses.",
+    "Want to automatically cut out detected silences instead of only inspecting their timestamps? Chain your file directly into ClipSafe's Remove Silence tool (/app/remove-silence)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Silence Detector in Your Browser",
+      "text": "Launch ClipSafe's Silence Detector (/app/silence-detect) in any modern browser—no desktop software, plugins, or sign-up required."
+    },
+    {
+      "name": "Drop Your Local Audio or Video File",
+      "text": "Drag and drop your MP4, MOV, WebM, WAV, MP3, or M4A recording into the drop zone. Your media stays strictly on your device with zero uploads."
+    },
+    {
+      "name": "Select a Studio Silence Preset or Dial Threshold & Length",
+      "text": "Pick Strict Podcast (-30 dB, 0.5s), Standard Speech (-35 dB, 0.8s), Fast Jump-Cut (-28 dB, 0.3s), or Dead Air Only (-48 dB, 2.0s), or customize Silence Threshold (-60 to -10 dB) and Minimum Silence Length (0.1s–5.0s)."
+    },
+    {
+      "name": "Run the Local Scan & Review Timestamps or JSON",
+      "text": "Click Detect Silent Intervals to inspect the live segment count, total silence duration, percentage of video, timestamped Start/End/Duration table, and structured JSON output."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe's Silence Detector upload my podcast or video to a server?",
+      "answer": "No. Silence detection runs 100% locally inside your web browser via FFmpeg.wasm silencedetect. Your private interviews, voiceovers, and videos never leave your device."
+    },
+    {
+      "question": "Which preset should I choose for podcasts versus YouTube jump-cuts?",
+      "answer": "Choose Strict Podcast (-30 dB, 0.5s) or Standard Speech (-35 dB, 0.8s) for natural conversational pacing, Fast Jump-Cut (-28 dB, 0.3s) for snappy talking-head videos, and Dead Air Only (-48 dB, 2.0s) to catch long muted dropouts."
+    },
+    {
+      "question": "What does the silence report include?",
+      "answer": "The report shows total Silent Segments, Total Silence in seconds, Percentage of Video, active dB Threshold, a full table of numbered intervals with Start (s), End (s), and Duration (s), plus structured raw JSON."
+    },
+    {
+      "question": "Can I remove the detected silences or clean room noise afterwards?",
+      "answer": "Yes. Use /app/remove-silence to automatically strip silent pauses from your video or audio locally, or use /app/noise-gate to attenuate background hum between spoken phrases."
+    }
+  ],
+  "relatedPaths": [
+    "/app/silence-detect",
+    "/app/noise-gate",
+    "/app/remove-silence",
+    "/guides/check-exact-video-duration-stream-info-no-upload"
+  ]
+}

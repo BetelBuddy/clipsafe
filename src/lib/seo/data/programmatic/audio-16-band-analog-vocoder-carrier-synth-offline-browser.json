@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-16-band-analog-vocoder-carrier-synth-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-16-band-analog-vocoder-carrier-synth-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/pitch-shift",
+  "secondaryCtaLabel": "Open Audio Pitch Shift Tool",
+  "title": "Add 16-Band Analog Vocoder & Stereo Carrier Synth Offline | ClipSafe",
+  "description": "Transform vocals, narration, and video dialogue with a classic 16-band log-spaced analog vocoder, detuned stereo saw/choir carrier synth, and formant bank—100% offline in your browser.",
+  "h1": "Add 16-Band Analog Vocoder & Stereo Carrier Synth Offline",
+  "subtitle": "Shape retro talkbox, cyber robot, and lush harmonic choir vocals directly inside ClipSafe's Studio Editor (/editor)—zero cloud uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), open the Audio Mixer panel, expand 16-Band Analog Vocoder & Formant Bank, and choose Vintage 16-Band, Cyber Robot Saw, Lush Choir Pad, or Broadcast Blend. Dial Carrier Pitch (55–440 Hz), Stereo Carrier Detune Spread (0–50 cents), Formant Shift (-12 to +12 semitones), 16-Band Filter Q (1.5–12.0), Envelope Release (5–250 ms), Unvoiced Sibilance Bypass, Dry/Wet Mix, and Output Trim completely offline.",
+  "sourceFormat": "Vocals, Voiceovers, Dialogue Stems, Synths, or Video Audio Tracks (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "16-Band Analog Vocoded Stereo Audio & Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "16-Band Log-Spaced Filter Bank vs. Ring Modulator",
+      "from": "Harsh single-oscillator ring modulation that destroys vowel formants and renders speech unintelligible",
+      "to": "16 log-spaced constant-Q bandpass analysis/synthesis filters (120–7800 Hz) with per-band envelope followers that preserve natural vocal articulation"
+    },
+    {
+      "aspect": "Detuned Stereo Carrier Synth vs. Mono Sawtooth",
+      "from": "Flat mono vocoder carriers that collapse into the center channel with zero spatial dimension",
+      "to": "Independent left/right detuned sawtooth, pulse, fifth, and octave carrier voices creating wide analog stereo shimmer"
+    },
+    {
+      "aspect": "100% Browser-Local Float32 DSP vs. Paid Cloud Vocoders",
+      "from": "Uploading private vocal takes or client trailers to cloud AI voice tools with subscriptions and usage caps",
+      "to": "Zero-upload browser-local Float32 stereo DSP and bounded FFmpeg.wasm export with a 0.99 soft-knee ceiling"
+    }
+  ],
+  "pitfalls": [
+    "Set Carrier Pitch near the musical root of your soundtrack (for example 110 Hz A2 or 130.8 Hz C3) so vocoded vowels lock cleanly in key.",
+    "Use moderate 16-Band Filter Q (3.5–5.5) for natural vintage talkbox clarity, or raise Q above 7.0 for tight resonant robot synth articulation.",
+    "Keep Envelope Release between 18 ms and 35 ms for rapid rap or dialogue cadence, and lengthen to 90–140 ms for sustained choir pads.",
+    "Blend Parallel Dry/Wet Mix around 65%–90% when layering vocoded doubles underneath a lead vocal so consonants stay legible."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Vocal or Video Track in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WAV, or MP3 file onto the timeline—every audio sample remains 100% private on your device."
+    },
+    {
+      "name": "Expand 16-Band Analog Vocoder & Formant Bank in Audio Mixer",
+      "text": "Open the Audio Mixer panel, expand 16-Band Analog Vocoder & Formant Bank, and select Vintage 16-Band or Cyber Robot Saw."
+    },
+    {
+      "name": "Tune Carrier Pitch, Stereo Detune, Formant Shift & Band Q",
+      "text": "Adjust Carrier Pitch (55–440 Hz), Detune Spread, Formant Shift (-12 to +12 st), 16-Band Q, and Envelope Release while watching live telemetry badges."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Render your vocoded audio or video locally via FFmpeg.wasm with soft-knee limiting (<= 0.99), zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does a 16-band analog vocoder work?",
+      "answer": "It splits your voice (the modulator) into 16 log-spaced frequency bands, tracks the loudness envelope of each band, and uses those 16 envelopes to sculpt an internal stereo synthesizer carrier passed through a matching 16-band synthesis filter bank."
+    },
+    {
+      "question": "Does the 16-Band Analog Vocoder alter my audio when bypassed?",
+      "answer": "No. When bypassed or set to 0% Dry/Wet Mix, the engine returns a bit-identical, non-mutated copy of the original Float32 stereo buffers and emits a pass-through anull FFmpeg filter."
+    },
+    {
+      "question": "What does Stereo Carrier Detune Spread do?",
+      "answer": "Detuning the left and right carrier oscillators by ±10 to ±35 cents creates rich, chorus-like analog stereo width across all 16 vocoder bands without phase cancellation."
+    },
+    {
+      "question": "Are my vocal recordings or video files uploaded to a server?",
+      "answer": "Never. Both the real-time planar Float32 stereo DSP and FFmpeg.wasm export execute 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/pitch-shift",
+    "/app/equalizer",
+    "/guides/audio-vocoder-formant-bank-unvoiced-sibilance-bypass-offline-browser"
+  ]
+}

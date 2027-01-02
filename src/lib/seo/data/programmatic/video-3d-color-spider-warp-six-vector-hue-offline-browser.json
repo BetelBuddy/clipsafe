@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-3d-color-spider-warp-six-vector-hue-offline-browser",
+  "routeType": "guides",
+  "slug": "video-3d-color-spider-warp-six-vector-hue-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor 3D Color Spider",
+  "secondaryCtaPath": "/app/hue-shift",
+  "secondaryCtaLabel": "Launch Hue Shift Tool",
+  "title": "3D Spherical Color Warp & 6-Vector Hue Spider Offline | ClipSafe",
+  "description": "Bend red, yellow, green, cyan, blue, and magenta hue vectors smoothly with circular raised-cosine interpolation and teal-orange cinema separation locally in your browser with zero uploads.",
+  "h1": "3D Spherical Color Warp & 6-Vector Hue Spider Offline",
+  "subtitle": "Shape six-axis hue vectors and warm/cyan radial saturation inside ClipSafe's Studio Editor (/editor) with Rec.709 gamut safety and deterministic FFmpeg export—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the 3D Color Spider Warp panel inside Broadcast Video Scopes, and choose a studio preset such as Hollywood Teal-Orange Warp or Six-Axis Broadcast Vector—or dial Red, Green, and Blue vector shifts (-30° to +30°), Cyan and Warm radial saturation scales (0.2× to 1.8×), Skin-Tone Protect, Gamut Compression, and Mix manually. ClipSafe warps RGBA pixels locally with smooth 6-vector circular raised-cosine interpolation, verbatim alpha preservation, and bit-identical Bypass—zero uploads.",
+  "sourceFormat": "Cinema Log-to-Rec.709 Footage, Music Videos, Travel Reels, or Multi-Camera Commercial Clips (MP4, MOV, WebM)",
+  "targetFormat": "Six-Vector Spider-Warped Video With Smooth Teal-Orange Separation and Broadcast Hue Alignment (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Smooth 6-Vector Circular Raised-Cosine Spider vs. Global Hue Rotation",
+      "from": "Global hue sliders rotate every color indiscriminately, turning healthy skin tones green or magenta",
+      "to": "Six 60°-spaced raised-cosine vectors (R/Y/G/C/B/M) form a C1 partition of unity across 0°/360° so each color axis bends smoothly without tearing"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & 4 Warp Modes vs. Paid 3D Mesh Grading Suites",
+      "from": "Installing heavy desktop color suites just to pull foliage toward teal or align broadcast primaries",
+      "to": "One-click Hollywood Teal-Orange Warp, Editorial Skin-Guard Spider, Six-Axis Broadcast Vector, and Gamut-Safe Vivid Cinema presets with instant Bypass"
+    },
+    {
+      "aspect": "100% Local Browser Execution vs. Cloud Color Grading Services",
+      "from": "Uploading high-bitrate client footage to remote servers with compression and queue delays",
+      "to": "Zero-upload browser-side RGBA spider warping and deterministic FFmpeg.wasm hue/eq/colorbalance export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "For classic Hollywood teal-orange separation without turning faces orange, select Hollywood Teal-Orange Warp and keep Skin-Tone Protect at 70% or higher.",
+    "Avoid pushing Red, Green, and Blue shifts to opposite ±30° extremes simultaneously on heavily compressed 8-bit footage; blend Mix around 75–85% to keep sky gradients smooth.",
+    "Use the Bypass button to verify exact bit-identical dry frames and check that neutral whites and grays stay free of color cast.",
+    "Need broad primary white balance before 6-vector spider warping? Run ClipSafe's White Balance Fix (/app/white-balance-auto) or Color Match (/app/color-match) first."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Import Your Clip",
+      "text": "Launch /editor and load your video locally. All decoding, scope analysis, and 3D spherical color spider math run strictly inside your browser."
+    },
+    {
+      "name": "Expand 3D Color Spider Warp in Broadcast Video Scopes",
+      "text": "Open the Broadcast Video Scopes panel and locate the collapsible 3D Color Spider Warp section to access presets, modes, and vector sliders."
+    },
+    {
+      "name": "Choose a Studio Preset or Sculpt Custom Vectors",
+      "text": "Click Hollywood Teal-Orange Warp or Six-Axis Broadcast Vector, or fine-tune Red/Green/Blue shifts, Cyan/Warm saturation scales, Skin Protect, and Gamut Compression."
+    },
+    {
+      "name": "Export Deterministic FFmpeg Video Privately",
+      "text": "Export your graded clip locally via FFmpeg.wasm with zero server uploads, no accounts, and no watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does 6-vector circular raised-cosine spider warping work across 0° and 360°?",
+      "answer": "ClipSafe anchors six 60°-spaced hue vectors (Red 0°, Yellow 60°, Green 120°, Cyan 180°, Blue 240°, Magenta 300°) using raised-cosine basis weights computed with shortest circular angular distance, ensuring seamless C1 continuity across the 0°/360° red boundary."
+    },
+    {
+      "question": "Does the 3D Color Spider Warp engine protect natural skin tones?",
+      "answer": "Yes. A dedicated Rec.709 skin-tone hue-angle guard (~15°–45° smooth falloff) attenuates both hue warp and saturation exaggeration on skin tones based on the Skin-Tone Protect slider (0–100%)."
+    },
+    {
+      "question": "Are alpha channels and bypass frames preserved bit-identically?",
+      "answer": "Yes. Alpha bytes are copied verbatim on every pixel, and setting Bypass or 0% Mix returns an exact bit-identical copy without mutating the source RGBA buffer."
+    },
+    {
+      "question": "Are my video files uploaded during 3D color spider grading?",
+      "answer": "Never. ClipSafe executes 100% client-side in your browser with zero server uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/hue-shift",
+    "/app/color-match",
+    "/app/skin-tone-fix"
+  ]
+}

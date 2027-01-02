@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-solarize-sabattier-darkroom-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-solarize-sabattier-darkroom-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/solarize",
+  "ctaLabel": "Open Solarize Darkroom Presets Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Video Solarize & Sabattier Darkroom Presets Offline | ClipSafe",
+  "description": "Create authentic Sabattier darkroom tone inversions with 4 frozen Solarize presets, adjustable luminance threshold, saturation, and live CRF telemetry—zero uploads.",
+  "h1": "Video Solarize & Sabattier Darkroom Presets Offline in Browser",
+  "subtitle": "Invert highlights or deep shadows with Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, and Deep Shadow Flip presets in /app/solarize—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Solarize tool (/app/solarize), load your video locally, and pick Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip. ClipSafe runs an exact FFmpeg lutrgb threshold inversion plus saturation shaping with live tier and CRF telemetry—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Music Videos, Experimental Shorts, Art Films, or Portrait Clips (MP4, MOV, WebM)",
+  "targetFormat": "Sabattier Solarized Video With Calibrated Threshold & Saturation (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Darkroom Presets vs. Blind Threshold Sliders",
+      "from": "Manually hunting for usable inversion thresholds that clip highlights unpredictably",
+      "to": "4 frozen presets—Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, and Deep Shadow Flip—with live tier telemetry"
+    },
+    {
+      "aspect": "Exact FFmpeg lutrgb Tone Folding + Color Intensity",
+      "from": "Full negative inversion that flips every pixel uniformly without threshold control",
+      "to": "Selective luminance-threshold inversion (32–224) paired with 0.5×–2.0× color saturation control"
+    },
+    {
+      "aspect": "Zero-Upload Browser Rendering & Clean CRF Quality",
+      "from": "Cloud filter websites imposing watermarks, login walls, and file size caps",
+      "to": "100% offline WebAssembly processing with deterministic CRF encoding and zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Use Subtle Highlight Invert (threshold 176) to give bright skies and stage lights a metallic Sabattier sheen while keeping midtones natural.",
+    "Lower the threshold to 64 (Deep Shadow Flip) on moody silhouettes for bold graphic contrast and surreal darkroom contours.",
+    "Pair Neon Acid Pop (threshold 112, 1.8× saturation) with CRF 19 or lower to preserve vibrant folded color gradients cleanly.",
+    "Want to combine stylized effects with multi-track timelines, scopes, and lens dispersion? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Solarize Tool & Drop Your Video",
+      "text": "Go to /app/solarize and load any local MP4, MOV, or WebM clip directly in your browser."
+    },
+    {
+      "name": "Select a Sabattier Darkroom Preset",
+      "text": "Click Subtle Highlight Invert, Classic Sabattier, Neon Acid Pop, or Deep Shadow Flip to apply a calibrated threshold and saturation profile."
+    },
+    {
+      "name": "Check Live Status & Dial Threshold or Saturation",
+      "text": "Fine-tune Inversion Threshold (32–224) and Color Intensity (0.5×–2.0×) while monitoring the live tier and CRF telemetry readout."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Click export to render your solarized video in WebAssembly and save it straight to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the Sabattier solarization effect in video?",
+      "answer": "Named after darkroom re-exposure photography, solarization leaves darker tones intact while inverting pixel intensities above a chosen luminance threshold, producing metallic highlights and surreal tonal contours."
+    },
+    {
+      "question": "How do the 4 presets in ClipSafe's Solarize tool differ?",
+      "answer": "Subtle Highlight Invert (176) targets only bright highlights; Classic Sabattier (128) splits tones evenly at midpoint; Neon Acid Pop (112, 1.8× saturation) boosts vivid color pops; and Deep Shadow Flip (64) inverts nearly the entire upper tonal range."
+    },
+    {
+      "question": "Does Solarize support custom CRF quality and output formats?",
+      "answer": "Yes. Each preset sets an optimal CRF starting point (18–20) that you can adjust alongside your preferred output container."
+    },
+    {
+      "question": "Are my video files uploaded to a remote server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser so your footage stays private."
+    }
+  ],
+  "relatedPaths": [
+    "/app/solarize",
+    "/editor",
+    "/guides/add-solarize-sabattier-effect-to-video-online-privately",
+    "/guides/video-chromatic-aberration-lens-dispersion-offline-browser"
+  ]
+}

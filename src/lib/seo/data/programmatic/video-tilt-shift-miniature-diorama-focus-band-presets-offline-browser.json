@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-tilt-shift-miniature-diorama-focus-band-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-tilt-shift-miniature-diorama-focus-band-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/tilt-shift",
+  "ctaLabel": "Open Tilt Shift Miniature Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Create Tilt-Shift Miniature Diorama Video Presets Offline | ClipSafe",
+  "description": "Turn drone skylines, traffic timelapses, and street scenes into miniature toy dioramas with four calibrated Tilt-Shift presets in ClipSafe—100% offline in your browser.",
+  "h1": "Create Tilt-Shift Miniature Diorama Video Presets Offline",
+  "subtitle": "Keep a tack-sharp horizontal focus slice while smoothly blurring foreground and sky with City Diorama, Toy Town Strong, Subtle Shallow DOF, and Horizon Focus (/app/tilt-shift).",
+  "directAnswer": "Open ClipSafe's Tilt Shift Miniature tool (/app/tilt-shift), drop your MP4, MOV, or WebM clip, and pick one of four calibrated presets—City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus. ClipSafe uses Gaussian blur bands and toy saturation boosting locally via FFmpeg.wasm with live status telemetry and zero uploads.",
+  "sourceFormat": "Drone Skylines, City Traffic Timelapses, Stadium Shots, or Landscape Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Tilt-Shift Miniature Diorama MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Focus-Band Presets vs. Manual Mask Keyframing",
+      "from": "Building gradient blur masks and saturation curves manually in desktop NLEs just for a quick miniature effect",
+      "to": "Four instant studio presets (City Diorama, Toy Town Strong, Subtle Shallow DOF, Horizon Focus) with live band/blur telemetry"
+    },
+    {
+      "aspect": "Gaussian Band Blur (gblur) vs. Legacy Box Blur Crashes",
+      "from": "Naive boxblur filters fail or clip on narrow top/bottom crop regions near the top or bottom horizon",
+      "to": "ClipSafe's FFmpeg gblur pipeline handles tight horizon bands smoothly with even-dimension safety across all resolutions"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Video Effects",
+      "from": "Uploading multi-gigabyte 4K drone footage to online filter sites with watermarks and slow queues",
+      "to": "Zero-upload, zero-watermark local FFmpeg.wasm processing directly on your machine"
+    }
+  ],
+  "pitfalls": [
+    "High-angle shots (rooftops, bridges, drones) sell the miniature diorama illusion far better than eye-level footage.",
+    "Pair Toy Town Strong (20% sharp band, 18px blur, 1.6× saturation) with 2×–4× speed-up for unmistakable model-railway timelapses.",
+    "Use Horizon Focus (35% focus center) when your subject sits in the upper third of the frame so foreground streets fall softly out of focus.",
+    "Need multi-track editing alongside tilt-shift effects? Open ClipSafe's full Studio Video Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Tilt Shift Miniature (/app/tilt-shift)",
+      "text": "Drop your drone, cityscape, or timelapse clip directly into your browser—nothing is uploaded."
+    },
+    {
+      "name": "Choose a Studio Tilt-Shift Preset",
+      "text": "Pick City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus based on your camera angle and subject placement."
+    },
+    {
+      "name": "Fine-Tune Focus Band, Blur Radius & Toy Saturation",
+      "text": "Adjust Focus Band Center (20–80%), Sharp Band Height (15–60%), Blur Radius (3–25px), and Toy Saturation while watching the live status readout."
+    },
+    {
+      "name": "Export Your Miniature Diorama Offline",
+      "text": "Choose your CRF quality and MP4/WebM format, then render locally in your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which footage works best for a tilt-shift miniature diorama effect?",
+      "answer": "Elevated wide shots looking down at streets, trains, harbors, stadiums, or city skylines create the strongest miniature toy illusion because the horizontal blur mimics macro shallow depth of field."
+    },
+    {
+      "question": "What is the difference between City Diorama and Subtle Shallow DOF?",
+      "answer": "City Diorama uses a 30% focus band, 10px Gaussian blur, and 1.35× toy saturation for miniature scenes, while Subtle Shallow DOF widens the sharp band to 45% with gentle 6px blur and natural 1.1× color for documentary b-roll."
+    },
+    {
+      "question": "Does Tilt Shift Miniature add watermarks or compress quality?",
+      "answer": "No watermarks ever. You control the exact CRF quality slider (14–36) and output format locally via FFmpeg.wasm."
+    },
+    {
+      "question": "Are my drone or travel videos uploaded to a server?",
+      "answer": "Never. All video decoding, tilt-shift filtering, and encoding run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/tilt-shift",
+    "/editor",
+    "/guides/video-temporal-motion-blur-shutter-light-trails-presets-offline-browser"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-vinyl-crackle-impulse-declick-restorer-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vinyl-crackle-impulse-declick-restorer-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Audio Restorer",
+  "secondaryCtaPath": "/app/noise-gate",
+  "secondaryCtaLabel": "Open Noise Gate Tool",
+  "title": "Remove Vinyl Crackle, Dust Pops & Impulse Clicks Offline | ClipSafe",
+  "description": "Restore 33/45 RPM vinyl transfers and noisy broadcasts with deterministic polynomial impulse de-clicking, crackle suppression, and delta click auditioning—100% offline in your browser.",
+  "h1": "Remove Vinyl Crackle, Dust Pops & Impulse Clicks Offline",
+  "subtitle": "Eliminate surface dust pops, static crackle, and microphone handling ticks while preserving high-frequency air and consonants inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Vinyl Crackle, De-Click & Splice Restorer panel inside the Audio Mixer, and select Vinyl LP Archival or Broadcast Dialogue De-Click. ClipSafe runs deterministic multi-order Hermite/quintic impulse interpolation, adaptive crackle suppression, and isolated Delta Click auditioning locally in your browser with strict -0.09 dBTP ceiling protection and zero uploads.",
+  "sourceFormat": "Vinyl LP Digitizations, Archival Interviews, Podcasts, or Broadcast Stems (WAV, FLAC, MP3, MP4, MOV)",
+  "targetFormat": "De-Clicked & Crackle-Restored Broadcast Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Multi-Order Impulse Interpolation vs. Destructive Low-Pass Filtering",
+      "from": "Dulling an entire recording with heavy treble roll-off just to hide surface pops and ticks",
+      "to": "Targeted millisecond-width impulse detection with 1st-to-5th-order boundary interpolation and dedicated HF Air Preservation"
+    },
+    {
+      "aspect": "Delta Click Auditioning vs. Blind Restoration",
+      "from": "Guessing whether aggressive de-clicking is accidentally shaving off snare hits or vocal consonants",
+      "to": "One-click Audition Delta Clicks monitoring (dry minus wet residual) plus live Impulse Rate, Peak dBTP, Air %, and SNR telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy vs. Cloud Restoration Subscriptions",
+      "from": "Uploading unreleased vinyl masters or confidential archival interviews to paid cloud AI servers",
+      "to": "Zero-upload client-side stereo DSP and bounded FFmpeg adeclick filterchain execution with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Enable Audition Delta Clicks while dialing Impulse Sensitivity so you hear only removed pops and ticks—if crisp vocal consonants appear in the delta, back sensitivity down 10%.",
+    "Keep Click Width between 1.2 ms and 2.8 ms for standard 33/45 RPM vinyl dust pops; wider windows are best reserved for deep shellac scratches.",
+    "Use HF Air Preservation above 75% on acoustic jazz, strings, and spoken dialogue to retain shimmer and natural room presence.",
+    "Combine light Crackle Suppression (40%–60%) with the Noise Gate tool (/app/noise-gate) when cleaning silent lead-in grooves or paused interview gaps."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Vinyl or Broadcast Track in ClipSafe (/editor)",
+      "text": "Import your WAV, MP3, MP4, or MOV file into the Studio Editor timeline—everything stays 100% local on your device."
+    },
+    {
+      "name": "Open Vinyl Crackle, De-Click & Splice Restorer",
+      "text": "In the Audio Mixer, expand the Vinyl Crackle, De-Click & Splice Restorer panel and pick Vinyl LP Archival or Broadcast Dialogue De-Click."
+    },
+    {
+      "name": "Audition Delta Clicks & Fine-Tune Air Preservation",
+      "text": "Toggle Audition Delta Clicks to verify only clicks and crackle are removed, then adjust Click Width, Interpolation Order, and HF Air Preservation."
+    },
+    {
+      "name": "Verify Telemetry & Export Offline",
+      "text": "Check the live Impulse Rate, Restored Peak dBTP, Air %, and SNR improvement badges before exporting locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Audition Delta Clicks help prevent over-processing?",
+      "answer": "Audition Delta Clicks outputs the exact mathematical difference (dry minus wet) so you hear only the removed pops and crackle, making it easy to verify that musical transients and speech remain untouched."
+    },
+    {
+      "question": "What does Interpolation Order (1–5) control?",
+      "answer": "Order 1 uses fast linear bridging for tiny 1–2 sample ticks, while Orders 3–5 apply cubic Hermite and quintic tangent-matched reconstruction for smoother waveform continuity across wider vinyl pops."
+    },
+    {
+      "question": "Will de-clicking cause output peaks to clip above 0 dBFS?",
+      "answer": "No. ClipSafe enforces a deterministic soft ceiling at 0.99 peak (-0.09 dBTP) and appends a bounded alimiter stage in the FFmpeg export graph."
+    },
+    {
+      "question": "Are my archival vinyl rips uploaded to a server?",
+      "answer": "Never. Both the real-time stereo DSP engine and FFmpeg WebAssembly export run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/noise-gate",
+    "/guides/audio-tape-splice-archival-shellac-repair-offline-browser"
+  ]
+}

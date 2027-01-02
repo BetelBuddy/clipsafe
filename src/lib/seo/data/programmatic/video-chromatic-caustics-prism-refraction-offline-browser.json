@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-chromatic-caustics-prism-refraction-offline-browser",
+  "routeType": "guides",
+  "slug": "video-chromatic-caustics-prism-refraction-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Open Color Balance Tool",
+  "title": "Chromatic Caustics & Spectral RGB Prism Refraction Video Effects Offline | ClipSafe",
+  "description": "Add optical spectral RGB chromatic dispersion and specular caustic highlight halos to video footage using physically inspired glass refraction—100% offline in your browser.",
+  "h1": "Chromatic Caustics & Spectral RGB Prism Refraction Video Effects Offline",
+  "subtitle": "Create rainbow glass caustics, spectral prism RGB fringing, and luminous highlight halos inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Optical Prism Kaleidoscope & Caustics panel inside Video Scopes, and select Rainbow Caustic Halo or Dream Edge Diopter Refract. Tune Chromatic Dispersion (0–100%), Caustic Glow (0–100%), Refraction Index, and Dry/Wet Mix for spectral prism highlights completely offline.",
+  "sourceFormat": "Concert Visuals, Music Videos, Neon B-Roll, or Editorial Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Chromatic Caustics & Spectral Prism Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Radial Spectral Dispersion + Caustic Bloom vs. Flat RGB Channel Shift",
+      "from": "Uniform horizontal RGB offsets that make the entire image look blurry and unnatural",
+      "to": "Edge-masked radial spectral dispersion paired with specular highlight-gated caustic bloom along refractive prism ridges"
+    },
+    {
+      "aspect": "Real-Time Preset Workflow vs. Multi-Node Compositing Trees",
+      "from": "Chaining separate blur, channel-split, threshold, and screen-blend nodes for every shot",
+      "to": "Instant Rainbow Caustic Halo and Dream Edge Diopter Refract presets with live status telemetry and bounded FFmpeg export"
+    },
+    {
+      "aspect": "100% Offline Browser Engine vs. Paid VFX Plugins",
+      "from": "Installing heavy GPU plugins or uploading clips to web render queues",
+      "to": "Instant client-side rendering in any modern browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Pair high Chromatic Dispersion (70%–90%) with bright specular light sources (stage lights, reflections, sunlight) to trigger crisp rainbow caustic halos.",
+    "Keep Caustic Glow between 30% and 65% on daylight footage to prevent bright skies from clipping into flat white.",
+    "Dial Dry/Wet Mix to 75%–90% when grading dialogue or performance shots so skin tones retain natural contrast beneath the spectral shimmer.",
+    "Combine Triangular Facet Prism with moderate Chromatic Dispersion (35%–50%) for subtle luxury editorial glass refraction."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Video into ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser timeline with zero cloud uploads."
+    },
+    {
+      "name": "Select Rainbow Caustic Halo in Video Scopes",
+      "text": "Open the Optical Prism Kaleidoscope & Caustics panel and click Rainbow Caustic Halo or switch to Chromatic Caustics Refract mode."
+    },
+    {
+      "name": "Balance Chromatic Dispersion & Caustic Glow",
+      "text": "Fine-tune Chromatic Dispersion (%), Caustic Glow (%), Refraction Index (%), and Dry/Wet Mix (%) while monitoring the waveform and live readout."
+    },
+    {
+      "name": "Render Offline via FFmpeg.wasm",
+      "text": "Export your refracted footage locally with deterministic geq, rgbashift, and gblur filtergraphs and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Caustic Glow target bright highlights without washing out shadows?",
+      "answer": "ClipSafe gates caustic bloom with a Rec.709 luminance smoothstep threshold and prism ridge weighting so spectral glow blooms around bright highlights and refracted edges while keeping deep shadows crisp."
+    },
+    {
+      "question": "Does chromatic dispersion preserve alpha transparency on RGBA frames?",
+      "answer": "Yes. The optical prism engine preserves the input alpha channel verbatim on every pixel and never mutates the source RGBA buffer."
+    },
+    {
+      "question": "What FFmpeg filters power the offline chromatic caustics export?",
+      "answer": "ClipSafe compiles bounded numeric geq refraction coordinates, rgbashift spectral channel offsets, and subtle gblur caustic bloom—or emits a clean null filter on bypass."
+    },
+    {
+      "question": "Is my video uploaded anywhere during chromatic caustics rendering?",
+      "answer": "No. Every calculation and export runs 100% locally in your browser with zero uploads and zero accounts."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/app/vignette",
+    "/app/whip-pan-transition"
+  ]
+}

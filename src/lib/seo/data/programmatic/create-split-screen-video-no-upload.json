@@ -1,0 +1,82 @@
+{
+  "path": "/guides/create-split-screen-video-no-upload",
+  "routeType": "guides",
+  "slug": "create-split-screen-video-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/split-screen",
+  "ctaLabel": "Open Before / After Split Screen Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Create Split-Screen Video Online With No Upload (Free & Private) | ClipSafe",
+  "description": "Build crisp before-and-after or side-by-side split-screen comparison videos in your browser with B&W Comparison, Cinema Warm Grade, Gaussian Blur Split, and Edge Detect presets—zero uploads and zero watermarks.",
+  "h1": "Create Split-Screen Comparison Videos Online — Zero Uploads, Zero Watermarks",
+  "subtitle": "Showcase color grades, visual filters, and side-by-side video comparisons with ClipSafe's Before / After Split Screen tool (/app/split-screen) or multi-track Studio Editor—100% locally via FFmpeg.wasm.",
+  "directAnswer": "Launch ClipSafe's Before / After Split Screen tool (/app/split-screen), drop your video, and click one of four curated presets—B&W Comparison, Cinema Warm Grade, Gaussian Blur Split, or Edge Detect Clean—with an optional crisp white center divider and live status readout. For combining two separate video clips side-by-side, open ClipSafe's multi-track Studio Editor (/editor). Everything runs 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Single Raw MP4/MOV/WebM Clip (Before/After) or Two Separate Clips (Multi-Track Side-by-Side)",
+  "targetFormat": "Side-by-Side Split-Screen Comparison MP4/WebM With Optional Center Divider (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Split-Screen Presets",
+      "from": "Manually duplicating clips, cropping halves, and aligning divider lines from scratch",
+      "to": "4 curated presets (B&W Comparison, Cinema Warm Grade, Gaussian Blur Split, Edge Detect Clean) with toggleable white center divider and live readout"
+    },
+    {
+      "aspect": "Multi-Clip Flexibility",
+      "from": "Locked templates that force watermarks or fixed 720p exports on free plans",
+      "to": "Full-resolution FFmpeg.wasm export in /app/split-screen plus freeform multi-track side-by-side & PiP layouts in /editor"
+    },
+    {
+      "aspect": "Privacy & Speed",
+      "from": "Uploading client deliverables or private footage to cloud video makers",
+      "to": "100% local browser execution—zero file uploads, zero accounts, works offline once loaded"
+    }
+  ],
+  "pitfalls": [
+    "Keep the White Center Divider enabled when comparing subtle color grades (such as Cinema Warm Grade) so viewers immediately see the exact split seam.",
+    "Disable the center divider with Edge Detect Clean when creating stylized music-video split aesthetics rather than technical comparisons.",
+    "When comparing two distinct videos in /editor, match their frame rates in Project Settings (24/30/60 fps) to prevent playback drift.",
+    "Choose High or Balanced CRF quality if your split-screen showcases fine sharpening, film grain, or color-grading nuances."
+  ],
+  "howTo": [
+    {
+      "name": "Open the Split Screen Tool",
+      "text": "Navigate to ClipSafe's Before / After Split Screen tool (/app/split-screen) in any modern browser—no account or install needed."
+    },
+    {
+      "name": "Drop Your Source Video",
+      "text": "Drag and drop your MP4, MOV, or WebM clip. Your footage remains strictly in local browser memory with zero uploads."
+    },
+    {
+      "name": "Choose a Split-Screen Preset & Divider",
+      "text": "Pick B&W Comparison, Cinema Warm Grade, Gaussian Blur Split, or Edge Detect Clean, and toggle the white center divider while checking the live status readout."
+    },
+    {
+      "name": "Process & Download Locally",
+      "text": "Click Process to render via FFmpeg.wasm on your device and download your watermark-free split-screen video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video to make a split-screen comparison?",
+      "answer": "No. Both /app/split-screen and the multi-track /editor process every frame locally in your browser using FFmpeg.wasm. Zero bytes of your media are uploaded to any server."
+    },
+    {
+      "question": "What presets are built into ClipSafe's Split Screen tool?",
+      "answer": "SplitScreenTool includes four one-click presets: B&W Comparison, Cinema Warm Grade, Gaussian Blur Split, and Edge Detect Clean, plus five selectable right-side filters and an optional white center divider."
+    },
+    {
+      "question": "Can I place two completely different videos side by side?",
+      "answer": "Yes. Use /app/split-screen for instant before/after filter comparisons on one clip, or open /editor to place two independent video clips side-by-side on separate tracks with full scale and position controls."
+    },
+    {
+      "question": "Is there a watermark or duration limit on split-screen exports?",
+      "answer": "No. ClipSafe adds zero watermarks, requires no sign-up, and has no artificial paywall duration caps—processing capacity depends only on your local device memory."
+    }
+  ],
+  "relatedPaths": [
+    "/app/split-screen",
+    "/editor",
+    "/guides/create-split-screen-or-pip-video-in-browser",
+    "/guides/compare-color-grade-before-after-split-screen-browser-editor"
+  ]
+}

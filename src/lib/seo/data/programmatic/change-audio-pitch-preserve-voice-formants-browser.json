@@ -1,0 +1,82 @@
+{
+  "path": "/guides/change-audio-pitch-preserve-voice-formants-browser",
+  "routeType": "guides",
+  "slug": "change-audio-pitch-preserve-voice-formants-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Pitch & Formant Engine in Studio Editor",
+  "secondaryCtaPath": "/app/pitch-shift",
+  "secondaryCtaLabel": "Launch Standalone Pitch Shift Tool",
+  "title": "Change Audio Pitch & Preserve Voice Formants in Browser | ClipSafe",
+  "description": "Shift vocal pitch by semitones or fine cents without chipmunk or Darth Vader artifacts using dual-tap Hann overlap-add DSP and spectral-tilt formant preservation locally in your browser—zero uploads.",
+  "h1": "Change Audio Pitch & Preserve Natural Voice Formants Privately in Your Browser",
+  "subtitle": "Transpose narration, vocals, and dialogue by ±12 semitones and ±100 cents while keeping natural vocal timbre intact with Broadcast Voice (-2 st) and Bright Harmony (+4 st) presets inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your voiceover, podcast, or vocal clip in ClipSafe's Studio Video Editor (/editor), expand the Pitch Shifter & Tape Varispeed section inside the lazy Audio Mixer panel, and click the Broadcast Voice (-2 st) preset (Voice Formant mode, -2.0 st, -10¢, 85% Formant preservation) or dial Pitch (-12 to +12 st), Fine (-100 to +100¢), Formant (0%–100%), and Mix (0%–100%) locally in your browser with soft safety limiting—zero file uploads, no account, and zero watermarks.",
+  "sourceFormat": "Any Local Voiceover, Podcast, Vocal Stem, or Video With Speech Track (MP4, MOV, WAV, MP3, M4A, or WebM)",
+  "targetFormat": "Pitch-Shifted Audio or Video With Natural Formant-Preserved Vocal Timbre (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Formant Preservation vs Chipmunk / Monster Artifacts",
+      "from": "Naive speed-coupled pitch shifters that stretch or compress vocal tract resonances, turning ±2–4 semitone shifts into unnatural chipmunk or robotic voices",
+      "to": "Dual-tap Hann overlap-add delay-line DSP paired with spectral-tilt Voice Formant compensation (0%–100%) that shifts fundamental pitch independently while preserving natural vocal warmth and clarity"
+    },
+    {
+      "aspect": "Studio Vocal Presets & Parallel Harmony Blending",
+      "from": "Installing paid desktop DAW plugins or wrestling with cryptic command-line rubberband flags just to deepen narration or layer a vocal harmony",
+      "to": "Built-in Broadcast Voice (-2 st, 85% Formant) and Bright Harmony (+4 st, 65% Mix) presets, independent Fine (±100¢) tuning, soft safety ceiling (<= 0.99), and instant Bypass A/B comparison"
+    },
+    {
+      "aspect": "100% Zero-Upload Local DSP Privacy",
+      "from": "Uploading private voiceovers, unreleased songs, or confidential client interviews to cloud pitch-changer websites with file-size limits",
+      "to": "100% client-side deterministic Float32Array stereo DSP and FFmpeg.wasm export—your audio never leaves your device, works offline as a PWA, and exports watermark-free"
+    }
+  ],
+  "pitfalls": [
+    "Keep Formant preservation between 70% and 95% when shifting spoken dialogue or narration by ±1 to ±3 semitones so consonants and chest resonance stay natural instead of sounding hollow.",
+    "Use the Broadcast Voice (-2 st) preset as a starting point for podcast and documentary narration, then nudge Fine (±100¢) by ±10 to ±20 cents to sit cleanly beneath background music.",
+    "When layering a vocal harmony with Bright Harmony (+4 st), keep Mix around 45%–65% so the dry lead vocal stays anchored in front while the shifted major-third layer adds width.",
+    "For quick one-off semitone shifts on standalone audio or video files without opening a multi-track timeline, launch ClipSafe's standalone Pitch Shift tool (/app/pitch-shift)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Voice or Video Clip Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, WAV, MP3, or M4A recording onto the timeline. All media stays strictly in browser memory with zero server uploads."
+    },
+    {
+      "name": "Expand Pitch Shifter & Tape Varispeed in Audio Mixer",
+      "text": "Open the lazy-loaded Audio Mixer panel inside /editor and expand the collapsible Pitch Shifter & Tape Varispeed section."
+    },
+    {
+      "name": "Select Broadcast Voice or Bright Harmony",
+      "text": "Click Broadcast Voice (-2 st) for natural formant-preserved narration deepening (85% Formant), or click Bright Harmony (+4 st) to blend a granular +4 semitone harmony layer."
+    },
+    {
+      "name": "Fine-Tune Pitch, Formant & Mix, Verify via Bypass & Export",
+      "text": "Dial Pitch (st), Fine (¢), Formant (%), and Mix (%) while checking the polite live status readout, toggle Bypass for instant A/B comparison, and export locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does changing audio pitch in ClipSafe upload my voice recording to a server?",
+      "answer": "No. ClipSafe runs its deterministic stereo Float32Array pitch-shift and formant-compensation DSP engine and FFmpeg.wasm export 100% locally inside your browser. Your voiceovers and vocal stems never leave your device."
+    },
+    {
+      "question": "What does the Formant (%) control do when pitch-shifting vocals?",
+      "answer": "Formants are the resonant frequencies of a speaker's vocal tract that give a voice its recognizable character. Raising Formant (%) applies spectral-tilt compensation in Voice Formant mode so shifting pitch up or down avoids artificial chipmunk or overly dark artifacts."
+    },
+    {
+      "question": "How wide is the pitch and fine-tuning range in ClipSafe's Audio Mixer?",
+      "answer": "You can shift coarse pitch from -12 to +12 semitones (one full octave down or up), fine-tune from -100 to +100 cents, adjust Formant preservation from 0% to 100%, and blend dry/wet Mix from 0% to 100% with automatic soft safety limiting."
+    },
+    {
+      "question": "When should I use /editor versus the standalone /app/pitch-shift tool?",
+      "answer": "Use /editor when you want real-time formant preservation, parallel dry/wet harmony blending, stereo micro-detune, or multi-track mixing alongside video. Use /app/pitch-shift for fast single-file or batch semitone pitch conversion."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/pitch-shift",
+    "/app/audio-speed",
+    "/guides/make-slowed-tape-varispeed-audio-offline-no-upload"
+  ]
+}

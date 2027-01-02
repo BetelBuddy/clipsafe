@@ -1,0 +1,82 @@
+{
+  "path": "/guides/fit-video-to-canvas-custom-dimensions-browser-private",
+  "routeType": "guides",
+  "slug": "fit-video-to-canvas-custom-dimensions-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/app/fit-canvas",
+  "ctaLabel": "Open Fit to Canvas Tool",
+  "secondaryCtaPath": "/app/pad",
+  "secondaryCtaLabel": "Launch Pad / Letterbox Tool",
+  "title": "Fit Video to Custom Canvas Dimensions Online (No Upload) | ClipSafe",
+  "description": "Scale, pad, blur-fill, or center-crop any MP4, MOV, WebM, or MKV video to exact custom pixel dimensions (1080p, 9:16 Reels, 1:1 Square, or 4K) locally in your browser with zero uploads.",
+  "h1": "Fit Any Video to Custom Canvas Dimensions Privately in Your Browser",
+  "subtitle": "Deliver exact pixel dimensions for YouTube 1080p, TikTok/Reels 9:16 with blurred video backdrop, Instagram 1:1 square crop, or 4K cinema canvases using 4 studio presets and live dimension readouts in ClipSafe (/app/fit-canvas)—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's standalone Fit to Canvas tool (/app/fit-canvas), drop your local video file, pick one of 4 studio presets (YouTube 1080p Pad, TikTok / Reels 9:16 Blur, Instagram Square Crop, or 4K Cinema Canvas) or enter exact even-pixel width and height (128–3840 px), and export locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Any Local Video With Non-Standard, Portrait, Landscape, or Screen-Recording Dimensions (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Exact Custom-Canvas Video (Solid Pad, Blurred Video Backdrop, Center Crop, or Stretch Fill, 100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "4 Fit Modes + Even-Pixel Codec Safety",
+      "from": "Manually calculating FFmpeg scale/pad/crop math or triggering H.264 odd-dimension encoding failures",
+      "to": "Automatic even-pixel clamping (128–3840 × 128–2160 px) across Solid Pad, Blurred Video BG (6–50px blur), Center Crop, and Stretch Fill with a live status readout"
+    },
+    {
+      "aspect": "4 One-Click Delivery Presets",
+      "from": "Re-typing 1920×1080, 1080×1920, 1080×1080, and 3840×2160 dimensions for every social or client deliverable",
+      "to": "4 deeply frozen studio presets: YouTube 1080p Pad, TikTok / Reels 9:16 Blur, Instagram Square Crop, and 4K Cinema Canvas (3840×2160)"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Privacy",
+      "from": "Uploading client deliverables, screen demos, or unreleased ad creatives to cloud resizers with file-size limits",
+      "to": "100% local FFmpeg.wasm processing in your browser with zero uploads, no watermarks, and instant offline PWA execution"
+    }
+  ],
+  "pitfalls": [
+    "Choose TikTok / Reels 9:16 Blur when repurposing 16:9 widescreen footage for vertical feeds so the full horizontal subject stays visible over a clean 24px blurred backdrop.",
+    "Use Instagram Square Crop (1080×1080) when your subject is centered and you want edge-to-edge fill with zero letterbox bars.",
+    "Avoid Stretch Fill unless correcting anamorphic pixel aspect ratios—use Solid Pad or Blurred Video BG to preserve natural proportions without distortion.",
+    "Chain directly into Aspect Ratio (/app/aspect-ratio) or Pad / Letterbox (/app/pad) when you prefer ratio-first presets over explicit pixel canvas targets."
+  ],
+  "howTo": [
+    {
+      "name": "Open Fit to Canvas (/app/fit-canvas) & Drop Your Video",
+      "text": "Launch /app/fit-canvas in ClipSafe and drag in any local MP4, MOV, WebM, or MKV file. Processing stays 100% on your device."
+    },
+    {
+      "name": "Pick a Studio Preset or Enter Custom Width & Height",
+      "text": "Click YouTube 1080p Pad, TikTok / Reels 9:16 Blur, Instagram Square Crop, or 4K Cinema Canvas—or enter custom canvas dimensions up to 3840×2160 px."
+    },
+    {
+      "name": "Select Fit Mode & Background Styling",
+      "text": "Choose Solid Pad (with custom hex color), Blurred Video BG (6–50px blur strength), Center Crop, or Stretch Fill, and confirm the live Fit to Canvas status readout."
+    },
+    {
+      "name": "Export Your Exact-Canvas Video Privately",
+      "text": "Click Process to render locally via FFmpeg.wasm and download your watermark-free deliverable."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Fit to Canvas upload my video to a remote server?",
+      "answer": "No. ClipSafe's /app/fit-canvas tool runs FFmpeg.wasm entirely inside your browser. Zero bytes are uploaded."
+    },
+    {
+      "question": "What is the difference between Solid Pad, Blurred Video BG, and Center Crop?",
+      "answer": "Solid Pad preserves 100% of your frame and fills extra space with a solid color; Blurred Video BG fills extra space with a zoomed, Gaussian-blurred copy of your video; Center Crop scales to fill the entire canvas and trims the overhanging edges."
+    },
+    {
+      "question": "Will custom odd pixel dimensions break H.264 playback?",
+      "answer": "No. ClipSafe automatically ensures even output width and height dimensions so H.264/MP4 exports play cleanly on iOS, Android, YouTube, TikTok, and desktop players."
+    },
+    {
+      "question": "Can I create 4K 3840×2160 mastering canvases locally?",
+      "answer": "Yes. Select the 4K Cinema Canvas (3840×2160) preset or enter any custom dimensions up to 3840×2160 px."
+    }
+  ],
+  "relatedPaths": [
+    "/app/fit-canvas",
+    "/app/pad",
+    "/app/aspect-ratio",
+    "/editor"
+  ]
+}

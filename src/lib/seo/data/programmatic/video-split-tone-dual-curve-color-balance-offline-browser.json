@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-split-tone-dual-curve-color-balance-offline-browser",
+  "routeType": "guides",
+  "slug": "video-split-tone-dual-curve-color-balance-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Split-Tone Color Balance in Editor",
+  "secondaryCtaPath": "/app/film-print",
+  "secondaryCtaLabel": "Launch Standalone 35mm Film Print Tool",
+  "title": "Video Split-Tone & Dual-Curve Color Balance Offline in Browser | ClipSafe",
+  "description": "Grade video shadows and highlights independently in your browser using smooth Hermite Rec.709 split masks, HSL tint injection, split balance pivot, and FFmpeg colorbalance/hue/eq export—zero uploads.",
+  "h1": "Video Split-Tone & Dual-Curve Color Balance Offline in Browser",
+  "subtitle": "Push shadows toward cool teal or cyan-emerald and highlights toward warm amber inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video locally, open Video Scopes, and expand Split-Tone & Film Bleach-Bypass. Select Teal & Amber Cinema, Saving Silver Bleach, Retro Cross-Process, or High-Contrast Noir, then fine-tune Shadow Tint, Highlight Tint, Split Balance (-100..+100), Bleach Bypass, Silver Contrast, and Mix (%) with deterministic FFmpeg colorbalance/hue/eq export—100% offline with zero uploads.",
+  "sourceFormat": "Flat Rec.709 Clips, Narrative Shorts, Music Videos, Documentary B-Roll, or Travel Vlogs (MP4, MOV, WebM)",
+  "targetFormat": "Cinema Split-Toned Video With Smooth Rec.709 Shadow/Highlight Separation & Preserved Midtones (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Smooth Hermite Rec.709 Split Masks vs. Global White-Balance Shift",
+      "from": "Shifting global warmth turns dark shadows muddy orange and washes out skin-tone contrast",
+      "to": "Smooth C1 Hermite shadow and highlight masks weighted by Rec.709 luminance tint darks and brights independently around an adjustable balance pivot"
+    },
+    {
+      "aspect": "Dual-Curve Cross-Process & Bleach Integration vs. Single LUT Overlay",
+      "from": "Static LUTs lock you into fixed shadow hues with no way to shift the luma pivot or dial back intensity",
+      "to": "Four studio modes (Cinema Split-Tone, Silver Bleach-Bypass, Dual Cross-Process, Noir Silver Retention) with live dry/wet Mix and one-click Bypass"
+    },
+    {
+      "aspect": "100% Local Browser RGBA + FFmpeg Export vs. Cloud Grading Suites",
+      "from": "Uploading client footage or multi-gigabyte reels to remote servers for basic split-tone color grading",
+      "to": "Zero-dependency local RGBA processing and deterministic FFmpeg colorbalance/hue/eq filtergraph export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Shadow Saturation and Highlight Saturation under 50% for narrative dialogue so natural skin tones stay clean while shadows and speculars gain cinematic separation.",
+    "Use Split Balance (+10 to +25) on dimly lit night scenes to protect deep shadows from overpowering midtone faces.",
+    "Watch the Video Scopes clipping readout after raising Silver Contrast—if highlights approach clipping, pull Mix down to 80–88% for smooth highlight roll-off.",
+    "Want a one-click standalone 2383 35mm print pass with organic grain instead of full NLE scopes? Launch ClipSafe's 35mm Film Print tool (/app/film-print)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your video locally. No files are ever uploaded to external servers."
+    },
+    {
+      "name": "Open Video Scopes & Expand Split-Tone & Film Bleach-Bypass",
+      "text": "Open Video Scopes to monitor Rec.709 waveform and chroma levels, then expand the Split-Tone & Film Bleach-Bypass panel."
+    },
+    {
+      "name": "Choose Teal & Amber Cinema or Retro Cross-Process",
+      "text": "Click a studio preset to load calibrated shadow/highlight hues, split balance, and subtle silver-retention polish."
+    },
+    {
+      "name": "Fine-Tune Balance, Contrast & Mix, Then Export Locally",
+      "text": "Adjust Shadow/Highlight Tint saturation, Split Balance, and Mix (%), compare with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does split-tone color grading separate shadows from highlights?",
+      "answer": "ClipSafe computes Rec.709 luminance per pixel and evaluates a smooth C1 Hermite transition curve centered on your Split Balance pivot (-100 to +100), blending separate HSL-to-RGB tints into shadows and highlights without hard banding."
+    },
+    {
+      "question": "Does split-tone grading preserve transparency on RGBA clips?",
+      "answer": "Yes. The pure RGBA split-tone engine preserves the alpha channel verbatim and returns an exact bit-identical non-mutating copy whenever Bypass is active or Mix is 0%."
+    },
+    {
+      "question": "Are my videos uploaded when using ClipSafe's Split-Tone & Bleach-Bypass engine?",
+      "answer": "Never. Both real-time browser RGBA grading and deterministic FFmpeg colorbalance/hue/eq export execute 100% locally on your device."
+    },
+    {
+      "question": "What is the difference between Cinema Split-Tone and Dual Cross-Process?",
+      "answer": "Cinema Split-Tone applies clean complementary teal/amber shadow-highlight tinting with subtle silver contrast, whereas Dual Cross-Process emulates E-6/C-41 analog chemical shifts with stronger channel curve separation."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-print",
+    "/app/kodak-portra",
+    "/guides/video-film-bleach-bypass-silver-retention-offline-browser"
+  ]
+}

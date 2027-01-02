@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-harmonic-low-end-sculptor-crossover-phase-alignment-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-harmonic-low-end-sculptor-crossover-phase-alignment-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Open Audio Equalizer Tool",
+  "title": "Sculpt Harmonic Sub-Bass & Align Kick-Bass Phase Offline in Browser | ClipSafe",
+  "description": "Add warm even/odd low-end harmonics so deep sub-bass translates on laptop and phone speakers while aligning low-band phase via a first-order all-pass filter—100% offline.",
+  "h1": "Sculpt Harmonic Sub-Bass & Align Kick-Bass Phase Offline in Browser",
+  "subtitle": "Make 808s, synth bass, and cinematic LFE punch through small speakers without mud using ClipSafe's Harmonic Low-End Sculptor & Phase Alignment engine inside /editor.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Phase-Aligned Sub-Bass & Club Mono-Sub inside the Audio Mixer, and select Warm Laptop Harmonics or Tight Kick Phase Lock. The engine generates DC-blocked even/odd low-end harmonics below your crossover so bass translates on phones and laptops, while a first-order all-pass phase rotator aligns kick and bass coherence—100% offline in your browser.",
+  "sourceFormat": "Deep 808 Beats, Cinematic Trailers, Podcast Intros, or Music Videos (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Warm, Small-Speaker-Ready Harmonic Low-End With Locked Kick/Bass Phase (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Even/Odd Harmonic Saturation vs. Raw Sub-Bass EQ Boost",
+      "from": "Pushing +8 dB at 50 Hz, which overwhelms subwoofers while remaining completely inaudible on phone speakers",
+      "to": "DC-blocked 2nd/3rd low-end harmonic synthesis generating upper-bass overtones that translate on laptops and earbuds"
+    },
+    {
+      "aspect": "First-Order All-Pass Phase Rotation vs. Polarity Flip Only",
+      "from": "Crude 0° or 180° polarity switches that miss intermediate phase cancellation between kick drums and basslines",
+      "to": "Continuous -180° to +180° all-pass phase rotation on the low band for precision transient phase alignment"
+    },
+    {
+      "aspect": "Zero-Upload Browser Studio vs. Paid DAW Sub-Bass Plugins",
+      "from": "Installing heavy VST plugins or uploading private rough mixes to cloud mastering services",
+      "to": "Instant zero-dependency WebAssembly & Float32 browser DSP with bit-identical bypass and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Harmonic Warmth between 30% and 70% for natural analog weight; pushing to 100% works best as a creative lo-fi or distorted 808 effect.",
+    "Raise the Crossover to 130–150 Hz when using Warm Laptop Harmonics so generated overtones sit cleanly in the upper-bass punch zone.",
+    "Check your mix on both headphones and laptop speakers while toggling Bypass to confirm bass audibility without losing low-mid clarity.",
+    "Dial Dry/Wet Mix back to 75%–90% for parallel low-end sculpting that preserves the natural transient snap of your original kick."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Audio or Video Into ClipSafe Studio Editor (/editor)",
+      "text": "Drag your MP4, MOV, WebM, WAV, or MP3 clip into ClipSafe's timeline. Processing runs locally with zero file uploads."
+    },
+    {
+      "name": "Select Warm Harmonic Lows or Tight Kick Punch Mode",
+      "text": "Expand Phase-Aligned Sub-Bass & Club Mono-Sub in the Audio Mixer and click Warm Laptop Harmonics or Tight Kick Phase Lock."
+    },
+    {
+      "name": "Dial In Harmonic Warmth & Phase Alignment",
+      "text": "Tune Harmonic Warmth (0–100%), Phase Alignment (-180° to +180°), Sub Gain (-12 to +12 dB), and Crossover Hz until kick and bass lock together."
+    },
+    {
+      "name": "A/B With Bypass and Export Offline",
+      "text": "Compare against the dry mix using Bypass, then export your finished video or audio locally with a guaranteed <= 0.99 peak ceiling."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do low-end harmonics make sub-bass audible on laptop and phone speakers?",
+      "answer": "Small speakers physically cannot reproduce 40–60 Hz fundamentals. Generating subtle 2nd and 3rd harmonics (80–180 Hz) lets human hearing perceive the fundamental bass note clearly via the missing-fundamental effect."
+    },
+    {
+      "question": "What does the first-order all-pass phase rotation slider do?",
+      "answer": "It smoothly rotates the phase of the low band from -180° to +180° without altering frequency magnitude, helping align kick drum transients with sustained bass notes for tighter punch."
+    },
+    {
+      "question": "Is the bypass mode truly bit-identical when disabled or at 0% mix?",
+      "answer": "Yes. When Bypass is active or Dry/Wet Mix is set to 0%, the engine copies input Float32 samples verbatim without mutation and outputs anull for FFmpeg filtergraphs."
+    },
+    {
+      "question": "Does ClipSafe require an account or upload my tracks to the cloud?",
+      "answer": "No account is needed and nothing is ever uploaded. Everything executes privately in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/bass-boost",
+    "/app/compressor"
+  ]
+}

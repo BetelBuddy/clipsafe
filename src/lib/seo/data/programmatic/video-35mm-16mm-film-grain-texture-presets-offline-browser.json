@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-35mm-16mm-film-grain-texture-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-35mm-16mm-film-grain-texture-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/film-grain",
+  "ctaLabel": "Open Film Grain Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Add 35mm & 16mm Temporal Film Grain Presets Offline in Browser | ClipSafe",
+  "description": "Add authentic temporal 35mm, 16mm, or soft documentary film grain texture to digital video with 4 frozen studio presets and live CRF telemetry locally—zero uploads.",
+  "h1": "Add 35mm & 16mm Temporal Film Grain Presets Offline in Browser",
+  "subtitle": "Give clean digital footage organic analog celluloid texture with Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty presets in /app/film-grain—100% offline.",
+  "directAnswer": "Open ClipSafe's Film Grain tool (/app/film-grain), drop your video locally, and pick one of 4 deeply frozen studio presets—Fine 35mm (Organic Uniform), Soft Documentary (Averaged Soft), Classic 16mm (Gritty Fine), or Heavy Gritty—with real-time grain character telemetry and 100% offline FFmpeg noise export.",
+  "sourceFormat": "Clean Digital, Mirrorless, Smartphone, or 3D-Rendered Video (MP4, MOV, WebM)",
+  "targetFormat": "Organic Temporal 35mm or 16mm Film-Grained Video (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Temporal Analog Grain Modes vs. Static Noise Overlays",
+      "from": "Repeating static grain PNGs that freeze on screen and look like a dirty lens",
+      "to": "True per-frame temporal FFmpeg grain (t+u Organic Uniform 35mm, t Gritty Fine 16mm, t+a Averaged Soft) that dances naturally"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & Live Character Telemetry",
+      "from": "Trial-and-error noise parameters that either disappear after compression or overwhelm faces",
+      "to": "Curated Fine 35mm, Soft Documentary, Classic 16mm, and Heavy Gritty presets with live strength, character, and CRF readout"
+    },
+    {
+      "aspect": "100% Local Processing Without Upload Wait Times",
+      "from": "Uploading large 1080p/4K master clips to cloud grain generators and waiting in render queues",
+      "to": "Instant browser-side FFmpeg.wasm grain synthesis with zero uploads, zero watermarks, and full privacy"
+    }
+  ],
+  "pitfalls": [
+    "Use Fine 35mm (strength 10, Organic Uniform) for subtle cinematic polish that also helps reduce 8-bit gradient banding in skies.",
+    "Lower CRF slightly (e.g. CRF 18–20) when exporting heavy 16mm grain so H.264 compression preserves crisp grain texture.",
+    "Choose Soft Documentary (strength 14, Averaged Soft) for interviews and skin tones where harsh high-frequency noise would distract.",
+    "Want to combine film grain with faded matte film toe curves and 3-way color wheels? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Film Grain Tool",
+      "text": "Navigate to /app/film-grain and drop your MP4, MOV, or WebM clip from local storage."
+    },
+    {
+      "name": "Pick a 35mm or 16mm Studio Preset",
+      "text": "Click Fine 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty to set calibrated grain strength and character flags."
+    },
+    {
+      "name": "Refine Strength, Character & Quality CRF",
+      "text": "Adjust Grain Strength (2–60), Grain Character (Organic Uniform, Gritty Fine, or Averaged Soft), and CRF while checking live telemetry."
+    },
+    {
+      "name": "Export Locally in Your Browser",
+      "text": "Export your film-grained video offline via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does temporal film grain look more realistic than static grain?",
+      "answer": "Real celluloid film has randomly distributed silver halide crystals on every single frame. Temporal noise flags (t, t+u, t+a) generate fresh grain per frame so texture flows naturally during playback."
+    },
+    {
+      "question": "Can film grain help reduce color banding in gradients?",
+      "answer": "Yes. Adding subtle Fine 35mm grain (strength 8–12) acts as organic dithering that breaks up visible 8-bit banding in skies and dark studio backdrops."
+    },
+    {
+      "question": "What CRF setting works best with film grain?",
+      "answer": "Because fine grain contains high-frequency detail, setting Quality CRF between 18 and 21 helps retain crisp texture without excessive macroblocking."
+    },
+    {
+      "question": "Does ClipSafe upload my footage when adding film grain?",
+      "answer": "Never. All FFmpeg noise synthesis and encoding run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/film-grain",
+    "/editor",
+    "/app/blur",
+    "/guides/video-faded-matte-film-toe-shoulder-curve-grading-offline-browser"
+  ]
+}

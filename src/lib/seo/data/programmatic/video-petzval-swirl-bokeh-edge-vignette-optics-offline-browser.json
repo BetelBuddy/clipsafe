@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-petzval-swirl-bokeh-edge-vignette-optics-offline-browser",
+  "routeType": "guides",
+  "slug": "video-petzval-swirl-bokeh-edge-vignette-optics-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Open Vignette Tool",
+  "title": "Create Petzval Swirl Bokeh & Vintage Helios Edge Vignette Optics Offline | ClipSafe",
+  "description": "Add classic 19th-century Petzval tangential peripheral bokeh swirl and vintage Helios-44 mechanical barrel vignetting to video directly in your browser—100% offline.",
+  "h1": "Create Petzval Swirl Bokeh & Vintage Helios Edge Vignette Optics Offline",
+  "subtitle": "Keep your center subject tack-sharp while swirling peripheral out-of-focus backgrounds with ClipSafe's Studio Editor (/editor) Petzval & Helios optical engine—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand Cinema Halation, Cat-Eye Bokeh & Swirl Vignette inside Video Scopes, and select Petzval 85mm Swirl or Helios-44 Dreamy Edge. Adjust Petzval Swirl Bokeh (0–100%), Anamorphic Cat-Eye Squeeze (0–100%), Optical Edge Vignette (0–100%), and Dry/Wet Mix while tracking live Petzval Swirl Eccentricity and Vignette telemetry—100% offline.",
+  "sourceFormat": "Portrait Interviews, Music Videos, Narrative Cinema, or B-Roll Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Petzval Swirl Bokeh & Vintage Vignette Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Center-Sharp Tangential Petzval Swirl vs. Uniform Gaussian Blur",
+      "from": "Full-frame soft focus or crude radial blur that smears your central subject's eyes and facial detail",
+      "to": "Radially weighted tangential arc sampling that preserves a crisp central sweet spot while swirling peripheral foliage and practical lights"
+    },
+    {
+      "aspect": "Helios-44 Mechanical Vignette + Cat-Eye Falloff vs. Flat Dark Corners",
+      "from": "Artificial black oval overlays that look pasted onto clean digital lenses",
+      "to": "Physically inspired cos^4 corner falloff combined with elliptical cat-eye edge compression and subtle warm highlight halation"
+    },
+    {
+      "aspect": "Zero-Upload Browser Optics vs. Heavy Desktop Compositors",
+      "from": "Rendering slow multi-node optical lens simulations in heavyweight desktop suites",
+      "to": "Instant, deterministic, CodeQL-clean browser-side RGBA optical preview and local export with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep your subject near the center third of the frame so the radial sweet spot preserves crisp facial focus while edges swirl smoothly.",
+    "Start with Petzval 85mm Swirl for dramatic music-video portraits, or Helios-44 Dreamy Edge for softer vintage 58mm f/2 character.",
+    "Avoid pushing Optical Edge Vignette above 70% on already dark night exteriors; pair moderate 35–55% vignette with 40–65% Petzval swirl.",
+    "Use Dry/Wet Mix between 70% and 90% to blend vintage brass-lens character naturally with modern sharp cinema glass."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Drop your video clip into the browser—everything runs locally with zero cloud uploads."
+    },
+    {
+      "name": "Expand the Cinema Halation & Swirl Bokeh Panel",
+      "text": "Open Video Scopes and expand Cinema Halation, Cat-Eye Bokeh & Swirl Vignette."
+    },
+    {
+      "name": "Select Petzval 85mm Swirl or Helios-44 Dreamy Edge",
+      "text": "Apply a studio preset or switch between Petzval Swirl Bokeh and Vintage Helios Vignette modes, then fine-tune Swirl, Cat-Eye Squeeze, and Edge Vignette."
+    },
+    {
+      "name": "Check Telemetry Badges & Export Offline",
+      "text": "Verify Swirl Eccentricity and Cat-Eye Squeeze badges, then export your graded clip directly in the browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Petzval swirl bokeh in cinema and portrait photography?",
+      "answer": "Petzval swirl bokeh is an optical field-curvature and mechanical vignetting characteristic of vintage brass portrait lenses (and Soviet Helios-44 glass) where out-of-focus background highlights stretch tangentially around the sharp frame center."
+    },
+    {
+      "question": "Does the Petzval swirl effect blur the center of my video?",
+      "answer": "No. The engine uses a smooth squared radial falloff that keeps the central optical sweet spot sharp and progressively increases tangential swirl and cat-eye compression toward the frame periphery."
+    },
+    {
+      "question": "Can I combine Petzval swirl with subtle red film halation?",
+      "answer": "Yes. Both Petzval 85mm Swirl and Helios-44 Dreamy Edge include tunable Red-Layer Halation Streak and Emulsion Warmth Shift controls for complete vintage lens emulation."
+    },
+    {
+      "question": "Is ClipSafe's Petzval swirl bokeh engine completely offline and private?",
+      "answer": "Yes. All pixel processing and exports run locally in your browser without uploading footage or requiring an account."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/app/kodak-portra",
+    "/guides/video-cinema-halation-streak-anamorphic-cat-eye-bokeh-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/sharpen-video-unsharp-mask-threshold-browser-private",
+  "routeType": "guides",
+  "slug": "sharpen-video-unsharp-mask-threshold-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Unsharp Mask & Clarity in Studio Editor",
+  "secondaryCtaPath": "/app/sharpen",
+  "secondaryCtaLabel": "Launch Standalone Sharpen Video Tool",
+  "title": "Sharpen Blurry Video With Unsharp Mask & Threshold Offline | ClipSafe",
+  "description": "Sharpen soft or slightly blurry video footage using Rec.709 luma unsharp masking with noise-protecting threshold gating 100% offline in your browser—zero uploads, no watermarks.",
+  "h1": "Sharpen Blurry Video With Threshold-Gated Unsharp Mask Offline",
+  "subtitle": "Recover crisp edge acutance in soft camera footage, screen recordings, and interviews using Unsharp Crisp, Broadcast Detail, and Soft Portrait Crisp presets inside ClipSafe's Studio Editor or standalone /app/sharpen—100% private with zero uploads.",
+  "directAnswer": "Open your footage in ClipSafe's Studio Editor (/editor), expand the Sharpen, Unsharp Mask & Clarity section inside the lazy Video Scopes panel, and select Unsharp Crisp (Amount 85%, Radius 2 px, Threshold 6, Clarity 15%) or Broadcast Detail (Amount 115%, Radius 1 px, Threshold 8) to sharpen true edges while threshold gating keeps smooth sky and skin noise-free—or use standalone /app/sharpen—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Any Local Soft, Slightly Out-of-Focus, or Compressed Video (MP4, MOV, WebM, or MKV from Phones, Webcams, DSLRs, or Screen Recordings)",
+  "targetFormat": "Crisp, Threshold-Gated Unsharp-Masked Video With Preserved Alpha & Noise-Free Smooth Gradients (100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Threshold-Gated Luma Unsharp Masking",
+      "from": "Naive sharpening filters that boost every pixel equally, turning subtle ISO grain in skies and skin tones into harsh, crunchy digital artifacts",
+      "to": "Deterministic Rec.709 luma unsharp mask with configurable Threshold (0–50 luma delta), Radius (1–8 px), and Amount (0–200%) that crisps real object edges while leaving flat gradients untouched"
+    },
+    {
+      "aspect": "4 Studio Presets & Instant Bypass A/B Comparison",
+      "from": "Paying for heavy desktop NLE plugins or guessing opaque kernel matrices just to clean up soft talking-head or screen-capture clips",
+      "to": "4 one-click presets (Unsharp Crisp, Local Clarity Punch, Broadcast Detail, Soft Portrait Crisp), independent sliders, instant Bypass toggle, and standalone /app/sharpen FFmpeg.wasm export"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Browser Privacy",
+      "from": "Uploading private family clips, unreleased product demos, or confidential client footage to cloud AI video enhancers with file-size limits",
+      "to": "100% client-side separable RGBA processing and local FFmpeg.wasm rendering—media never leaves your device and works offline as a PWA"
+    }
+  ],
+  "pitfalls": [
+    "Raise Threshold to 8–18 on low-light or high-ISO clips so the unsharp mask only sharpens high-contrast edges and skips subtle sensor grain in dark backgrounds and skin.",
+    "Use Radius 1–2 px (Broadcast Detail or Unsharp Crisp) for 1080p talking-head interviews and screen recordings; larger radii create noticeable white/dark edge halos around text.",
+    "Click Bypass inside the Sharpen, Unsharp Mask & Clarity panel to A/B check fine hair, eyes, and typography at 100% scale so you never over-sharpen.",
+    "If footage has heavy low-light noise, clean it first in standalone Denoise Video (/app/denoise) before applying unsharp masking so you sharpen detail rather than grain."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Soft Video Locally in Studio Editor or /app/sharpen",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, WebM, or MKV clip onto the timeline, or launch /app/sharpen for quick single-file sharpening. Zero bytes are ever uploaded."
+    },
+    {
+      "name": "Expand Sharpen, Unsharp Mask & Clarity in Video Scopes",
+      "text": "Open the lazy-loaded Video Scopes panel in /editor and expand the collapsible Sharpen, Unsharp Mask & Clarity section."
+    },
+    {
+      "name": "Pick a Studio Preset (Unsharp Crisp, Broadcast Detail, or Soft Portrait)",
+      "text": "Click Unsharp Crisp for balanced all-around acutance, Broadcast Detail for tight 1 px micro-edge crispness on interviews and screen captures, or Soft Portrait Crisp (Threshold 18) to keep skin smooth."
+    },
+    {
+      "name": "Fine-Tune Amount, Radius & Threshold, Verify via Bypass & Export",
+      "text": "Adjust Amount (0–200%), Radius (1–8 px), Threshold (0–50), and Clarity (-50 to 100%) while watching the live status readout, toggle Bypass to compare, and export locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does sharpening video with ClipSafe's Unsharp Mask upload my file?",
+      "answer": "No. Both ClipSafe's Studio Editor Sharpen & Clarity engine and the standalone /app/sharpen FFmpeg.wasm tool run 100% locally in your browser. Your video never leaves your device."
+    },
+    {
+      "question": "What does the Threshold slider do in an Unsharp Mask?",
+      "answer": "Threshold sets the minimum luma difference (0–50) required between a pixel and its blurred neighborhood before sharpening is applied. Higher thresholds protect smooth skies, walls, and skin tones from noise amplification."
+    },
+    {
+      "question": "Which preset should I choose for talking-head interviews vs. screen recordings?",
+      "answer": "Use Soft Portrait Crisp (Threshold 18, Clarity -15%) for close-up portraits so eyes and hair stay crisp while skin remains natural. Use Broadcast Detail (1 px Radius, Amount 115%) for crisp UI text in screen recordings and 4K-to-1080p downscales."
+    },
+    {
+      "question": "Can I sharpen videos completely offline?",
+      "answer": "Yes. Once loaded, ClipSafe functions as an offline-capable PWA with zero external API calls, letting you sharpen and export videos without an internet connection."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/sharpen",
+    "/app/denoise",
+    "/guides/boost-video-local-micro-contrast-clarity-offline"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-text-overlay-watermark-title-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-text-overlay-watermark-title-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/text-overlay",
+  "ctaLabel": "Open Text Overlay Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Burn Custom Text Watermarks & Title Overlays Onto Video Offline | ClipSafe",
+  "description": "Add burned-in text watermarks, speaker lower-thirds, center title banners, or minimal credits onto MP4, MOV, and WebM videos with 4 studio presets—100% offline in your browser.",
+  "h1": "Burn Custom Text Watermarks & Title Overlays Onto Video Offline",
+  "subtitle": "Style crisp bundled-TTF text overlays with 4 studio presets (Lower-Third Tag, Center Title Banner, Corner Watermark, Minimal Credit) and live telemetry inside /app/text-overlay—zero uploads.",
+  "directAnswer": "Open ClipSafe's Text Overlay tool (/app/text-overlay), load your video locally, enter your custom text, and pick one of 4 deeply frozen studio presets: Lower-Third Tag (44px bottom-left with 65% dark pill box), Center Title Banner (76px bold centered headline), Corner Watermark (28px discreet top-right handle), or Minimal Credit (32px bottom-center). Preview placement live and export MP4 or WebM 100% offline with zero uploads.",
+  "sourceFormat": "Tutorials, Interviews, Social Clips, Client Previews, or Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Crisp Burned-In TTF Text Overlay or Watermark (MP4 or WebM, 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Studio Text Presets & Live Telemetry vs. Trial-and-Error Coordinates",
+      "from": "Manually guessing pixel X/Y coordinates and re-rendering repeatedly when text clips off-screen",
+      "to": "One-click Lower-Third Tag, Center Title Banner, Corner Watermark, and Minimal Credit presets with instant status readout"
+    },
+    {
+      "aspect": "Bundled TTF Font + Pill Box Readability vs. Unreadable Thin Captions",
+      "from": "White text disappearing over bright sky or snow backgrounds without contrast",
+      "to": "Configurable outline thickness (0–12px) plus optional dark pill box backing with 20%–100% opacity"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Watermarked Online Editors",
+      "from": "Cloud video tools that upload your footage and stamp their own branding onto free exports",
+      "to": "Zero-upload FFmpeg.wasm rendering directly in your browser with zero third-party watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Enable Background Pill Box (55%–70% opacity) when placing text over busy or high-contrast footage so every letter stays legible.",
+    "Use Corner Watermark (28px top-right) for subtle brand attribution and Center Title Banner (76px) only for dedicated opener cards.",
+    "Keep CRF between 18 and 22 so sharp text edges stay crisp without H.264 chroma ringing around letters.",
+    "If you need animated multi-clip titles or keyframed motion, switch to ClipSafe's full multi-track Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Text Overlay Tool (/app/text-overlay)",
+      "text": "Drag and drop your MP4, MOV, WebM, or MKV clip into /app/text-overlay. Processing runs locally in your browser."
+    },
+    {
+      "name": "Enter Your Overlay Text & Pick a Studio Preset",
+      "text": "Type your title, speaker name, or @handle, then select Lower-Third Tag, Center Title Banner, Corner Watermark, or Minimal Credit."
+    },
+    {
+      "name": "Customize Font Size, Outline & Pill Box Backing",
+      "text": "Fine-tune font size (14–140px), text color, outline thickness, and optional dark pill box opacity while watching the live status readout."
+    },
+    {
+      "name": "Render & Download Privately Offline",
+      "text": "Click Process to burn the text overlay with FFmpeg.wasm locally and download your watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What are the 4 built-in studio presets in the Text Overlay tool?",
+      "answer": "Text Overlay includes Lower-Third Tag (44px bottom-left with 65% pill box), Center Title Banner (76px bold headline), Corner Watermark (28px top-right with 45% pill box), and Minimal Credit (32px bottom-center clean credit)."
+    },
+    {
+      "question": "Can I burn a custom text watermark without ClipSafe adding its own logo?",
+      "answer": "Yes. ClipSafe never adds watermarks to your exports—only the exact text you configure is burned into the video."
+    },
+    {
+      "question": "Does the text overlay stay sharp on 1080p and 4K videos?",
+      "answer": "Yes. ClipSafe renders vector TTF glyphs directly through FFmpeg drawtext at your video's native resolution with configurable CRF quality."
+    },
+    {
+      "question": "Is my video uploaded anywhere when adding text overlays?",
+      "answer": "Never. Everything runs 100% client-side in your browser via FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/text-overlay",
+    "/app/image-overlay",
+    "/app/lower-third",
+    "/editor"
+  ]
+}

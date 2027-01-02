@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-mastering-soft-clipper-oversampled-crest-factor-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-mastering-soft-clipper-oversampled-crest-factor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Open Loudness Normalize (EBU R128)",
+  "title": "Master Audio With Oversampled Soft-Clipper & Crest-Factor Sculptor Offline | ClipSafe",
+  "description": "Shave stray drum transients and boost broadcast perceived loudness using 2×/4× oversampled Hard Brickwall and Cubic Soft-Knee clipping—100% offline in your browser.",
+  "h1": "Master Audio With Oversampled Soft-Clipper & Crest-Factor Sculptor Offline",
+  "subtitle": "Control peak crest factor and protect your -1.0 dBTP broadcast ceiling inside ClipSafe's Studio Editor (/editor) Audio Mixer with zero uploads and deterministic Float32 DSP.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Mastering Soft-Clipper & Crest Sculptor panel inside the Audio Mixer, and select Broadcast Polish (Cubic Soft-Knee, -1.0 dBTP, +3.5 dB drive, 2× oversampling) or Drum Transient Shave (Hard Brickwall, -0.3 dBTP, 85% stereo link). ClipSafe shaves transient peaks locally with anti-alias oversampling and strict <= 0.99 peak safety—100% offline.",
+  "sourceFormat": "Stereo Mixes, Podcasts, Video Dialogue, Drum Buses, or Trailers (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Oversampled Soft-Clipped Broadcast Master Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Oversampled Soft-Clipping vs. Un-Oversampled Digital Clipping",
+      "from": "Harsh 1× digital clipping that folds ultrasonic harmonics back into the audible spectrum as brittle aliasing",
+      "to": "2× and 4× linear-interpolated oversampled waveshaping with averaging decimation for clean, punchy crest-factor reduction"
+    },
+    {
+      "aspect": "Crest-Factor Shaving Before Limiting vs. Heavy Limiter Pumping",
+      "from": "Driving a brickwall limiter hard so snare hits or plosives cause audible volume pumping on dialogue",
+      "to": "Smooth 3rd-order cubic soft-knee peak shaving that trims 2–4 dB of transient crest factor before final loudness normalization"
+    },
+    {
+      "aspect": "Stereo-Linked Gain Envelope vs. Unlinked Dual-Mono Clipping",
+      "from": "Independent L/R clipping that shifts off-center stereo imaging during loud one-sided transients",
+      "to": "Adjustable 0–100% stereo-link coupling that preserves rock-solid phantom center and broadcast stereo balance"
+    }
+  ],
+  "pitfalls": [
+    "Set Output Ceiling to -1.0 dBTP for streaming and broadcast masters so downstream AAC or Opus codecs do not introduce inter-sample overs.",
+    "Use 2× or 4× oversampling whenever pushing Input Drive above +4 dB to keep high-frequency harmonic foldback cleanly suppressed.",
+    "Keep Stereo Link between 70% and 85% on full mixes and drum buses so transient shaves do not pull the stereo image left or right.",
+    "Check the live Crest Reduction and Clipped Sample % telemetry badges—aim for subtle 1–3 dB crest shaving on dialogue before final LUFS loudness normalization."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your video or stereo audio track locally into the timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Expand Mastering Soft-Clipper & Crest Sculptor",
+      "text": "Click the Mastering Soft-Clipper header to reveal the 4 studio presets, 4 transfer curves, and oversampling controls."
+    },
+    {
+      "name": "Select Broadcast Polish or Drum Transient Shave",
+      "text": "Apply a one-click preset or dial in Input Drive (0–18 dB), Output Ceiling (-6 to 0 dBTP), Knee Softness, and Stereo Link."
+    },
+    {
+      "name": "Verify Telemetry & Export Offline",
+      "text": "Confirm Out dBTP, Crest Reduction, and Clipped % badges, then export your master locally with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why use a soft-clipper before a loudness normalizer or limiter?",
+      "answer": "Shaving ultra-short transient spikes with a soft-clipper lowers the signal's crest factor transparently, allowing your downstream loudness stage to reach -14 LUFS or -16 LUFS without audible pumping."
+    },
+    {
+      "question": "When should I choose Cubic Soft-Knee versus Hard Brickwall?",
+      "answer": "Choose Cubic Soft-Knee for vocals, podcasts, and full masters that need smooth, rounded peak transitions, and Hard Brickwall with 2× oversampling for aggressive drum-bus transient shaving."
+    },
+    {
+      "question": "Does the Mastering Soft-Clipper guarantee digital peak safety?",
+      "answer": "Yes. Both the in-browser Float32 DSP processor and the FFmpeg export filtergraph enforce a strict <= 0.99 peak ceiling so samples never hard-clip past 0 dBFS."
+    },
+    {
+      "question": "Are my studio mixes uploaded to any cloud server?",
+      "answer": "Never. ClipSafe runs all audio DSP and FFmpeg.wasm encoding 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/guides/audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser"
+  ]
+}

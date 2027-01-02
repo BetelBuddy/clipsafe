@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-azimuth-phase-alignment-tape-head-skew-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-azimuth-phase-alignment-tape-head-skew-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Azimuth Aligner",
+  "secondaryCtaPath": "/app/audio-delay",
+  "secondaryCtaLabel": "Open Audio Delay Tool",
+  "title": "Fix Tape Azimuth Skew & Stereo Phase Alignment Offline | ClipSafe",
+  "description": "Correct reel-to-reel and cassette tape head azimuth skew, fractional microsecond channel lag, and high-frequency head-gap loss locally in your browser with zero uploads.",
+  "h1": "Fix Tape Azimuth Skew & Stereo Phase Alignment Offline",
+  "subtitle": "Realign quarter-inch 15 IPS reel-to-reel transfers and compact cassette digitizations with fractional Hermite sub-sample delay and HF head-gap sheen recovery in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Spectral Phase Linearizer & Azimuth Align panel inside the Audio Mixer, and select Reel-to-Reel 15 IPS or Cassette Skew Rescue. ClipSafe applies deterministic fractional Hermite sub-sample channel alignment, cascaded all-pass phase rotation, and +0 to +12 dB head-gap high-frequency recovery locally in your browser with live Mono Sum auditioning and zero uploads.",
+  "sourceFormat": "Reel-to-Reel 15 IPS Masters, Compact Cassette Transfers, VHS Hi-Fi Captures, or Archival Stereo Stems (WAV, FLAC, MP3, MP4, MOV)",
+  "targetFormat": "Phase-Aligned & Azimuth-Corrected Broadcast Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Fractional Sub-Sample Azimuth Alignment vs. Coarse Sample Shifting",
+      "from": "Integer-sample nudging that leaves residual 10 kHz comb-filtering and dull high-end phase cancellation on analog tape transfers",
+      "to": "Cubic Hermite fractional-sample delay (-500 µs to +500 µs) paired with 10 kHz azimuth skew degree calibration"
+    },
+    {
+      "aspect": "Head-Gap HF Recovery + Live Mono Sum Check vs. Blind Treble Boosting",
+      "from": "Cranking a harsh shelf EQ without fixing underlying L/R phase cancellation, causing brittle sibilance in stereo and hollow collapse in mono",
+      "to": "Dedicated 5.2 kHz head-gap rolloff compensation combined with one-click Audition Mono Sum and live Correlation Before/After delta badges"
+    },
+    {
+      "aspect": "100% Offline Browser Privacy vs. Paid Desktop Restoration Suites",
+      "from": "Uploading unreleased analog tape masters to cloud servers or installing expensive proprietary plugins",
+      "to": "Zero-upload client-side stereo DSP and bounded FFmpeg adelay/aphaseshift/highshelf filtergraph execution with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Always toggle Audition Mono Sum while sweeping Azimuth Phase Skew and Channel Time Skew—stop at the exact microsecond where cymbals and vocal air snap back into brightest focus.",
+    "Fix inter-channel timing skew before raising Head-Gap HF Recovery so you restore genuine tape top-end rather than amplifying phase-canceled hiss.",
+    "Use Reel-to-Reel 15 IPS (-45 µs, +3.5 dB HF) for studio quarter-inch decks and Cassette Skew Rescue (-135 µs, +6.5 dB HF) for aged compact cassettes.",
+    "For coarse millisecond-level lip-sync drift between audio and video tracks, pair this microsecond aligner with ClipSafe's Audio Delay tool (/app/audio-delay)."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Analog Tape Transfer in ClipSafe (/editor)",
+      "text": "Drop your WAV, FLAC, MP3, MP4, or MOV digitization onto the Studio Editor timeline—everything runs 100% locally in your browser."
+    },
+    {
+      "name": "Open Spectral Phase Linearizer & Azimuth Align",
+      "text": "In the Audio Mixer, expand Spectral Phase Linearizer & Azimuth Align and pick Reel-to-Reel 15 IPS or Cassette Skew Rescue."
+    },
+    {
+      "name": "Audition Mono Sum & Dial Microsecond Skew",
+      "text": "Enable Audition Mono Sum and fine-tune Azimuth Phase Skew (°) and Channel Time Skew (µs) until stereo correlation delta peaks cleanly."
+    },
+    {
+      "name": "Restore Head-Gap Sheen & Export Offline",
+      "text": "Adjust Head-Gap HF Recovery (dB) and Parallel Dry/Wet Mix, verify the telemetry badges, and export locally with -0.09 dBTP ceiling protection."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes tape azimuth skew and high-frequency rolloff?",
+      "answer": "When a playback tape head sits at a slight angle relative to the original record head, the left and right channels arrive microseconds apart, causing high-frequency phase cancellation and muffled treble."
+    },
+    {
+      "question": "Why does Audition Mono Sum help dial in exact azimuth alignment?",
+      "answer": "Summing Left and Right into mono immediately exposes comb-filtering caused by phase skew; as soon as the fractional delay matches the tape head error, high frequencies jump back into crisp clarity."
+    },
+    {
+      "question": "Does azimuth alignment alter audio peaks or cause clipping?",
+      "answer": "Phase realignment can increase summed peak energy, so ClipSafe enforces a deterministic 0.99 (-0.09 dBTP) soft ceiling and appends a bounded alimiter in the FFmpeg export graph."
+    },
+    {
+      "question": "Are my archival master tape transfers uploaded anywhere?",
+      "answer": "Never. Both the stereo fractional-delay DSP engine and FFmpeg WebAssembly export run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-delay",
+    "/guides/audio-spectral-phase-linearizer-mono-compatibility-offline-browser"
+  ]
+}

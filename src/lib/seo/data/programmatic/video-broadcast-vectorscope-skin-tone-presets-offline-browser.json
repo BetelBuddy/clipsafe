@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-broadcast-vectorscope-skin-tone-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-broadcast-vectorscope-skin-tone-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/vectorscope",
+  "ctaLabel": "Open Vectorscope Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Render Broadcast Color Vectorscope Overlays & Skin-Tone QC Offline | ClipSafe",
+  "description": "Burn in corner or full-screen 512×512 FFmpeg chrominance vectorscopes with 4 studio presets (Vivid Corner Overlay, Balanced Corner Overlay, Full-Screen Vivid Scope, Grayscale Trace Full-Screen)—100% offline.",
+  "h1": "Render Broadcast Color Vectorscope Overlays & Skin-Tone QC Offline",
+  "subtitle": "Audit hue accuracy, broadcast chroma saturation limits, and natural skin-tone I-line alignment with 4 one-click Vectorscope presets in ClipSafe (/app/vectorscope)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Vectorscope tool (/app/vectorscope), load your footage, and select Vivid Corner Overlay, Balanced Corner Overlay, Full-Screen Vivid Scope, or Grayscale Trace Full-Screen. ClipSafe renders an FFmpeg chrominance vectorscope (Color 3, Color 2, or Grayscale trace) completely offline in your browser with live ReadonlyMap telemetry and zero uploads.",
+  "sourceFormat": "Interviews, Narrative Cinema, Commercials, or Color Grading Demos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Broadcast Corner or Full-Screen Vectorscope (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Studio Vectorscope Presets vs. Command-Line Filter Syntax",
+      "from": "Manually configuring FFmpeg vectorscope=m=color3:g=color, split, scale, and overlay coordinates",
+      "to": "One-click Vivid Corner Overlay (260×260), Balanced Corner Overlay, Full-Screen Vivid Scope (512×512), and Grayscale Trace presets"
+    },
+    {
+      "aspect": "3 Chroma Trace Modes vs. Single Fixed Display",
+      "from": "Struggling to read dense saturation clusters on a fixed low-contrast vectorscope trace",
+      "to": "Switch seamlessly between Color 3 (Vivid), Color 2 (Balanced), and monochrome Grayscale Trace density visualization"
+    },
+    {
+      "aspect": "Zero-Upload Browser Rendering vs. Desktop-Only QC Suites",
+      "from": "Launching heavy desktop grading suites just to export a quick vectorscope check for a client or tutorial",
+      "to": "Instant offline FFmpeg.wasm rendering in any modern browser with zero accounts and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Vivid Corner Overlay (260×260) on interview clips to verify skin tones cluster cleanly along the upper-left skin-tone I-line.",
+    "Switch to Full-Screen Vivid Scope (512×512, CRF 18) when checking whether neon or red hues exceed broadcast Rec.709 chroma limits.",
+    "Use Grayscale Trace Full-Screen to inspect raw chrominance pixel density without color-coding distractions.",
+    "Pair Vectorscope exports with RGB Parade (/app/rgb-parade) and Waveform Monitor (/app/waveform-monitor) for a complete three-scope color QC package."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in ClipSafe Vectorscope (/app/vectorscope)",
+      "text": "Drop any MP4, MOV, WebM, or MKV clip into the browser—your media never leaves your device."
+    },
+    {
+      "name": "Choose a Calibrated Vectorscope Preset",
+      "text": "Select Vivid Corner Overlay, Balanced Corner Overlay, Full-Screen Vivid Scope, or Grayscale Trace Full-Screen."
+    },
+    {
+      "name": "Check Mode, Layout & Quality in Live Telemetry",
+      "text": "Review the Color Mode, Overlay/Full-Screen dimensions, and CRF value in the live status readout."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Export your vectorscope-overlaid or full-frame scope video locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do colorists use a Vectorscope for skin tones?",
+      "answer": "All natural human skin tones fall along the same hue angle (the I-line in the upper-left quadrant of a vectorscope), making it effortless to spot green or magenta skin casts."
+    },
+    {
+      "question": "What is the difference between Color 3, Color 2, and Grayscale Trace?",
+      "answer": "Color 3 renders vivid high-saturation chroma points, Color 2 offers a balanced reference trace, and Grayscale Trace displays pure monochrome pixel density across the hue wheel."
+    },
+    {
+      "question": "What dimensions are used for Corner Overlay vs. Full-Screen Vectorscope?",
+      "answer": "Corner Overlay composites a crisp 260×260 scope in the bottom-right corner of your video, while Full-Screen exports a dedicated 512×512 vectorscope video."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render a vectorscope?",
+      "answer": "No. All processing runs 100% locally inside your browser using FFmpeg.wasm with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/vectorscope",
+    "/app/rgb-parade",
+    "/app/waveform-monitor",
+    "/editor"
+  ]
+}

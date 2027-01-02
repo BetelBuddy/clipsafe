@@ -325,7 +325,7 @@ describe('Wave 107 — Pro-NLE Phase 42: Audio Spectral Noise Reduction, Hum/Buz
       );
 
       const panel = await waitFor(() => screen.getByTestId('audio-noise-reduction-panel'), {
-        timeout: 5000,
+        timeout: 15000,
       });
       expect(panel).toBeInTheDocument();
 

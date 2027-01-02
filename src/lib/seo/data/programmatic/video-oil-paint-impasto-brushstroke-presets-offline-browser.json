@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-oil-paint-impasto-brushstroke-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-oil-paint-impasto-brushstroke-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/oil-paint",
+  "ctaLabel": "Open Oil Paint Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Launch Studio Video Editor",
+  "title": "Video Oil Paint & Impasto Brushstroke Presets Offline | ClipSafe",
+  "description": "Transform video into painterly oil canvas, impressionist brushwork, or bold palette-knife impasto using 4 studio presets locally in your browser—zero uploads.",
+  "h1": "Video Oil Paint & Impasto Brushstroke Presets Offline",
+  "subtitle": "Apply 4 studio Oil Paint presets (Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, Heavy Impasto Bold) with live brushstroke telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Oil Paint tool (/app/oil-paint), drop your MP4, MOV, or WebM video, and pick one of 4 studio presets—Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold—or customize Brush Smoothness (1–12), Pigment Richness (0.8–2.2×), and Brushstroke Detail (0.5–3.0). ClipSafe renders painterly oil brushwork locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Travel Reels, Music Videos, Portraits, Landscapes, or Short Films (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Painterly Oil-Canvas, Impressionist, or Heavy-Impasto Stylized Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Deeply Frozen Studio Presets vs. Trial-and-Error Filter Tuning",
+      "from": "Guessing denoising, blur sigma, unsharp edge strength, and color saturation values from scratch",
+      "to": "One-click Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, and Heavy Impasto Bold presets with live style telemetry"
+    },
+    {
+      "aspect": "Deterministic FFmpeg Brushwork Pipeline vs. Flickering AI Style Transfer",
+      "from": "Cloud AI painting filters that flicker wildly between frames, watermark exports, and charge per minute",
+      "to": "Temporally coherent hqdn3d + gblur + unsharp + eq pigment pipeline running deterministically on your own device"
+    },
+    {
+      "aspect": "100% Local Browser Rendering vs. Online Video Filter Sites",
+      "from": "Uploading high-resolution clips to remote servers with file-size limits and privacy exposure",
+      "to": "Zero-upload FFmpeg.wasm execution directly in your browser with full CRF quality control and instant download"
+    }
+  ],
+  "pitfalls": [
+    "Use Subtle Canvas Wash (Radius 2) or Classic Oil Portrait (Radius 4) on close-up talking heads so facial features remain recognizable.",
+    "Reserve Heavy Impasto Bold (Radius 10, Pigment 1.90×) for landscapes, architecture, and music-video B-roll where chunky painterly abstraction shines.",
+    "Lower Quality CRF to 18–20 when using high Brushstroke Detail (2.0+) so crisp canvas edge texture is preserved without compression softening.",
+    "Want to combine painterly stylization with multi-track cuts, audio mixing, and titles? Open ClipSafe's full Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Oil Paint Tool & Drop Your Video",
+      "text": "Navigate to /app/oil-paint and select your MP4, MOV, or WebM clip. Your file stays 100% local in browser memory."
+    },
+    {
+      "name": "Choose One of 4 Studio Oil Paint Presets",
+      "text": "Click Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, or Heavy Impasto Bold to immediately load calibrated brushwork settings."
+    },
+    {
+      "name": "Fine-Tune Brush Smoothness, Pigment & Edge Detail",
+      "text": "Adjust Brush Smoothness (1–12), Pigment Richness (0.8–2.2×), and Brushstroke Detail (0.5–3.0) while watching the live status telemetry readout."
+    },
+    {
+      "name": "Render & Download Offline With Zero Watermarks",
+      "text": "Click process to render locally via FFmpeg.wasm and save your stylized oil-paint video with zero uploads and zero sign-ups."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Oil Paint presets are included in ClipSafe?",
+      "answer": "ClipSafe includes 4 deeply frozen studio presets: Subtle Canvas Wash, Classic Oil Portrait, Impressionist Brush, and Heavy Impasto Bold."
+    },
+    {
+      "question": "Does the Oil Paint effect cause temporal flicker like AI filters?",
+      "answer": "No. ClipSafe uses deterministic spatial-temporal smoothing (hqdn3d) combined with Gaussian brushwork, unsharp canvas edge boost, and pigment saturation for smooth motion."
+    },
+    {
+      "question": "Can I control output quality and container format?",
+      "answer": "Yes. You can adjust Quality CRF and choose MP4, WebM, or MOV output formats before rendering locally."
+    },
+    {
+      "question": "Are my videos uploaded to a cloud server?",
+      "answer": "Never. All video decoding, painterly filtering, and encoding happen 100% inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/oil-paint",
+    "/app/pencil-sketch",
+    "/app/cartoon",
+    "/editor"
+  ]
+}

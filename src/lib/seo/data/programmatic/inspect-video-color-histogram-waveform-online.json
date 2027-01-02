@@ -1,0 +1,82 @@
+{
+  "path": "/guides/inspect-video-color-histogram-waveform-online",
+  "routeType": "guides",
+  "slug": "inspect-video-color-histogram-waveform-online",
+  "toolKind": "cta",
+  "ctaPath": "/app/color-histogram",
+  "ctaLabel": "Launch Color Histogram Overlay",
+  "secondaryCtaPath": "/app/waveform-monitor",
+  "secondaryCtaLabel": "Open Waveform Monitor Tool",
+  "title": "Inspect Video Color Histogram & RGB Parade Waveform Online (Private) | ClipSafe",
+  "description": "Overlay a live RGB/Luma color histogram or render a full-screen RGB Parade scope onto your video online—100% locally in your browser with zero uploads and zero watermarks.",
+  "h1": "Inspect Video Color Histogram & RGB Parade Waveform Online — 100% Privately",
+  "subtitle": "Diagnose crushed shadows, clipped highlights, and RGB channel color casts using Stacked Corner Scope, RGB Parade Corner Scope, Full-Screen RGB Parade, and Overlaid RGB Full-Screen presets in ClipSafe (/app/color-histogram) or live scopes in /editor.",
+  "directAnswer": "Open ClipSafe's Color Histogram Overlay tool (/app/color-histogram) to burn a Stacked RGB, RGB Parade, or Overlaid RGB histogram into a corner overlay or full-screen diagnostic video, or open /editor for real-time interactive Video Scopes (Histogram, Waveform, and Vectorscope). All FFmpeg.wasm scope rendering runs 100% locally in your browser with zero uploads and zero watermarks.",
+  "sourceFormat": "Any MP4, MOV, WebM, Log/RAW Proxy, or Color-Graded Master Video Clip",
+  "targetFormat": "Video With Corner RGB/Luma Histogram Overlay or Full-Screen RGB Parade Diagnostic Render (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Histogram Layout & Channel Modes",
+      "from": "Static single-frame image histograms that miss exposure shifts across moving shots",
+      "to": "4 one-click presets (Stacked Corner Scope, RGB Parade Corner Scope, Full-Screen RGB Parade, Overlaid RGB Full-Screen) updating across every frame"
+    },
+    {
+      "aspect": "Workflow Flexibility",
+      "from": "Installing heavy desktop NLEs just to verify white balance or share a scope review clip with a colorist",
+      "to": "Standalone FFmpeg.wasm scope renderers (/app/color-histogram, /app/waveform-monitor) plus live non-destructive scopes inside /editor"
+    },
+    {
+      "aspect": "Privacy & File Security",
+      "from": "Uploading client dailies or ungraded cinema footage to remote online video analyzers",
+      "to": "100% client-side WebAssembly processing with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use RGB Parade Corner Scope when diagnosing white balance—if Red sits noticeably higher than Blue in neutral gray walls, your footage has a warm cast.",
+    "Check the far-left (0 IRE) and far-right (100 IRE) edges of the histogram for vertical spikes, which indicate clipped shadows or blown highlights that cannot be recovered.",
+    "Select Full-Screen RGB Parade at CRF 18 when sending a dedicated technical QC scope reference to a client or fellow editor.",
+    "Combine /app/color-histogram with /app/waveform-monitor to verify both tonal distribution (histogram) and spatial left-to-right brightness distribution (waveform)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Color Histogram Overlay Locally",
+      "text": "Launch ClipSafe's Color Histogram Overlay tool (/app/color-histogram) or open the live Video Scopes panel inside /editor."
+    },
+    {
+      "name": "Load Your Video Without Uploading",
+      "text": "Drop your MP4, MOV, or WebM clip directly into the browser window. All frames remain strictly on your device."
+    },
+    {
+      "name": "Select a Histogram Scope Preset",
+      "text": "Click Stacked Corner Scope, RGB Parade Corner Scope, Full-Screen RGB Parade, or Overlaid RGB Full-Screen, or customize Mode, Layout, and CRF quality."
+    },
+    {
+      "name": "Render & Inspect Your Scope Output",
+      "text": "Process locally via FFmpeg.wasm and preview or download your watermark-free histogram scope video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does inspecting a video color histogram in ClipSafe upload my footage?",
+      "answer": "No. Both the standalone Color Histogram Overlay tool (/app/color-histogram) and the live Video Scopes panel in /editor process every frame 100% locally in your browser."
+    },
+    {
+      "question": "What histogram modes and presets are available in ClipSafe?",
+      "answer": "ClipSafe includes Stacked RGB Channels, Parade Side-by-Side, and Overlaid RGB modes in both Corner Overlay and Full-Screen layouts, accessible via four one-click presets: Stacked Corner Scope, RGB Parade Corner Scope, Full-Screen RGB Parade, and Overlaid RGB Full-Screen."
+    },
+    {
+      "question": "What is the difference between a Color Histogram and a Waveform Monitor?",
+      "answer": "A Color Histogram graphs the overall count of pixels at each brightness level per RGB channel, making clipping immediately obvious, while a Waveform Monitor (/app/waveform-monitor) maps brightness left-to-right across the frame so you can pinpoint exactly where an overexposed area sits."
+    },
+    {
+      "question": "Can I use ClipSafe's histogram and waveform tools offline?",
+      "answer": "Yes. Once loaded, ClipSafe works offline as a lightweight PWA with zero account requirements and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/color-histogram",
+    "/app/waveform-monitor",
+    "/editor",
+    "/guides/check-exposure-with-false-color-and-zebra-stripes-browser-video-editor"
+  ]
+}

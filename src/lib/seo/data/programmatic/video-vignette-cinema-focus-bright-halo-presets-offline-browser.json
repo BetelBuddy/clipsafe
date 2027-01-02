@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-vignette-cinema-focus-bright-halo-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-vignette-cinema-focus-bright-halo-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/vignette",
+  "ctaLabel": "Open Vignette Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Cinematic Video Vignette & Bright Halo Presets Offline | ClipSafe",
+  "description": "Frame subjects with 4 calibrated video vignette presets—Subtle Film (0.35 rad), Cinema Focus (0.60 rad), Dramatic (0.85 rad), and Bright Halo (0.50 rad reverse)—100% offline in your browser.",
+  "h1": "Add Cinematic Video Vignette & Bright Halo Presets Offline",
+  "subtitle": "Guide viewer attention with classic darkened cinema edges or airy reverse bright-halo framing using FFmpeg vignette presets in ClipSafe (/app/vignette).",
+  "directAnswer": "Open ClipSafe's Vignette tool (/app/vignette), drop your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Subtle Film (0.35 rad forward), Cinema Focus (0.60 rad forward), Dramatic (0.85 rad forward), or Bright Halo (0.50 rad backward). Check the live status readout for angle and mode, then export locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Interviews, Product Reels, Wedding Highlights, Documentary Shots, or Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cinematic Vignetted MP4/WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Optical Vignette Presets vs. Heavy Unnatural Black Rings",
+      "from": "Over-darkened circular borders that distract viewers and clip shadow detail",
+      "to": "Calibrated Subtle Film (0.35 rad), Cinema Focus (0.60 rad), Dramatic (0.85 rad), and Bright Halo (0.50 rad) presets"
+    },
+    {
+      "aspect": "Forward Darken & Reverse Bright Halo Modes vs. Dark-Only Filters",
+      "from": "Tools limited to black corner darkening with no soft bright-edge framing option",
+      "to": "Switch instantly between Classic Darken Edges (forward) and Reverse Brighten Edges (backward) for dreamy highlights"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy vs. Cloud Video Stylizers",
+      "from": "Uploading unreleased client edits to third-party servers just to add subtle edge framing",
+      "to": "100% client-side FFmpeg.wasm rendering with instant local download and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Subtle Film (0.35 rad) for talking-head interviews and documentaries so corner falloff feels like natural prime-lens optics rather than a heavy filter.",
+    "Avoid stacking Dramatic (0.85 rad) on already underexposed night scenes where corner shadows might crush to solid black.",
+    "Use Bright Halo (0.50 rad reverse) on wedding reels, flashbacks, and bright lifestyle promos for a soft ethereal border.",
+    "Confirm the live telemetry status bar before exporting so you know the exact radian angle, mode, and CRF quality."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in ClipSafe Vignette (/app/vignette)",
+      "text": "Drag and drop your MP4, MOV, or WebM clip into /app/vignette—your footage never leaves your device."
+    },
+    {
+      "name": "Choose a Studio Vignette Preset",
+      "text": "Select Subtle Film, Cinema Focus, Dramatic, or Bright Halo to set the ideal radian strength and forward/backward mode."
+    },
+    {
+      "name": "Adjust Vignette Strength & Output Quality",
+      "text": "Fine-tune Vignette Strength (0.1–1.4 rad), toggle Darken vs. Brighten Edges, and set CRF quality while watching the live status readout."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Render with FFmpeg.wasm even-dimension safety and download your framed video directly from your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does Reverse Bright Halo (backward vignette) do?",
+      "answer": "Backward mode gently brightens the outer edges of the frame instead of darkening them, creating a soft ethereal white halo ideal for dream sequences and wedding highlights."
+    },
+    {
+      "question": "What vignette strength works best for natural cinema footage?",
+      "answer": "Subtle Film (0.35 rad) or Cinema Focus (0.60 rad) provide smooth optical-style corner falloff that focuses attention on the center without looking heavy-handed."
+    },
+    {
+      "question": "Will ClipSafe keep my original audio intact when adding a vignette?",
+      "answer": "Yes. ClipSafe processes the video vignette filter locally and keeps your audio synchronized in the exported MP4 or WebM file."
+    },
+    {
+      "question": "Does /app/vignette work completely offline without uploading my video?",
+      "answer": "Yes. All FFmpeg.wasm encoding executes 100% locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/vignette",
+    "/editor",
+    "/guides/video-telephoto-mirror-lens-vignette-vintage-mto-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-distance-air-absorption-stereo-pan-trajectory-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-distance-air-absorption-stereo-pan-trajectory-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Distance Air-Absorption & Pan Trajectory in Studio Editor",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Open Stereo Widen Tool",
+  "title": "Audio Distance Air-Absorption & Stereo Pan Trajectory Offline | ClipSafe",
+  "description": "Simulate natural atmospheric high-frequency air absorption and constant-power left-to-right stereo panning trajectories for moving sound sources offline in your browser.",
+  "h1": "Audio Distance Air-Absorption & Stereo Pan Trajectory Offline",
+  "subtitle": "Shape realistic acoustic depth with distance-dependent one-pole air-absorption damping and constant-power stereo pan trajectories inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Doppler Shift & Distance Air-Absorption. Choose Flyover Arc or Stereo Orbit Foley (or adjust Air Absorption 0–100%, Stereo Pan Span 0–100%, Closest Distance 1–50 m, and Mix 0–100%) to apply distance-coupled high-frequency rolloff and constant-power stereo panning 100% offline in your browser.",
+  "sourceFormat": "Stereo or Mono SFX, Foley, Ambient Soundscapes, or Video Audio Tracks (WAV, MP3, MP4, MOV)",
+  "targetFormat": "Depth-Sculpted Stereo Pan-Trajectory Audio With Atmospheric Air Damping (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Distance-Coupled One-Pole Air Absorption vs. Flat Volume Fades",
+      "from": "Simple volume automation that leaves distant sounds unnaturally bright and harsh",
+      "to": "Dynamic one-pole low-pass air absorption that smoothly rolls off high frequencies as source distance increases"
+    },
+    {
+      "aspect": "Constant-Power Stereo Panning vs. Linear Pan Center Dip",
+      "from": "Linear panning curves that lose perceived loudness as a sound crosses center screen",
+      "to": "Cosine/sine constant-power stereo trajectory panning across configurable 0–100% Pan Span"
+    },
+    {
+      "aspect": "Zero-Upload Browser Spatialization vs. Cloud Audio Suites",
+      "from": "Uploading multi-gigabyte video projects to cloud servers for basic spatial foley effects",
+      "to": "100% local deterministic Float32 DSP with FFmpeg lowpass, stereotools, and alimiter export"
+    }
+  ],
+  "pitfalls": [
+    "Set Air Absorption between 60% and 80% for distant outdoor flyovers so high frequencies naturally soften before and after closest approach.",
+    "Dial Stereo Pan Span down to 50–70% for dialogue-adjacent foley so moving effects enhance immersion without distracting from center speech.",
+    "Use Pendulum Orbit mode (Stereo Orbit Foley preset) for rhythmic left-right circling textures around the listener.",
+    "Keep Mix at 80–95% when you want subtle dry anchor presence alongside a dramatic spatial trajectory."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Audio or Video Track in ClipSafe Studio Editor",
+      "text": "Open /editor and add your local WAV, MP3, MP4, or MOV clip. No files are ever uploaded."
+    },
+    {
+      "name": "Open Doppler Shift & Distance Air-Absorption Controls",
+      "text": "Scroll to the Audio Mixer panel and expand Doppler Shift & Distance Air-Absorption."
+    },
+    {
+      "name": "Configure Air Absorption & Constant-Power Pan Span",
+      "text": "Select Jet Flyover Overhead or Stereo Orbit Foley, then adjust Air Absorption (%), Stereo Pan Span (%), Closest Distance (m), and Mix (%)."
+    },
+    {
+      "name": "Export Privately With Local FFmpeg Filtergraph",
+      "text": "Verify the live telemetry summary and export your spatialized stereo audio or video completely offline."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does distance air absorption make moving sounds feel more realistic?",
+      "answer": "In real air, high frequencies attenuate faster over distance than low frequencies. Coupling a one-pole low-pass cutoff to instantaneous distance makes approaching sources brighten naturally and receding sources soften."
+    },
+    {
+      "question": "How does constant-power stereo panning work across Pan Span?",
+      "answer": "ClipSafe maps the normalized lateral trajectory scaled by Pan Span (0–100%) to cosine/sine constant-power gains so perceived loudness remains smooth as the source crosses from left to center to right."
+    },
+    {
+      "question": "What FFmpeg filters are generated for export?",
+      "answer": "When active, ClipSafe builds a clean filtergraph using lowpass, stereotools, and alimiter=limit=0.99:level=false (or anull when bypassed)."
+    },
+    {
+      "question": "Can I combine Distance Air-Absorption with Stereo Widen?",
+      "answer": "Yes. You can sculpt moving depth in /editor and pair it with ClipSafe's standalone Stereo Widen (/app/stereo-widen) tool for extra ambient width."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/app/pitch-shift",
+    "/app/echo"
+  ]
+}

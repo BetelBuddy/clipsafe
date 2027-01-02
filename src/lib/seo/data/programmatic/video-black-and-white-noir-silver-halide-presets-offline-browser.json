@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-black-and-white-noir-silver-halide-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-black-and-white-noir-silver-halide-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/bw",
+  "ctaLabel": "Open Black & White Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Convert Video to Black & White With Noir & Silver Halide Presets Offline | ClipSafe",
+  "description": "Grade monochrome cinema locally in your browser using 4 calibrated studio presets—Clean Classic, Noir High Contrast, Silver Halide, and Soft Documentary—with zero uploads.",
+  "h1": "Convert Video to Black & White With Noir & Silver Halide Presets Offline",
+  "subtitle": "Control monochrome contrast (0.5–2.2×), brightness exposure lift, and authentic 35mm Tri-X grain with instant live preview in ClipSafe (/app/bw).",
+  "directAnswer": "Open ClipSafe's Black & White tool (/app/bw), load your MP4, MOV, WebM, or MKV clip, and select Clean Classic, Noir High Contrast (1.55× contrast, grain 12), Silver Halide (1.30× contrast, grain 18), or Soft Documentary (0.95× contrast). ClipSafe desaturates and grades your video 100% locally in your browser via FFmpeg WebAssembly with live telemetry and zero watermarks.",
+  "sourceFormat": "Interviews, Street Cinema, Music Videos, Documentaries, or Editorial Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Monochrome Noir / Silver Halide MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Monochrome Cinema Presets vs. Flat Grayscale Desaturation",
+      "from": "Simple zero-saturation filters that leave footage looking muddy, gray, and lifeless with weak shadow separation",
+      "to": "Calibrated contrast, brightness exposure offset, and optional temporal film grain across Clean Classic, Noir, Silver Halide, and Soft Documentary"
+    },
+    {
+      "aspect": "Instant CSS Preview + Live Profile Telemetry vs. Guesswork Grading",
+      "from": "Exporting full clips repeatedly to check whether blacks are crushed or midtones are too bright",
+      "to": "Real-time grayscale/contrast/brightness preview paired with live profile, contrast, brightness, grain, and CRF status readout"
+    },
+    {
+      "aspect": "100% Offline Privacy vs. Online Grayscale Converters",
+      "from": "Uploading client interviews or unreleased short films to ad-supported web converters with file-size limits",
+      "to": "Zero-upload local FFmpeg.wasm encoding with even-dimension safety, full resolution support, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Clean Classic (1.10× contrast, grain 0) for crisp corporate interviews and architectural footage where clean tonal gradients matter.",
+    "Pick Noir High Contrast (1.55× contrast, -0.04 brightness) for dramatic side-lit scenes, but watch shadow detail on dark clothing.",
+    "Choose Silver Halide (1.30× contrast, +0.02 brightness, grain 18) when you want classic 35mm darkroom Tri-X texture, and export at CRF 18–21 to keep grain sharp.",
+    "For documentary clips shot in harsh midday sun, Soft Documentary (0.95× contrast, +0.04 brightness) protects bright highlights from clipping."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video Into ClipSafe (/app/bw)",
+      "text": "Select or drag any MP4, MOV, WebM, or MKV file into the Black & White tool—processing stays 100% local in your browser."
+    },
+    {
+      "name": "Choose a Monochrome Studio Preset",
+      "text": "Click Clean Classic, Noir High Contrast, Silver Halide, or Soft Documentary to apply calibrated contrast, brightness, and grain."
+    },
+    {
+      "name": "Refine Contrast, Brightness & Monochrome Grain",
+      "text": "Fine-tune Contrast (0.5–2.2×), Brightness (-0.30 to +0.30), and Monochrome Grain (0–30) using the real-time preview."
+    },
+    {
+      "name": "Export Your Black & White Video Offline",
+      "text": "Confirm your CRF quality and MP4/WebM format, then render locally with automatic even-dimension compliance and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is Noir High Contrast different from Silver Halide?",
+      "answer": "Noir High Contrast pushes contrast to 1.55× with a -0.04 exposure drop for deep, moody shadows, whereas Silver Halide pairs a 1.30× tonal curve with +0.02 highlight sheen and heavier 18-strength 35mm-style grain."
+    },
+    {
+      "question": "Can I convert video to black and white without adding any film grain?",
+      "answer": "Yes. Select Clean Classic or drag the Monochrome Grain slider to 0 to export pure, noise-free black-and-white video."
+    },
+    {
+      "question": "Does converting to black and white remove my video's audio?",
+      "answer": "No. Your original audio track is preserved untouched while the video stream is graded to monochrome."
+    },
+    {
+      "question": "Is my video uploaded anywhere when using ClipSafe's Black & White tool?",
+      "answer": "Never. Both the live preview and FFmpeg WebAssembly export execute 100% offline on your own device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/bw",
+    "/editor",
+    "/guides/video-vintage-super8-vhs-scanlines-studio-presets-offline-browser"
+  ]
+}

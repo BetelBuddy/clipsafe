@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-multi-head-tape-delay-matrix-wow-flutter-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-multi-head-tape-delay-matrix-wow-flutter-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/echo",
+  "secondaryCtaLabel": "Open Echo & Reverb Tool",
+  "title": "Add Multi-Head Analog Tape Delay Matrix & Wow/Flutter Drift Offline | ClipSafe",
+  "description": "Sculpt classic 3-head RE-201 space echo repeats with tempo-synced 1/4, dotted-1/8, and triplet divisions, wow/flutter pitch drift, oxide saturation, and HF roll-off—100% offline in your browser.",
+  "h1": "Add Multi-Head Analog Tape Delay Matrix & Wow/Flutter Drift Offline",
+  "subtitle": "Dial vintage 3-head tape delay feedback, warm magnetic saturation, and deterministic wow/flutter inside ClipSafe's Studio Editor (/editor)—zero cloud uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Audio Mixer, open Tape Delay Matrix, Spring Tank & M/S Ducking, and choose Space Echo Dotted-1/8 or Dub Master Triplet. Lock repeats to 1/4 Note, Dotted 1/8, 1/8 Triplet, or Free ms (40–220 BPM), then shape Tape Feedback, Wow & Flutter Pitch Drift, Tape Head Saturation, and HF Roll-Off (1.5–16 kHz) 100% locally in your browser.",
+  "sourceFormat": "Vocals, Guitars, Synths, Sound Design, or Video Audio Tracks (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Multi-Head Analog Tape Delay Stereo Audio & Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "3-Head Analog Tape Matrix vs. Single-Tap Digital Delay",
+      "from": "Sterile single-tap repeats that sound mechanical and clash with vocal phrasing",
+      "to": "Three synchronized tape playback heads (1.0×, 0.67×, 0.33×) with asymmetric oxide saturation and 1-pole HF roll-off that sit organically behind the dry signal"
+    },
+    {
+      "aspect": "Deterministic Dual-LFO Wow & Flutter vs. Static Delay Lines",
+      "from": "Rigid pitch-locked echoes that expose digital aliasing on sustained notes",
+      "to": "Smooth interpolated 0.55 Hz capstan wow and 6.3 Hz pinch-roller flutter pitch drift that recreates authentic magnetic tape motion"
+    },
+    {
+      "aspect": "100% Browser-Local Float32 DSP vs. Paid Tape Emulation Plugins",
+      "from": "Installing heavy DAW VSTs or uploading private rough mixes to cloud mastering services",
+      "to": "Zero-upload planar Float32 stereo DSP and bounded FFmpeg.wasm export with a 0.99 soft-knee limiter ceiling"
+    }
+  ],
+  "pitfalls": [
+    "Set Tape HF Roll-Off between 3.8 kHz and 5.5 kHz so repeated echoes darken naturally and never mask crisp dry vocal consonants.",
+    "Keep Tape Feedback under 65% for narration or lead vocals, and reserve 70%–88% feedback for dub throws and rhythmic transitions.",
+    "Use Dotted 1/8 tempo sync at 105–130 BPM for classic U2 and Space Echo rhythmic bounce without cluttering downbeats.",
+    "Pair moderate Wow & Flutter (20%–35%) with 35%–50% Tape Head Saturation to glue repeats into cinematic soundtracks."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Audio or Video Track in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WAV, or MP3 file onto the timeline—every audio sample stays 100% private on your device."
+    },
+    {
+      "name": "Open Tape Delay Matrix, Spring Tank & M/S Ducking in Audio Mixer",
+      "text": "Expand the Audio Mixer panel, toggle open Tape Delay Matrix, Spring Tank & M/S Ducking, and click Space Echo Dotted-1/8."
+    },
+    {
+      "name": "Tune Sync Division, Tempo BPM, Wow/Flutter & Tape Saturation",
+      "text": "Select 1/4 Note, Dotted 1/8, 1/8 Triplet, or Free ms, then dial Tempo BPM, Feedback, Wow & Flutter, Saturation, and HF Roll-Off while monitoring live telemetry badges."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Render your tape-delayed stereo master locally via FFmpeg.wasm with soft-knee limiting (<= 0.99), zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does a 3-head analog tape delay matrix differ from standard echo?",
+      "answer": "A 3-head tape delay reads from three staggered playback heads simultaneously while feeding the summed signal through an analog high-frequency roll-off filter and magnetic saturation stage, creating dense, warm, self-darkening repeats."
+    },
+    {
+      "question": "Does the Tape Delay Matrix alter my audio when bypassed?",
+      "answer": "No. When bypassed or set to 0% Dry/Wet Mix, the engine returns a bit-identical, non-mutated copy of the original Float32 stereo buffers and emits a pass-through anull FFmpeg filter."
+    },
+    {
+      "question": "Can I sync tape delay repeats to my music tempo in BPM?",
+      "answer": "Yes. Choose 1/4 Note, Dotted 1/8, or 1/8 Triplet sync and dial Tempo BPM (40–220 BPM), or switch to Free ms for manual millisecond delay tuning."
+    },
+    {
+      "question": "Are my audio stems or video tracks uploaded to any server?",
+      "answer": "Never. Both the real-time planar Float32 stereo DSP and FFmpeg.wasm export run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/loudnorm",
+    "/guides/audio-spring-reverb-tank-ms-echo-ducking-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/make-3x3-nine-video-grid-collage-no-upload",
+  "routeType": "guides",
+  "slug": "make-3x3-nine-video-grid-collage-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/grid-3x3",
+  "ctaLabel": "Open 3×3 Video Grid Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Make a 3×3 Nine-Video Grid Collage in Browser (No Upload, Free) | ClipSafe",
+  "description": "Combine up to 9 videos into a synchronized 3×3 Brady-Bunch video wall mosaic (720p, 1080p Full HD, 1080×1080 Square, or Vertical Reels Wall) in your browser—100% private with zero uploads.",
+  "h1": "Make a 3×3 Nine-Panel Video Grid Collage Privately in Your Browser",
+  "subtitle": "Arrange up to 9 choir vocals, band takes, product angles, or event clips into a synchronized 3×3 video wall with 720p 16:9 Wall, 1080p Full HD Wall, Square Social 3×3, and Vertical Reels Wall presets in ClipSafe (/app/grid-3x3).",
+  "directAnswer": "Open ClipSafe's 3×3 Video Grid tool (/app/grid-3x3), drop your primary clip plus up to 8 additional videos, and select a one-click mosaic preset—720p 16:9 Wall (1278×720), 1080p Full HD Wall (1920×1080), Square Social 3×3 (1080×1080), or Vertical Reels Wall (720×1278). ClipSafe scales, letterboxes, and synchronizes all nine tiles locally via FFmpeg.wasm with zero uploads, zero accounts, and zero watermarks.",
+  "sourceFormat": "Up to 9 Local Video Clips (Virtual Choirs, Band Performances, Multicam Feeds, or Product Showcases in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Synchronized 3×3 Nine-Panel Mosaic Video (1278×720, 1920×1080 Full HD, 1080×1080 Square, or 720×1278 Vertical, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Nine-Panel Studio Presets & Even Tile Geometry",
+      "from": "Manually positioning nine nested video layers, calculating 3×3 row/column coordinates, and aligning frames by hand",
+      "to": "Four studio presets (720p 16:9 Wall 1278×720, 1080p Full HD Wall 1920×1080, Square Social 3×3 1080×1080, Vertical Reels Wall 720×1278) plus custom even Tile Width & Tile Height controls"
+    },
+    {
+      "aspect": "Automatic Aspect-Safe Padding & Clip Cycling",
+      "from": "Distorted faces or blank black holes when mixing portrait and landscape clips or loading fewer than 9 videos",
+      "to": "Automatic aspect-preserving scale-and-pad per tile (`force_original_aspect_ratio=decrease`) with PTS sync, automatic clip cycling when fewer than 9 clips are added, and live `W×H` output resolution readout"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading nine heavy multicam, classroom, or family performance clips to cloud collage builders with paywalled 1080p exports",
+      "to": "100% browser-side FFmpeg.wasm 3×3 compositing—zero server uploads, no sign-up, offline PWA support, and watermark-free exports"
+    }
+  ],
+  "pitfalls": [
+    "Choose 1080p Full HD Wall (640×360 tiles → 1920×1080 output, CRF 18) for YouTube virtual choirs and band showcases where each of the nine performers needs sharp detail.",
+    "Use 720p 16:9 Wall (426×240 tiles → 1278×720, CRF 22) when compositing 9 long high-bitrate clips on mobile devices or laptops with limited RAM for faster local FFmpeg.wasm rendering.",
+    "Pick Square Social 3×3 (360×360 tiles → 1080×1080) for Instagram grid carousels or Vertical Reels Wall (240×426 tiles → 720×1278) for TikTok and YouTube Shorts collages.",
+    "If you load fewer than 9 clips (such as 3 clips for a repeating visual pattern), ClipSafe automatically cycles your loaded clips across the remaining tiles so every panel stays populated."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Up to Nine Video Clips Locally",
+      "text": "Open ClipSafe's 3×3 Video Grid tool (/app/grid-3x3) and drop your primary video plus up to 8 additional clips into the multi-video drop zone. All footage stays strictly on your device."
+    },
+    {
+      "name": "Select a 3×3 Mosaic Preset",
+      "text": "Click 720p 16:9 Wall (1278×720), 1080p Full HD Wall (1920×1080), Square Social 3×3 (1080×1080), or Vertical Reels Wall (720×1278) to set tile geometry and quality automatically."
+    },
+    {
+      "name": "Customize Tile Dimensions & Quality",
+      "text": "Optionally fine-tune Tile Width (120–960 px), Tile Height (90–540 px), CRF quality, and output format while checking the live total `W×H` output resolution readout."
+    },
+    {
+      "name": "Render the 3×3 Video Wall & Download",
+      "text": "Run local FFmpeg.wasm `hstack` + `vstack` compositing in your browser and download your watermark-free nine-panel video wall directly from memory."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my 9 videos to a server when creating a 3×3 video grid?",
+      "answer": "No. ClipSafe composites all nine video tiles locally inside your browser using FFmpeg.wasm. None of your clips are ever uploaded to external servers."
+    },
+    {
+      "question": "What resolutions do the 3×3 Video Grid presets export?",
+      "answer": "720p 16:9 Wall exports 1278×720 (426×240 tiles), 1080p Full HD Wall exports 1920×1080 (640×360 tiles), Square Social 3×3 exports 1080×1080 (360×360 tiles), and Vertical Reels Wall exports 720×1278 (240×426 tiles)."
+    },
+    {
+      "question": "What happens if I only have 3 or 5 videos instead of 9?",
+      "answer": "ClipSafe automatically cycles through your loaded clips to fill any remaining tiles in the 3×3 mosaic, making it easy to create symmetrical visual walls even with fewer than nine clips."
+    },
+    {
+      "question": "Is ClipSafe's 3×3 video collage maker free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), requires no sign-up, works offline once loaded, and never stamps watermarks onto your exported grids."
+    }
+  ],
+  "relatedPaths": [
+    "/app/grid-3x3",
+    "/app/grid-2x2",
+    "/guides/make-2x2-video-grid-collage-browser-private",
+    "/guides/stack-two-videos-vertically-top-bottom-offline"
+  ]
+}

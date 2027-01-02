@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
+import { VStack } from '@astryxdesign/core/VStack';
 import {
   Dialog,
   DialogContent,
@@ -107,9 +108,9 @@ export function ProjectSettingsModal({ open, onOpenChange }: ProjectSettingsModa
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-1">
+        <VStack gap={4} className="py-1">
           {/* Project Name */}
-          <div className="space-y-1.5">
+          <VStack gap={1}>
             <Label htmlFor={`${baseId}-project-name`} className="text-xs font-medium">
               Project Name
             </Label>
@@ -120,7 +121,7 @@ export function ProjectSettingsModal({ open, onOpenChange }: ProjectSettingsModa
               placeholder="Untitled Project"
               className="h-8 text-xs"
             />
-          </div>
+          </VStack>
 
           {/* Frame Rate (FPS) */}
           <div className="space-y-1.5">
@@ -284,7 +285,7 @@ export function ProjectSettingsModal({ open, onOpenChange }: ProjectSettingsModa
               </div>
             </dl>
           </div>
-        </div>
+        </VStack>
       </DialogContent>
     </Dialog>
   );

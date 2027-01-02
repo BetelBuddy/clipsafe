@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-vintage-super8-vhs-scanlines-studio-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-vintage-super8-vhs-scanlines-studio-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/vintage",
+  "ctaLabel": "Open Vintage Film / VHS Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Vintage Super 8 Film & 80s VHS Scanlines Presets to Video Offline | ClipSafe",
+  "description": "Transform modern footage into retro analog cinema using 4 calibrated studio presets—70s Super 8, 80s VHS Tape, Soft Nostalgia, and Faded Polaroid—100% offline in your browser.",
+  "h1": "Add Vintage Super 8 Film & 80s VHS Scanlines Presets to Video Offline",
+  "subtitle": "Combine warm analog color balance, organic film grain, corner vignetting, and optional CRT scanlines with live preview in ClipSafe (/app/vintage).",
+  "directAnswer": "Open ClipSafe's Vintage Film / VHS tool (/app/vintage), drop your MP4, MOV, WebM, or MKV clip, and pick one of 4 studio presets: 70s Super 8 (85% warmth, grain 22), 80s VHS Tape (grain 26 + CRT scanlines), Soft Nostalgia (50% warmth), or Faded Polaroid (90% warmth). Everything renders locally in your browser via FFmpeg WebAssembly with live status telemetry and zero uploads.",
+  "sourceFormat": "Travel Reels, Music Videos, Wedding Highlights, Throwback Edits, or Vlogs (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Vintage Super 8 / 80s VHS Graded MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Analog Presets vs. One-Click Overcooked Sepia Filters",
+      "from": "Harsh orange overlays that crush highlights, flatten skin tones, and look artificial on modern 4K camera footage",
+      "to": "Layered warmth, saturation roll-off, temporal noise grain, edge vignette, and optional 4 px CRT scanlines tuned for 4 distinct eras"
+    },
+    {
+      "aspect": "Real-Time Preview & Live Status Telemetry vs. Blind Trial Exports",
+      "from": "Re-encoding clips repeatedly just to see whether grain or vignette is too heavy",
+      "to": "Instant browser preview plus live era/warmth/grain/vignette/CRF telemetry before clicking export"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Watermarked Cloud Retro Apps",
+      "from": "Uploading personal family footage to third-party servers that stamp logos on your exported video",
+      "to": "Private client-side FFmpeg.wasm processing with even-dimension H.264 safety and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose 70s Super 8 for organic grain and rich amber shadows without scanlines, or 80s VHS Tape when you want horizontal CRT scanlines and heavier tape noise.",
+    "Use Soft Nostalgia (50% warmth, grain 8, vignette 0.30) on weddings and interviews so faces stay natural while still feeling analog.",
+    "Because film grain increases video entropy, export at CRF 18–22 so H.264 compression preserves crisp grain texture instead of smearing it into macroblocks.",
+    "Need multi-track cuts, retro titles, or cassette tape audio wow/flutter alongside the visual grade? Continue your clip in ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in ClipSafe (/app/vintage)",
+      "text": "Drop any MP4, MOV, WebM, or MKV clip into the Vintage Film / VHS tool—files never leave your device."
+    },
+    {
+      "name": "Pick One of 4 Calibrated Vintage Presets",
+      "text": "Click 70s Super 8, 80s VHS Tape, Soft Nostalgia, or Faded Polaroid to load balanced warmth, grain, vignette, and scanline settings."
+    },
+    {
+      "name": "Fine-Tune Warmth, Grain, Vignette & Scanlines",
+      "text": "Adjust Vintage Warmth (0.1–1.0), Film Grain (0–40), Edge Vignette (0–1.2 rad), and Retro VHS Scanlines while checking the live preview."
+    },
+    {
+      "name": "Export Offline With Zero Watermarks",
+      "text": "Select your output format and CRF quality, then render locally in your browser with automatic even-dimension video safety."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between the 70s Super 8 and 80s VHS Tape presets?",
+      "answer": "70s Super 8 focuses on warm 8mm film color balance (85% warmth), organic 22-strength grain, and a deeper 0.65 rad vignette without scanlines, while 80s VHS Tape adds horizontal CRT scanlines and heavier 26-strength tape noise."
+    },
+    {
+      "question": "Does the Vintage Film / VHS tool keep my original audio track?",
+      "answer": "Yes. Your clip's audio is preserved cleanly during export while the visual filter chain applies color balance, film grain, vignette, and optional scanlines."
+    },
+    {
+      "question": "Will the exported video play smoothly on phones and social platforms?",
+      "answer": "Yes. ClipSafe automatically enforces even frame dimensions and standard MP4/WebM encoding so exports play reliably across iOS, Android, YouTube, and Instagram."
+    },
+    {
+      "question": "Are my videos uploaded to the cloud when applying vintage effects?",
+      "answer": "Never. All previewing and FFmpeg WebAssembly rendering run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/vintage",
+    "/editor",
+    "/guides/video-black-and-white-noir-silver-halide-presets-offline-browser"
+  ]
+}

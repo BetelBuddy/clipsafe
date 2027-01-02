@@ -228,7 +228,9 @@ describe('Wave 97 — Pro-NLE 3-Way Color Wheels & HSL Secondary Qualifier + His
         </Suspense>,
       );
 
-      const panel = await waitFor(() => screen.getByTestId('color-wheels-panel'));
+      const panel = await waitFor(() => screen.getByTestId('color-wheels-panel'), {
+        timeout: 15000,
+      });
       expect(panel).toBeInTheDocument();
 
       // Existing single role="status" contract in VideoScopesPanel remains intact

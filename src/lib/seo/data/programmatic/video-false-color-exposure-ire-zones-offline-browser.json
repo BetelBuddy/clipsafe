@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-false-color-exposure-ire-zones-offline-browser",
+  "routeType": "guides",
+  "slug": "video-false-color-exposure-ire-zones-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/false-color",
+  "ctaLabel": "Launch False Color Exposure Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor Scopes",
+  "title": "False Color Exposure IRE Zone Monitor Offline | ClipSafe",
+  "description": "Inspect video exposure IRE zones using Viridis, Turbo, and Magma false-color luminance palettes with 4 studio presets locally in your browser with zero uploads.",
+  "h1": "False Color Exposure IRE Zone Monitor Offline",
+  "subtitle": "Visualize exact luminance bands, skin-tone exposure, and highlight clipping in ClipSafe's False Color Exposure tool (/app/false-color)—100% offline.",
+  "directAnswer": "Open ClipSafe's False Color Exposure tool (/app/false-color), drop your video clip, and choose one of 4 studio presets—Standard IRE (Viridis), High-Precision Turbo, Shadow Detail (Magma), or High-Gain Clip Check—or adjust Exposure Palette and Gain (0.7×–1.5×) manually. ClipSafe maps luminance IRE zones locally via FFmpeg.wasm pseudocolor filters with real-time telemetry and zero server uploads.",
+  "sourceFormat": "Cinema Camera Dailies, Log Footage, Interviews, or Broadcast Deliverables (MP4, MOV, WebM)",
+  "targetFormat": "False-Color IRE Exposure Overlay Video With Viridis, Turbo, or Magma Luminance Mapping (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "False-Color IRE Palettes vs. Eyeballing Uncalibrated Monitors",
+      "from": "Laptop screens with shifting brightness hide blown highlights and crushed shadows during exposure QC",
+      "to": "Color-coded Viridis, Turbo, and Magma pseudocolor palettes map exact luminance bands regardless of display calibration"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets vs. Manual Filter Chains",
+      "from": "Memorizing FFmpeg eq and pseudocolor flags for shadow inspection vs. highlight clipping checks",
+      "to": "One-click Standard IRE (Viridis), High-Precision Turbo, Shadow Detail (Magma), and High-Gain Clip Check presets with live telemetry"
+    },
+    {
+      "aspect": "100% Local Browser QC vs. Cloud Review Platforms",
+      "from": "Uploading multi-gigabyte camera dailies to cloud portals just to inspect exposure consistency",
+      "to": "Zero-upload client-side FFmpeg.wasm false-color rendering directly on your machine with no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use High-Precision Turbo when matching skin-tone exposure across multi-camera interview angles so midtone IRE bands stand out clearly.",
+    "Switch to Shadow Detail (Magma) to verify dark interiors and low-key scenes retain clean shadow separation without crushing to 0% IRE.",
+    "Avoid leaving Gain at 1.35× when checking normal exposure; reserve High-Gain Clip Check specifically for catching near-clipped specular peaks.",
+    "Want to flag only pixels above a strict 75–100% IRE clipping ceiling? Pair with ClipSafe's Zebra Clipping Monitor (/app/zebra-stripes)."
+  ],
+  "howTo": [
+    {
+      "name": "Open False Color Exposure & Drop Your Video",
+      "text": "Launch /app/false-color and select your clip locally. Files are processed entirely inside your browser."
+    },
+    {
+      "name": "Pick an IRE Exposure Preset or Palette",
+      "text": "Choose Standard IRE (Viridis), High-Precision Turbo, Shadow Detail (Magma), or High-Gain Clip Check."
+    },
+    {
+      "name": "Fine-Tune Gain & Check Live Telemetry",
+      "text": "Adjust Gain (0.7×–1.5×) and CRF quality while reading the live exposure palette and gain readout."
+    },
+    {
+      "name": "Export Your False-Color QC Clip Locally",
+      "text": "Render and download your false-color exposure overlay video privately with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which false-color palette is best for checking skin-tone exposure?",
+      "answer": "High-Precision Turbo offers the finest color separation across midtones, making it ideal for verifying consistent portrait and interview skin exposure."
+    },
+    {
+      "question": "When should I use the Magma palette?",
+      "answer": "Shadow Detail (Magma) highlights low-luminance gradations clearly, helping you spot crushed blacks and noise floors in dark scenes."
+    },
+    {
+      "question": "Does False Color Exposure modify my original source file?",
+      "answer": "No. ClipSafe always renders a separate downloadable QC copy while leaving your original video untouched on disk."
+    },
+    {
+      "question": "Are my videos uploaded to a server for false-color analysis?",
+      "answer": "Never. Everything runs 100% locally inside your browser via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/false-color",
+    "/app/zebra-stripes",
+    "/editor",
+    "/guides/video-zebra-stripes-highlight-clipping-monitor-offline-browser"
+  ]
+}

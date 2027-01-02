@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-pencil-sketch-graphite-charcoal-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-pencil-sketch-graphite-charcoal-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/pencil-sketch",
+  "ctaLabel": "Open Pencil Sketch Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Launch Studio Video Editor",
+  "title": "Video Pencil Sketch, Graphite & Charcoal Presets Offline | ClipSafe",
+  "description": "Convert video into hand-drawn fine graphite, classic paper sketch, bold charcoal, or light architectural drafting lines using 4 studio presets locally in your browser.",
+  "h1": "Video Pencil Sketch, Graphite & Charcoal Presets Offline",
+  "subtitle": "Apply 4 studio Pencil Sketch presets (Fine Graphite, Classic Sketch, Bold Charcoal, Light Architectural) with live darkness telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Pencil Sketch tool (/app/pencil-sketch), load your video locally, and choose Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural—or tune Line Detail (0.02–0.25) and Pencil Darkness (0.8–2.2×). ClipSafe converts frames into crisp inverted edge-detected monochrome pencil drawings locally via FFmpeg.wasm with zero uploads and zero watermarks.",
+  "sourceFormat": "Music Videos, Storyboards, Architectural Walkthroughs, or Social Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Hand-Drawn Graphite, Classic Sketch, or Bold Charcoal Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Sketch Presets vs. Manual Edge-Detection Thresholds",
+      "from": "Struggling with raw Canny low/high thresholds that either erase subject contours or fill frames with noisy speckles",
+      "to": "One-click Fine Graphite, Classic Sketch, Bold Charcoal, and Light Architectural presets with live darkness-tier telemetry"
+    },
+    {
+      "aspect": "Clean Monochrome Paper Contrast vs. Muddy Grayscale Filters",
+      "from": "Simple desaturation filters that leave dark gray backgrounds instead of crisp pencil strokes on white paper",
+      "to": "Deterministic edgedetect + negate + monochrome contrast pipeline producing clean graphite strokes on bright paper"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm vs. Paid Sketch Apps",
+      "from": "Uploading footage to mobile or web sketch apps that add corner watermarks and require subscriptions",
+      "to": "Private, offline browser rendering with configurable CRF quality, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Lower Line Detail (0.04–0.05) captures intricate textures and fine architectural lines, while higher values (0.10–0.14) produce cleaner minimalist outlines.",
+    "Use Bold Charcoal (1.90× darkness) on softly lit footage to give pencil contours punchy graphic-novel weight.",
+    "Select Light Architectural (0.05 detail, 0.90× darkness) for clean technical blueprints and bright minimalist title backgrounds.",
+    "Need to cut between live-action footage and sketched scenes on a multi-track timeline? Launch ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Pencil Sketch Tool & Import Your Video",
+      "text": "Go to /app/pencil-sketch and drop your MP4, MOV, or WebM clip. Processing stays completely on your device."
+    },
+    {
+      "name": "Pick One of 4 Studio Pencil Sketch Presets",
+      "text": "Choose Fine Graphite, Classic Sketch, Bold Charcoal, or Light Architectural to load calibrated contour and contrast curves."
+    },
+    {
+      "name": "Dial Line Detail & Pencil Darkness",
+      "text": "Fine-tune Line Detail (0.02–0.25) and Pencil Darkness (0.8–2.2×) while reviewing the live status telemetry readout."
+    },
+    {
+      "name": "Export Your Hand-Drawn Sketch Video Offline",
+      "text": "Render locally in your browser via FFmpeg.wasm and download your finished sketch video with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What presets are available in ClipSafe's Pencil Sketch tool?",
+      "answer": "ClipSafe provides 4 deeply frozen studio presets: Fine Graphite, Classic Sketch, Bold Charcoal, and Light Architectural."
+    },
+    {
+      "question": "How does Line Detail affect the pencil drawing look?",
+      "answer": "Lower Line Detail values detect subtle textures and fine cross-hatching contours, whereas higher values keep only prominent structural outlines for a bold comic or charcoal style."
+    },
+    {
+      "question": "Does Pencil Sketch preserve my original audio track?",
+      "answer": "Yes. ClipSafe processes the video stream into a monochrome pencil sketch while keeping your audio intact in the exported file."
+    },
+    {
+      "question": "Is my video uploaded anywhere when using Pencil Sketch?",
+      "answer": "No. ClipSafe runs 100% locally in your browser with FFmpeg.wasm—zero server uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pencil-sketch",
+    "/app/oil-paint",
+    "/app/dither",
+    "/editor"
+  ]
+}

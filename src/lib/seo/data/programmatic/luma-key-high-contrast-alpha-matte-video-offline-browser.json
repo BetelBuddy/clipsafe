@@ -1,0 +1,82 @@
+{
+  "path": "/guides/luma-key-high-contrast-alpha-matte-video-offline-browser",
+  "routeType": "guides",
+  "slug": "luma-key-high-contrast-alpha-matte-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Luma Keyer in Studio Editor",
+  "secondaryCtaPath": "/app/chroma-key",
+  "secondaryCtaLabel": "Launch Standalone Chroma Key Tool",
+  "title": "Luma Key High-Contrast Alpha Matte for Video Offline | ClipSafe",
+  "description": "Key out black backgrounds from motion graphics, light leaks, smoke overlays, and title cards using Rec.709 luminance keying and edge matte refinement locally in your browser—zero uploads.",
+  "h1": "Create High-Contrast Luma Key Alpha Mattes for Video Overlays Privately",
+  "subtitle": "Strip solid black backgrounds from animated titles, particles, smoke, and HUD graphics using ClipSafe's High-Contrast Luma keyer inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your black-background graphic or VFX overlay locally, open Video Scopes, and click High-Contrast Luma in the Chromatic Keyer & Spill Suppressor panel. ClipSafe computes Rec.709 luminance per pixel, feathers bright-to-dark transitions smoothly, and lets you inspect the black/white alpha matte—100% offline with zero uploads.",
+  "sourceFormat": "Black-Background Title Cards, Particle Overlays, Fire/Smoke VFX Plates, or UI Motion Graphics (MP4, MOV, WebM)",
+  "targetFormat": "Clean Luma-Keyed Alpha Matte With Smooth Feathering & Crisp Edge Control (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Rec.709 Luma Keying vs. Chroma Keying on Black",
+      "from": "Chroma keyers failing on neutral black/white motion graphics because achromatic pixels have zero chroma saturation",
+      "to": "Dedicated High-Contrast Luma mode that keys directly off Rec.709 luminance (Y) with smooth feathering and edge choke control"
+    },
+    {
+      "aspect": "Soft Feathering for Smoke, Glow & Particle Trails",
+      "from": "Harsh pixelated black halos around glowing titles or wispy fire/smoke overlays",
+      "to": "Adjustable Smoothness (0–100%) and Edge Choke (-100 to +100) for silky semi-transparent glow falloff"
+    },
+    {
+      "aspect": "Zero-Upload Browser VFX Compositing",
+      "from": "Uploading licensed stock VFX overlays or branded client lower-thirds to online alpha converters",
+      "to": "Instant client-side luma keying with live Keyed/Edge/FG percentages and zero external uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep Spill Suppress at 0% in Luma Key mode—the engine automatically bypasses chroma despill so colored glows and neon titles retain full saturation.",
+    "For wispy smoke, fog, or lens-flare overlays, raise Smoothness to 35–55% so soft gradients fade naturally instead of banding.",
+    "For crisp white vector logos on black, use positive Edge Choke (+10 to +25) and toggle Matte preview to verify razor-sharp letter edges.",
+    "Working with a flat solid-color graphic instead of black? Try the Flat Graphic RGB Key preset in ClipSafe's standalone Chroma Key tool (/app/chroma-key)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Overlay Clip",
+      "text": "Navigate to /editor and drop your black-background title, logo, or VFX clip onto the timeline locally."
+    },
+    {
+      "name": "Activate the High-Contrast Luma Preset",
+      "text": "Open Video Scopes, expand Chromatic Keyer & Spill Suppressor, and click High-Contrast Luma."
+    },
+    {
+      "name": "Inspect Transparency With Matte Preview",
+      "text": "Click Matte to inspect the grayscale alpha matte and verify dark background pixels are fully keyed."
+    },
+    {
+      "name": "Tune Similarity, Smoothness & Edge Choke",
+      "text": "Refine Similarity (%) for the black cutoff threshold, Smoothness (%) for glow feathering, and Edge Choke for edge crispness."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Luma Key and Chroma Key?",
+      "answer": "Chroma Key removes pixels based on hue/color distance (such as green or blue screens), whereas Luma Key removes pixels based on brightness (Rec.709 luminance), making it ideal for black-background titles, fire, smoke, and particles."
+    },
+    {
+      "question": "Does Luma Key alter the colors of my foreground graphics?",
+      "answer": "No. In Luma Key mode, spill suppression is automatically disabled so your foreground colors stay 100% faithful while only the alpha matte is computed."
+    },
+    {
+      "question": "Can I see what percentage of my frame is keyed transparent?",
+      "answer": "Yes. The live status readout reports exact Keyed transparent %, semi-transparent Edge %, and Foreground opaque % telemetry in real time."
+    },
+    {
+      "question": "Does ClipSafe work offline without uploading my VFX assets?",
+      "answer": "Yes. All processing runs locally in your browser with zero server uploads and watermark-free output."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chroma-key",
+    "/app/color-balance",
+    "/app/skin-tone-fix"
+  ]
+}

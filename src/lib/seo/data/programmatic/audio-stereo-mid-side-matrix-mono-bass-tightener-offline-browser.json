@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-stereo-mid-side-matrix-mono-bass-tightener-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-stereo-mid-side-matrix-mono-bass-tightener-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Stereo Mid/Side Matrix in Editor",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Launch Standalone Stereo Widener Tool",
+  "title": "Audio Stereo Mid/Side Matrix & Mono Bass Tightener Offline in Browser | ClipSafe",
+  "description": "Encode and balance stereo Mid/Side channels, tighten sub-bass below 40–300 Hz to dead-center mono, and scale stereo width (0–200%) locally in your browser—zero uploads.",
+  "h1": "Stereo Mid/Side Matrix & Mono Bass Tightener Offline in Your Browser",
+  "subtitle": "Keep low-end sub-bass rock-solid in mono while expanding upper stereo width and presence inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), drop your video or stereo audio clip locally, open the Audio Mixer, and expand Stereo Mid/Side Matrix & Mono Bass. Choose Club Mono Sub Tight, Wide Cinematic M/S, Podcast Center Focus, or Vinyl Phase Safe, then fine-tune Mid Gain (dB), Side Gain (dB), Width (%), and Mono Bass (Hz) with Float32 safety ceiling limiting—100% offline with zero uploads.",
+  "sourceFormat": "Music Videos, Concert Recordings, Podcasts, EDM Mixes, or Cinema B-Roll (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Phase-Tight Stereo Master With Centered Mono Sub-Bass & Balanced Mid/Side Width (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Mid/Side Matrix + Mono Bass Crossover vs. Basic Stereo Widener",
+      "from": "Full-band widening that smears sub-bass frequencies across left and right channels, causing muddy club playback and mono phase cancellation",
+      "to": "Independent Mid/Side gain control with a 40–300 Hz sub-bass mono crossover that locks lows dead-center while widening highs"
+    },
+    {
+      "aspect": "Float32 Soft Ceiling & Bit-Identical Bypass",
+      "from": "Clipping stereo peaks when boosting Side width or lacking instant A/B bypass verification",
+      "to": "Automatic <= 0.99 soft safety ceiling limiting, Invert R-Phase polarity repair, and one-click bit-identical Bypass"
+    },
+    {
+      "aspect": "100% Private Local Browser Mastering",
+      "from": "Uploading unreleased music masters or client video edits to cloud mastering platforms",
+      "to": "Zero-dependency client-side DSP and FFmpeg filtergraph export running strictly on your device with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Set Mono Bass (Hz) between 95 Hz and 140 Hz for music mixes so kick drums and sub-bass stay centered without thinning out stereo guitars or synths.",
+    "Avoid pushing Width (%) above 150% without checking mono compatibility—excessive Side energy can vanish on phone speakers.",
+    "Use Podcast Center Focus (+2.0 dB Mid, -8.0 dB Side) to lock off-axis stereo room recordings cleanly into the center channel.",
+    "Need a quick single-clip stereo width adjustment without opening the multi-track timeline? Use ClipSafe's standalone Stereo Widener (/app/stereo-widen)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your video or stereo audio file from local storage. Nothing leaves your device."
+    },
+    {
+      "name": "Open the Audio Mixer & Expand Stereo Mid/Side Matrix",
+      "text": "Open the Audio Mixer panel and expand the Stereo Mid/Side Matrix & Mono Bass section."
+    },
+    {
+      "name": "Pick a Studio Mid/Side Preset",
+      "text": "Click Club Mono Sub Tight, Wide Cinematic M/S, Podcast Center Focus, or Vinyl Phase Safe to configure Mid/Side balance and mono bass crossover."
+    },
+    {
+      "name": "Fine-Tune Mid Gain, Side Gain, Width & Mono Bass Hz",
+      "text": "Adjust the four accessible sliders and toggle Bypass to A/B compare stereo imaging and sub-bass punch."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why should sub-bass below 120 Hz be summed to mono?",
+      "answer": "Low frequencies carry long wavelengths that easily cancel out when played on mono club subwoofers, Bluetooth speakers, or phones. Mono-summing sub-bass below 40–300 Hz maximizes headroom, punch, and translation."
+    },
+    {
+      "question": "What is the difference between Mid Gain and Side Gain?",
+      "answer": "Mid (L+R) contains centered elements like vocals, kick, snare, and bass. Side (L-R) contains stereo width, reverb tails, and hard-panned instruments. Adjusting them independently lets you sculpt clarity and width without touching volume balance."
+    },
+    {
+      "question": "Does ClipSafe upload my audio or video files to a cloud server?",
+      "answer": "Never. All Mid/Side DSP, mono bass crossover filtering, and FFmpeg exports execute 100% locally in your browser."
+    },
+    {
+      "question": "Can I combine Stereo Mid/Side Matrix with Loudness Normalization?",
+      "answer": "Yes. Shape your stereo image in /editor and finish with broadcast EBU R128 loudness normalization in /app/loudnorm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/app/bass-boost",
+    "/app/loudnorm"
+  ]
+}

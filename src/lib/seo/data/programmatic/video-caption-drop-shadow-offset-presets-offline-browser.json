@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-drop-shadow-offset-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-drop-shadow-offset-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-shadow",
+  "ctaLabel": "Open Caption Drop Shadow Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Cinematic Drop Shadow Video Captions With Presets Offline | ClipSafe",
+  "description": "Burn cinematic drop-shadow captions into MP4, MOV, or WebM videos with custom X/Y shadow offsets and 4 studio presets—100% locally in your browser.",
+  "h1": "Add Cinematic Drop Shadow Video Captions With Presets Offline",
+  "subtitle": "Lift subtitles cleanly off complex footage without heavy borders using ClipSafe's standalone Caption Drop Shadow tool (/app/caption-shadow)—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Caption Drop Shadow tool (/app/caption-shadow), drop your video, enter your caption text, and pick one of 4 studio presets—Cinema Soft Drop, Deep Dramatic, Subtle Broadcast, or Retro Offset Left. ClipSafe renders clean FFmpeg.wasm drop shadows with signed X/Y pixel offsets (-16 to +16 px) and live status telemetry—100% offline in your browser.",
+  "sourceFormat": "Short Films, Documentaries, Trailers, YouTube Essays, or Reels (MP4, MOV, WebM)",
+  "targetFormat": "Video With Cinematic Drop-Shadow Burned Captions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Natural Film Depth vs. Heavy Cartoon Strokes",
+      "from": "Thick outlines that can feel distracting on cinema, documentary, and narrative footage",
+      "to": "4 deeply frozen drop-shadow presets (Cinema Soft Drop, Deep Dramatic, Subtle Broadcast, Retro Offset Left) with signed X/Y offset control"
+    },
+    {
+      "aspect": "Directional Shadow Offsets vs. Fixed Shadow Styles",
+      "from": "Basic caption tools locked to a single downward shadow angle that clashes with scene lighting",
+      "to": "Independent Shadow Offset X and Y sliders (-16 to +16 px) plus custom text and shadow color pickers"
+    },
+    {
+      "aspect": "100% Private Local Export vs. Online Watermarked Burners",
+      "from": "Uploading unreleased films or client drafts to cloud captioning platforms",
+      "to": "Private in-browser FFmpeg.wasm encoding with CRF 14–35 quality control and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep shadow offsets subtle (+2px to +4px) for narrative subtitles so the text remains crisp and effortless to read.",
+    "Use Deep Dramatic (+8px, +8px at 60px center) for trailer title cards and chapter openers that need bold visual separation.",
+    "Try Retro Offset Left (-6px, +6px in warm yellow) when matching vintage VHS, skate, or creator hook aesthetics.",
+    "Render at CRF 18–20 to prevent compression artifacts around high-contrast caption drop shadows."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's Caption Drop Shadow Tool (/app/caption-shadow)",
+      "text": "Launch the standalone Caption Drop Shadow tool and drop your MP4, MOV, or WebM video directly into the browser."
+    },
+    {
+      "name": "Select One of 4 Studio Drop-Shadow Presets",
+      "text": "Click Cinema Soft Drop, Deep Dramatic, Subtle Broadcast, or Retro Offset Left to apply tuned size, shadow offsets, colors, and CRF."
+    },
+    {
+      "name": "Fine-Tune X/Y Shadow Offsets & Position",
+      "text": "Adjust Shadow Offset X/Y (-16 to +16 px), Font Size (18–120 px), and 7-point anchor placement while monitoring the live status readout."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Render your captioned video via FFmpeg.wasm 100% offline with zero sign-up and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use drop-shadow captions instead of outlined captions?",
+      "answer": "Drop shadows give a refined, cinema-grade look that separates text from footage without enclosing every letter in a heavy border—ideal for films, documentaries, and polished YouTube essays."
+    },
+    {
+      "question": "Can I offset the drop shadow to the left or upward?",
+      "answer": "Yes. Both Shadow Offset X and Shadow Offset Y accept signed values from -16px to +16px, letting you angle shadows in any direction (such as Retro Offset Left at -6px, +6px)."
+    },
+    {
+      "question": "Does ClipSafe let me pick custom text and shadow colors?",
+      "answer": "Yes. You can customize both Text Color and Shadow Color with any hex color while keeping your chosen font size, position, and offset geometry."
+    },
+    {
+      "question": "Is my video uploaded anywhere when rendering drop-shadow captions?",
+      "answer": "No. All decoding, text rendering, and video encoding happen 100% locally in your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-shadow",
+    "/app/caption-outline",
+    "/app/caption-fade-in",
+    "/editor"
+  ]
+}

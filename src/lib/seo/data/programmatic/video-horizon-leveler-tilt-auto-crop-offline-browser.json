@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-horizon-leveler-tilt-auto-crop-offline-browser",
+  "routeType": "guides",
+  "slug": "video-horizon-leveler-tilt-auto-crop-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/horizon-level",
+  "ctaLabel": "Launch Horizon Leveler Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Editor",
+  "title": "Straighten Tilted Video Horizon With Auto-Zoom Crop Offline | ClipSafe",
+  "description": "Level crooked handheld, drone, or tripod video horizons by fine 0.5° increments with automatic corner-hiding zoom crop and 4 frozen studio presets locally in your browser—zero uploads.",
+  "h1": "Straighten Tilted Video Horizon With Auto-Zoom Crop Offline",
+  "subtitle": "Fix tilted horizons in /app/horizon-level with ±25° fine rotation, automatic black-corner zoom crop, and 4 deeply frozen studio presets—100% offline.",
+  "directAnswer": "Open ClipSafe's Horizon Leveler tool (/app/horizon-level), drop your tilted video locally, choose Subtle Tilt (+1.5°), Level Right (+3°), Level Left (-3°), or Dutch Angle (+8°, No Crop), or fine-tune the Tilt Correction Angle slider in 0.5° increments with Auto-Zoom enabled to hide rotated black corners. Export clean, even-dimension H.264/MP4 video locally via FFmpeg.wasm—zero uploads.",
+  "sourceFormat": "Crooked Drone Shots, Handheld Travel Clips, Tripod Landscapes, or Smartphone Videos (MP4, MOV, WebM)",
+  "targetFormat": "Straightened Even-Dimension Video With Automatic Black-Corner Zoom Crop (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "0.5° Fine Horizon Leveling + Auto-Zoom Crop vs. Coarse 90° Rotation Tools",
+      "from": "Standard video rotators only turn footage in 90° jumps or leave ugly black triangles in the corners after small rotations",
+      "to": "Fine ±25° rotation in 0.5° steps paired with automatic scale-and-crop math cleanly removes black corner wedges while preserving even dimensions"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & Live Preview Transform vs. Blind Trial-and-Error",
+      "from": "Guessing rotation radians in command-line tools without visual feedback",
+      "to": "Instant CSS transform preview, 4 deeply frozen presets, and live tilt/zoom telemetry let you verify a level horizon before rendering"
+    },
+    {
+      "aspect": "100% Local Browser FFmpeg.wasm vs. Cloud Video Rotators",
+      "from": "Uploading gigabytes of 4K drone or travel footage to online rotation websites",
+      "to": "Private, watermark-free FFmpeg.wasm processing executing directly on your device with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep Auto-Zoom to Remove Corners enabled for standard horizon fixes (+1° to ±5°) so rotated edges are cleanly cropped without black corner triangles.",
+    "Use Subtle Tilt (+1.5°) for minor gimbal or tripod spirit-level drift to minimize zoom-in loss of sharpness.",
+    "Disable Auto-Zoom (or select Dutch Angle (+8°, No Crop)) only when you intentionally want a stylized tilted frame with full uncropped borders.",
+    "Need to combine horizon leveling with multi-track cutting, color grading, or audio mixing? Open ClipSafe's full Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Horizon Leveler & Load Your Video",
+      "text": "Visit /app/horizon-level and drop your tilted video clip locally. Your file stays completely on your device."
+    },
+    {
+      "name": "Pick a Frozen Studio Preset or Dial Tilt Correction Angle",
+      "text": "Click Subtle Tilt (+1.5°), Level Right (+3°), Level Left (-3°), or Dutch Angle (+8°, No Crop), or drag the angle slider in 0.5° steps."
+    },
+    {
+      "name": "Verify Live Preview & Auto-Zoom Telemetry",
+      "text": "Check the live rotated preview and status readout to confirm the horizon line is level and black corners are cropped cleanly."
+    },
+    {
+      "name": "Render & Download Privately via FFmpeg.wasm",
+      "text": "Choose your quality CRF and output format, click Process, and download your leveled video with zero watermarks or uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Auto-Zoom remove black corners after rotating a video?",
+      "answer": "ClipSafe computes the exact scale factor needed for your tilt angle, scales up the rotated frame to even pixel dimensions, and center-crops back to a clean borderless rectangle."
+    },
+    {
+      "question": "Can I fix small 1° or 2° drone horizon tilts?",
+      "answer": "Yes. The Tilt Correction Angle slider supports fine 0.5° increments from -25° to +25°, making it easy to correct subtle gimbal or tripod tilts."
+    },
+    {
+      "question": "Does leveling the horizon preserve video quality?",
+      "answer": "Yes. You can choose high-fidelity CRF encoding (such as CRF 18–20) and ClipSafe guarantees even output dimensions for universal H.264/MP4 compatibility."
+    },
+    {
+      "question": "Are my videos uploaded to straighten the horizon?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser so your footage never leaves your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/horizon-level",
+    "/editor",
+    "/app/video-stabilize",
+    "/app/flicker-remove"
+  ]
+}

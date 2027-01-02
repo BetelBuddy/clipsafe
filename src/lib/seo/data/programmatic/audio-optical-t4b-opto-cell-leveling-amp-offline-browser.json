@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-optical-t4b-opto-cell-leveling-amp-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-optical-t4b-opto-cell-leveling-amp-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Level Broadcast Audio With Optical T4B Opto-Cell Amplifier Offline | ClipSafe",
+  "description": "Smooth vocals, dialogue, and stereo buses using ClipSafe's Optical T4B Opto-Cell Leveling Amplifier with dual-stage release, R37 emphasis, and tube warmth—100% offline.",
+  "h1": "Level Broadcast Audio With Optical T4B Opto-Cell Amplifier Offline",
+  "subtitle": "Model T4B photo-cell dual-stage recovery (~60 ms fast + 0.5–5 s slow memory tail), compress/limit curves, R37 sidechain pre-emphasis, and stereo-link in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Optical T4B Opto-Cell Leveling Amp. Select Broadcast Vocal Leveler, LA-2A Warm Bus Glue, Dialog Fast Opto Limiter, or Acoustic Transparent Level to apply deterministic dual-stage optical gain reduction (~60 ms fast recovery plus 0.5–5.0 s cadmium-sulfide memory tail), R37 high-pass sidechain pre-emphasis, and triode tube warmth completely offline in your browser.",
+  "sourceFormat": "Broadcast Dialogue, Podcasts, Voiceovers, Stereo Mix Buses, or Acoustic Stems (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Broadcast-Leveled Stereo Audio & Video With T4B Optical Glue (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dual-Stage T4B Memory Release vs. Pumping Single-Stage Compression",
+      "from": "Linear single-stage compressors that audibly pump between phrases or grab low-end thumps unnaturally",
+      "to": "Two-stage photo-cell recovery combining ~60 ms initial release with a program-dependent 0.5–5.0 s memory tail"
+    },
+    {
+      "aspect": "R37 Sidechain Pre-Emphasis vs. Unweighted Wideband Detection",
+      "from": "Sub-bass rumble triggering unwanted gain dips on spoken vocals and acoustic guitars",
+      "to": "Adjustable R37 high-pass pre-emphasis (20–480 Hz) focusing T4B leveling on vocal presence and sibilants"
+    },
+    {
+      "aspect": "100% Offline Browser DSP vs. Cloud Mastering Subscriptions",
+      "from": "Uploading unreleased client voiceovers and film mixes to remote processing servers",
+      "to": "Zero-upload, deterministic client-side DSP with FFmpeg filtergraph and WebAudio preview parity"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Peak Reduction above 70% in Limit (10:1) mode on acoustic beds unless you blend Parallel Dry/Wet Mix below 80% to preserve natural transient breath.",
+    "Raise R37 Sidechain Emphasis (40–60%) on voiceovers with proximity bass so low plosives do not pump the optical T4B cell.",
+    "Use 100% Stereo Link on master buses to keep center vocals rock-solid, or lower Stereo Link toward 0% Dual Mono for wide stereo acoustic pairs.",
+    "Need quick standalone dynamic compression on a single audio file? Use ClipSafe's standalone Audio Compressor (/app/compressor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Your Project in ClipSafe Studio Editor (/editor)",
+      "text": "Import your video or audio tracks locally in the browser and open the docked Audio Mixer panel."
+    },
+    {
+      "name": "Expand Optical T4B Opto-Cell Leveling Amp",
+      "text": "Pick Broadcast Vocal Leveler, LA-2A Warm Bus Glue, Dialog Fast Opto Limiter, or Acoustic Transparent Level as your starting curve."
+    },
+    {
+      "name": "Dial Peak Reduction, R37 Emphasis & Memory Release Tail",
+      "text": "Set Peak Reduction (0–100%), Tube Make-Up Gain (-12 to +24 dB), R37 Emphasis, and slow T4B Release Tail (0.5–5.0 s) while reading live GR badges."
+    },
+    {
+      "name": "Balance Tube Warmth, Stereo Link & Export Offline",
+      "text": "Blend even-order triode warmth and parallel dry/wet mix, then render locally via FFmpeg.wasm with zero cloud uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes an Optical T4B opto-cell leveling amplifier sound smoother than a standard compressor?",
+      "answer": "A T4B electroluminescent panel and photo-resistor recover in two stages: a fast ~60 ms initial release followed by a slow 0.5–5.0 s cadmium-sulfide memory tail that lengthens after sustained loud passages, eliminating abrupt pumping."
+    },
+    {
+      "question": "What does the R37 Sidechain Emphasis control do?",
+      "answer": "Modeled after the classic LA-2A R37 trim pot, it high-passes and pre-emphasizes the optical detector sidechain (20–480 Hz) so vocal sibilants and upper-midrange peaks trigger gentle leveling while deep bass passes freely."
+    },
+    {
+      "question": "When should I switch between Compress (3:1) and Limit (10:1) modes?",
+      "answer": "Use Compress (3:1) or Broadcast Vocal (4.5:1) for smooth everyday voice leveling, Mastering Glue (2.2:1) for stereo buses, and Limit (10:1) to catch sudden interview shouts or documentary peaks."
+    },
+    {
+      "question": "Does ClipSafe upload my audio tracks to process T4B optical leveling?",
+      "answer": "Never. All DSP math, live telemetry, WebAudio preview parameters, and FFmpeg exports execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/guides/audio-program-dependent-vocal-leveler-la2a-tube-warmth-offline-browser"
+  ]
+}

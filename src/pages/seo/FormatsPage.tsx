@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom';
 import { FileVideo, ArrowRight, RefreshCw, Minimize2, Sparkles } from 'lucide-react';
+import { VStack } from '@astryxdesign/core/VStack';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { SEOPageLayout } from '@/components/seo/SEOPageLayout';
 import { SEOFaqSection, SEOHero, SEOQuickAnswer } from '@/components/seo/SEOSections';
@@ -27,7 +31,7 @@ export default function FormatsPage() {
   return (
     <SEOPageLayout breadcrumbs={breadcrumbs}>
       <SEOHead seo={seo} />
-      <article className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+      <VStack as="article" gap={8} className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
         <SEOHero
           badgeIcon={<FileVideo className="w-3.5 h-3.5" />}
           badgeText="Format Reference & Converters"
@@ -38,11 +42,13 @@ export default function FormatsPage() {
         <SEOQuickAnswer answer={pageData.directAnswer} />
 
         {/* Conversion Guides */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
+        <VStack as="section" gap={4}>
+          <HStack align="center" gap={2}>
             <RefreshCw className="w-5 h-5 text-primary" />
-            <h2 className="text-2xl font-bold">Format Conversion Guides &amp; Tools</h2>
-          </div>
+            <Heading level={2} className="text-2xl font-bold">
+              Format Conversion Guides &amp; Tools
+            </Heading>
+          </HStack>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {convertGuides.map((guide) => (
               <Link
@@ -54,10 +60,12 @@ export default function FormatsPage() {
                   <div className="text-xs font-mono text-primary mb-1.5">
                     {guide.sourceFormat} → {guide.targetFormat}
                   </div>
-                  <h3 className="font-semibold text-base group-hover:text-primary transition-colors">
+                  <Heading level={3} className="font-semibold text-base group-hover:text-primary transition-colors">
                     {guide.h1}
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">{guide.subtitle}</p>
+                  </Heading>
+                  <Text as="p" className="text-xs text-muted-foreground mt-1.5 line-clamp-2">
+                    {guide.subtitle}
+                  </Text>
                 </div>
                 <span className="text-xs font-medium text-primary inline-flex items-center gap-1">
                   Open converter <ArrowRight className="w-3.5 h-3.5" />
@@ -65,14 +73,16 @@ export default function FormatsPage() {
               </Link>
             ))}
           </div>
-        </section>
+        </VStack>
 
         {/* Compression Use-Case Guides */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
+        <VStack as="section" gap={4}>
+          <HStack align="center" gap={2}>
             <Minimize2 className="w-5 h-5 text-primary" />
-            <h2 className="text-2xl font-bold">Platform Compression Guides &amp; Tools</h2>
-          </div>
+            <Heading level={2} className="text-2xl font-bold">
+              Platform Compression Guides &amp; Tools
+            </Heading>
+          </HStack>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {compressGuides.map((guide) => (
               <Link
@@ -82,10 +92,12 @@ export default function FormatsPage() {
               >
                 <div>
                   <div className="text-xs font-mono text-primary mb-1.5">{guide.targetFormat}</div>
-                  <h3 className="font-semibold text-base group-hover:text-primary transition-colors">
+                  <Heading level={3} className="font-semibold text-base group-hover:text-primary transition-colors">
                     {guide.h1}
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-1.5">{guide.subtitle}</p>
+                  </Heading>
+                  <Text as="p" className="text-xs text-muted-foreground mt-1.5">
+                    {guide.subtitle}
+                  </Text>
                 </div>
                 <span className="text-xs font-medium text-primary inline-flex items-center gap-1">
                   Open compressor <ArrowRight className="w-3.5 h-3.5" />
@@ -93,15 +105,17 @@ export default function FormatsPage() {
               </Link>
             ))}
           </div>
-        </section>
+        </VStack>
 
         {/* Workflow & Comparison Guides */}
         {workflowGuides.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-2">
+          <VStack as="section" gap={4}>
+            <HStack align="center" gap={2}>
               <Sparkles className="w-5 h-5 text-primary" />
-              <h2 className="text-2xl font-bold">Workflow &amp; Comparison Guides</h2>
-            </div>
+              <Heading level={2} className="text-2xl font-bold">
+                Workflow &amp; Comparison Guides
+              </Heading>
+            </HStack>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {workflowGuides.map((guide) => (
                 <Link
@@ -111,10 +125,12 @@ export default function FormatsPage() {
                 >
                   <div>
                     <div className="text-xs font-mono text-primary mb-1.5">{guide.targetFormat}</div>
-                    <h3 className="font-semibold text-base group-hover:text-primary transition-colors">
+                    <Heading level={3} className="font-semibold text-base group-hover:text-primary transition-colors">
                       {guide.h1}
-                    </h3>
-                    <p className="text-xs text-muted-foreground mt-1.5">{guide.subtitle}</p>
+                    </Heading>
+                    <Text as="p" className="text-xs text-muted-foreground mt-1.5">
+                      {guide.subtitle}
+                    </Text>
                   </div>
                   <span className="text-xs font-medium text-primary inline-flex items-center gap-1">
                     Read guide <ArrowRight className="w-3.5 h-3.5" />
@@ -122,12 +138,14 @@ export default function FormatsPage() {
                 </Link>
               ))}
             </div>
-          </section>
+          </VStack>
         )}
 
         {/* Format Comparison Table */}
-        <section className="space-y-4">
-          <h2 className="text-2xl font-bold">Video &amp; Audio Format Reference Table</h2>
+        <VStack as="section" gap={4}>
+          <Heading level={2} className="text-2xl font-bold">
+            Video &amp; Audio Format Reference Table
+          </Heading>
           <div className="overflow-x-auto rounded-xl border border-border">
             <table className="w-full text-left text-sm">
               <thead className="bg-card border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
@@ -152,10 +170,10 @@ export default function FormatsPage() {
               </tbody>
             </table>
           </div>
-        </section>
+        </VStack>
 
         <SEOFaqSection faqs={pageData.faqs} />
-      </article>
+      </VStack>
     </SEOPageLayout>
   );
 }

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-slide-right-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-slide-right-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/slide-right-transition",
+  "ctaLabel": "Open Slide Right Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Slide Right Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Build smooth FFmpeg xfade=slideright transitions between two clips or single-clip slide-right reveals with 4 studio presets (Snappy Rewind 0.4s, Studio Showcase 0.9s, Reverse Sweep 1.8s, Vertical Shorts 0.5s)—100% offline.",
+  "h1": "Add Slide Right Video Transitions With Studio Presets Offline",
+  "subtitle": "Slide Clip 2 seamlessly from the left over Clip 1—or animate a crisp single-clip slide-right intro—with calibrated presets and live telemetry, zero uploads, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Slide Right Transition tool (/app/slide-right-transition), load one video clip (for an animated slide-right reveal) or two clips (for a true 2-clip FFmpeg xfade=slideright transition), and select one of 4 studio presets: Snappy Rewind Slide (0.4s), Studio Showcase Glide (0.9s), Cinematic Reverse Sweep (1.8s), or Vertical Shorts Swipe Right (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade=slideright Horizontal Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True FFmpeg xfade=slideright vs. Static Jump Cuts",
+      "from": "Flat cuts that miss visual continuity in before/after comparisons, replays, and brand showcases",
+      "to": "Directional rightward slide transitions with automatic aspect-ratio padding, 30 fps sync, and yuv420p compatibility"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Trial-and-Error",
+      "from": "Re-entering duration, resolution, canvas color, and CRF quality settings on every edit",
+      "to": "One-click Snappy Rewind (0.4s), Studio Showcase (0.9s), Reverse Sweep (1.8s), and Vertical Shorts (0.5s) presets with live telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Video Editors",
+      "from": "Uploading raw footage to slow online editors that cap resolution or add watermarks",
+      "to": "Instant client-side FFmpeg.wasm rendering up to 1080p Full HD with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Transition Start Time (Offset) at least 0.5 seconds before Clip 1 ends so the rightward slide finishes cleanly into Clip 2.",
+    "Use Snappy Rewind Slide (0.4s) for quick before/after reveals and Studio Showcase Glide (0.9s) for polished product promos.",
+    "Select Vertical 9:16 (720×1280) for TikTok, Instagram Reels, and YouTube Shorts, or 1080p Full HD (1920×1080) for widescreen YouTube.",
+    "Check the live status readout to verify Single-Clip Intro vs. 2-Clip xfade mode, duration pace, resolution, and CRF before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Slide Right Transition (/app/slide-right-transition)",
+      "text": "Drop your first video clip locally in the browser; optionally add a second clip for a true 2-clip FFmpeg xfade=slideright transition."
+    },
+    {
+      "name": "Choose One of the 4 Studio Presets",
+      "text": "Click Snappy Rewind Slide (0.4s), Studio Showcase Glide (0.9s), Cinematic Reverse Sweep (1.8s), or Vertical Shorts Swipe Right (0.5s)."
+    },
+    {
+      "name": "Confirm Offset, Resolution & Live Telemetry",
+      "text": "Inspect the live status bar showing clip mode, slide duration pace, output resolution, canvas color, and CRF quality."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Execute the FFmpeg xfade=slideright filtergraph locally in WebAssembly and save your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use Slide Right Transition with just one video clip?",
+      "answer": "Yes. With one clip loaded, ClipSafe renders an animated slide-right intro reveal from your selected canvas color while keeping your original audio."
+    },
+    {
+      "question": "How does ClipSafe handle two clips with mismatched resolutions?",
+      "answer": "ClipSafe automatically scales and aspect-pads both clips to the selected output resolution (720p, 1080p, or 9:16 Vertical) at 30 fps before running FFmpeg xfade=slideright."
+    },
+    {
+      "question": "When should I pick Slide Right instead of Slide Left?",
+      "answer": "Slide Right works especially well for before/after comparisons, flashback reveals, and rewind-style sequences where motion flows left-to-right."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render transitions?",
+      "answer": "No. All FFmpeg.wasm processing runs 100% offline in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/slide-right-transition",
+    "/app/slide-left-transition",
+    "/app/spin-360-transition",
+    "/editor"
+  ]
+}

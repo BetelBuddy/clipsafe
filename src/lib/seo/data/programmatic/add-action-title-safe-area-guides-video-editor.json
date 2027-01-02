@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-action-title-safe-area-guides-video-editor",
+  "routeType": "guides",
+  "slug": "add-action-title-safe-area-guides-video-editor",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Safe Area Guides in Editor",
+  "secondaryCtaPath": "/app/auto-reframe",
+  "secondaryCtaLabel": "Launch SmartCrop Auto-Reframe",
+  "title": "Add Action-Safe & Title-Safe Area Guides in a Browser Video Editor | ClipSafe",
+  "description": "Configure non-destructive 90%/80% Rec.709 and 93%/86% EBU R103 Action-Safe and Title-Safe area guides inside ClipSafe's browser video editor—100% locally with zero uploads.",
+  "h1": "Add Action-Safe & Title-Safe Area Guides in Your Browser Video Editor",
+  "subtitle": "Keep lower thirds, captions, logos, and essential action safely framed for TV overscan and social crops using configurable Action Safe (%) and Title Safe (%) guides inside ClipSafe (/editor)—zero uploads.",
+  "directAnswer": "Open your project in ClipSafe's Studio Video Editor (/editor), toggle Safe Zones on the preview canvas or expand Broadcast Legalizer & Safe Area Guides inside the Video Scopes panel, and adjust Action Safe (%) (75%–100%) and Title Safe (%) (60%–98%) or apply Rec.709 (90%/80%) and EBU R103 (93%/86%) presets. Guides stay strictly non-exported and run 100% locally in your browser.",
+  "sourceFormat": "16:9 Broadcast HD/4K, 9:16 Vertical Social, 1:1 Square, or 4:5 Portrait Video Timelines",
+  "targetFormat": "Cleanly Framed Video With Lower Thirds, Subtitles & Action Safely Inside Broadcast/Social Margins (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Configurable Safe Margin Geometry",
+      "from": "Static PNG overlay templates that distort across aspect ratios or accidentally get burned into exports",
+      "to": "Exact mathematical Action-Safe (75%–100%) and Title-Safe (60%–98%) margin rects computed per frame size, guaranteed non-exported"
+    },
+    {
+      "aspect": "Broadcast & Social Presets",
+      "from": "Manually calculating pixel insets for SMPTE Rec.709, EBU R103, and vertical TikTok/Reels overlays",
+      "to": "Instant 90%/80% Rec.709 Broadcast, 93%/86% EBU R103 Strict, 92%/84% Web sRGB presets plus aspect-aware social safe zones"
+    },
+    {
+      "aspect": "Privacy & Local Editing Speed",
+      "from": "Uploading client commercials or branded social templates to cloud editors with sign-up walls",
+      "to": "100% browser-local editing with zero uploads, zero watermarks, and instant offline PWA access"
+    }
+  ],
+  "pitfalls": [
+    "Keep all subtitles, lower-third names, legal disclaimers, and brand logos strictly inside the inner Title-Safe rectangle (80% for SMPTE Rec.709 or 86% for EBU R103).",
+    "Never let Title Safe (%) exceed Action Safe (%)—ClipSafe automatically clamps Title Safe to stay within Action Safe so nested guide geometry stays valid.",
+    "When repurposing 16:9 footage for vertical 9:16 feeds, pair safe area guides with SmartCrop Auto-Reframe (/app/auto-reframe) so subjects remain centered away from UI buttons.",
+    "Double-check text alignment at both 1080p and 720p preview scales before exporting so multi-line captions never drift across safe margins."
+  ],
+  "howTo": [
+    {
+      "name": "Open Your Project in ClipSafe Studio",
+      "text": "Launch /editor and load your video clips, titles, and captions locally in your browser with zero cloud uploads."
+    },
+    {
+      "name": "Enable Safe Area Guides",
+      "text": "Turn on preview Safe Zones or open Video Scopes → Broadcast Legalizer & Safe Area Guides to configure exact Action Safe and Title Safe margins."
+    },
+    {
+      "name": "Pick a Broadcast Standard or Dial Custom Percentages",
+      "text": "Select Rec.709 Broadcast 16–235 (90% Action / 80% Title) or EBU R103 Strict (93% Action / 86% Title), or drag the Action Safe (%) and Title Safe (%) sliders."
+    },
+    {
+      "name": "Position Titles & Export Cleanly",
+      "text": "Align lower thirds, captions, and graphics inside the Title-Safe box and export—safe area guides never burn into your final video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Will Action-Safe and Title-Safe guides appear in my exported video?",
+      "answer": "No. Safe area guides in ClipSafe are strictly non-exported preview overlays used for framing accuracy; your exported MP4 or WebM file remains completely clean."
+    },
+    {
+      "question": "What are standard Action-Safe and Title-Safe percentages?",
+      "answer": "SMPTE / Rec.709 HDTV uses 90% Action Safe and 80% Title Safe (5% and 10% insets per edge), while EBU R103 European broadcast uses 93% Action Safe and 86% Title Safe. ClipSafe supports both presets plus custom sliders."
+    },
+    {
+      "question": "Does ClipSafe upload my video or graphics when using safe area guides?",
+      "answer": "No. Everything runs 100% locally in your browser with zero server uploads, zero accounts, and zero watermarks."
+    },
+    {
+      "question": "Can I also preview TikTok, Reels, and Shorts UI safe zones?",
+      "answer": "Yes. ClipSafe's Studio Editor includes aspect-aware Social Safe Zones for 9:16 vertical platforms alongside configurable broadcast Action-Safe and Title-Safe margins."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/auto-reframe",
+    "/guides/broadcast-safe-area-tiktok-reels-ui-guides-browser-editor",
+    "/guides/check-video-broadcast-safe-colors-rec709-browser"
+  ]
+}

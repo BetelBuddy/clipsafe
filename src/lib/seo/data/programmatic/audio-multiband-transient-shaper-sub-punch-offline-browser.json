@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-multiband-transient-shaper-sub-punch-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-multiband-transient-shaper-sub-punch-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Open Bass Boost Tool",
+  "title": "Multiband Transient Shaper & Sub-Harmonic Punch Offline | ClipSafe",
+  "description": "Sculpt 3-band Linkwitz-Riley transient attack across Low, Mid, and High bands with DC-blocked sub-harmonic kick punch and soft-knee 0.99 ceiling protection locally in your browser—100% offline.",
+  "h1": "Multiband Transient Shaper & Sub-Harmonic Punch Offline",
+  "subtitle": "Add studio-grade drum bus impact, acoustic snap, and transient-gated sub-harmonic weight inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Multiband Transient Shaper & Room Decay panel in the Audio Mixer, and select Drum Bus Punch, Acoustic Snap & Sustain, or Master Transient Glue. Dial Low/High Linkwitz-Riley crossovers (60–350 Hz / 1800–8000 Hz), independent Low/Mid/High Attack (-12 to +12 dB), Sub-Harmonic Punch (0–100%), Output Trim, and Parallel Dry/Wet Mix with clip-safe <= 0.99 ceiling protection—100% offline.",
+  "sourceFormat": "Drum Buses, Music Stems, Acoustic Instruments, Sound Effects, or Video Audio (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Punchy 3-Band Transient-Sculpted Stereo Audio With Sub-Harmonic Weight (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "3-Band Linkwitz-Riley Transient Shaping vs. Broadband Compressors",
+      "from": "Broadband compression that squashes cymbal shimmer when trying to add kick punch",
+      "to": "Independent Low, Mid, and High fast/slow differential envelopes that boost kick thump and snare crack without dulling highs"
+    },
+    {
+      "aspect": "Transient-Gated Sub-Harmonic Punch vs. Muddy Static Bass Boost",
+      "from": "Static low-shelf EQ boosts that make sustained bass notes muddy and boomy",
+      "to": "DC-blocked octave-down sub-harmonic synthesis gated by low-band transient onsets for clean, tight sub weight"
+    },
+    {
+      "aspect": "100% Offline Browser DSP vs. Cloud Mastering & Paid DAW Plugins",
+      "from": "Uploading unreleased stems to remote servers or installing heavy native audio plugins",
+      "to": "Deterministic, zero-upload planar Float32 browser DSP and FFmpeg.wasm export right on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Low Crossover around 120–160 Hz for drum buses so Sub-Harmonic Punch targets kick fundamentals without triggering on low snare body.",
+    "Reduce Output Trim (-0.5 to -1.5 dB) when boosting Low and Mid Attack above +4 dB to preserve loudness-matched A/B comparisons.",
+    "Use Parallel Dry/Wet Mix at 70–85% on full mixes (Master Transient Glue mode) to retain natural micro-dynamics alongside added punch.",
+    "Toggle Bypass to verify that added transient snap improves mix clarity rather than introducing harsh pick or cymbal spikes."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Import your video or audio stems into the multi-track timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Choose a Transient Shaper Studio Preset",
+      "text": "Click Drum Bus Punch, Acoustic Snap & Sustain, or Master Transient Glue to load calibrated crossover and envelope settings."
+    },
+    {
+      "name": "Tune Crossovers, Per-Band Attack & Sub-Harmonic Punch",
+      "text": "Adjust Low/High Crossover Hz, Low/Mid/High Attack dB, Sub-Harmonic Punch %, Output Trim, and Parallel Dry/Wet Mix."
+    },
+    {
+      "name": "A/B Bypass & Export 100% Offline",
+      "text": "Compare processed audio against exact bit-identical Bypass and render locally via FFmpeg.wasm with soft-knee ceiling safety."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does a multiband transient shaper differ from a compressor?",
+      "answer": "A compressor reacts to absolute volume above a fixed threshold, whereas a transient shaper compares fast and slow envelope followers per band to boost or soften attacks regardless of overall level."
+    },
+    {
+      "question": "Does Sub-Harmonic Punch introduce DC offset or low-end rumble during silence?",
+      "answer": "No. ClipSafe gates sub-harmonic synthesis with the low-band transient attack ratio, low-pass filters it smoothly, and passes it through a 15 Hz DC blocker."
+    },
+    {
+      "question": "Will heavy transient boosts cause digital clipping on export?",
+      "answer": "No. Every output sample passes through a deterministic Float32 soft-knee ceiling strictly limited to <= 0.99."
+    },
+    {
+      "question": "Are my audio stems ever uploaded to a server?",
+      "answer": "Never. All multiband transient DSP and FFmpeg filtergraph rendering run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/app/compressor",
+    "/app/equalizer"
+  ]
+}

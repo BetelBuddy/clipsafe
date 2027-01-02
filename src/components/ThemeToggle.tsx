@@ -1,6 +1,6 @@
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { IconButton } from '@/components/ui/button';
+import { Button, IconButton } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export interface ThemeToggleProps {
@@ -28,14 +28,15 @@ export function ThemeToggle({
 
   if (variant === 'sidebar') {
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={handleToggle}
         aria-label={label}
         aria-pressed={isDark}
         title={label}
         className={cn(
-          'flex items-center gap-2.5 min-h-8 min-w-6 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'justify-start gap-2.5 min-h-8 h-auto min-w-6 px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-sidebar-accent w-full rounded-lg',
           className,
         )}
       >
@@ -45,7 +46,7 @@ export function ThemeToggle({
           <Moon className={cn('h-3.5 w-3.5 flex-shrink-0', iconClassName)} aria-hidden="true" />
         )}
         {!collapsed && <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>}
-      </button>
+      </Button>
     );
   }
 

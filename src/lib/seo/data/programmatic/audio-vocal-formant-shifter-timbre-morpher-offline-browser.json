@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vocal-formant-shifter-timbre-morpher-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vocal-formant-shifter-timbre-morpher-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/pitch-shift",
+  "secondaryCtaLabel": "Open Pitch Shift Tool",
+  "title": "Vocal Formant Shifter & Timbre Morpher Offline in Browser | ClipSafe",
+  "description": "Shift vocal formants independently of pitch, morph apparent vocal tract length and gender character, and sculpt chest warmth, nasal presence, air brilliance, and breathiness locally in your browser—100% offline.",
+  "h1": "Vocal Formant Shifter & Timbre Morpher Offline in Browser",
+  "subtitle": "Reshape vocal tract length, broadcast baritone warmth, and character timbre without chipmunk pitch artifacts inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Vocal Formant, Timbre & Harmony Doubler panel in the Audio Mixer, and select Broadcast Baritone or Character Formant Morph. Adjust Formant Shift (-12 to +12 st decoupled from pitch), Gender / Character Morph (-100% to +100%), Chest/Warmth, Nasal/Presence, Air/Brilliance, Breathiness Blend, and Harmonic Saturation with real-time vocal tract length (cm) telemetry—100% offline.",
+  "sourceFormat": "Dialogue, Podcasts, Voiceovers, Singing Vocals, or Video Audio Tracks (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Formant-Shifted & Timbre-Morphed Studio Vocal Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Decoupled Formant Shifting vs. Naive Pitch Resampling",
+      "from": "Simple pitch shifting that causes unnatural chipmunk or slow-motion vocal artifacts",
+      "to": "Formant-decoupled vocal tract length scaling (7–42 cm) paired with targeted chest, presence, and air formant bands"
+    },
+    {
+      "aspect": "Psychoacoustic Timbre Morphing vs. Static Graphic EQ",
+      "from": "Flat static EQ curves that cannot add aspirated air or subtle vocal harmonic density",
+      "to": "Coupled gender/character morphing, envelope-tracked breathiness blend, harmonic saturation, and real-time peak risk telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser DSP vs. Cloud AI Voice Changers",
+      "from": "Uploading private voice recordings to remote servers with subscription limits and privacy risks",
+      "to": "Deterministic, zero-upload planar Float32 browser DSP and FFmpeg.wasm filtergraph export right on your device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Formant Shift within -3.5 to +2.5 semitones for natural broadcast voice thickening; reserve -5.0 st and beyond for stylized character voices.",
+    "Watch the Peak Risk readout when stacking positive Chest/Warmth, Air/Brilliance, and Harmonic Saturation; keep Parallel Dry/Wet Mix around 65–85% for natural clarity.",
+    "Use subtle Breathiness Blend (6–18%) to restore airy intimacy after darkening a vocal tract with negative formant shifts.",
+    "Toggle Bypass frequently to compare apparent vocal tract length and speech intelligibility against the dry vocal track."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Import your vocal or video clip into the multi-track timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Select a Vocal Formant Studio Preset",
+      "text": "Click Broadcast Baritone or Character Formant Morph to load calibrated formant shift, gender morph, and timbre EQ settings."
+    },
+    {
+      "name": "Sculpt Formant Bands, Breathiness & Saturation",
+      "text": "Fine-tune Formant Shift (st), Gender/Character Morph (%), Chest/Warmth, Nasal/Presence, Air/Brilliance, Breathiness, and Harmonic Saturation while monitoring VTL (cm) and Peak Risk."
+    },
+    {
+      "name": "A/B Bypass & Export 100% Offline",
+      "text": "Compare against exact bit-identical Bypass and render locally via FFmpeg.wasm with soft-knee <= 0.99 ceiling protection."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between vocal formant shifting and pitch shifting?",
+      "answer": "Pitch shifting changes the fundamental musical note of a voice, whereas formant shifting rescales the resonant frequencies of the vocal tract so the voice sounds deeper, brighter, or differently sized while staying on the same pitch."
+    },
+    {
+      "question": "What does the VTL (cm) readout mean in the Vocal Formant panel?",
+      "answer": "VTL stands for apparent Vocal Tract Length in centimeters (centered around a 17.5 cm baseline). Negative formant shifts elongate apparent VTL for deeper baritone resonance, while positive shifts shorten it for brighter timbre."
+    },
+    {
+      "question": "Does Breathiness Blend add constant background hiss during silence?",
+      "answer": "No. ClipSafe uses a deterministic envelope follower that tracks the vocal amplitude so aspirated breathiness only blends naturally while the speaker or singer is active."
+    },
+    {
+      "question": "Are my voice recordings uploaded to any server?",
+      "answer": "Never. All formant shifting, timbre morphing, and FFmpeg.wasm rendering execute 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/pitch-shift",
+    "/app/equalizer",
+    "/app/echo"
+  ]
+}

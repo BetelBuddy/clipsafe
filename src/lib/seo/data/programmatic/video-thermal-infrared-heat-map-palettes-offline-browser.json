@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-thermal-infrared-heat-map-palettes-offline-browser",
+  "routeType": "guides",
+  "slug": "video-thermal-infrared-heat-map-palettes-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/thermal",
+  "ctaLabel": "Open Thermal / Heat Map Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Video Editor",
+  "title": "Thermal Infrared Heat Map Video Palettes (Inferno, Magma, Plasma, Viridis) Offline | ClipSafe",
+  "description": "Transform video luminance into Inferno, Magma, Plasma, Viridis, or Turbo thermal heat-map palettes with 4 studio presets, contrast control, and live CRF telemetry—100% offline.",
+  "h1": "Thermal Infrared Heat Map Video Palettes Offline in Your Browser",
+  "subtitle": "Apply Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis false-color heat maps with live contrast & CRF telemetry in /app/thermal—100% offline.",
+  "directAnswer": "Open ClipSafe's Thermal / Heat Map tool (/app/thermal), drop your video locally, and pick one of 4 studio-calibrated presets—Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis—or switch to Turbo rainbow thermal. Adjust Thermal Contrast (0.6×–2.0×) and Quality CRF while monitoring live status telemetry, then export locally with zero uploads.",
+  "sourceFormat": "Music Videos, Sci-Fi Shorts, Security/Action Edits, Sports Highlights, or Creative Reels (MP4, MOV, WebM)",
+  "targetFormat": "False-Color Thermal Infrared Heat-Map Video Export With Tuned Contrast & CRF Quality (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "5 Perceptually Calibrated Palettes vs. Crude Hue Filters",
+      "from": "Harsh single-tint filters that crush dark detail and look unnatural",
+      "to": "FFmpeg pseudocolor palettes (Inferno, Magma, Plasma, Viridis, Turbo) paired with adjustable pre-map contrast"
+    },
+    {
+      "aspect": "4 Studio Presets & Live Telemetry",
+      "from": "Trial-and-error contrast guessing without knowing output quality settings",
+      "to": "One-click Classic Inferno, Infrared Magma, High-Contrast Plasma, and Scientific Viridis presets with live palette, contrast tier, and CRF readout"
+    },
+    {
+      "aspect": "100% Private Browser Rendering",
+      "from": "Uploading video clips to online filter websites with watermarks and file-size caps",
+      "to": "Local FFmpeg.wasm processing in your browser with zero uploads, zero watermarks, and instant MP4/WebM export"
+    }
+  ],
+  "pitfalls": [
+    "Boost Thermal Contrast to 1.35×–1.55× (Infrared Magma or High-Contrast Plasma) when working with flat or overcast footage so hot highlights separate cleanly from dark shadows.",
+    "Use Scientific Viridis (1.05× contrast) for colorblind-friendly luminance visualization and smooth tonal transitions.",
+    "Keep Quality CRF between 18 and 22 to prevent color banding across smooth thermal gradients.",
+    "Need non-destructive Rec.709 IRE false-color exposure monitoring inside a multi-track timeline? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Thermal / Heat Map Tool",
+      "text": "Navigate to /app/thermal and drop your MP4, MOV, or WebM video from local storage."
+    },
+    {
+      "name": "Choose a Calibrated Thermal Preset",
+      "text": "Click Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis—or select Turbo from the Thermal Palette dropdown."
+    },
+    {
+      "name": "Dial In Thermal Contrast & Output Quality",
+      "text": "Adjust Thermal Contrast (0.6×–2.0×) and Quality CRF while checking the live status bar for palette and contrast tier telemetry."
+    },
+    {
+      "name": "Render & Save Locally",
+      "text": "Click Process Video to run FFmpeg.wasm locally in your browser and download your watermark-free thermal video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which thermal palette looks most like a real FLIR infrared camera?",
+      "answer": "Classic Inferno and Infrared Magma closely mimic cinema and FLIR thermal cameras, mapping shadows to deep purple/black and bright heat signatures to vibrant orange and yellow."
+    },
+    {
+      "question": "How does Thermal Contrast affect the heat-map look?",
+      "answer": "Thermal Contrast adjusts luminance separation before the pseudocolor LUT is applied, making bright regions pop hotter and dark regions sink deeper into cool tones."
+    },
+    {
+      "question": "Are my video files uploaded to a remote server?",
+      "answer": "No. ClipSafe processes every frame locally inside your browser using WebAssembly, with zero server uploads."
+    },
+    {
+      "question": "Can I combine thermal effects with multi-track editing and scopes?",
+      "answer": "Yes. Export your thermal clip from /app/thermal and bring it into /editor for multi-track compositing, transitions, and scope inspection."
+    }
+  ],
+  "relatedPaths": [
+    "/app/thermal",
+    "/editor",
+    "/app/color-balance",
+    "/app/curves"
+  ]
+}

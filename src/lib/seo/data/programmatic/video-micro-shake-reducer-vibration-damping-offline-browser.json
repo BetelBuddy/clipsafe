@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-micro-shake-reducer-vibration-damping-offline-browser",
+  "routeType": "guides",
+  "slug": "video-micro-shake-reducer-vibration-damping-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/shake-reduce",
+  "ctaLabel": "Open Micro-Shake Reducer Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open ClipSafe Studio Editor",
+  "title": "Video Micro-Shake Reducer & Vibration Damping Offline in Browser | ClipSafe",
+  "description": "Eliminate high-frequency tripod wind jitter, car phone-mount buzz, and drone rotor vibrations locally in your browser with 4 frozen damping presets and edge trim zoom—zero uploads.",
+  "h1": "Video Micro-Shake Reducer & Vibration Damping Offline in Browser",
+  "subtitle": "Dampen 4px–48px micro-vibrations with calibrated 1.00×–1.20× edge crop zoom in /app/shake-reduce—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Micro-Shake Reducer (/app/shake-reduce), drop your shaky video locally, choose one of 4 frozen studio presets (Tripod Wind, Phone Mount, Drone Vibration, or Heavy Jitter), verify the live damping & edge-crop readout, and export locally via FFmpeg.wasm deshake + even-dimension crop—100% offline with zero uploads.",
+  "sourceFormat": "Windy Tripod Footage, Car Dashboard Phone Clips, Drone Rotor Captures, or Handheld B-Roll (MP4, MOV, WebM)",
+  "targetFormat": "Stabilized, Vibration-Damped Video With Clean Edge-Trim Crop & Even Dimensions (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Targeted Micro-Vibration Damping + Edge Trim Zoom vs. Aggressive Warp Stabilizers",
+      "from": "Heavy warp stabilizers often stretch corners and introduce rubbery perspective distortion on subtle vibrations",
+      "to": "Calibrated 4px–48px mirror-edge deshake paired with 1.02×–1.12× edge trim zoom removes high-frequency buzz cleanly without warping geometry"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & Live Tier Telemetry vs. Trial-and-Error Pixel Guessing",
+      "from": "Guessing search radius and crop zoom values manually on every clip",
+      "to": "One-click frozen presets for Tripod Wind (8px), Phone Mount (16px), Drone Vibration (28px), and Heavy Jitter (40px) with live damping status"
+    },
+    {
+      "aspect": "100% Offline Browser Stabilization vs. Cloud Video Stabilizer Uploads",
+      "from": "Uploading multi-gigabyte 4K drone or dashcam files to remote servers",
+      "to": "FFmpeg.wasm runs strictly in your local browser memory with zero file transfers and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Tripod Wind (8px, 1.02×) or Phone Mount (16px, 1.05×) before jumping to 40px damping so you retain maximum frame resolution.",
+    "Increase Edge Trim Zoom slightly (1.05×–1.12×) whenever mirror-edge reflections become visible along the outer frame border.",
+    "If your drone or action-camera clip also exhibits diagonal CMOS skew or prop jello, pair this workflow with ClipSafe's Rolling Shutter & Jello Fix (/app/rolling-shutter-fix).",
+    "Want to cut, color-grade, and mix audio on your stabilized clip? Open it directly in ClipSafe's multi-track Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Micro-Shake Reducer & Drop Your Video",
+      "text": "Navigate to /app/shake-reduce and drop your MP4, MOV, or WebM clip locally in your browser."
+    },
+    {
+      "name": "Pick a Calibrated Vibration Damping Preset",
+      "text": "Select Tripod Wind (8px, 1.02×), Phone Mount (16px, 1.05×), Drone Vibration (28px, 1.08×), or Heavy Jitter (40px, 1.12×)."
+    },
+    {
+      "name": "Check the Live Damping & Edge Crop Readout",
+      "text": "Fine-tune Vibration Damping (4–48px) and Edge Trim Zoom (1.00×–1.20×) while monitoring the live telemetry status line."
+    },
+    {
+      "name": "Export Stabilized Video Locally",
+      "text": "Choose your CRF quality and output format (MP4/WebM), then render locally via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use Micro-Shake Reducer instead of full Video Stabilize?",
+      "answer": "Micro-Shake Reducer is tuned for high-frequency micro-vibrations (windy tripods, car mounts, drone rotors) and automatically pairs deshake with a subtle 1.02×–1.12× edge trim crop to hide border shimmer."
+    },
+    {
+      "question": "Does Edge Trim Zoom keep output dimensions compatible with H.264/MP4?",
+      "answer": "Yes. ClipSafe enforces even pixel dimensions (trunc(iw/2)*2) after scaling and cropping so exported MP4 and WebM files play smoothly everywhere."
+    },
+    {
+      "question": "Can I turn off Edge Trim Zoom completely?",
+      "answer": "Yes. Drag Edge Trim Zoom to 1.00× and ClipSafe will skip the crop zoom stage while keeping mirror-edge deshake active."
+    },
+    {
+      "question": "Are my shaky video files uploaded to a server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser so your footage stays private on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/shake-reduce",
+    "/app/rolling-shutter-fix",
+    "/app/video-stabilize",
+    "/editor"
+  ]
+}

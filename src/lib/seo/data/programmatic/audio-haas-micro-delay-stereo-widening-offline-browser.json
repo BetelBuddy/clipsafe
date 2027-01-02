@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-haas-micro-delay-stereo-widening-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-haas-micro-delay-stereo-widening-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Haas Micro-Delay in Editor",
+  "secondaryCtaPath": "/app/audio-delay",
+  "secondaryCtaLabel": "Launch Standalone Audio Sync / Delay Tool",
+  "title": "Audio Haas Micro-Delay Stereo Widening Offline in Browser | ClipSafe",
+  "description": "Widen mono guitars, synths, and backing vocals with psychoacoustic Haas precedence micro-delay (1–35 ms) and mono-safe high-pass damping locally in your browser—zero uploads.",
+  "h1": "Audio Haas Micro-Delay Stereo Widening Offline in Your Browser",
+  "subtitle": "Create instant psychoacoustic stereo width without audible echo using Tight Haas Widen inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your audio or video clip locally, open the Audio Mixer, and expand Dynamic Chorus, Doubler & Haas Delay. Click Tight Haas Widen (11 ms precedence micro-delay, 220 Hz mono-safe high-pass damping), then fine-tune Base Delay (ms), Depth (ms), and Wet Mix (%) with <= 0.99 soft ceiling limiting and bit-identical Bypass—100% offline with zero uploads.",
+  "sourceFormat": "Mono Guitars, Backing Vocals, Synth Leads, Percussion, or Video Dialogue (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Wide Stereo Audio Using Psychoacoustic Haas Precedence Delay With Mono-Safe Low-End (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Haas Precedence Micro-Delay (1–35 ms) vs. Long Slapback Echo",
+      "from": "Delays above 40 ms that separate into two distinct echoes and clutter fast dialogue or rhythmic tracks",
+      "to": "Sub-35 ms precedence micro-delays fused by the human ear into a single ultra-wide stereo image"
+    },
+    {
+      "aspect": "220 Hz Mono-Safe High-Pass Protection vs. Full-Band Delay",
+      "from": "Full-band micro-delays that comb-filter low frequencies and weaken kick/bass weight in mono",
+      "to": "High-pass damped wet path keeping bass fundamentals tight and mono-compatible while widening mids and highs"
+    },
+    {
+      "aspect": "100% Private Local Browser Processing",
+      "from": "Uploading client stems or unreleased mixes to online stereo-widening services",
+      "to": "Deterministic client-side DSP and validated FFmpeg aecho/alimiter export running locally with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Stay between 8 ms and 18 ms for natural Haas stereo width; pushing past 30 ms starts to sound like a distinct slapback echo.",
+    "Keep Wet Mix moderate (35%–50%) so the dry center anchor remains solid when played back on mono mobile speakers.",
+    "Avoid applying heavy Haas delay to kick drums or sub-bass; reserve it for guitars, keys, synth pads, and backing vocals.",
+    "Need to shift an entire audio track forward or backward to fix video lip-sync drift? Use ClipSafe's standalone Audio Sync / Delay tool (/app/audio-delay)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Media",
+      "text": "Visit /editor and drop your video or audio clip from local storage—nothing is uploaded."
+    },
+    {
+      "name": "Expand Dynamic Chorus, Doubler & Haas Delay",
+      "text": "Open the Audio Mixer panel and expand the Dynamic Chorus, Doubler & Haas Delay section."
+    },
+    {
+      "name": "Click the Tight Haas Widen Preset",
+      "text": "Select Tight Haas Widen to load an 11 ms Haas precedence micro-delay with 220 Hz mono-safe high-pass damping."
+    },
+    {
+      "name": "Fine-Tune Delay & Wet Mix and Export",
+      "text": "Adjust Base Delay (ms) and Wet Mix (%), toggle Bypass to verify mono translation, and export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the Haas effect in audio mixing?",
+      "answer": "The Haas (precedence) effect occurs when a delayed copy of a sound arrives within roughly 1 to 35 milliseconds on the opposite stereo channel. The brain fuses both signals into one perceived event that sounds significantly wider without hearing a separate echo."
+    },
+    {
+      "question": "What is the ideal micro-delay time for Haas stereo widening?",
+      "answer": "Between 8 ms and 16 ms is the sweet spot for guitars, synths, and backing vocals. ClipSafe's Tight Haas Widen preset starts at 11 ms with minimal LFO drift."
+    },
+    {
+      "question": "Does ClipSafe upload my audio to a server?",
+      "answer": "No. Every DSP calculation and FFmpeg export runs 100% locally in your browser."
+    },
+    {
+      "question": "When should I use Haas Micro-Delay vs. Audio Sync / Delay?",
+      "answer": "Use Haas Micro-Delay in /editor to create stereo width on instruments or vocals. Use /app/audio-delay when you need to shift an entire video's audio track earlier or later in milliseconds to fix lip-sync drift."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-delay",
+    "/app/stereo-widen",
+    "/app/echo"
+  ]
+}

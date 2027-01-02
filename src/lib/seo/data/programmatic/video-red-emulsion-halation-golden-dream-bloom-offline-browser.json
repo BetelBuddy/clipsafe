@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-red-emulsion-halation-golden-dream-bloom-offline-browser",
+  "routeType": "guides",
+  "slug": "video-red-emulsion-halation-golden-dream-bloom-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Open Film Grain Tool",
+  "title": "35mm Red Emulsion Halation & Golden Dream Bloom Video Glow Offline | ClipSafe",
+  "description": "Add authentic silver-halide red-orange film halation or soft golden-hour highlight bloom with smooth Rec.709 roll-off—100% locally in your browser with zero uploads.",
+  "h1": "35mm Red Emulsion Halation & Golden Dream Bloom Video Glow Offline",
+  "subtitle": "Simulate 35mm red-orange silver-halide halation around bright edges or creamy golden dream highlight diffusion inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Infrared Wood & Emulsion Halation panel in Video Scopes, and choose Cinema Red Halation for separable O(W·H) diffused red-orange silver-halide fringes around bright edges—or Ethereal Emulsion Glow for golden-hour highlight bloom with smooth Rec.709 shoulder roll-off. Dial Highlight Threshold, Halation Radius (1–16px), Warmth Shift, and Mix completely offline.",
+  "sourceFormat": "Digital Cinema Footage, Night Neon Clips, Backlit Portraits, or Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "35mm Red-Orange Halation or Golden Dream Bloom Video (100% Offline, Alpha-Safe)",
+  "comparison": [
+    {
+      "aspect": "Separable O(W·H) Highlight Diffusion vs. Heavy Full-Frame Blur",
+      "from": "Unmasked glow filters that smear midtones and muddy facial detail across the entire image",
+      "to": "Threshold-isolated highlight extraction diffused via O(W·H) separable passes so midtones stay razor sharp"
+    },
+    {
+      "aspect": "Smooth Rec.709 Highlight Roll-Off vs. Harsh Digital Clipping",
+      "from": "Additive glow plugins that clip bright practical lamps and windows into flat white blocks",
+      "to": "Soft shoulder roll-off compression that turns harsh specular edges into creamy analog film highlights"
+    },
+    {
+      "aspect": "100% Client-Side Browser Engine vs. Paid Desktop Halation Plugins",
+      "from": "Expensive proprietary OFX plugins or cloud editors requiring footage uploads and subscriptions",
+      "to": "Free, deterministic, zero-upload browser processing with reproducible FFmpeg.wasm filtergraph export"
+    }
+  ],
+  "pitfalls": [
+    "Set Highlight Threshold between 68% and 80% so only bright practical lights, neon signs, and sunlit edges bloom rather than skin midtones.",
+    "Use smaller Halation Radius values (4–8px) for authentic 35mm Cinema Red Halation and wider radii (10–14px) for dreamy Golden Dream Bloom.",
+    "Keep Warmth Shift between +10 and +30 for natural tungsten/golden-hour glow without tinting shadows overly orange.",
+    "Pair Cinema Red Halation with subtle Film Grain (/app/film-grain) for a cohesive celluloid texture."
+  ],
+  "howTo": [
+    {
+      "name": "Load Footage in ClipSafe Studio Editor (/editor)",
+      "text": "Open /editor and drop your MP4, MOV, or WebM clip. Processing runs locally inside your browser tab."
+    },
+    {
+      "name": "Expand Infrared Wood & Emulsion Halation",
+      "text": "Open Video Scopes and scroll to the Infrared Wood & Emulsion Halation panel."
+    },
+    {
+      "name": "Pick Cinema Red Halation or Ethereal Emulsion Glow",
+      "text": "Click Cinema Red Halation for red-orange silver-halide edge glow or Ethereal Emulsion Glow for warm diffused highlight bloom."
+    },
+    {
+      "name": "Tune Threshold, Radius & Export Offline",
+      "text": "Adjust Highlight Threshold, Halation Radius (1–16px), Warmth Shift, and Mix, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes real 35mm film halation and how does ClipSafe emulate it?",
+      "answer": "On analog film, intense light passes through the emulsion and reflects off the film base back into the red-sensitive layer. ClipSafe extracts highlights above Highlight Threshold, diffuses them with a separable O(W·H) kernel, and composites a warm red-orange halo around bright edges."
+    },
+    {
+      "question": "How is Golden Dream Bloom different from Cinema Red Halation?",
+      "answer": "Cinema Red Halation targets tight red-orange emulsion fringes around specular edges, while Golden Dream Bloom creates a wider, softer golden highlight diffusion paired with smooth Rec.709 highlight roll-off."
+    },
+    {
+      "question": "Can I reset the effect back to an exact untouched frame?",
+      "answer": "Yes. Clicking Bypass (or setting Mix to 0%) triggers an exact bit-identical non-mutating bypass."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply halation or bloom?",
+      "answer": "No. Everything runs 100% offline in your browser with zero server uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/app/color-balance",
+    "/app/vignette"
+  ]
+}

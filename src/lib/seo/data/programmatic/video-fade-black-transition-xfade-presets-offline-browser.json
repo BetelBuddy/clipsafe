@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-fade-black-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-fade-black-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/fade-black-transition",
+  "ctaLabel": "Open Fade Black Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Fade-to-Black Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Apply smooth FFmpeg xfade dip-to-black transitions between two clips or single-clip fade-in/out intros with 4 studio presets (Snappy 0.5s, Broadcast 1.0s, Cinematic 2.2s, Vertical Reels 0.7s)—100% offline.",
+  "h1": "Add Fade-to-Black Video Transitions With Studio Presets Offline",
+  "subtitle": "Create clean 2-clip FFmpeg xfade dip-to-black cuts or single-clip blackout intros with live duration, pace, and resolution telemetry—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Fade Black Transition tool (/app/fade-black-transition), drop one video clip (for an animated fade-from-black intro) or two clips (for a true 2-clip FFmpeg xfade=fadeblack transition), and click one of 4 studio presets: Snappy Scene Cut (0.5s), Broadcast Dip-to-Black (1.0s), Cinematic Slow Curtain (2.2s), or Vertical Reels Blackout (0.7s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade Dip-to-Black Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True FFmpeg xfade=fadeblack vs. Hard Jump Cuts",
+      "from": "Abrupt scene switches that jar viewers between podcast chapters, interviews, or story acts",
+      "to": "Calibrated dip-to-black xfade transitions with automatic aspect-ratio padding, 30 fps sync, and yuv420p compatibility"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Timing Guesswork",
+      "from": "Manually tweaking transition seconds, resolution, and CRF for every YouTube or Reels export",
+      "to": "One-click Snappy (0.5s), Broadcast (1.0s), Cinematic (2.2s), and Vertical Reels (0.7s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Local Browser Rendering vs. Watermarked Online Editors",
+      "from": "Uploading private clips to cloud web apps that stamp watermarks or throttle export resolution",
+      "to": "Zero-upload FFmpeg.wasm processing in your browser at up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Transition Start Time (Offset) at least 0.5 seconds before the end of Clip 1 so the full fadeblack duration completes smoothly before Clip 2 takes over.",
+    "Match Output Resolution to your delivery platform—choose 1080p Full HD (1920×1080) for YouTube and Vertical 9:16 (720×1280) for Shorts, Reels, and TikTok.",
+    "Use Snappy Scene Cut (0.5s) for energetic pacing and reserve Cinematic Slow Curtain (2.2s) for major narrative breaks or end credits.",
+    "Check the live status badge to confirm whether you are rendering in Single-Clip Intro mode or 2-Clip xfade mode before clicking export."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Fade Black Transition (/app/fade-black-transition)",
+      "text": "Load your primary video clip locally in the browser; optionally attach a second clip for a true 2-clip dip-to-black xfade transition."
+    },
+    {
+      "name": "Pick One of the 4 Frozen Studio Presets",
+      "text": "Click Snappy Scene Cut (0.5s), Broadcast Dip-to-Black (1.0s), Cinematic Slow Curtain (2.2s), or Vertical Reels Blackout (0.7s)."
+    },
+    {
+      "name": "Adjust Offset, Resolution & Quality (CRF)",
+      "text": "Verify the live telemetry readout showing clip mode, duration pace, resolution, canvas color, and CRF quality."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Process the FFmpeg xfade filtergraph locally via WebAssembly and download your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use Fade Black Transition with just one video clip?",
+      "answer": "Yes. Without a second clip attached, ClipSafe generates an animated dip-from-black intro transition while preserving your original audio track."
+    },
+    {
+      "question": "How does 2-clip Fade Black Transition handle different clip resolutions?",
+      "answer": "ClipSafe automatically scales and aspect-pads both clips to the selected output resolution (720p, 1080p, or 9:16 Vertical) with matching 30 fps timing before applying FFmpeg xfade=fadeblack."
+    },
+    {
+      "question": "What transition duration works best for YouTube vs. short films?",
+      "answer": "Use 0.5s–1.0s for crisp YouTube chapter breaks and tutorials, and 1.8s–2.5s for deliberate cinematic act breaks."
+    },
+    {
+      "question": "Does ClipSafe upload my videos to render transitions?",
+      "answer": "No. Every FFmpeg xfade transition renders 100% locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/fade-black-transition",
+    "/app/fade-white-transition",
+    "/app/cross-zoom-transition",
+    "/editor"
+  ]
+}

@@ -19,6 +19,342 @@ function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
   ) as unknown as ToolPreset[];
 }
 
+const COLOR_BALANCE_CAST_LABELS: ReadonlyMap<string, string> = new Map([
+  ['neutral', 'Neutral'],
+  ['teal-orange', 'Teal & Orange'],
+  ['warm', 'Warm Cast'],
+  ['cool', 'Cool Cast'],
+  ['green', 'Green Tint'],
+  ['custom', 'Custom Balance'],
+]);
+
+const CHROMA_KEY_ENGINE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['chromakey', 'YUV Chroma Key'],
+  ['colorkey', 'RGB Color Key'],
+]);
+
+const CHROMA_KEY_DESPILL_LABELS: ReadonlyMap<string, string> = new Map([
+  ['green', 'Green Despill'],
+  ['blue', 'Blue Despill'],
+  ['off', 'Despill Off'],
+]);
+
+const CHROMA_KEY_EDGE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['crisp', 'Crisp Matte'],
+  ['balanced', 'Balanced Feather'],
+  ['soft', 'Soft Hair Feather'],
+]);
+
+const SHARPEN_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Clarity'],
+  ['crisp', 'Crisp Web'],
+  ['punchy', 'Punchy'],
+  ['ultra', 'Ultra Detail'],
+]);
+
+const SHARPEN_KERNEL_LABELS: ReadonlyMap<string, string> = new Map([
+  ['3', '3×3'],
+  ['5', '5×5'],
+  ['7', '7×7'],
+]);
+
+const DENOISE_METHOD_LABELS: ReadonlyMap<string, string> = new Map([
+  ['hqdn3d', '3D Spatial-Temporal (hqdn3d)'],
+  ['nlmeans', 'Non-Local Means (nlmeans)'],
+]);
+
+const DENOISE_HQDN3D_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['light', 'Light Clean'],
+  ['balanced', 'Balanced 3D'],
+  ['heavy', 'Heavy Low-Light'],
+]);
+
+const DENOISE_NLMEANS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gentle', 'Gentle NL-Means'],
+  ['studio', 'Studio NL-Means'],
+  ['strong', 'Strong NL-Means'],
+]);
+
+const CURVES_PRESET_LABELS: ReadonlyMap<string, string> = new Map([
+  ['vintage', 'Vintage Film'],
+  ['strong_contrast', 'Strong Contrast'],
+  ['medium_contrast', 'Medium Contrast'],
+  ['cross_process', 'Cross Process'],
+  ['lighter', 'Lighter Lift'],
+  ['darker', 'Darker Mood'],
+  ['linear_contrast', 'Linear Contrast'],
+]);
+
+const CURVES_SATURATION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['muted', 'Muted Film'],
+  ['balanced', 'Balanced Color'],
+  ['vivid', 'Vivid Grade'],
+]);
+
+const CHROMATIC_ABERRATION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Lens'],
+  ['crt', 'CRT Phosphor Fringe'],
+  ['music', 'Music Video'],
+  ['extreme', 'Extreme 3D'],
+]);
+
+const AUTO_LEVELS_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Balance'],
+  ['natural', 'Natural Pop'],
+  ['punchy', 'Punchy Contrast'],
+  ['rescue', 'High-Contrast Rescue'],
+]);
+
+const NIGHT_VISION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bright', 'Full-Frame Bright'],
+  ['heavy', 'Heavy Grain NVG'],
+  ['clean', 'Clean Recon'],
+  ['tactical', 'Tactical Scope'],
+]);
+
+const HALFTONE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fine', 'Fine Print'],
+  ['classic', 'Classic Screen'],
+  ['bold', 'Bold Poster'],
+]);
+
+const TILT_SHIFT_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['diorama', 'City Diorama'],
+  ['toytown', 'Toy Town Strong'],
+  ['shallow', 'Subtle Shallow DOF'],
+  ['horizon', 'Horizon Focus'],
+]);
+
+const MOTION_BLUR_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['tmix', 'Frame Average (tmix)'],
+  ['lighten', 'Lighten Trails (tblend)'],
+  ['screen', 'Screen Glow (tblend)'],
+]);
+
+const MOTION_BLUR_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['shutter', 'Cinematic Shutter'],
+  ['long', 'Silky Long Trail'],
+  ['neon', 'Neon Light Trails'],
+  ['dreamy', 'Dreamy Screen Glow'],
+]);
+
+const HALFTONE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['mono', 'B&W Newspaper'],
+  ['color', 'Color CMYK Screen'],
+]);
+
+const MIRROR_DIRECTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['left-right', 'Left → Right Mirror'],
+  ['top-bottom', 'Top → Bottom Mirror'],
+  ['quad', '4-Way Kaleidoscope Quad'],
+]);
+
+const EMBOSS_DEPTH_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Relief'],
+  ['medium', 'Standard 3D'],
+  ['strong', 'Deep Sculpted'],
+]);
+
+const EMBOSS_TONE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gray', 'Grayscale Stone'],
+  ['color', 'Color Relief'],
+]);
+
+const CARTOON_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bold', 'Bold Cel'],
+  ['subtle', 'Subtle Stylized'],
+  ['balanced', 'Balanced Cel'],
+]);
+
+const DITHER_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['1bit', '1-Bit Lo-Fi'],
+  ['retro', 'Retro Palette'],
+  ['subtle', 'Fine Ordered Dither'],
+]);
+
+const OIL_PAINT_STYLE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['impasto', 'Heavy Impasto'],
+  ['impressionist', 'Impressionist'],
+  ['wash', 'Subtle Wash'],
+  ['classic', 'Classic Oil'],
+]);
+
+const PENCIL_SKETCH_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['charcoal', 'Bold Charcoal'],
+  ['light', 'Light Graphite'],
+  ['balanced', 'Balanced Sketch'],
+]);
+
+const FADE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['in', 'Fade In Only'],
+  ['out', 'Fade Out Only'],
+  ['both', 'Fade In & Out'],
+]);
+
+const FADE_COLOR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['#000000', 'Black'],
+  ['black', 'Black'],
+  ['#ffffff', 'White'],
+  ['white', 'White'],
+]);
+
+const VIGNETTE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['forward', 'Darken Edges'],
+  ['backward', 'Brighten Edges'],
+]);
+
+const VIGNETTE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['bright-halo', 'Bright Halo'],
+  ['subtle', 'Subtle Film'],
+  ['cinema', 'Cinema Focus'],
+  ['dramatic', 'Dramatic'],
+]);
+
+const HUE_SHIFT_LOOK_LABELS: ReadonlyMap<string, string> = new Map([
+  ['original', 'Original Colors'],
+  ['invert', 'Color Invert'],
+  ['warm', 'Warm Shift'],
+  ['cool', 'Cool Teal'],
+  ['creative', 'Creative Shift'],
+]);
+
+const SEPIA_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['daguerreotype', 'Deep Daguerreotype'],
+  ['nostalgia', 'Warm Nostalgia'],
+  ['parchment', 'Soft Parchment'],
+  ['classic', 'Classic Antique'],
+]);
+
+const DUOTONE_PAIR_LABELS: ReadonlyMap<string, string> = new Map([
+  ['cyber', 'Cyber Purple & Cyan'],
+  ['sunset', 'Sunset Navy & Orange'],
+  ['emerald', 'Emerald & Gold'],
+  ['crimson', 'Crimson & Cream'],
+  ['indigo', 'Indigo & Pink'],
+]);
+
+const DUOTONE_CONTRAST_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Poster'],
+  ['balanced', 'Balanced Poster'],
+  ['bold', 'High-Contrast Print'],
+]);
+
+const EDGE_DETECT_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['wires', 'Wireframe (White on Black)'],
+  ['colormix', 'Color Mix (Neon Glow)'],
+  ['canny', 'Canny Clean'],
+]);
+
+const EDGE_DETECT_SENSITIVITY_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fine', 'Fine Detail'],
+  ['balanced', 'Balanced Outline'],
+  ['bold', 'Bold Sketch'],
+]);
+
+const THERMAL_PALETTE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['inferno', 'Inferno'],
+  ['magma', 'Magma'],
+  ['plasma', 'Plasma'],
+  ['viridis', 'Viridis'],
+  ['turbo', 'Turbo'],
+]);
+
+const THERMAL_CONTRAST_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Heat'],
+  ['balanced', 'Balanced Heat'],
+  ['high', 'High Contrast'],
+]);
+
+const BLACK_WHITE_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['noir', 'Noir High Contrast'],
+  ['silver', 'Silver Halide'],
+  ['documentary', 'Soft Documentary'],
+  ['classic', 'Clean Classic'],
+]);
+
+const VINTAGE_ERA_LABELS: ReadonlyMap<string, string> = new Map([
+  ['vhs', '80s VHS Tape'],
+  ['polaroid', 'Faded Polaroid'],
+  ['super8', '70s Super 8'],
+  ['nostalgia', 'Soft Nostalgia'],
+]);
+
+const INVERT_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['all', 'Full Color Negative'],
+  ['gray', 'Grayscale Negative'],
+]);
+
+const INVERT_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['xray', 'X-Ray Monochrome'],
+  ['high-contrast', 'High-Contrast Negative'],
+  ['soft', 'Soft Film Negative'],
+  ['classic', 'Classic Negative'],
+]);
+
+const BLUR_ALGO_LABELS: ReadonlyMap<string, string> = new Map([
+  ['gblur', 'Gaussian Blur'],
+  ['boxblur', 'Box Blur'],
+  ['hblur', 'Horizontal Motion Blur'],
+  ['vblur', 'Vertical Motion Blur'],
+]);
+
+const BLUR_STRENGTH_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['soft', 'Soft Focus'],
+  ['bokeh', 'Background Bokeh'],
+  ['privacy', 'Privacy Blur'],
+  ['censorship', 'Heavy Censorship'],
+]);
+
+const FILM_GRAIN_CHARACTER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['t+u', 'Organic Uniform (35mm)'],
+  ['t', 'Gritty Fine (16mm)'],
+  ['t+a', 'Averaged Soft'],
+]);
+
+const FILM_GRAIN_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fine35mm', 'Fine 35mm'],
+  ['documentary', 'Soft Documentary'],
+  ['classic16mm', 'Classic 16mm'],
+  ['gritty', 'Heavy Gritty'],
+]);
+
+const GLITCH_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['vhs', 'VHS Subtle'],
+  ['arcade', 'Arcade CRT'],
+  ['cyberpunk', 'Cyberpunk'],
+  ['corrupted', 'Corrupted Signal'],
+]);
+
+const GLITCH_SCANLINES_LABELS: ReadonlyMap<string, string> = new Map([
+  ['on', 'On'],
+  ['off', 'Off'],
+]);
+
+const SOLARIZE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['deep', 'Deep Inversion'],
+  ['classic', 'Classic Sabattier'],
+  ['subtle', 'Highlight Accent'],
+]);
+
+const POSTERIZE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['silkscreen', 'Bold Silkscreen'],
+  ['popart', 'Pop Art'],
+  ['comic', 'Comic Book'],
+  ['subtle', 'Subtle Banding'],
+]);
+
+const PIXELATE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['subtle', 'Subtle Mosaic'],
+  ['16bit', '16-Bit Arcade'],
+  ['8bit', '8-Bit Game'],
+  ['censor', 'Heavy Censor'],
+]);
+
+const PIXELATE_PALETTE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['retro', '8-Bit Palette On'],
+  ['full', 'Full Color'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -35,32 +371,47 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Soft Focus', values: { type: 'gblur', intensity: 3 } },
-      { label: 'Privacy Blur', values: { type: 'gblur', intensity: 12 } },
-      { label: 'Heavy Censorship', values: { type: 'boxblur', intensity: 24 } },
-      { label: 'Background Bokeh', values: { type: 'gblur', intensity: 8 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Soft Focus',
+        description:
+          'Gentle 3 px Gaussian sigma glow that smooths harsh digital sensor aliasing, skin texture, and screen-recording shimmer while keeping typography legible.',
+        values: { type: 'gblur', intensity: 3 },
+      },
+      {
+        label: 'Privacy Blur',
+        description:
+          'Balanced 12 px Gaussian diffusion designed to obscure emails, dashboards, badges, and background passersby before publishing tutorials or demos.',
+        values: { type: 'gblur', intensity: 12 },
+      },
+      {
+        label: 'Heavy Censorship',
+        description:
+          'Strong 24 px fast Box Blur anonymization built to completely redact sensitive credentials, faces, license plates, and confidential documents offline.',
+        values: { type: 'boxblur', intensity: 24 },
+      },
+      {
+        label: 'Background Bokeh',
+        description:
+          'Smooth 8 px optical-style Gaussian blur ideal for full-frame background plates, lyric videos, podcast visualizers, and picture-in-picture backdrops.',
+        values: { type: 'gblur', intensity: 8 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const type = sanitizeOption(p.type, ['gblur', 'boxblur', 'hblur', 'vblur'] as const, 'gblur');
       const intensity = clampNum(p.intensity, 6, 1, 30, 1);
-      const algoLabel =
-        type === 'boxblur'
-          ? 'Box Blur'
-          : type === 'hblur'
-            ? 'Horizontal Motion Blur'
-            : type === 'vblur'
-              ? 'Vertical Motion Blur'
-              : 'Gaussian Blur';
-      const strengthTier =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const algoLabel = BLUR_ALGO_LABELS.get(type) ?? 'Gaussian Blur';
+      const tierKey =
         intensity <= 4
-          ? 'Soft Focus'
+          ? 'soft'
           : intensity <= 10
-            ? 'Background Bokeh'
+            ? 'bokeh'
             : intensity <= 18
-              ? 'Privacy Blur'
-              : 'Heavy Censorship';
-      return `${algoLabel} · Strength: ${intensity}px (${strengthTier})`;
+              ? 'privacy'
+              : 'censorship';
+      const strengthTier = BLUR_STRENGTH_TIER_LABELS.get(tierKey) ?? 'Background Bokeh';
+      return `${algoLabel} · Strength: ${intensity}px (${strengthTier}) · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({ filter: `blur(${Math.min(18, clampNum(p.intensity, 6, 1, 30, 1) * 0.6)}px)` }),
     buildArgs: (p, ext) => {
@@ -91,24 +442,47 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Clarity', values: { intensity: 0.5, radius: '3' } },
-      { label: 'Crisp Web', values: { intensity: 0.9, radius: '3' } },
-      { label: 'Punchy', values: { intensity: 1.8, radius: '5' } },
-      { label: 'Ultra Detail', values: { intensity: 2.8, radius: '7' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Clarity',
+        description:
+          'Light 0.5 unsharp mask with a tight 3×3 kernel that restores micro-contrast after H.264 compression without introducing edge halos on skin tones.',
+        values: { intensity: 0.5, radius: '3' },
+      },
+      {
+        label: 'Crisp Web',
+        description:
+          'Clean 0.9 unsharp amount on a fine 3×3 matrix tailored for UI screen captures, code tutorials, and 1080p/4K YouTube talking-head exports.',
+        values: { intensity: 0.9, radius: '3' },
+      },
+      {
+        label: 'Punchy',
+        description:
+          'Assertive 1.8 unsharp boost across a standard 5×5 kernel to bring out architectural detail, product textures, and slightly soft handheld camera footage.',
+        values: { intensity: 1.8, radius: '5' },
+      },
+      {
+        label: 'Ultra Detail',
+        description:
+          'High-acutance 2.8 unsharp mask with a broad 7×7 kernel built to rescue heavily softened archival clips, sports action, and upscaled low-res video.',
+        values: { intensity: 2.8, radius: '7' },
+      },
+    ]),
     getLiveStatus: (p) => {
-      const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
+      const radiusKey = sanitizeOption(p.radius, ['3', '5', '7'] as const, '5');
+      const kernelLabel = SHARPEN_KERNEL_LABELS.get(radiusKey) ?? '5×5';
       const amount = clampNum(p.intensity, 1.2, 0.2, 3.5, 2);
-      const tier =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const tierKey =
         amount <= 0.65
-          ? 'Subtle Clarity'
+          ? 'subtle'
           : amount <= 1.35
-            ? 'Crisp Web'
+            ? 'crisp'
             : amount <= 2.3
-              ? 'Punchy'
-              : 'Ultra Detail';
-      return `Unsharp Mask · Amount: ${amount.toFixed(1)} · Kernel: ${r}×${r} (${tier})`;
+              ? 'punchy'
+              : 'ultra';
+      const tier = SHARPEN_TIER_LABELS.get(tierKey) ?? 'Crisp Web';
+      return `Unsharp Mask · Amount: ${amount.toFixed(1)} · Kernel: ${kernelLabel} (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const r = Number(sanitizeOption(p.radius, ['3', '5', '7'] as const, '5'));
@@ -133,29 +507,48 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Light Clean', values: { method: 'hqdn3d', lumaSpatial: 2, chromaSpatial: 1.5, lumaTemporal: 3 } },
-      { label: 'Balanced 3D', values: { method: 'hqdn3d', lumaSpatial: 4, chromaSpatial: 3, lumaTemporal: 6 } },
-      { label: 'Heavy Low-Light', values: { method: 'hqdn3d', lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 } },
-      { label: 'Studio NL-Means', values: { method: 'nlmeans', lumaSpatial: 5 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Light Clean',
+        description:
+          'Gentle 3D spatial-temporal hqdn3d pass (2/1.5/3) that lifts mild ISO shimmer from well-lit DSLR and mirrorless footage while preserving crisp skin and fabric texture.',
+        values: { method: 'hqdn3d', lumaSpatial: 2, chromaSpatial: 1.5, lumaTemporal: 3 },
+      },
+      {
+        label: 'Balanced 3D',
+        description:
+          'Versatile everyday hqdn3d denoising (4/3/6) tuned for indoor interviews, screen-plus-webcam recordings, and slightly compressed 1080p/4K social clips.',
+        values: { method: 'hqdn3d', lumaSpatial: 4, chromaSpatial: 3, lumaTemporal: 6 },
+      },
+      {
+        label: 'Heavy Low-Light',
+        description:
+          'Aggressive spatial-temporal hqdn3d cleanup (9/7/12) designed to rescue high-ISO night video, dark venue shoots, and noisy smartphone clips without cloud uploads.',
+        values: { method: 'hqdn3d', lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 },
+      },
+      {
+        label: 'Studio NL-Means',
+        description:
+          'High-precision Non-Local Means patch-matching denoiser (strength 6.0) that removes stubborn chroma blotches and sensor grain while retaining fine architectural edges.',
+        values: { method: 'nlmeans', lumaSpatial: 5 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
+      const methodLabel = DENOISE_METHOD_LABELS.get(method) ?? '3D Spatial-Temporal (hqdn3d)';
       const ls = clampNum(p.lumaSpatial, 4, 0.5, 16, 1);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       if (method === 'nlmeans') {
         const strength = clampNum(ls * 1.2, 4.8, 1, 20, 1);
-        const tier = strength <= 4 ? 'Gentle NL-Means' : strength <= 8 ? 'Studio NL-Means' : 'Strong NL-Means';
-        return `Non-Local Means (nlmeans) · Strength: ${strength.toFixed(1)} (${tier})`;
+        const tierKey = strength <= 4 ? 'gentle' : strength <= 8 ? 'studio' : 'strong';
+        const tier = DENOISE_NLMEANS_TIER_LABELS.get(tierKey) ?? 'Studio NL-Means';
+        return `${methodLabel} · Strength: ${strength.toFixed(1)} (${tier}) · CRF ${crf}`;
       }
       const cs = clampNum(p.chromaSpatial, 3, 0, 16, 1);
       const lt = clampNum(p.lumaTemporal, 6, 0, 20, 1);
-      const tier =
-        ls <= 2.5
-          ? 'Light Clean'
-          : ls <= 6
-            ? 'Balanced 3D'
-            : 'Heavy Low-Light';
-      return `3D Spatial-Temporal (hqdn3d) · Luma: ${ls} · Chroma: ${cs} · Temporal: ${lt} (${tier})`;
+      const tierKey = ls <= 2.5 ? 'light' : ls <= 6 ? 'balanced' : 'heavy';
+      const tier = DENOISE_HQDN3D_TIER_LABELS.get(tierKey) ?? 'Balanced 3D';
+      return `${methodLabel} · Luma: ${ls} · Chroma: ${cs} · Temporal: ${lt} (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
@@ -185,25 +578,47 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Film', values: { angle: 0.35, mode: 'forward' } },
-      { label: 'Cinema Focus', values: { angle: 0.6, mode: 'forward' } },
-      { label: 'Dramatic', values: { angle: 0.85, mode: 'forward' } },
-      { label: 'Bright Halo', values: { angle: 0.5, mode: 'backward' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Film',
+        description:
+          'Natural 0.35 rad forward corner falloff modeled after vintage prime glass to softly frame talking-head interviews and documentary shots without darkening shadows.',
+        values: { angle: 0.35, mode: 'forward' },
+      },
+      {
+        label: 'Cinema Focus',
+        description:
+          'Balanced 0.60 rad theatrical vignette that draws viewer attention toward the center subject in narrative scenes, product reels, and graded b-roll sequences.',
+        values: { angle: 0.6, mode: 'forward' },
+      },
+      {
+        label: 'Dramatic',
+        description:
+          'Deep 0.85 rad spotlight-style corner darkening crafted for moody noir sequences, stage performances, music videos, and high-contrast dramatic reveals.',
+        values: { angle: 0.85, mode: 'forward' },
+      },
+      {
+        label: 'Bright Halo',
+        description:
+          'Reverse 0.50 rad backward vignette that gently lifts outer frame edges into an airy white halo for dream sequences, wedding highlights, and nostalgic promos.',
+        values: { angle: 0.5, mode: 'backward' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 2);
       const mode = sanitizeOption(p.mode, ['forward', 'backward'] as const, 'forward');
-      const modeLabel = mode === 'backward' ? 'Brighten Edges' : 'Darken Edges';
-      const tier =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const modeLabel = VIGNETTE_MODE_LABELS.get(mode) ?? 'Darken Edges';
+      const tierKey =
         mode === 'backward'
-          ? 'Bright Halo'
+          ? 'bright-halo'
           : angle <= 0.45
-            ? 'Subtle Film'
+            ? 'subtle'
             : angle <= 0.72
-              ? 'Cinema Focus'
-              : 'Dramatic';
-      return `${modeLabel} · Strength: ${angle.toFixed(2)} rad (${tier})`;
+              ? 'cinema'
+              : 'dramatic';
+      const tier = VIGNETTE_TIER_LABELS.get(tierKey) ?? 'Cinema Focus';
+      return `${modeLabel} · Strength: ${angle.toFixed(2)} rad (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 3);
@@ -228,28 +643,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Quick Black (0.5s)', values: { type: 'both', duration: 0.5, color: '#000000', fadeAudio: true } },
-      { label: 'Cinema Black (1.5s)', values: { type: 'both', duration: 1.5, color: '#000000', fadeAudio: true } },
-      { label: 'White Flash (1.0s)', values: { type: 'both', duration: 1.0, color: '#ffffff', fadeAudio: true } },
-      { label: 'Fade Out Only (2.0s)', values: { type: 'out', duration: 2.0, color: '#000000', fadeAudio: true } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Quick Black (0.5s)',
+        description:
+          'Snappy 0.5s black fade-in and fade-out with synchronized audio ramps for brisk social edits and B-roll cuts.',
+        values: { type: 'both', duration: 0.5, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'Cinema Black (1.5s)',
+        description:
+          'Theatrical 1.5s black opening and closing envelope with matched audio fade-in/out for smooth scene transitions.',
+        values: { type: 'both', duration: 1.5, color: '#000000', fadeAudio: true },
+      },
+      {
+        label: 'White Flash (1.0s)',
+        description:
+          'Dreamy 1.0s dip-to-white bookend transition with synced audio ramps for flashbacks, promos, and travel reels.',
+        values: { type: 'both', duration: 1.0, color: '#ffffff', fadeAudio: true },
+      },
+      {
+        label: 'Fade Out Only (2.0s)',
+        description:
+          'Gradual 2.0s end-of-clip fade to black with gentle audio tail-out while keeping the opening frame untouched.',
+        values: { type: 'out', duration: 2.0, color: '#000000', fadeAudio: true },
+      },
+    ]),
     getLiveStatus: (p, ctx) => {
       const type = sanitizeOption(p.type, ['in', 'out', 'both'] as const, 'both');
       const d = clampNum(p.duration, 1.5, 0.2, 8, 1);
       const rawColor = String(p.color ?? '#000000').trim().toLowerCase();
-      const colorLabel =
-        rawColor === '#000000' || rawColor === 'black'
-          ? 'Black'
-          : rawColor === '#ffffff' || rawColor === 'white'
-            ? 'White'
-            : sanitizeColor(rawColor, 'black');
-      const modeLabel =
-        type === 'in'
-          ? 'Fade In Only'
-          : type === 'out'
-            ? 'Fade Out Only'
-            : 'Fade In & Out';
+      const colorLabel = FADE_COLOR_LABELS.get(rawColor) ?? sanitizeColor(rawColor, 'black');
+      const modeLabel = FADE_MODE_LABELS.get(type) ?? 'Fade In & Out';
       const audioLabel = p.fadeAudio ? 'Audio Synced' : 'Video Only';
       const durationNote = ctx?.duration && ctx.duration > 0 ? ` · Clip: ${ctx.duration.toFixed(1)}s` : '';
       return `${modeLabel} · ${d.toFixed(1)}s · Color: ${colorLabel} · ${audioLabel}${durationNote}`;
@@ -290,10 +715,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: '70s Super 8', values: { intensity: 0.85, grain: 22, vignette: 0.65, vhsScanlines: false } },
-      { label: '80s VHS Tape', values: { intensity: 0.75, grain: 26, vignette: 0.55, vhsScanlines: true } },
-      { label: 'Soft Nostalgia', values: { intensity: 0.5, grain: 8, vignette: 0.3, vhsScanlines: false } },
-      { label: 'Faded Polaroid', values: { intensity: 0.9, grain: 14, vignette: 0.5, vhsScanlines: false } },
+      {
+        label: '70s Super 8',
+        description:
+          'Rich 85% amber warmth with organic 22-strength 8mm film grain and 0.65 rad corner vignette crafted for nostalgic travel reels, home-movie tributes, and indie music videos.',
+        values: { intensity: 0.85, grain: 22, vignette: 0.65, vhsScanlines: false },
+      },
+      {
+        label: '80s VHS Tape',
+        description:
+          'Authentic 75% retro warmth paired with heavy 26-strength tape noise, 0.55 rad edge falloff, and horizontal CRT scanlines for lo-fi synthwave edits and camcorder throwbacks.',
+        values: { intensity: 0.75, grain: 26, vignette: 0.55, vhsScanlines: true },
+      },
+      {
+        label: 'Soft Nostalgia',
+        description:
+          'Subtle 50% golden warmth with light 8-strength grain and gentle 0.30 rad vignette that adds timeless analog character to weddings and lifestyle vlogs without muddying skin tones.',
+        values: { intensity: 0.5, grain: 8, vignette: 0.3, vhsScanlines: false },
+      },
+      {
+        label: 'Faded Polaroid',
+        description:
+          'High 90% faded instant-film warmth with balanced 14-strength grain and 0.50 rad vignette evoking sun-bleached prints, dreamy flashbacks, and editorial portrait montages.',
+        values: { intensity: 0.9, grain: 14, vignette: 0.5, vhsScanlines: false },
+      },
     ]),
     getLiveStatus: (p) => {
       const warmth = clampNum(p.intensity, 0.7, 0.1, 1, 2);
@@ -308,13 +753,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
           : warmth >= 0.75
             ? 'super8'
             : 'nostalgia';
-      const eraLabels: ReadonlyMap<string, string> = new Map([
-        ['vhs', '80s VHS Tape'],
-        ['polaroid', 'Faded Polaroid'],
-        ['super8', '70s Super 8'],
-        ['nostalgia', 'Soft Nostalgia'],
-      ]);
-      const eraLabel = eraLabels.get(eraKey) ?? '70s Super 8';
+      const eraLabel = VINTAGE_ERA_LABELS.get(eraKey) ?? '70s Super 8';
       const scanlineLabel = scanlines ? 'VHS Scanlines On' : 'Film Clean';
       return `Vintage Film / VHS · ${eraLabel} · Warmth ${Math.round(warmth * 100)}% · Grain ${grain} · Vignette ${vignette.toFixed(2)} · ${scanlineLabel} · Quality CRF ${crf}`;
     },
@@ -349,27 +788,49 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Clean Classic', values: { contrast: 1.1, brightness: 0, grain: 0 } },
-      { label: 'Noir High Contrast', values: { contrast: 1.55, brightness: -0.04, grain: 12 } },
-      { label: 'Silver Halide', values: { contrast: 1.3, brightness: 0.02, grain: 18 } },
-      { label: 'Soft Documentary', values: { contrast: 0.95, brightness: 0.04, grain: 6 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Clean Classic',
+        description:
+          'Balanced 1.10× monochrome contrast with neutral brightness and zero artificial grain for crisp corporate interviews, architectural reels, and timeless editorial portraits.',
+        values: { contrast: 1.1, brightness: 0, grain: 0 },
+      },
+      {
+        label: 'Noir High Contrast',
+        description:
+          'Dramatic 1.55× crushed-shadow contrast with -0.04 brightness lift and 12-strength film grain tailored for moody detective cinema, stage performances, and bold street visuals.',
+        values: { contrast: 1.55, brightness: -0.04, grain: 12 },
+      },
+      {
+        label: 'Silver Halide',
+        description:
+          'Tactile 1.30× darkroom silver-gelatin contrast paired with +0.02 highlight sheen and pronounced 18-strength monochrome grain modeled after classic 35mm Tri-X stock.',
+        values: { contrast: 1.3, brightness: 0.02, grain: 18 },
+      },
+      {
+        label: 'Soft Documentary',
+        description:
+          'Gentle 0.95× low-contrast tonal curve with +0.04 shadow lift and subtle 6-strength grain that preserves highlight rolloff and midtone skin detail in candid documentary footage.',
+        values: { contrast: 0.95, brightness: 0.04, grain: 6 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.15, 0.5, 2.2, 2);
       const brightness = clampNum(p.brightness, 0, -0.3, 0.3, 2);
       const grain = Math.round(clampNum(p.grain, 0, 0, 30, 0));
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const sign = brightness > 0 ? `+${brightness.toFixed(2)}` : brightness.toFixed(2);
-      const profile =
+      const profileKey =
         contrast >= 1.45
-          ? 'Noir High Contrast'
+          ? 'noir'
           : grain >= 14
-            ? 'Silver Halide'
+            ? 'silver'
             : contrast <= 1.0
-              ? 'Soft Documentary'
-              : 'Clean Classic';
+              ? 'documentary'
+              : 'classic';
+      const profile = BLACK_WHITE_PROFILE_LABELS.get(profileKey) ?? 'Clean Classic';
       const grainLabel = grain > 0 ? `Grain: ${grain}` : 'Grain: Off';
-      return `Monochrome (${profile}) · Contrast: ${contrast.toFixed(2)}× · Brightness: ${sign} · ${grainLabel}`;
+      return `Monochrome (${profile}) · Contrast: ${contrast.toFixed(2)}× · Brightness: ${sign} · ${grainLabel} · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `grayscale(1) contrast(${clampNum(p.contrast, 1.15, 0.5, 2.2, 2)}) brightness(${(1 + clampNum(p.brightness, 0, -0.3, 0.3, 2)).toFixed(2)})`,
@@ -397,21 +858,36 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Left → Right Mirror', values: { direction: 'left-right', crf: 22 } },
-      { label: 'Top → Bottom Reflection', values: { direction: 'top-bottom', crf: 22 } },
-      { label: '4-Way Kaleidoscope', values: { direction: 'quad', crf: 22 } },
-      { label: 'Crisp Master Quad', values: { direction: 'quad', crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Left → Right Mirror',
+        description:
+          'Classic horizontal bilateral reflection mirroring the left half cleanly across the vertical center axis.',
+        values: { direction: 'left-right', crf: 22 },
+      },
+      {
+        label: 'Top → Bottom Reflection',
+        description:
+          'Water-surface vertical reflection mirroring the upper frame smoothly across the horizontal horizon line.',
+        values: { direction: 'top-bottom', crf: 22 },
+      },
+      {
+        label: '4-Way Kaleidoscope',
+        description:
+          'Balanced four-quadrant geometric symmetry reflecting the top-left quadrant horizontally and vertically.',
+        values: { direction: 'quad', crf: 22 },
+      },
+      {
+        label: 'Crisp Master Quad',
+        description:
+          'High-bitrate CRF 18 four-way kaleidoscope master export preserving sharp diagonal seams and motion detail.',
+        values: { direction: 'quad', crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const dir = sanitizeOption(p.direction, ['left-right', 'top-bottom', 'quad'] as const, 'left-right');
       const crf = Math.round(clampNum(p.crf, 22, 16, 35, 0));
-      const dirLabels = new Map<string, string>([
-        ['left-right', 'Left → Right Mirror'],
-        ['top-bottom', 'Top → Bottom Mirror'],
-        ['quad', '4-Way Kaleidoscope Quad'],
-      ]);
-      const dirLabel = dirLabels.get(dir) ?? 'Left → Right Mirror';
+      const dirLabel = MIRROR_DIRECTION_LABELS.get(dir) ?? 'Left → Right Mirror';
       return `Mirror Symmetry · ${dirLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -441,24 +917,43 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Wireframe Clean', values: { mode: 'wires', low: 0.1, high: 0.3 } },
-      { label: 'Neon Color Glow', values: { mode: 'colormix', low: 0.08, high: 0.25 } },
-      { label: 'Fine Detail Canny', values: { mode: 'canny', low: 0.06, high: 0.2 } },
-      { label: 'Bold Sketch Outline', values: { mode: 'wires', low: 0.18, high: 0.5 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Wireframe Clean',
+        description:
+          'Crisp white-on-black architectural wireframe contour extraction (0.10–0.30 thresholds) tailored for HUD overlays, technical explainers, and motion-graphics transitions.',
+        values: { mode: 'wires', low: 0.1, high: 0.3 },
+      },
+      {
+        label: 'Neon Color Glow',
+        description:
+          'Vibrant colormix edge extraction (0.08–0.25 thresholds) that preserves original scene hues along glowing silhouette contours for synthwave edits and music videos.',
+        values: { mode: 'colormix', low: 0.08, high: 0.25 },
+      },
+      {
+        label: 'Fine Detail Canny',
+        description:
+          'High-sensitivity Canny edge detector (0.06–0.20 thresholds) tuned to capture delicate facial contours, foliage texture, and subtle architectural lines cleanly.',
+        values: { mode: 'canny', low: 0.06, high: 0.2 },
+      },
+      {
+        label: 'Bold Sketch Outline',
+        description:
+          'High-threshold wireframe extraction (0.18–0.50) that filters out background noise and isolates bold foreground subject outlines for comic and rotoscope workflows.',
+        values: { mode: 'wires', low: 0.18, high: 0.5 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
       const high = clampNum(p.high, 0.3, 0.1, 0.95, 2);
       const rawLow = clampNum(p.low, 0.1, 0.01, 0.4, 2);
       const low = Math.max(0.01, Math.min(rawLow, Number((high - 0.02).toFixed(2))));
-      const modeLabels = new Map<string, string>([
-        ['wires', 'Wireframe (White on Black)'],
-        ['colormix', 'Color Mix (Neon Glow)'],
-        ['canny', 'Canny Clean'],
-      ]);
-      const modeLabel = modeLabels.get(mode) ?? 'Wireframe (White on Black)';
-      return `Edge Detect · ${modeLabel} · Thresholds ${low.toFixed(2)}–${high.toFixed(2)}`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const modeLabel = EDGE_DETECT_MODE_LABELS.get(mode) ?? 'Wireframe (White on Black)';
+      const sensitivityKey = high <= 0.22 ? 'fine' : high >= 0.45 ? 'bold' : 'balanced';
+      const sensitivityLabel =
+        EDGE_DETECT_SENSITIVITY_LABELS.get(sensitivityKey) ?? 'Balanced Outline';
+      return `Edge Detect · ${modeLabel} · Thresholds ${low.toFixed(2)}–${high.toFixed(2)} (${sensitivityLabel}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
@@ -481,23 +976,37 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Bold Silkscreen (2 Levels)', values: { levels: 2, saturation: 1.75 } },
-      { label: 'Pop Art (3 Levels)', values: { levels: 3, saturation: 1.5 } },
-      { label: 'Comic Book (5 Levels)', values: { levels: 5, saturation: 1.25 } },
-      { label: 'Subtle Banding (8)', values: { levels: 8, saturation: 1.1 } },
+      {
+        label: 'Bold Silkscreen (2 Levels)',
+        description:
+          'Stark 2-level per-channel RGB quantization paired with 1.75× color boost to recreate bold Andy Warhol screenprint posters and high-impact title cards offline.',
+        values: { levels: 2, saturation: 1.75 },
+      },
+      {
+        label: 'Pop Art (3 Levels)',
+        description:
+          'Punchy 3-level color banding with vibrant 1.50× saturation crafted for retro pop-art promos, concert visuals, and stylized social media hooks with clean tonal blocks.',
+        values: { levels: 3, saturation: 1.5 },
+      },
+      {
+        label: 'Comic Book (5 Levels)',
+        description:
+          'Balanced 5-level graphic-novel posterization with 1.25× color lift that keeps skin tones recognizable while flattening gradients into crisp illustrated cel planes.',
+        values: { levels: 5, saturation: 1.25 },
+      },
+      {
+        label: 'Subtle Banding (8)',
+        description:
+          'Refined 8-level RGB LUT quantization with gentle 1.10× vibrance that adds editorial risograph-style tonal stepping without losing fine subject detail or readability.',
+        values: { levels: 8, saturation: 1.1 },
+      },
     ]),
     getLiveStatus: (p) => {
       const levels = Math.round(clampNum(p.levels, 5, 2, 16, 0));
       const sat = clampNum(p.saturation, 1.2, 0.5, 2.2, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
       const tierKey = levels <= 2 ? 'silkscreen' : levels <= 4 ? 'popart' : levels <= 6 ? 'comic' : 'subtle';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['silkscreen', 'Bold Silkscreen'],
-        ['popart', 'Pop Art'],
-        ['comic', 'Comic Book'],
-        ['subtle', 'Subtle Banding'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Comic Book';
+      const tierLabel = POSTERIZE_TIER_LABELS.get(tierKey) ?? 'Comic Book';
       return `Posterize · ${tierLabel} · ${levels} levels/ch · Color Boost ${sat.toFixed(2)}× · Quality CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
@@ -522,28 +1031,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Mosaic', values: { size: 8, retroPalette: false } },
-      { label: '16-Bit Arcade', values: { size: 12, retroPalette: true } },
-      { label: '8-Bit Game', values: { size: 16, retroPalette: true } },
-      { label: 'Heavy Censor', values: { size: 32, retroPalette: false } },
+      {
+        label: 'Subtle Mosaic',
+        description:
+          'Crisp 8 px nearest-neighbor mosaic with full 24-bit color preserved, ideal for stylized documentary transitions, abstract backdrops, and mild background anonymization.',
+        values: { size: 8, retroPalette: false },
+      },
+      {
+        label: '16-Bit Arcade',
+        description:
+          'Nostalgic 12 px chunky arcade pixel grid paired with quantized retro color banding crafted for gaming highlights, chiptune music videos, and SNES-era title cards.',
+        values: { size: 12, retroPalette: true },
+      },
+      {
+        label: '8-Bit Game',
+        description:
+          'Bold 16 px classic console pixel blocks with 6-level retro palette quantization that transforms live-action clips into punchy NES-inspired pixel art offline.',
+        values: { size: 16, retroPalette: true },
+      },
+      {
+        label: 'Heavy Censor',
+        description:
+          'Aggressive 32 px full-color privacy mosaic engineered to completely obscure faces, license plates, screens, and confidential badges without uploading sensitive footage.',
+        values: { size: 32, retroPalette: false },
+      },
     ]),
     getLiveStatus: (p) => {
       const size = Math.round(clampNum(p.size, 12, 2, 48, 0));
       const retroPalette = Boolean(p.retroPalette);
       const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
       const tierKey = size >= 26 ? 'censor' : size >= 14 ? '8bit' : size >= 10 ? '16bit' : 'subtle';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['subtle', 'Subtle Mosaic'],
-        ['16bit', '16-Bit Arcade'],
-        ['8bit', '8-Bit Game'],
-        ['censor', 'Heavy Censor'],
-      ]);
-      const paletteLabels: ReadonlyMap<string, string> = new Map([
-        ['retro', '8-Bit Palette On'],
-        ['full', 'Full Color'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? '16-Bit Arcade';
-      const paletteLabel = paletteLabels.get(retroPalette ? 'retro' : 'full') ?? 'Full Color';
+      const tierLabel = PIXELATE_TIER_LABELS.get(tierKey) ?? '16-Bit Arcade';
+      const paletteLabel = PIXELATE_PALETTE_LABELS.get(retroPalette ? 'retro' : 'full') ?? 'Full Color';
       return `Pixelate / Mosaic · ${tierLabel} · ${size}px blocks · ${paletteLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -566,26 +1085,49 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'VHS Subtle', values: { offset: 5, noise: 10, contrast: 1.05, scanlines: true } },
-      { label: 'Cyberpunk', values: { offset: 14, noise: 18, contrast: 1.25, scanlines: true } },
-      { label: 'Arcade CRT', values: { offset: 8, noise: 6, contrast: 1.15, scanlines: true } },
-      { label: 'Corrupted Signal', values: { offset: 28, noise: 35, contrast: 1.4, scanlines: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'VHS Subtle',
+        description:
+          'Gentle 5 px horizontal RGB chroma drift with light 10-strength tape static, 1.05× contrast, and fine CRT scanlines for authentic 90s camcorder throwbacks and lo-fi vlogs.',
+        values: { offset: 5, noise: 10, contrast: 1.05, scanlines: true },
+      },
+      {
+        label: 'Cyberpunk',
+        description:
+          'Vibrant 14 px chromatic RGB separation paired with 18-strength digital static, punchy 1.25× neon contrast, and horizontal CRT scanlines for sci-fi trailers and synthwave edits.',
+        values: { offset: 14, noise: 18, contrast: 1.25, scanlines: true },
+      },
+      {
+        label: 'Arcade CRT',
+        description:
+          'Crisp 8 px RGB phosphor misalignment with clean 6-strength grain, 1.15× contrast, and classic CRT scanlines tailored for retro gaming intros and esports highlight reels.',
+        values: { offset: 8, noise: 6, contrast: 1.15, scanlines: true },
+      },
+      {
+        label: 'Corrupted Signal',
+        description:
+          'Extreme 28 px RGB channel tear with heavy 35-strength static noise and bold 1.40× contrast engineered for horror stingers, beat-drop transitions, and broadcast-failure sequences.',
+        values: { offset: 28, noise: 35, contrast: 1.4, scanlines: false },
+      },
+    ]),
     getLiveStatus: (p) => {
       const offset = Math.round(clampNum(p.offset, 10, 2, 40, 0));
       const noise = Math.round(clampNum(p.noise, 12, 0, 50, 0));
       const contrast = clampNum(p.contrast, 1.15, 0.8, 1.8, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const scanlines = Boolean(p.scanlines);
-      const profile =
+      const profileKey =
         offset >= 22 || noise >= 28
-          ? 'Corrupted Signal'
+          ? 'corrupted'
           : offset >= 12
-            ? 'Cyberpunk'
+            ? 'cyberpunk'
             : noise <= 8 && scanlines
-              ? 'Arcade CRT'
-              : 'VHS Subtle';
-      return `RGB Glitch (${profile}) · Shift: ${offset}px · Static: ${noise} · Contrast: ${contrast.toFixed(2)}× · CRT Scanlines: ${scanlines ? 'On' : 'Off'}`;
+              ? 'arcade'
+              : 'vhs';
+      const profile = GLITCH_PROFILE_LABELS.get(profileKey) ?? 'VHS Subtle';
+      const scanlinesLabel = GLITCH_SCANLINES_LABELS.get(scanlines ? 'on' : 'off') ?? 'Off';
+      return `RGB Glitch (${profile}) · Shift: ${offset}px · Static: ${noise} · Contrast: ${contrast.toFixed(2)}× · CRT Scanlines: ${scanlinesLabel} · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const o = Math.round(clampNum(p.offset, 10, 2, 40, 0));
@@ -609,25 +1151,47 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Warm Nostalgia', values: { intensity: 0.45, contrast: 1.0 } },
-      { label: 'Classic Antique', values: { intensity: 0.85, contrast: 1.05 } },
-      { label: 'Deep Daguerreotype', values: { intensity: 1.0, contrast: 1.3 } },
-      { label: 'Soft Parchment', values: { intensity: 0.65, contrast: 0.9 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Warm Nostalgia',
+        description:
+          'Gentle 45% antique sepia blend with neutral 1.00× contrast that warms wedding highlights, family memories, and golden-hour travel clips while preserving subtle original color nuance.',
+        values: { intensity: 0.45, contrast: 1.0 },
+      },
+      {
+        label: 'Classic Antique',
+        description:
+          'Balanced 85% sepia toning paired with crisp 1.05× contrast crafted for historical documentaries, flashback sequences, and vintage editorial storytelling with natural midtone separation.',
+        values: { intensity: 0.85, contrast: 1.05 },
+      },
+      {
+        label: 'Deep Daguerreotype',
+        description:
+          'Full 100% sepia saturation combined with bold 1.30× darkroom contrast that sculpts dramatic 19th-century archival portraits, moody stage visuals, and high-impact silent-film titles.',
+        values: { intensity: 1.0, contrast: 1.3 },
+      },
+      {
+        label: 'Soft Parchment',
+        description:
+          'Muted 65% warm brown sepia tint with softened 0.90× contrast designed for airy matte-paper transitions, lyric backdrops, and dreamy sunlit montage reels without harsh shadow clipping.',
+        values: { intensity: 0.65, contrast: 0.9 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const intensity = clampNum(p.intensity, 0.85, 0.1, 1, 2);
       const contrast = clampNum(p.contrast, 1.05, 0.7, 1.6, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const pct = Math.round(intensity * 100);
-      const profile =
+      const profileKey =
         intensity >= 0.95 && contrast >= 1.2
-          ? 'Deep Daguerreotype'
+          ? 'daguerreotype'
           : intensity <= 0.5
-            ? 'Warm Nostalgia'
+            ? 'nostalgia'
             : contrast <= 0.95
-              ? 'Soft Parchment'
-              : 'Classic Antique';
-      return `Sepia Tone (${profile}) · Intensity: ${pct}% · Contrast: ${contrast.toFixed(2)}×`;
+              ? 'parchment'
+              : 'classic';
+      const profile = SEPIA_PROFILE_LABELS.get(profileKey) ?? 'Classic Antique';
+      return `Sepia Tone (${profile}) · Intensity: ${pct}% · Contrast: ${contrast.toFixed(2)}× · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `sepia(${clampNum(p.intensity, 0.85, 0.1, 1, 2)}) contrast(${clampNum(p.contrast, 1.05, 0.7, 1.6, 2)})`,
@@ -664,25 +1228,47 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Classic Negative', values: { mode: 'all', contrast: 1.0 } },
-      { label: 'High-Contrast Negative', values: { mode: 'all', contrast: 1.4 } },
-      { label: 'X-Ray Monochrome', values: { mode: 'gray', contrast: 1.25 } },
-      { label: 'Soft Film Negative', values: { mode: 'all', contrast: 0.85 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Classic Negative',
+        description:
+          'True 1.00× full-color RGB channel inversion reproducing raw photochemical color-negative strips for avant-garde music videos, darkroom inspection, and surreal creative cuts.',
+        values: { mode: 'all', contrast: 1.0 },
+      },
+      {
+        label: 'High-Contrast Negative',
+        description:
+          'Punchy 1.40× color-negative inversion that amplifies neon cyan-amber complementary edges for bold concert visuals, sci-fi glitch intros, and energetic motion-graphics bumpers.',
+        values: { mode: 'all', contrast: 1.4 },
+      },
+      {
+        label: 'X-Ray Monochrome',
+        description:
+          'Desaturated grayscale luminance inversion with crisp 1.25× contrast modeled after diagnostic radiographic film plates for medical explainers, thriller titles, and graphic silhouettes.',
+        values: { mode: 'gray', contrast: 1.25 },
+      },
+      {
+        label: 'Soft Film Negative',
+        description:
+          'Low-contrast 0.85× full-color negative curve that keeps inverted highlights and shadow detail gently rolled off for atmospheric dream sequences and subtle experimental overlays.',
+        values: { mode: 'all', contrast: 0.85 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['all', 'gray'] as const, 'all');
       const contrast = clampNum(p.contrast, 1.0, 0.6, 1.8, 2);
-      const modeLabel = mode === 'gray' ? 'Grayscale Negative' : 'Full Color Negative';
-      const profile =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const modeLabel = INVERT_MODE_LABELS.get(mode) ?? 'Full Color Negative';
+      const profileKey =
         mode === 'gray'
-          ? 'X-Ray Monochrome'
+          ? 'xray'
           : contrast >= 1.3
-            ? 'High-Contrast Negative'
+            ? 'high-contrast'
             : contrast <= 0.9
-              ? 'Soft Film Negative'
-              : 'Classic Negative';
-      return `${modeLabel} (${profile}) · Contrast: ${contrast.toFixed(2)}×`;
+              ? 'soft'
+              : 'classic';
+      const profile = INVERT_PROFILE_LABELS.get(profileKey) ?? 'Classic Negative';
+      return `${modeLabel} (${profile}) · Contrast: ${contrast.toFixed(2)}× · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `${p.mode === 'gray' ? 'grayscale(1) ' : ''}invert(1) contrast(${clampNum(p.contrast, 1.0, 0.6, 1.8, 2)})`,
@@ -711,12 +1297,32 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Warm Sunset', values: { rs: 0.15, gs: 0.03, bs: -0.15, rm: 0.12, gm: 0.02, bm: -0.1 } },
-      { label: 'Cool Moonlight', values: { rs: -0.12, gs: 0, bs: 0.2, rm: -0.08, gm: 0.02, bm: 0.14 } },
-      { label: 'Matrix Green', values: { rs: -0.1, gs: 0.18, bs: -0.1, rm: -0.05, gm: 0.12, bm: -0.05 } },
-      { label: 'Teal & Orange', values: { rs: -0.14, gs: 0.02, bs: 0.16, rm: 0.16, gm: 0.04, bm: -0.12 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Warm Sunset',
+        description:
+          'Golden-hour shadow (+0.15 R / -0.15 B) and midtone (+0.12 R / -0.10 B) warmth tailored for travel vlogs, outdoor portraits, and nostalgic golden-hour b-roll.',
+        values: { rs: 0.15, gs: 0.03, bs: -0.15, rm: 0.12, gm: 0.02, bm: -0.1 },
+      },
+      {
+        label: 'Cool Moonlight',
+        description:
+          'Crisp nocturnal shadow (-0.12 R / +0.20 B) and midtone (-0.08 R / +0.14 B) slate-blue balance crafted for night exteriors, moody sci-fi scenes, and winter reels.',
+        values: { rs: -0.12, gs: 0, bs: 0.2, rm: -0.08, gm: 0.02, bm: 0.14 },
+      },
+      {
+        label: 'Matrix Green',
+        description:
+          'Stylized emerald-green shadow (+0.18 G) and midtone (+0.12 G) cyberpunk cast built for tech explainers, arcade edits, thriller trailers, and industrial music videos.',
+        values: { rs: -0.1, gs: 0.18, bs: -0.1, rm: -0.05, gm: 0.12, bm: -0.05 },
+      },
+      {
+        label: 'Teal & Orange',
+        description:
+          'Blockbuster complementary grade pairing cool teal shadows (-0.14 R / +0.16 B) with warm amber skin-tone midtones (+0.16 R / -0.12 B) for high-impact cinema trailers.',
+        values: { rs: -0.14, gs: 0.02, bs: 0.16, rm: 0.16, gm: 0.04, bm: -0.12 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
       const gs = clampNum(p.gs, 0, -0.5, 0.5, 2);
@@ -724,20 +1330,22 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       const rm = clampNum(p.rm, 0, -0.5, 0.5, 2);
       const gm = clampNum(p.gm, 0, -0.5, 0.5, 2);
       const bm = clampNum(p.bm, 0, -0.5, 0.5, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const fmt = (v: number) => `${v > 0 ? '+' : ''}${v.toFixed(2)}`;
       const isNeutral = [rs, gs, bs, rm, gm, bm].every((v) => Math.abs(v) < 0.005);
-      const cast = isNeutral
-        ? 'Neutral'
+      const castKey = isNeutral
+        ? 'neutral'
         : rm - bm > 0.15 && bs - rs > 0.15
-          ? 'Teal & Orange'
+          ? 'teal-orange'
           : rs + rm > bs + bm + 0.12
-            ? 'Warm Cast'
+            ? 'warm'
             : bs + bm > rs + rm + 0.12
-              ? 'Cool Cast'
+              ? 'cool'
               : gs + gm > 0.12
-                ? 'Green Tint'
-                : 'Custom Balance';
-      return `Shadows R${fmt(rs)}/G${fmt(gs)}/B${fmt(bs)} · Midtones R${fmt(rm)}/G${fmt(gm)}/B${fmt(bm)} (${cast})`;
+                ? 'green'
+                : 'custom';
+      const cast = COLOR_BALANCE_CAST_LABELS.get(castKey) ?? 'Custom Balance';
+      return `Shadows R${fmt(rs)}/G${fmt(gs)}/B${fmt(bs)} · Midtones R${fmt(rm)}/G${fmt(gm)}/B${fmt(bm)} (${cast}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
@@ -761,28 +1369,50 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Warm Shift', values: { angle: 20, saturation: 1.15 } },
-      { label: 'Cool Teal', values: { angle: -35, saturation: 1.1 } },
-      { label: 'Cyber Neon', values: { angle: 120, saturation: 1.6 } },
-      { label: 'Color Invert', values: { angle: 180, saturation: 1.0 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Warm Shift',
+        description:
+          'Subtle +20° golden color-wheel rotation with 115% saturation lift to warm up cool indoor lighting, lifestyle footage, and sunlit product showcases without clipping.',
+        values: { angle: 20, saturation: 1.15 },
+      },
+      {
+        label: 'Cool Teal',
+        description:
+          'Measured -35° cyan-teal hue rotation with 110% saturation boost designed for sleek automotive reels, architectural b-roll, and crisp tech product demos.',
+        values: { angle: -35, saturation: 1.1 },
+      },
+      {
+        label: 'Cyber Neon',
+        description:
+          'Bold +120° triadic spectrum shift paired with vivid 160% saturation punch for synthwave music videos, gaming highlights, and surreal motion-graphics backdrops.',
+        values: { angle: 120, saturation: 1.6 },
+      },
+      {
+        label: 'Color Invert',
+        description:
+          'Full 180° opposite-wheel complementary hue flip at neutral 100% saturation for psychedelic transitions, experimental art loops, and eye-catching title cards.',
+        values: { angle: 180, saturation: 1.0 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const angle = clampNum(p.angle, 45, -180, 180, 0);
       const sat = clampNum(p.saturation, 1.0, 0, 2.5, 2);
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
       const sign = angle > 0 ? '+' : '';
       const satPct = Math.round(sat * 100);
-      const look =
+      const lookKey =
         angle === 0 && Math.abs(sat - 1) < 0.02
-          ? 'Original Colors'
+          ? 'original'
           : Math.abs(angle) >= 150
-            ? 'Color Invert'
+            ? 'invert'
             : angle > 0 && angle <= 45
-              ? 'Warm Shift'
+              ? 'warm'
               : angle < 0 && angle >= -60
-                ? 'Cool Teal'
-                : 'Creative Shift';
-      return `Hue: ${sign}${angle}° · Saturation: ${satPct}% (${look})`;
+                ? 'cool'
+                : 'creative';
+      const look = HUE_SHIFT_LOOK_LABELS.get(lookKey) ?? 'Creative Shift';
+      return `Hue: ${sign}${angle}° · Saturation: ${satPct}% (${look}) · CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({
       filter: `hue-rotate(${clampNum(p.angle, 45, -180, 180, 0)}deg) saturate(${clampNum(p.saturation, 1.0, 0, 2.5, 2)})`,
@@ -812,12 +1442,32 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Vintage Film Look', values: { preset: 'vintage', saturation: 0.9 } },
-      { label: 'Cinematic Punch', values: { preset: 'strong_contrast', saturation: 1.15 } },
-      { label: 'Cross-Process Pop', values: { preset: 'cross_process', saturation: 1.25 } },
-      { label: 'Bright Airy Lift', values: { preset: 'lighter', saturation: 1.05 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Vintage Film Look',
+        description:
+          'Classic warm-highlight vintage tone curve paired with restrained 0.90× saturation for nostalgic travel reels, documentary montages, and analog-inspired portraits.',
+        values: { preset: 'vintage', saturation: 0.9 },
+      },
+      {
+        label: 'Cinematic Punch',
+        description:
+          'Deep strong-contrast S-curve with boosted 1.15× color saturation that tightens shadows and adds theatrical depth to trailers, product reels, and graded B-roll.',
+        values: { preset: 'strong_contrast', saturation: 1.15 },
+      },
+      {
+        label: 'Cross-Process Pop',
+        description:
+          'Bold slide-in-negative cross-process curve combined with vivid 1.25× saturation for stylized music videos, fashion edits, and high-energy social promos.',
+        values: { preset: 'cross_process', saturation: 1.25 },
+      },
+      {
+        label: 'Bright Airy Lift',
+        description:
+          'Clean lifted-midtone exposure curve with gentle 1.05× saturation tailored to rescue dim indoor interviews, lifestyle vlogs, and bright editorial sequences.',
+        values: { preset: 'lighter', saturation: 1.05 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(
         p.preset,
@@ -825,17 +1475,11 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
         'vintage',
       );
       const sat = clampNum(p.saturation, 1.0, 0.2, 2, 2);
-      const presetLabels = new Map<string, string>([
-        ['vintage', 'Vintage Film'],
-        ['strong_contrast', 'Strong Contrast'],
-        ['medium_contrast', 'Medium Contrast'],
-        ['cross_process', 'Cross Process'],
-        ['lighter', 'Lighter Lift'],
-        ['darker', 'Darker Mood'],
-        ['linear_contrast', 'Linear Contrast'],
-      ]);
-      const presetLabel = presetLabels.get(preset) ?? 'Vintage Film';
-      return `Tone Curves · ${presetLabel} · Saturation ${sat.toFixed(2)}×`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const presetLabel = CURVES_PRESET_LABELS.get(preset) ?? 'Vintage Film';
+      const satTierKey = sat < 0.95 ? 'muted' : sat >= 1.2 ? 'vivid' : 'balanced';
+      const satTier = CURVES_SATURATION_TIER_LABELS.get(satTierKey) ?? 'Balanced Color';
+      return `Tone Curves · ${presetLabel} · Saturation ${sat.toFixed(2)}× (${satTier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const preset = sanitizeOption(
@@ -860,10 +1504,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Lens', values: { rh: 3, bh: -3, rv: 0 } },
-      { label: 'CRT Phosphor Fringe', values: { rh: 6, bh: -6, rv: 1 } },
-      { label: 'Music Video', values: { rh: 10, bh: -10, rv: 3 } },
-      { label: 'Extreme 3D', values: { rh: 22, bh: -22, rv: 6 } },
+      {
+        label: 'Subtle Lens',
+        description:
+          'Restrained ±3 px horizontal red/blue dispersion with zero vertical shift modeled after wide-open vintage prime glass while keeping titles and faces crisp.',
+        values: { rh: 3, bh: -3, rv: 0 },
+      },
+      {
+        label: 'CRT Phosphor Fringe',
+        description:
+          'Authentic ±6 px horizontal and +1 px vertical RGB misconvergence recreating classic cathode-ray television phosphor bleed for retro vlogs and synthwave edits.',
+        values: { rh: 6, bh: -6, rv: 1 },
+      },
+      {
+        label: 'Music Video',
+        description:
+          'Energetic ±10 px horizontal and +3 px vertical channel split crafted for stylized performance cuts, beat-synced transitions, and high-impact concert reels.',
+        values: { rh: 10, bh: -10, rv: 3 },
+      },
+      {
+        label: 'Extreme 3D',
+        description:
+          'Dramatic ±22 px horizontal and +6 px vertical anaglyph-style RGB separation engineered for bold glitch hits, title reveals, and surreal transition bursts.',
+        values: { rh: 22, bh: -22, rv: 6 },
+      },
     ]),
     getLiveStatus: (p) => {
       const rh = Math.round(clampNum(p.rh, 8, -30, 30, 0));
@@ -872,13 +1536,7 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
       const spread = Math.max(Math.abs(rh), Math.abs(bh));
       const tierKey = spread <= 4 ? 'subtle' : spread <= 8 ? 'crt' : spread <= 15 ? 'music' : 'extreme';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['subtle', 'Subtle Lens'],
-        ['crt', 'CRT Phosphor Fringe'],
-        ['music', 'Music Video'],
-        ['extreme', 'Extreme 3D'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'CRT Phosphor Fringe';
+      const tierLabel = CHROMATIC_ABERRATION_TIER_LABELS.get(tierKey) ?? 'CRT Phosphor Fringe';
       return `Chromatic Aberration · ${tierLabel} (R ${rh}px, B ${bh}px, V ${rv}px) · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -904,30 +1562,47 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Fine 35mm', values: { strength: 10, flags: 't+u' } },
-      { label: 'Soft Documentary', values: { strength: 14, flags: 't+a' } },
-      { label: 'Classic 16mm', values: { strength: 22, flags: 't' } },
-      { label: 'Heavy Gritty', values: { strength: 40, flags: 't' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Fine 35mm',
+        description:
+          'Subtle strength-10 organic uniform temporal 35mm cinema stock grain that breaks up digital banding while keeping skin textures and fine titles crisp.',
+        values: { strength: 10, flags: 't+u' },
+      },
+      {
+        label: 'Soft Documentary',
+        description:
+          'Balanced strength-14 temporally averaged grain tuned for handheld interviews, indie documentaries, and natural daylight footage without harsh chroma noise.',
+        values: { strength: 14, flags: 't+a' },
+      },
+      {
+        label: 'Classic 16mm',
+        description:
+          'Pronounced strength-22 gritty temporal 16mm emulsion texture adding tactile vintage celluloid movement for music videos, travel reels, and flashback sequences.',
+        values: { strength: 22, flags: 't' },
+      },
+      {
+        label: 'Heavy Gritty',
+        description:
+          'Aggressive strength-40 pushed high-ISO 16mm grain profile delivering raw underground cinema grit and unmistakable archival texture on dark scenes.',
+        values: { strength: 40, flags: 't' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
       const flags = sanitizeOption(p.flags, ['t+u', 't', 't+a'] as const, 't+u');
-      const characterLabel =
-        flags === 't'
-          ? 'Gritty Fine (16mm)'
-          : flags === 't+a'
-            ? 'Averaged Soft'
-            : 'Organic Uniform (35mm)';
-      const profile =
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const characterLabel = FILM_GRAIN_CHARACTER_LABELS.get(flags) ?? 'Organic Uniform (35mm)';
+      const profileKey =
         strength <= 12
-          ? 'Fine 35mm'
+          ? 'fine35mm'
           : strength <= 18
-            ? 'Soft Documentary'
+            ? 'documentary'
             : strength <= 30
-              ? 'Classic 16mm'
-              : 'Heavy Gritty';
-      return `Grain Strength: ${strength} · ${characterLabel} (${profile})`;
+              ? 'classic16mm'
+              : 'gritty';
+      const profile = FILM_GRAIN_PROFILE_LABELS.get(profileKey) ?? 'Classic 16mm';
+      return `Grain Strength: ${strength} · ${characterLabel} (${profile}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
@@ -950,21 +1625,36 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Color Relief', values: { strength: 'subtle', grayscale: false, crf: 20 } },
-      { label: 'Classic 3D Emboss', values: { strength: 'medium', grayscale: false, crf: 20 } },
-      { label: 'Stone Carving B&W', values: { strength: 'medium', grayscale: true, crf: 19 } },
-      { label: 'Deep Sculpted B&W', values: { strength: 'strong', grayscale: true, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Color Relief',
+        description:
+          'Delicate 3×3 directional emboss highlighting fine contours while retaining full original color saturation.',
+        values: { strength: 'subtle', grayscale: false, crf: 20 },
+      },
+      {
+        label: 'Classic 3D Emboss',
+        description:
+          'Balanced bas-relief convolution depth that raises edges with crisp shadow-and-highlight bevels in color.',
+        values: { strength: 'medium', grayscale: false, crf: 20 },
+      },
+      {
+        label: 'Stone Carving B&W',
+        description:
+          'Monochrome chiseled stone relief converting luminance to matte grayscale before applying standard 3D emboss.',
+        values: { strength: 'medium', grayscale: true, crf: 19 },
+      },
+      {
+        label: 'Deep Sculpted B&W',
+        description:
+          'High-contrast deep-relief sculptural convolution in crisp CRF 18 grayscale for bold metallic and stone textures.',
+        values: { strength: 'strong', grayscale: true, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const strength = sanitizeOption(p.strength, ['subtle', 'medium', 'strong'] as const, 'medium');
-      const depthLabels = new Map<string, string>([
-        ['subtle', 'Subtle Relief'],
-        ['medium', 'Standard 3D'],
-        ['strong', 'Deep Sculpted'],
-      ]);
-      const depthLabel = depthLabels.get(strength) ?? 'Standard 3D';
-      const toneLabel = p.grayscale ? 'Grayscale Stone' : 'Color Relief';
+      const depthLabel = EMBOSS_DEPTH_LABELS.get(strength) ?? 'Standard 3D';
+      const toneLabel = EMBOSS_TONE_LABELS.get(p.grayscale ? 'gray' : 'color') ?? 'Color Relief';
       const crf = clampNum(p.crf, 20, 14, 35, 0);
       return `Emboss Relief · ${depthLabel} · ${toneLabel} · Quality CRF ${crf}`;
     },
@@ -997,26 +1687,40 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Classic Inferno', values: { preset: 'inferno', contrast: 1.15 } },
-      { label: 'Infrared Magma', values: { preset: 'magma', contrast: 1.35 } },
-      { label: 'High-Contrast Plasma', values: { preset: 'plasma', contrast: 1.55 } },
-      { label: 'Scientific Viridis', values: { preset: 'viridis', contrast: 1.05 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Classic Inferno',
+        description:
+          'Perceptually uniform black-to-purple-to-orange-yellow Inferno false-color thermal ramp at 1.15× contrast for recognizable FLIR-style heat-map visuals.',
+        values: { preset: 'inferno', contrast: 1.15 },
+      },
+      {
+        label: 'Infrared Magma',
+        description:
+          'Deep nocturnal violet-to-incandescent peach Magma thermal palette at 1.35× contrast emphasizing bright hotspots against moody low-light shadows.',
+        values: { preset: 'magma', contrast: 1.35 },
+      },
+      {
+        label: 'High-Contrast Plasma',
+        description:
+          'Bold 1.55× contrast indigo-magenta-gold Plasma heat map engineered for high-energy music videos, sci-fi HUD overlays, and dramatic thermal cutaways.',
+        values: { preset: 'plasma', contrast: 1.55 },
+      },
+      {
+        label: 'Scientific Viridis',
+        description:
+          'Colorblind-safe blue-teal-green-yellow Viridis scientific luminance mapping at balanced 1.05× contrast for clean analytical and technical visualizations.',
+        values: { preset: 'viridis', contrast: 1.05 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const palette = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
       const contrast = clampNum(p.contrast, 1.15, 0.6, 2, 2);
-      const paletteLabels = new Map<string, string>([
-        ['inferno', 'Inferno'],
-        ['magma', 'Magma'],
-        ['plasma', 'Plasma'],
-        ['viridis', 'Viridis'],
-        ['turbo', 'Turbo'],
-      ]);
-      const paletteName = paletteLabels.get(palette) ?? 'Inferno';
-      const intensity =
-        contrast >= 1.5 ? 'High Contrast' : contrast <= 0.9 ? 'Soft Heat' : 'Balanced Heat';
-      return `Thermal · ${paletteName} palette · ${contrast.toFixed(2)}× contrast (${intensity})`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const paletteName = THERMAL_PALETTE_LABELS.get(palette) ?? 'Inferno';
+      const tierKey = contrast >= 1.5 ? 'high' : contrast <= 0.9 ? 'soft' : 'balanced';
+      const intensity = THERMAL_CONTRAST_TIER_LABELS.get(tierKey) ?? 'Balanced Heat';
+      return `Thermal · ${paletteName} palette · ${contrast.toFixed(2)}× contrast (${intensity}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const preset = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');
@@ -1035,23 +1739,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Highlight Invert', values: { threshold: 176, saturation: 1.0, crf: 20 } },
-      { label: 'Classic Sabattier', values: { threshold: 128, saturation: 1.2, crf: 20 } },
-      { label: 'Neon Acid Pop', values: { threshold: 112, saturation: 1.8, crf: 19 } },
-      { label: 'Deep Shadow Flip', values: { threshold: 64, saturation: 1.5, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Highlight Invert',
+        description:
+          'Gentle high-threshold 176 luminance fold that solarizes only specular highlights while keeping midtones intact.',
+        values: { threshold: 176, saturation: 1.0, crf: 20 },
+      },
+      {
+        label: 'Classic Sabattier',
+        description:
+          'Balanced darkroom Sabattier 128 mid-tone inversion with crisp metallic edge reversals and 1.2× color saturation.',
+        values: { threshold: 128, saturation: 1.2, crf: 20 },
+      },
+      {
+        label: 'Neon Acid Pop',
+        description:
+          'Punchy 112-threshold psychedelic solarization boosted to 1.8× saturation for music videos and bold title cards.',
+        values: { threshold: 112, saturation: 1.8, crf: 19 },
+      },
+      {
+        label: 'Deep Shadow Flip',
+        description:
+          'Aggressive low-threshold 64 shadow-to-midtone reversal with 1.5× color punch and high-detail CRF 18 encoding.',
+        values: { threshold: 64, saturation: 1.5, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const threshold = Math.round(clampNum(p.threshold, 128, 32, 224, 0));
       const saturation = clampNum(p.saturation, 1.2, 0.5, 2, 1);
-      const crf = clampNum(p.crf, 20, 14, 35, 0);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const tierKey = threshold <= 80 ? 'deep' : threshold >= 160 ? 'subtle' : 'classic';
-      const tierLabels = new Map<string, string>([
-        ['deep', 'Deep Inversion'],
-        ['classic', 'Classic Sabattier'],
-        ['subtle', 'Highlight Accent'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Sabattier';
+      const tierLabel = SOLARIZE_TIER_LABELS.get(tierKey) ?? 'Classic Sabattier';
       return `Solarize · Threshold ${threshold} (${tierLabel}) · Saturation ${saturation.toFixed(1)}× · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -1074,17 +1793,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Comic Book', values: { levels: 5, smooth: 2, saturation: 1.5 } },
-      { label: 'Anime Cel', values: { levels: 6, smooth: 3, saturation: 1.35 } },
-      { label: 'Bold Pop Art', values: { levels: 3, smooth: 4, saturation: 1.9 } },
-      { label: 'Soft Pastel', values: { levels: 9, smooth: 2, saturation: 1.05 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Comic Book',
+        description:
+          'Punchy 5-level graphic-novel color quantization with crisp contours and vibrant 1.50× saturation.',
+        values: { levels: 5, smooth: 2, saturation: 1.5 },
+      },
+      {
+        label: 'Anime Cel',
+        description:
+          'Clean 6-level cel-shaded animation palette with silky surface smoothing and balanced 1.35× vibrance.',
+        values: { levels: 6, smooth: 3, saturation: 1.35 },
+      },
+      {
+        label: 'Bold Pop Art',
+        description:
+          'High-impact 3-level silkscreen posterization with heavy smoothing and vivid 1.90× pop-art color.',
+        values: { levels: 3, smooth: 4, saturation: 1.9 },
+      },
+      {
+        label: 'Soft Pastel',
+        description:
+          'Gentle 9-level illustrated pastel palette preserving subtle skin-tone gradients at natural 1.05× vibrance.',
+        values: { levels: 9, smooth: 2, saturation: 1.05 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const levels = Math.round(clampNum(p.levels, 6, 3, 12, 0));
       const smooth = Math.round(clampNum(p.smooth, 2, 1, 6, 0));
       const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
-      const tier = levels <= 4 ? 'Bold Cel' : levels >= 8 ? 'Subtle Stylized' : 'Balanced Cel';
+      const tierKey = levels <= 4 ? 'bold' : levels >= 8 ? 'subtle' : 'balanced';
+      const tier = CARTOON_TIER_LABELS.get(tierKey) ?? 'Balanced Cel';
       return `Cartoon · ${levels} color levels · smooth ${smooth} · ${sat.toFixed(2)}× vibrance (${tier})`;
     },
     buildArgs: (p, ext) => {
@@ -1107,24 +1847,39 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Print Grain', values: { levels: 8, grain: 10, pixelScale: 1, crf: 20 } },
-      { label: 'Classic 16-Bit Dither', values: { levels: 4, grain: 18, pixelScale: 2, crf: 20 } },
-      { label: 'Chunky 8-Bit Arcade', values: { levels: 3, grain: 26, pixelScale: 4, crf: 19 } },
-      { label: '1-Bit Newspaper Lo-Fi', values: { levels: 2, grain: 36, pixelScale: 3, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Print Grain',
+        description:
+          'Fine 8-level ordered dither at native 1× pixel resolution for vintage editorial print texture.',
+        values: { levels: 8, grain: 10, pixelScale: 1, crf: 20 },
+      },
+      {
+        label: 'Classic 16-Bit Dither',
+        description:
+          'Authentic 4-level 16-bit console dithering with balanced 2× pixelation and crisp retro grain.',
+        values: { levels: 4, grain: 18, pixelScale: 2, crf: 20 },
+      },
+      {
+        label: 'Chunky 8-Bit Arcade',
+        description:
+          'Bold 3-level arcade pixel-art palette with chunky 4× nearest-neighbor blocks and lively dither noise.',
+        values: { levels: 3, grain: 26, pixelScale: 4, crf: 19 },
+      },
+      {
+        label: '1-Bit Newspaper Lo-Fi',
+        description:
+          'Stark 2-level 1-bit monochrome-style dithering with heavy 36 grain and sharp CRF 18 zine aesthetic.',
+        values: { levels: 2, grain: 36, pixelScale: 3, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const levels = Math.round(clampNum(p.levels, 4, 2, 12, 0));
       const grain = Math.round(clampNum(p.grain, 18, 4, 45, 0));
       const pixelScale = Math.round(clampNum(p.pixelScale, 2, 1, 8, 0));
       const crf = clampNum(p.crf, 20, 14, 35, 0);
       const tierKey = levels <= 2 ? '1bit' : levels <= 5 ? 'retro' : 'subtle';
-      const tierLabels = new Map<string, string>([
-        ['1bit', '1-Bit Lo-Fi'],
-        ['retro', 'Retro Palette'],
-        ['subtle', 'Fine Ordered Dither'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Retro Palette';
+      const tierLabel = DITHER_TIER_LABELS.get(tierKey) ?? 'Retro Palette';
       return `Retro Dither · ${levels} levels (${tierLabel}) · Grain ${grain} · ${pixelScale}× pixel scale · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -1155,12 +1910,32 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Cyber Neon', values: { preset: 'cyber', contrast: 1.35 } },
-      { label: 'Sunset Poster', values: { preset: 'sunset', contrast: 1.3 } },
-      { label: 'Emerald Gold', values: { preset: 'emerald', contrast: 1.25 } },
-      { label: 'Crimson Print', values: { preset: 'crimson', contrast: 1.45 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Cyber Neon',
+        description:
+          'Electric purple shadows paired with glowing cyan highlights at 1.35× tonal contrast for synthwave and promo reels.',
+        values: { preset: 'cyber', contrast: 1.35 },
+      },
+      {
+        label: 'Sunset Poster',
+        description:
+          'Deep twilight navy shadows and warm tangerine highlights at 1.30× contrast inspired by Spotify playlist cover art.',
+        values: { preset: 'sunset', contrast: 1.3 },
+      },
+      {
+        label: 'Emerald Gold',
+        description:
+          'Rich forest-emerald low tones balanced against luminous champagne-gold highlights at refined 1.25× editorial contrast.',
+        values: { preset: 'emerald', contrast: 1.25 },
+      },
+      {
+        label: 'Crimson Print',
+        description:
+          'High-impact crimson ink shadows and warm cream highlights pushed to 1.45× contrast for bold screenprint visuals.',
+        values: { preset: 'crimson', contrast: 1.45 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const preset = sanitizeOption(
         p.preset,
@@ -1168,15 +1943,11 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
         'cyber',
       );
       const contrast = clampNum(p.contrast, 1.25, 0.8, 2, 2);
-      const pairLabels = new Map<string, string>([
-        ['cyber', 'Cyber Purple & Cyan'],
-        ['sunset', 'Sunset Navy & Orange'],
-        ['emerald', 'Emerald & Gold'],
-        ['crimson', 'Crimson & Cream'],
-        ['indigo', 'Indigo & Pink'],
-      ]);
-      const pairLabel = pairLabels.get(preset) ?? 'Cyber Purple & Cyan';
-      return `Duotone: ${pairLabel} · ${contrast.toFixed(2)}× contrast`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const pairLabel = DUOTONE_PAIR_LABELS.get(preset) ?? 'Cyber Purple & Cyan';
+      const tierKey = contrast >= 1.4 ? 'bold' : contrast <= 1.05 ? 'soft' : 'balanced';
+      const tier = DUOTONE_CONTRAST_TIER_LABELS.get(tierKey) ?? 'Balanced Poster';
+      return `Duotone: ${pairLabel} · ${contrast.toFixed(2)}× contrast (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const map: Record<string, string> = {
@@ -1204,25 +1975,46 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Clean Recon', values: { gain: 1.0, noise: 10, vignette: 0.35 } },
-      { label: 'Tactical Scope', values: { gain: 1.2, noise: 22, vignette: 0.65 } },
-      { label: 'Heavy Grain NVG', values: { gain: 1.55, noise: 38, vignette: 0.95 } },
-      { label: 'Full-Frame Bright', values: { gain: 1.75, noise: 14, vignette: 0 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Clean Recon',
+        description:
+          'Subtle unity green-phosphor gain with fine sensor noise and light optical scope vignette.',
+        values: { gain: 1.0, noise: 10, vignette: 0.35 },
+      },
+      {
+        label: 'Tactical Scope',
+        description:
+          'Balanced Gen-3 night-vision phosphor look with authentic grain and mid-strength scope falloff.',
+        values: { gain: 1.2, noise: 22, vignette: 0.65 },
+      },
+      {
+        label: 'Heavy Grain NVG',
+        description:
+          'High-ISO tactical NVG phosphor boost with coarse low-light sensor noise and deep binocular vignette.',
+        values: { gain: 1.55, noise: 38, vignette: 0.95 },
+      },
+      {
+        label: 'Full-Frame Bright',
+        description:
+          'Edge-to-edge bright green-phosphor intensification with zero vignette for full-frame security surveillance looks.',
+        values: { gain: 1.75, noise: 14, vignette: 0 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const gain = clampNum(p.gain, 1.2, 0.6, 2, 2);
       const noise = Math.round(clampNum(p.noise, 22, 5, 50, 0));
       const vig = clampNum(p.vignette, 0.65, 0, 1.3, 2);
       const vignetteLabel = vig > 0 ? `${vig.toFixed(2)} rad vignette` : 'No vignette';
-      const tier =
+      const tierKey =
         vig === 0 && gain >= 1.6
-          ? 'Full-Frame Bright'
+          ? 'bright'
           : noise >= 32
-            ? 'Heavy Grain NVG'
+            ? 'heavy'
             : noise <= 14 && gain <= 1.1
-              ? 'Clean Recon'
-              : 'Tactical Scope';
+              ? 'clean'
+              : 'tactical';
+      const tier = NIGHT_VISION_TIER_LABELS.get(tierKey) ?? 'Tactical Scope';
       return `Night Vision · ${gain.toFixed(2)}× gain · ${noise} grain · ${vignetteLabel} (${tier})`;
     },
     getPreviewStyle: () => ({ filter: 'sepia(1) hue-rotate(70deg) saturate(2.5) contrast(1.2)' }),
@@ -1250,29 +2042,40 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Fine Newspaper Print', values: { dotSize: 4, contrast: 1.4, monochrome: true, crf: 20 } },
-      { label: 'Classic Halftone', values: { dotSize: 6, contrast: 1.6, monochrome: true, crf: 20 } },
-      { label: 'Bold Comic Screen', values: { dotSize: 10, contrast: 2.0, monochrome: false, crf: 19 } },
-      { label: 'Heavy Pop-Art Dots', values: { dotSize: 14, contrast: 2.3, monochrome: false, crf: 18 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Fine Newspaper Print',
+        description:
+          'Crisp 4px black-and-white halftone dot screen with gentle newsprint ink contrast.',
+        values: { dotSize: 4, contrast: 1.4, monochrome: true, crf: 20 },
+      },
+      {
+        label: 'Classic Halftone',
+        description:
+          'Balanced 6px monochrome print screening modeled on vintage editorial broadsheets.',
+        values: { dotSize: 6, contrast: 1.6, monochrome: true, crf: 20 },
+      },
+      {
+        label: 'Bold Comic Screen',
+        description:
+          'Punchy 10px color CMYK comic-book dot screen with high 2.0× ink contrast.',
+        values: { dotSize: 10, contrast: 2.0, monochrome: false, crf: 19 },
+      },
+      {
+        label: 'Heavy Pop-Art Dots',
+        description:
+          'Chunky 14px gallery pop-art CMYK poster dots at 2.3× contrast for bold stylized graphics.',
+        values: { dotSize: 14, contrast: 2.3, monochrome: false, crf: 18 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const dotSize = Math.round(clampNum(p.dotSize, 6, 2, 20, 0));
       const contrast = clampNum(p.contrast, 1.6, 1, 2.5, 1);
       const crf = clampNum(p.crf, 20, 14, 35, 0);
       const tierKey = dotSize <= 4 ? 'fine' : dotSize >= 10 ? 'bold' : 'classic';
-      const tierLabels = new Map<string, string>([
-        ['fine', 'Fine Print'],
-        ['classic', 'Classic Screen'],
-        ['bold', 'Bold Poster'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Classic Screen';
+      const tierLabel = HALFTONE_TIER_LABELS.get(tierKey) ?? 'Classic Screen';
       const modeKey = p.monochrome ? 'mono' : 'color';
-      const modeLabels = new Map<string, string>([
-        ['mono', 'B&W Newspaper'],
-        ['color', 'Color CMYK Screen'],
-      ]);
-      const modeLabel = modeLabels.get(modeKey) ?? 'B&W Newspaper';
+      const modeLabel = HALFTONE_MODE_LABELS.get(modeKey) ?? 'B&W Newspaper';
       return `Halftone Print · ${dotSize}px dots (${tierLabel}) · Contrast ${contrast.toFixed(1)}× · ${modeLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -1295,17 +2098,38 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Canvas Wash', values: { radius: 2, saturation: 1.15, edgeBoost: 1.1 } },
-      { label: 'Classic Oil Portrait', values: { radius: 4, saturation: 1.35, edgeBoost: 1.5 } },
-      { label: 'Impressionist Brush', values: { radius: 7, saturation: 1.65, edgeBoost: 2.0 } },
-      { label: 'Heavy Impasto Bold', values: { radius: 10, saturation: 1.9, edgeBoost: 2.6 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Canvas Wash',
+        description:
+          'Delicate radius-2 painterly wash with gentle 1.15× pigment richness and soft 1.1 brushstroke edges.',
+        values: { radius: 2, saturation: 1.15, edgeBoost: 1.1 },
+      },
+      {
+        label: 'Classic Oil Portrait',
+        description:
+          'Balanced gallery-style radius-4 oil smoothing with warm 1.35× pigment saturation and crisp 1.5 canvas detail.',
+        values: { radius: 4, saturation: 1.35, edgeBoost: 1.5 },
+      },
+      {
+        label: 'Impressionist Brush',
+        description:
+          'Expressive radius-7 impressionist strokes with vivid 1.65× color richness and bold 2.0 edge definition.',
+        values: { radius: 7, saturation: 1.65, edgeBoost: 2.0 },
+      },
+      {
+        label: 'Heavy Impasto Bold',
+        description:
+          'Thick radius-10 palette-knife impasto smoothing with dramatic 1.90× pigment saturation and sculpted 2.6 texture.',
+        values: { radius: 10, saturation: 1.9, edgeBoost: 2.6 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const r = Math.round(clampNum(p.radius, 4, 1, 12, 0));
       const sat = clampNum(p.saturation, 1.35, 0.8, 2.2, 2);
       const edge = clampNum(p.edgeBoost, 1.5, 0.5, 3, 1);
-      const style = r >= 9 ? 'Heavy Impasto' : r >= 6 ? 'Impressionist' : r <= 2 ? 'Subtle Wash' : 'Classic Oil';
+      const styleKey = r >= 9 ? 'impasto' : r >= 6 ? 'impressionist' : r <= 2 ? 'wash' : 'classic';
+      const style = OIL_PAINT_STYLE_LABELS.get(styleKey) ?? 'Classic Oil';
       return `Oil Paint · ${style} (Radius ${r}) · Pigment ${sat.toFixed(2)}× · Brush Detail ${edge.toFixed(1)}`;
     },
     buildArgs: (p, ext) => {
@@ -1328,16 +2152,37 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Fine Graphite', values: { detail: 0.04, darkness: 1.2 } },
-      { label: 'Classic Sketch', values: { detail: 0.08, darkness: 1.3 } },
-      { label: 'Bold Charcoal', values: { detail: 0.12, darkness: 1.9 } },
-      { label: 'Light Architectural', values: { detail: 0.05, darkness: 0.9 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Fine Graphite',
+        description:
+          'High-precision 0.04 edge sensitivity with crisp 1.20× graphite shading for fine-line illustration detail.',
+        values: { detail: 0.04, darkness: 1.2 },
+      },
+      {
+        label: 'Classic Sketch',
+        description:
+          'Balanced 0.08 hand-drawn contour detection with natural 1.30× pencil shading on clean white paper.',
+        values: { detail: 0.08, darkness: 1.3 },
+      },
+      {
+        label: 'Bold Charcoal',
+        description:
+          'Dramatic 0.12 contour simplification with deep 1.90× charcoal contrast for expressive graphic-novel frames.',
+        values: { detail: 0.12, darkness: 1.9 },
+      },
+      {
+        label: 'Light Architectural',
+        description:
+          'Delicate 0.05 technical drafting lines with airy 0.90× light graphite contrast for clean architectural studies.',
+        values: { detail: 0.05, darkness: 0.9 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const low = clampNum(p.detail, 0.08, 0.02, 0.25, 2);
       const darkness = clampNum(p.darkness, 1.3, 0.8, 2.2, 2);
-      const tier = darkness >= 1.7 ? 'Bold Charcoal' : darkness <= 1.05 ? 'Light Graphite' : 'Balanced Sketch';
+      const tierKey = darkness >= 1.7 ? 'charcoal' : darkness <= 1.05 ? 'light' : 'balanced';
+      const tier = PENCIL_SKETCH_TIER_LABELS.get(tierKey) ?? 'Balanced Sketch';
       return `Pencil Sketch · ${low.toFixed(2)} line detail · ${darkness.toFixed(2)}× darkness (${tier})`;
     },
     buildArgs: (p, ext) => {
@@ -1361,18 +2206,42 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'City Diorama', values: { focusPos: 50, bandHeight: 30, blur: 10, saturation: 1.35 } },
-      { label: 'Toy Town Strong', values: { focusPos: 55, bandHeight: 20, blur: 18, saturation: 1.6 } },
-      { label: 'Subtle Shallow DOF', values: { focusPos: 50, bandHeight: 45, blur: 6, saturation: 1.1 } },
-      { label: 'Horizon Focus', values: { focusPos: 35, bandHeight: 25, blur: 12, saturation: 1.3 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'City Diorama',
+        description:
+          'Balanced 30% center focus band with 10px Gaussian falloff and 1.35× toy saturation for aerial skylines and street timelapses.',
+        values: { focusPos: 50, bandHeight: 30, blur: 10, saturation: 1.35 },
+      },
+      {
+        label: 'Toy Town Strong',
+        description:
+          'Tight 20% miniature focus slice with heavy 18px blur and 1.6× vivid saturation for dramatic model-railway scale illusion.',
+        values: { focusPos: 55, bandHeight: 20, blur: 18, saturation: 1.6 },
+      },
+      {
+        label: 'Subtle Shallow DOF',
+        description:
+          'Wide 45% tack-sharp band with gentle 6px optical edge softening and natural 1.1× color for documentary interviews and b-roll.',
+        values: { focusPos: 50, bandHeight: 45, blur: 6, saturation: 1.1 },
+      },
+      {
+        label: 'Horizon Focus',
+        description:
+          'Upper-third 35% focus plane with 12px foreground blur and crisp 1.3× boost crafted for landscapes, bridges, and drone reveals.',
+        values: { focusPos: 35, bandHeight: 25, blur: 12, saturation: 1.3 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const center = clampNum(p.focusPos, 50, 20, 80, 0);
       const band = clampNum(p.bandHeight, 30, 15, 60, 0);
       const r = clampNum(p.blur, 10, 3, 25, 0);
       const sat = clampNum(p.saturation, 1.35, 1, 2, 2);
-      return `Tilt Shift: Center ${center}% · Sharp Band ${band}% · Blur ${r}px · Saturation ${sat.toFixed(2)}×`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const tierKey =
+        r >= 16 ? 'toytown' : band >= 40 ? 'shallow' : center <= 40 ? 'horizon' : 'diorama';
+      const tierLabel = TILT_SHIFT_TIER_LABELS.get(tierKey) ?? 'City Diorama';
+      return `Tilt Shift · ${tierLabel} · Center ${center}% · Sharp Band ${band}% · Blur ${r}px · Saturation ${sat.toFixed(2)}× · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const center = clampNum(p.focusPos, 50, 20, 80, 0) / 100;
@@ -1407,24 +2276,49 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Cinematic Shutter', values: { frames: 4, mode: 'tmix' } },
-      { label: 'Silky Long Trail', values: { frames: 8, mode: 'tmix' } },
-      { label: 'Neon Light Trails', values: { frames: 6, mode: 'lighten' } },
-      { label: 'Dreamy Screen Glow', values: { frames: 6, mode: 'screen' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Cinematic Shutter',
+        description:
+          'Natural 4-frame tmix temporal average mimicking a 180-degree cinema shutter to smooth choppy high-shutter action and drone pans.',
+        values: { frames: 4, mode: 'tmix' },
+      },
+      {
+        label: 'Silky Long Trail',
+        description:
+          'Extended 8-frame tmix exposure blend creating silky waterfalls, flowing crowd streaks, and expressive slow-shutter timelapses.',
+        values: { frames: 8, mode: 'tmix' },
+      },
+      {
+        label: 'Neon Light Trails',
+        description:
+          'Additive-style tblend lighten pass preserving bright headlights, sparklers, and neon signage streaks across night-city scenes.',
+        values: { frames: 6, mode: 'lighten' },
+      },
+      {
+        label: 'Dreamy Screen Glow',
+        description:
+          'Luminous tblend screen composite lifting highlights into ethereal music-video motion trails without crushing shadow detail.',
+        values: { frames: 6, mode: 'screen' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');
       const frames = Math.round(clampNum(p.frames, 4, 2, 12, 0));
-      const modeLabels = new Map<string, string>([
-        ['tmix', 'Frame Average (tmix)'],
-        ['lighten', 'Lighten Trails (tblend)'],
-        ['screen', 'Screen Glow (tblend)'],
-      ]);
-      const modeLabel = modeLabels.get(mode) ?? 'Frame Average (tmix)';
+      const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
+      const tierKey =
+        mode === 'lighten'
+          ? 'neon'
+          : mode === 'screen'
+            ? 'dreamy'
+            : frames >= 7
+              ? 'long'
+              : 'shutter';
+      const modeLabel = MOTION_BLUR_MODE_LABELS.get(mode) ?? 'Frame Average (tmix)';
+      const tierLabel = MOTION_BLUR_TIER_LABELS.get(tierKey) ?? 'Cinematic Shutter';
       return mode === 'tmix'
-        ? `Motion Blur: ${modeLabel} · ${frames}-frame trail`
-        : `Motion Blur: ${modeLabel} · consecutive frame blend`;
+        ? `Motion Blur · ${tierLabel} · ${modeLabel} · ${frames}-frame trail · Quality CRF ${crf}`
+        : `Motion Blur · ${tierLabel} · ${modeLabel} · consecutive frame blend · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const mode = sanitizeOption(p.mode, ['tmix', 'lighten', 'screen'] as const, 'tmix');
@@ -1444,16 +2338,46 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Subtle Balance (20%)', values: { strength: 0.2, intensity: 0.2 } },
-      { label: 'Natural Pop (35%)', values: { strength: 0.35, intensity: 0.3 } },
-      { label: 'Punchy Contrast (60%)', values: { strength: 0.6, intensity: 0.45 } },
-      { label: 'High-Contrast Rescue (85%)', values: { strength: 0.85, intensity: 0.65 } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Subtle Balance (20%)',
+        description:
+          'Gentle 20% histogram equalization with soft 20% blend that lifts flat indoor shadows and tames harsh highlights without shifting natural skin tones.',
+        values: { strength: 0.2, intensity: 0.2 },
+      },
+      {
+        label: 'Natural Pop (35%)',
+        description:
+          'Balanced 35% adaptive contrast expansion with 30% blend designed for hazy outdoor daylight, travel vlogs, and overcast documentary footage.',
+        values: { strength: 0.35, intensity: 0.3 },
+      },
+      {
+        label: 'Punchy Contrast (60%)',
+        description:
+          'Energetic 60% dynamic-range stretch with 45% blend delivering crisp blacks and sparkling highlights for social reels, product demos, and sports clips.',
+        values: { strength: 0.6, intensity: 0.45 },
+      },
+      {
+        label: 'High-Contrast Rescue (85%)',
+        description:
+          'Aggressive 85% histogram recovery with 65% blend built to salvage severely washed-out dashcam, security, or heavily backlit archive recordings.',
+        values: { strength: 0.85, intensity: 0.65 },
+      },
+    ]),
     getLiveStatus: (p) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
       const intensity = clampNum(p.intensity, 0.25, 0.05, 1, 2);
-      return `Auto Levels · ${Math.round(strength * 100)}% equalization · ${Math.round(intensity * 100)}% blend`;
+      const crf = Math.round(clampNum(p.crf, 22, 14, 35, 0));
+      const tierKey =
+        strength <= 0.25
+          ? 'subtle'
+          : strength <= 0.45
+            ? 'natural'
+            : strength <= 0.72
+              ? 'punchy'
+              : 'rescue';
+      const tier = AUTO_LEVELS_TIER_LABELS.get(tierKey) ?? 'Natural Pop';
+      return `Auto Levels · ${Math.round(strength * 100)}% equalization · ${Math.round(intensity * 100)}% blend (${tier}) · CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
@@ -1483,27 +2407,45 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
-      { label: 'Green Screen → Dark', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.08, despill: 'green', bgColor: '#111827' } },
-      { label: 'Blue Screen → White', values: { keyMode: 'chromakey', keyColor: '#0000ff', similarity: 0.22, blend: 0.08, despill: 'blue', bgColor: '#ffffff' } },
-      { label: 'Studio Soft Key', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.28, blend: 0.14, despill: 'green', bgColor: '#0f172a' } },
-      { label: 'Flat Graphic RGB Key', values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.18, blend: 0.05, despill: 'off', bgColor: '#000000' } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'Green Screen → Dark',
+        description:
+          'Broadcast YUV green-screen key (0.22 similarity, 0.08 feather) with green spill suppression over a sleek #111827 studio charcoal backdrop.',
+        values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.08, despill: 'green', bgColor: '#111827' },
+      },
+      {
+        label: 'Blue Screen → White',
+        description:
+          'Clean YUV blue-screen key with blue edge despill and bright #FFFFFF cyclorama replacement tailored for green-wardrobe presenters and product shoots.',
+        values: { keyMode: 'chromakey', keyColor: '#0000ff', similarity: 0.22, blend: 0.08, despill: 'blue', bgColor: '#ffffff' },
+      },
+      {
+        label: 'Studio Soft Key',
+        description:
+          'Forgiving 0.28 similarity and silky 0.14 edge blend with green despill for unevenly lit home-office backdrops, fine hair detail, and talking-head streams.',
+        values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.28, blend: 0.14, despill: 'green', bgColor: '#0f172a' },
+      },
+      {
+        label: 'Flat Graphic RGB Key',
+        description:
+          'Tight 0.18 RGB colorkey pass with crisp 0.05 edge cutoff and zero despill built for motion-graphics overlays, screen captures, and flat UI animations.',
+        values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.18, blend: 0.05, despill: 'off', bgColor: '#000000' },
+      },
+    ]),
     getLiveStatus: (p) => {
       const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');
       const despill = sanitizeOption(p.despill, ['green', 'blue', 'off'] as const, 'off');
       const sim = clampNum(p.similarity, 0.22, 0.02, 0.6, 2);
       const blend = clampNum(p.blend, 0.08, 0, 0.4, 2);
+      const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
       const keyHex = `#${sanitizeColor(String(p.keyColor), '0x00ff00').slice(2).toUpperCase()}`;
       const bgHex = `#${sanitizeColor(String(p.bgColor), '0x111827').slice(2).toUpperCase()}`;
-      const engineLabel = keyMode === 'colorkey' ? 'RGB Color Key' : 'YUV Chroma Key';
-      const despillLabels = new Map<string, string>([
-        ['green', 'Green Despill'],
-        ['blue', 'Blue Despill'],
-        ['off', 'Despill Off'],
-      ]);
-      const despillLabel = despillLabels.get(despill) ?? 'Despill Off';
-      return `${engineLabel} · Key ${keyHex} → BG ${bgHex} · Similarity ${sim.toFixed(2)} · Blend ${blend.toFixed(2)} · ${despillLabel}`;
+      const engineLabel = CHROMA_KEY_ENGINE_LABELS.get(keyMode) ?? 'YUV Chroma Key';
+      const despillLabel = CHROMA_KEY_DESPILL_LABELS.get(despill) ?? 'Despill Off';
+      const edgeTierKey = blend <= 0.06 ? 'crisp' : blend >= 0.12 ? 'soft' : 'balanced';
+      const edgeTierLabel = CHROMA_KEY_EDGE_TIER_LABELS.get(edgeTierKey) ?? 'Balanced Feather';
+      return `${engineLabel} · Key ${keyHex} → BG ${bgHex} · Similarity ${sim.toFixed(2)} · Blend ${blend.toFixed(2)} (${edgeTierLabel}) · ${despillLabel} · CRF ${crf}`;
     },
     buildArgs: (p, ext, ctx) => {
       const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');

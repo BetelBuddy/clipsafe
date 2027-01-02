@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-lenticular-3d-relief-amber-blue-colorcode-offline-browser",
+  "routeType": "guides",
+  "slug": "video-lenticular-3d-relief-amber-blue-colorcode-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/chromatic-aberration",
+  "secondaryCtaLabel": "Open Chromatic Aberration Tool",
+  "title": "Create ColorCode Amber-Blue 3D & Lenticular Parallax Relief Offline | ClipSafe",
+  "description": "Style full-color amber-blue ColorCode 3D footage and glasses-free lenticular parallax relief with depth contrast, chromatic balance, and edge clamping—100% offline in your browser.",
+  "h1": "Create ColorCode Amber-Blue 3D & Lenticular Parallax Relief Offline",
+  "subtitle": "Preserve natural skin tones with Amber-Blue ColorCode 3D or add subtle glasses-free Lenticular Depth relief for titles and product reels inside ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand Optical Stereo Anaglyph 3D Depth & Lenticular Parallax inside Video Scopes, and choose Amber-Blue ColorCode or Subtle Lenticular Depth. Adjust Parallax px, Convergence Plane, Depth Contrast, Chromatic Balance (-50 to +50), and Dry/Wet Mix with deterministic RGBA processing and live stereo telemetry—100% offline with zero uploads.",
+  "sourceFormat": "Product Reels, Portraits, Broadcast Cinema, Motion Titles, or Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Amber-Blue ColorCode 3D or Lenticular Parallax Relief Video (100% Local Export)",
+  "comparison": [
+    {
+      "aspect": "ColorCode Amber-Blue vs. Traditional Red-Cyan Skin Tones",
+      "from": "Red-cyan filters that crush warm reds, skin hues, and amber tungsten highlights into muddy gray",
+      "to": "Amber (R+G) left-eye and sapphire-blue right-eye projection that keeps full warm color perception natural and vibrant"
+    },
+    {
+      "aspect": "Lenticular Parallax Relief vs. Flat 2D Title Cards",
+      "from": "Static flat graphics and product shots lacking micro-depth separation when viewed without 3D glasses",
+      "to": "Glasses-free lenticular micro-ridge stereo relief and subtle depth-disparity shading that adds tactile dimensionality"
+    },
+    {
+      "aspect": "Deterministic Browser Engine vs. Heavy 3D Compositors",
+      "from": "Installing multi-gigabyte desktop VFX suites just to test stereo parallax or lenticular relief looks",
+      "to": "Instant zero-dependency browser RGBA engine with live telemetry badges, Depth Map diagnostic view, and FFmpeg export parity"
+    }
+  ],
+  "pitfalls": [
+    "Dial Chromatic Balance slightly negative (-4 to -10) in ColorCode Amber-Blue mode when grading warm tungsten scenes so blue-eye depth cues stay crisp.",
+    "Keep Subtle Lenticular Depth parallax between 3 px and 7 px so glasses-free viewers experience clean micro-relief rather than double-vision ghosting.",
+    "Preview your footage with the Depth Map toggle first to ensure Depth Contrast separates your hero product or subject from the backdrop.",
+    "Preserve clean frame margins by keeping Edge Safety Crop at 60% or higher on widescreen titles and lower-thirds."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Open any MP4, MOV, WebM, or MKV file locally in your browser with zero cloud uploads."
+    },
+    {
+      "name": "Open Optical Stereo Anaglyph 3D Depth & Lenticular Parallax",
+      "text": "Expand the collapsible Optical Stereo Anaglyph 3D panel inside the Video Scopes dock."
+    },
+    {
+      "name": "Pick Amber-Blue ColorCode or Subtle Lenticular Depth",
+      "text": "Click a preset or switch modes directly, then refine Parallax px, Depth Contrast, Chromatic Balance, and Mix."
+    },
+    {
+      "name": "Compare With Bypass & Export Locally",
+      "text": "Toggle Bypass to verify depth pop and skin-tone fidelity, then render your finished video offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can viewers watch Subtle Lenticular Depth without 3D glasses?",
+      "answer": "Yes. Lenticular Parallax Relief blends subtle depth-disparity edge shading and micro-ridge stereo cues that add tactile dimensionality on standard 2D screens without requiring glasses."
+    },
+    {
+      "question": "When should I use ColorCode Amber-Blue instead of Red-Cyan?",
+      "answer": "Use ColorCode Amber-Blue whenever your footage features rich reds, warm skin tones, or orange lighting that would suffer from retinal rivalry under red-cyan filters."
+    },
+    {
+      "question": "What does the Chromatic Balance (-50 to +50) slider do?",
+      "answer": "It trims the relative spectral gain between the left-eye and right-eye stereo channels so you can compensate for warm or cool lighting casts."
+    },
+    {
+      "question": "Is processing deterministic and private?",
+      "answer": "Yes. The engine uses zero randomness, runs 100% client-side in your browser, preserves alpha verbatim, and never uploads your files."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/guides/video-anaglyph-3d-depth-parallax-convergence-offline-browser"
+  ]
+}

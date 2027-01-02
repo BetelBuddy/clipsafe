@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-film-gate-weave-super8-16mm-jitter-offline-browser",
+  "routeType": "guides",
+  "slug": "video-film-gate-weave-super8-16mm-jitter-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Gate Weave in Studio Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Open Vintage Film Look Tool",
+  "title": "Video Film Gate Weave & Super 8 / 16mm Frame Jitter Offline | ClipSafe",
+  "description": "Add authentic Super 8, 16mm, and 35mm optical film gate weave, sub-pixel sprocket jitter, and edge-clamped overscan locally in your browser with zero uploads.",
+  "h1": "Video Film Gate Weave & Super 8 / 16mm Frame Jitter Offline",
+  "subtitle": "Simulate organic Super 8, 16mm, and 35mm mechanical gate weave with deterministic frame-seeded oscillators and bilinear sub-pixel motion inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Video Scopes & Color Lab panel, and select a Film Gate Weave & Projector Flicker preset—Super 8 Home Projector, 16mm Indie Cinema, 35mm Studio Gate, or Damaged Archival Reel—or dial Weave Amplitude (0–16 px), Rotation Jitter (0–2°), Edge Overscan (0–10%), and Mix (0–100%). All sub-pixel bilinear resampling runs deterministically in your browser with zero uploads.",
+  "sourceFormat": "Digital Cinema Clips, Music Videos, Documentary B-Roll, or Retro Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Analog-Style Film Gate Weave & Sprocket Jitter Video With Edge-Clamped Overscan (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Deterministic Frame-Seeded Oscillators vs. Random Flickering Overlays",
+      "from": "Stock video shake overlays that repeat obvious loops or produce non-reproducible random jitter on re-export",
+      "to": "SplitMix32 + multi-harmonic frame-seeded sub-pixel X/Y weave and rotation jitter that reproduces frame-for-frame deterministically"
+    },
+    {
+      "aspect": "Edge-Clamped Overscan Zoom vs. Exposed Black Borders",
+      "from": "Basic transform shake filters that expose distracting black bars along frame edges during horizontal or vertical weave",
+      "to": "Calibrated 0–10% overscan zoom with edge-clamped bilinear sampling around frame center and verbatim alpha preservation"
+    },
+    {
+      "aspect": "100% Browser-Local Processing vs. Paid Cloud Film Plugins",
+      "from": "Subscription desktop film emulators or cloud editors that upload raw footage and watermark trial exports",
+      "to": "Zero-upload, zero-watermark client-side engine with FFmpeg filtergraph export directly inside your browser"
+    }
+  ],
+  "pitfalls": [
+    "Always pair weave amplitudes above 4 px with at least 2.5–6.5% Edge Overscan so frame borders stay seamlessly filled.",
+    "Use 35mm Studio Gate (1.1 px weave, ±0.12° tilt) for subtle narrative cinema texture, and reserve Super 8 Home Projector (4.5 px) for nostalgic flashback sequences.",
+    "Avoid stacking excessive rotational jitter (>1.0°) on static text titles unless you want an intentionally distressed archival reel look.",
+    "Combine Film Gate Weave in /editor with ClipSafe's standalone Vintage Film (/app/vintage) or Film Grain (/app/film-grain) tools for complete analog emulation."
+  ],
+  "howTo": [
+    {
+      "name": "Launch ClipSafe Studio Editor & Load Your Footage",
+      "text": "Open /editor and drop your MP4, MOV, or WebM clip onto the timeline. Your media remains 100% private in local browser memory."
+    },
+    {
+      "name": "Open Film Gate Weave & Projector Flicker in Video Scopes",
+      "text": "Expand the Video Scopes & Color Lab panel and locate the Film Gate Weave & Projector Flicker section."
+    },
+    {
+      "name": "Select a Film Gauge Preset or Dial Custom Gate Controls",
+      "text": "Click Super 8 Home Projector, 16mm Indie Cinema, 35mm Studio Gate, or Damaged Archival Reel, then refine Weave Amplitude, Rotation Jitter, Edge Overscan, and Mix."
+    },
+    {
+      "name": "Export Offline With Deterministic FFmpeg Filtergraph",
+      "text": "Review the live gate telemetry readout and render your analog-motion video locally with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What film gauges are supported in ClipSafe's Film Gate Weave engine?",
+      "answer": "ClipSafe includes 4 switch-validated modes and studio presets: Super 8 Gate Weave, 16mm Projector Flicker, 35mm Subtle Breathe, and Archival Reel Jitter."
+    },
+    {
+      "question": "Is the film gate weave deterministic across repeated renders?",
+      "answer": "Yes. ClipSafe uses a zero-Math.random() deterministic frame-seeded oscillator and SplitMix32 hash so identical frame indices always produce identical X/Y weave, rotation, and flicker."
+    },
+    {
+      "question": "How does Edge Overscan prevent black bars during gate weave?",
+      "answer": "Edge Overscan zooms the frame by 1 + edgeOverscan/100 around the center before applying sub-pixel bilinear translation and rotation, clamping edge coordinates cleanly."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply film gate weave?",
+      "answer": "Never. All RGBA pixel processing, telemetry analysis, and FFmpeg.wasm export run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/app/film-grain",
+    "/app/vignette"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/make-picture-in-picture-video-no-upload",
+  "routeType": "guides",
+  "slug": "make-picture-in-picture-video-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/pip",
+  "ctaLabel": "Open Picture in Picture Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Make a Picture-in-Picture (PiP) Video Online With No Upload | ClipSafe",
+  "description": "Overlay a webcam, facecam, or reaction clip in any corner of your main video using one-click studio PiP presets—100% locally in your browser with zero uploads and zero watermarks.",
+  "h1": "Make a Picture-in-Picture (PiP) Video Privately in Your Browser — Zero Uploads",
+  "subtitle": "Place a presenter webcam, gaming facecam, or reaction inset in any corner with Podcast Corner, Gaming Facecam, Reaction Large, and Tutorial Presenter presets in ClipSafe (/app/pip)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Picture in Picture tool (/app/pip), drop your main background video plus your overlay inset clip, and choose a one-click preset—Podcast Corner (BR 30%), Gaming Facecam (TL 25%), Reaction Large (BL 40%), or Tutorial Presenter (TR 35%). ClipSafe composites both streams locally via FFmpeg.wasm in your browser with zero server uploads, no sign-up, and zero watermarks.",
+  "sourceFormat": "Two Local Video Clips (Main Screen/Footage + Webcam, Facecam, or Reaction Overlay in MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Composited Picture-in-Picture (PiP) MP4 or WebM Video With Custom Corner, Scale & Safe Margin (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Corner & Safe-Margin Presets",
+      "from": "Manually calculating pixel X/Y coordinates and guessing safe padding so facecams don't block UI elements",
+      "to": "Four studio presets (Podcast Corner BR 30%, Gaming Facecam TL 25%, Reaction Large BL 40%, Tutorial Presenter TR 35%) plus custom Inset Size (15%–55%) and Edge Margin (0–100 px) sliders"
+    },
+    {
+      "aspect": "Quality & Output Format Control",
+      "from": "Heavy cloud re-compression that blurs screen-recorded text and small UI details behind the PiP inset",
+      "to": "Configurable CRF quality (18–28) and MP4/WebM output format with live status summary before rendering"
+    },
+    {
+      "aspect": "Privacy for Screen Recordings & Webcams",
+      "from": "Uploading internal product demos, confidential slides, or personal webcam footage to third-party cloud servers",
+      "to": "100% client-side FFmpeg.wasm processing directly in your browser—zero uploads, zero accounts, works offline"
+    }
+  ],
+  "pitfalls": [
+    "Use Gaming Facecam (Top-Left 25%, 16 px margin) when recording gameplay or software tutorials that place minimaps, timelines, or action bars along the bottom edge.",
+    "Choose Tutorial Presenter (Top-Right 35%, CRF 18) with a 32 px safe margin when overlaying a talking head over sharp desktop slides so small code or text remains crisp.",
+    "Trim both clips to roughly matching durations first—or switch to ClipSafe's multi-track Studio Editor (/editor)—if you want the PiP inset to appear only during specific chapters.",
+    "Keep Edge Margin at 20–32 px when exporting for YouTube or mobile feeds so rounded player corners and progress bars never clip your inset video."
+  ],
+  "howTo": [
+    {
+      "name": "Select Your Main & Inset Videos Locally",
+      "text": "Open ClipSafe's Picture in Picture tool (/app/pip) and drop your primary background video along with your secondary overlay/inset clip. Both files stay strictly on your device."
+    },
+    {
+      "name": "Pick a Studio PiP Preset",
+      "text": "Click Podcast Corner (BR 30%), Gaming Facecam (TL 25%), Reaction Large (BL 40%), or Tutorial Presenter (TR 35%) to set corner alignment, scale, and margin in one click."
+    },
+    {
+      "name": "Fine-Tune Corner, Size & Margin",
+      "text": "Adjust Inset Corner, Inset Size (% of Main Width), Edge Margin (px), and CRF quality while checking the live configuration readout."
+    },
+    {
+      "name": "Composite & Download Watermark-Free",
+      "text": "Run local FFmpeg.wasm compositing and download your finished Picture-in-Picture MP4 or WebM video directly from browser memory."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my screen recording or webcam clip when creating a PiP video?",
+      "answer": "No. ClipSafe runs FFmpeg.wasm completely inside your browser tab, so neither your main video nor your Picture-in-Picture overlay clip is ever uploaded to a server."
+    },
+    {
+      "question": "Can I choose which corner and size my Picture-in-Picture overlay uses?",
+      "answer": "Yes. You can select any of the four corners (Bottom Right, Bottom Left, Top Right, Top Left), set Inset Size from 15% to 55% of main video width, and configure Edge Margin from 0 px to 100 px—or apply one of the four built-in studio presets."
+    },
+    {
+      "question": "When should I use /app/pip versus ClipSafe's Studio Editor (/editor)?",
+      "answer": "Use /app/pip for fast single-pass Picture-in-Picture exports with instant corner presets. Use ClipSafe's Studio Editor (/editor) when you need multi-track timelines, animated PiP transitions, audio mixing, or timed captions."
+    },
+    {
+      "question": "Are there file limits, accounts, or watermarks on PiP exports?",
+      "answer": "ClipSafe requires zero sign-up, adds zero watermarks, and imposes no artificial cloud upload quotas—processing scales with your local browser memory and CPU."
+    }
+  ],
+  "relatedPaths": [
+    "/app/pip",
+    "/app/side-by-side",
+    "/guides/put-two-videos-side-by-side-offline-browser",
+    "/guides/create-split-screen-video-no-upload"
+  ]
+}

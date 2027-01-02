@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-anaglyph-3d-depth-parallax-convergence-offline-browser",
+  "routeType": "guides",
+  "slug": "video-anaglyph-3d-depth-parallax-convergence-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/chromatic-aberration",
+  "secondaryCtaLabel": "Open Chromatic Aberration Tool",
+  "title": "Convert 2D Video to Dubois Red-Cyan Anaglyph 3D Depth Offline | ClipSafe",
+  "description": "Generate deterministic Dubois red-cyan and half-color stereo anaglyph 3D video with parallax convergence, ghost suppression, and diagnostic depth-map preview—100% offline in your browser.",
+  "h1": "Convert 2D Video to Dubois Red-Cyan Anaglyph 3D Depth Offline",
+  "subtitle": "Sculpt cinema-grade Dubois 3D or Retro Red-Cyan Pop stereo disparity with smooth edge clamping and zero retinal rivalry inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand Optical Stereo Anaglyph 3D Depth & Lenticular Parallax inside Video Scopes, and select Cinema Dubois 3D or Retro Red-Cyan Pop. Fine-tune Stereo Parallax (0–24 px), Convergence Plane (0–100%), Depth Contrast, Ghost Suppression, and Edge Safety Crop with live Disparity px, Plane %, Ghost dB, and Window % telemetry—100% locally in your browser with zero uploads.",
+  "sourceFormat": "2D Cinema, Vlog, Music Video, Title Sequence, or Motion Graphics Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Stereo Anaglyph 3D Video With Verbatim Alpha & Smooth Stereo Window (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dubois Spectral Matrix + Depth Parallax vs. Crude RGB Channel Shift",
+      "from": "Uniform red/cyan channel offsets that create flat cardboard layers and severe red-eye retinal rivalry",
+      "to": "Luminance-derived depth-disparity horizontal parallax paired with least-squares Dubois 3×3 spectral matrices and ghost suppression"
+    },
+    {
+      "aspect": "Smooth Stereo-Window Edge Clamping vs. Torn Frame Borders",
+      "from": "Hard pixel-shift edges that cause uncomfortable stereo-window violations at the left and right borders",
+      "to": "Adjustable Edge Safety Crop feathering that tapers horizontal disparity smoothly to zero at frame edges while preserving verbatim alpha"
+    },
+    {
+      "aspect": "Zero-Upload Browser Engine vs. Cloud 3D Conversion Services",
+      "from": "Uploading multi-gigabyte video clips to paid cloud 3D converters with watermarks and slow render queues",
+      "to": "Pure zero-dependency client-side RGBA stereo engine with 4 studio presets, Depth Map diagnostic view, and exact bit-identical bypass"
+    }
+  ],
+  "pitfalls": [
+    "Keep Stereo Parallax between 6 px and 12 px for long-form viewing so red-cyan glasses remain comfortable without eye strain.",
+    "Toggle Depth Map to inspect your luminance-derived foreground/background separation and dial Convergence Plane to place your subject right at zero disparity.",
+    "Raise Ghost Suppression above 70% on high-saturation reds and neons to eliminate cross-eye crosstalk in Dubois Red-Cyan mode.",
+    "Use Edge Safety Crop (50%–75%) whenever parallax exceeds 8 px so bright foreground subjects never clip harshly against the frame border."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Import your MP4, MOV, WebM, or MKV clip directly in the browser—your media never leaves your device."
+    },
+    {
+      "name": "Expand Optical Stereo Anaglyph 3D Depth & Lenticular Parallax",
+      "text": "Open the Video Scopes dock and expand the Optical Stereo Anaglyph 3D Depth panel."
+    },
+    {
+      "name": "Select Cinema Dubois 3D or Retro Red-Cyan Pop",
+      "text": "Apply a studio preset, optionally inspect the Depth Map toggle, and refine Parallax px, Convergence Plane, and Ghost Suppression."
+    },
+    {
+      "name": "Verify Stereo Telemetry & Export Offline",
+      "text": "Check the live Disparity px, Plane %, Ghost -dB, and Window % badges, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does Dubois Red-Cyan look cleaner than standard red-cyan anaglyph?",
+      "answer": "Dubois anaglyph uses a least-squares spectral projection matrix that balances luminance across both eyes, dramatically reducing red-channel flicker and retinal rivalry on skin tones and saturated scenes."
+    },
+    {
+      "question": "What does the Convergence Plane slider control?",
+      "answer": "It sets the zero-disparity depth plane (0–100%). Elements brighter/nearer than the plane pop forward in front of the screen, while deeper background elements recede behind it."
+    },
+    {
+      "question": "Does the anaglyph engine preserve alpha transparency and exact bypass?",
+      "answer": "Yes. Alpha channels are preserved verbatim, source pixel buffers are never mutated, and bypassing or setting Dry/Wet Mix to 0% returns an exact bit-identical copy."
+    },
+    {
+      "question": "Are my videos uploaded to a server for 3D processing?",
+      "answer": "No. ClipSafe executes all RGBA stereo math and FFmpeg export 100% locally in your browser with zero uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/guides/video-lenticular-3d-relief-amber-blue-colorcode-offline-browser"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-vari-mu-vacuum-tube-mastering-bus-compressor-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vari-mu-vacuum-tube-mastering-bus-compressor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Master Stereo Buses With Vari-Mu Vacuum-Tube Compression Offline | ClipSafe",
+  "description": "Glue stereo mixes with ClipSafe's Fairchild 670-style Vari-Mu vacuum-tube mastering bus compressor, progressive ratio curvature, dual-stage release, and transformer bloom—100% offline.",
+  "h1": "Master Stereo Buses With Vari-Mu Vacuum-Tube Compression Offline",
+  "subtitle": "Shape cohesive broadcast and music masters with progressive variable-mu gain reduction, 6 classic time constants, sidechain HPF, and DC-blocked triode warmth in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Vari-Mu Tube Mastering Bus Compressor. Choose Fairchild 670 Master Glue, Lat/Vert M/S Wide Master, Broadcast Dialogue Leveler, or Transformer Bloom Limiter to apply progressive variable-mu compression, dual-stage program-dependent release, and harmonic transformer bloom 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Stereo Mix Buses, Broadcast Dialogue, Podcasts, Film Trailers, or Music Masters (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Cohesive Vari-Mu Tube-Mastered Stereo Audio & Video With Soft-Knee Headroom (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Progressive Variable-Mu Curvature vs. Fixed-Ratio VCA Compression",
+      "from": "Fixed-ratio VCA compressors clamp suddenly above threshold, sounding brittle on acoustic transients and voice",
+      "to": "Remote-cutoff variable-mu gain reduction smoothly increases ratio with control voltage for musical, cohesive bus glue"
+    },
+    {
+      "aspect": "Dual-Stage Program-Dependent Release (TC1–TC6) vs. Single Release Knob",
+      "from": "A single fast release pumps on sustained passages while a slow release swallows the next vocal phrase",
+      "to": "TC5 and TC6 dual-stage release recovers quickly from brief peaks while holding steady on sustained program density"
+    },
+    {
+      "aspect": "100% Offline Browser DSP vs. Cloud Mastering Services",
+      "from": "Uploading unreleased client videos, podcasts, and music stems to third-party mastering servers",
+      "to": "Zero-upload deterministic planar Float32 stereo DSP with FFmpeg filtergraph parity directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Avoid driving Input Drive above +8 dB with DC Threshold at -24 dBFS unless you want heavy tube-limiter saturation; aim for 1.5–3.5 dB peak GR on mastering buses.",
+    "Always engage the Sidechain HPF (75–120 Hz) on bass-heavy mixes so sub-bass kicks do not trigger unwanted vocal or cymbal pumping.",
+    "Use TC5 or TC6 dual-stage auto release when mastering mixed dialogue-and-music timelines with both sharp transients and sustained beds.",
+    "Need quick single-file compression outside the multi-track editor? Try ClipSafe's standalone Audio Compressor (/app/compressor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Your Project in ClipSafe Studio Editor (/editor)",
+      "text": "Load your video or audio stems locally in your browser and open the docked Audio Mixer panel."
+    },
+    {
+      "name": "Expand Vari-Mu Tube Mastering Bus Compressor",
+      "text": "Select Fairchild 670 Master Glue, Broadcast Dialogue Leveler, Lat/Vert M/S Wide Master, or Transformer Bloom Limiter."
+    },
+    {
+      "name": "Tune Input Drive, DC Threshold & Time Constant (TC1–TC6)",
+      "text": "Adjust Input Drive and DC Threshold until the Peak GR and Dynamic Ratio badges reflect your target glue, then pick TC1–TC6 and Sidechain HPF."
+    },
+    {
+      "name": "Blend Tube Warmth, Makeup Gain & Export Offline",
+      "text": "Set Tube Bias & Transformer Bloom, Output Makeup, and Parallel Dry/Wet Mix, then export locally via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes a Vari-Mu vacuum-tube compressor different from a standard compressor?",
+      "answer": "In a Fairchild 670-style variable-mu circuit, the compression ratio is not fixed—it smoothly increases as the control voltage rises past the DC-threshold bias knee, delivering gentle glue on quiet passages and firm peak control on loud hits."
+    },
+    {
+      "question": "When should I use TC5 or TC6 dual-stage time constants?",
+      "answer": "TC5 and TC6 combine a fast release capacitor for brief transients with a slow program capacitor for sustained passages, preventing pumping on complex broadcast and mastering material."
+    },
+    {
+      "question": "Does ClipSafe's Vari-Mu engine prevent digital Float32 clipping?",
+      "answer": "Yes. Every wet output sample passes through a DC blocker and a strict soft-knee ceiling at <= 0.99 linear peak, with matching alimiter protection in the FFmpeg export graph."
+    },
+    {
+      "question": "Are my audio files uploaded to a server during Vari-Mu processing?",
+      "answer": "Never. All planar Float32 stereo DSP, live telemetry badges, and FFmpeg exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/guides/audio-lateral-vertical-ms-tube-transformer-bloom-mastering-offline-browser"
+  ]
+}

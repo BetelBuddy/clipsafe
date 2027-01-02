@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-catadioptric-mirror-lens-donut-bokeh-offline-browser",
+  "routeType": "guides",
+  "slug": "video-catadioptric-mirror-lens-donut-bokeh-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/blur",
+  "secondaryCtaLabel": "Open Blur Video Tool",
+  "title": "Add Catadioptric Mirror-Lens Donut Bokeh to Video Offline | ClipSafe",
+  "description": "Emulate 500mm f/8 reflex mirror-lens hollow donut bokeh rings, secondary-mirror central obstruction, and specular highlight sparkle—100% offline in your browser.",
+  "h1": "Add Catadioptric Mirror-Lens Donut Bokeh to Video Offline",
+  "subtitle": "Create authentic hollow annular bokeh rings with Reflex 500mm f/8 and Macro Donut Sparkle optical presets inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand Video Scopes & Optical Grading, and enable Optical Catadioptric Donut Bokeh & Mirror Lens. Choose Reflex 500mm f/8 or Macro Donut Sparkle to generate deterministic hollow annular highlight rings with adjustable Donut Bokeh Radius (0–16 px), Mirror Obstruction (20–75%), and Highlight Threshold—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Cinema Footage, Night City Lights, Music Videos, Nature Clips, or Macro Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Catadioptric Donut Bokeh Video With Verbatim Alpha & Deterministic Export (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Hollow Annular Ring Kernel vs. Standard Solid Gaussian Blur",
+      "from": "Flat circular blur that smears highlights into muddy discs without optical mirror-lens character",
+      "to": "12-tap catadioptric annular ring kernel with secondary-mirror central obstruction that turns specular points into crisp hollow donuts"
+    },
+    {
+      "aspect": "Interactive Ring Kernel Diagnostic vs. Blind Threshold Tuning",
+      "from": "Guessing highlight thresholds while compositing over busy backgrounds",
+      "to": "Toggle Ring Kernel mode to inspect extracted specular donut rings and radial falloff before blending back to color"
+    },
+    {
+      "aspect": "100% Local Browser Optics vs. Heavy Desktop Plugins",
+      "from": "Purchasing expensive GPU lens-emulation plugins or uploading raw footage to cloud grading apps",
+      "to": "Zero-dependency client-side RGBA engine and bounded FFmpeg filtergraph export right inside your browser"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Highlight Threshold too low on bright daytime skies; keep it between 56% and 70% so donut rings form selectively on specular point lights and foliage glints.",
+    "Increase Mirror Obstruction (52%–65%) when you want unmistakable hollow catadioptric rings rather than soft spherical bokeh.",
+    "Use the Ring Kernel diagnostic toggle first to confirm specular highlights trigger cleanly before dialing in Dry / Wet Mix.",
+    "Keep Donut Bokeh Radius moderate (4.5–7.5 px) on close-up macro shots so fine subject edges stay crisp."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Footage in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, or WebM clip onto the timeline—every frame stays 100% local on your device."
+    },
+    {
+      "name": "Open Optical Catadioptric Donut Bokeh & Mirror Lens",
+      "text": "In the Video Scopes & Optical panel, expand Optical Catadioptric Donut Bokeh & Mirror Lens and pick Reflex 500mm f/8 or Macro Donut Sparkle."
+    },
+    {
+      "name": "Calibrate Ring Radius, Obstruction & Highlight Threshold",
+      "text": "Toggle Ring Kernel to inspect specular ring isolation, then dial Donut Bokeh Radius, Mirror Obstruction, and Highlight Threshold while watching the live telemetry badges."
+    },
+    {
+      "name": "Blend & Export Locally With Zero Watermarks",
+      "text": "Adjust Dry / Wet Mix to taste, verify bypass parity with one click, and export your graded cinema clip locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do catadioptric mirror lenses create donut-shaped bokeh?",
+      "answer": "Catadioptric reflex lenses place a secondary mirror in the center of the front element, obstructing the center of the aperture and turning out-of-focus point light sources into hollow rings."
+    },
+    {
+      "question": "Does the catadioptric engine preserve video alpha transparency?",
+      "answer": "Yes. The pure RGBA processor preserves the alpha channel verbatim on every pixel and guarantees bit-identical output when bypassed."
+    },
+    {
+      "question": "What is the Ring Kernel diagnostic mode used for?",
+      "answer": "Ring Kernel displays the isolated annular specular highlight energy and radial vignette envelope in monochrome so you can tune Highlight Threshold and Donut Radius accurately."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply optical mirror-lens effects?",
+      "answer": "Never. All optical previewing and FFmpeg.wasm exports run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/blur",
+    "/guides/video-telephoto-mirror-lens-vignette-vintage-mto-offline-browser"
+  ]
+}

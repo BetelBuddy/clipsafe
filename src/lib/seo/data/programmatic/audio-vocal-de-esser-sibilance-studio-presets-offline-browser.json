@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-vocal-de-esser-sibilance-studio-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vocal-de-esser-sibilance-studio-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/de-esser",
+  "ctaLabel": "Open Vocal De-Esser Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Remove Harsh Vocal Sibilance With De-Esser Studio Presets Offline | ClipSafe",
+  "description": "Tame piercing 'S' and 'Sh' vocal sibilance between 4.5 kHz and 9.5 kHz using 4 studio De-Esser presets with lossless video stream copy—100% offline in your browser.",
+  "h1": "Remove Harsh Vocal Sibilance With De-Esser Studio Presets Offline",
+  "subtitle": "Apply Subtle Broadcast (6.4 kHz), Male Voice (5.8 kHz), Female Voice (7.2 kHz), or Heavy Sibilance (6.5 kHz) targeted bell EQ cuts in ClipSafe (/app/de-esser).",
+  "directAnswer": "Open ClipSafe's Vocal De-Esser (/app/de-esser), load your video or audio file locally, and choose one of 4 studio presets—Subtle Broadcast (6.4 kHz), Male Voice (5.8 kHz), Female Voice (7.2 kHz), or Heavy Sibilance (6.5 kHz). Fine-tune Sibilance Frequency (4.5–9.5 kHz), Sibilance Cut (-15 to -1 dB), and Band Focus Q (0.8–5.0) while copying your video stream losslessly—100% offline with zero uploads.",
+  "sourceFormat": "Podcasts, YouTube Voiceovers, Interviews, Condenser Vocals, or Lavalier Clips (MP4, MOV, WebM, MP3, WAV)",
+  "targetFormat": "De-Essed Broadcast Audio or Lossless Stream-Copied Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Targeted Bell EQ De-Esser vs. Blanket Treble Cut",
+      "from": "Rolling off all high frequencies with a low-pass filter, leaving dialogue muffled and lifeless",
+      "to": "Precision narrow-Q bell attenuation (4.5–9.5 kHz) that tames piercing 'S'/'Sh' transients while preserving vocal air above 10 kHz"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy vs. Full Video Re-Encoding",
+      "from": "Re-compressing 4K H.264/HEVC footage just to smooth harsh microphone sibilance",
+      "to": "FFmpeg.wasm audio-only equalization with lossless video stream copy for instant, zero-generation-loss exports"
+    },
+    {
+      "aspect": "4 Voice-Matched Studio Presets vs. Manual Frequency Hunting",
+      "from": "Guessing sibilance center frequencies and Q bandwidths from scratch on every recording",
+      "to": "One-click Subtle Broadcast, Male Voice, Female Voice, and Heavy Sibilance presets with live dB/kHz/Q status telemetry"
+    }
+  ],
+  "pitfalls": [
+    "Avoid cutting deeper than -8 dB on well-recorded studio dialogue, or crisp 'S' consonants can start sounding lispy.",
+    "Match the frequency to the speaker's register: lower baritone voices peak near 5.5–6.2 kHz while brighter soprano voices peak near 7.0–7.8 kHz.",
+    "Use a narrower Band Focus (Q 2.0–2.6) for surgical sibilance control, and widen Q (1.4–1.8) only for broad smartphone or lapel hiss.",
+    "Choose 192k or 320k audio bitrate when exporting final YouTube or podcast masters to avoid AAC high-frequency smearing."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Vocal De-Esser (/app/de-esser)",
+      "text": "Drop your MP4, MOV, WebM, MP3, or WAV file directly into the browser—files are never uploaded."
+    },
+    {
+      "name": "Pick a Voice-Matched Studio Preset",
+      "text": "Click Subtle Broadcast (6.4 kHz), Male Voice (5.8 kHz), Female Voice (7.2 kHz), or Heavy Sibilance (6.5 kHz)."
+    },
+    {
+      "name": "Dial Frequency, Cut dB & Band Focus (Q)",
+      "text": "Use the live status readout to verify your exact dB cut, kHz center frequency, Q factor, and audio bitrate."
+    },
+    {
+      "name": "Process & Download Offline",
+      "text": "Click process to run local FFmpeg.wasm equalization with lossless video stream copy and download immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What frequency range causes harsh vocal sibilance?",
+      "answer": "Most harsh 'S', 'Sh', and 'T' sibilance peaks between 5.5 kHz and 8.0 kHz—slightly lower for deeper male voices (around 5.8 kHz) and higher for female voices (around 7.2 kHz)."
+    },
+    {
+      "question": "Does ClipSafe re-encode my video when running the Vocal De-Esser?",
+      "answer": "No. For video files, ClipSafe copies the original video stream losslessly while applying targeted FFmpeg bell equalization only to the audio track."
+    },
+    {
+      "question": "What does the Band Focus (Q) slider control?",
+      "answer": "Q controls how narrow or wide the frequency cut is. Higher Q values (2.2–3.0) target a surgical slice of sibilance, while lower Q values (1.2–1.8) attenuate a broader high-frequency band."
+    },
+    {
+      "question": "Is my audio uploaded to any server?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser with zero uploads, zero sign-ups, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/de-esser",
+    "/editor",
+    "/guides/audio-delay-lip-sync-bluetooth-drift-presets-offline-browser"
+  ]
+}

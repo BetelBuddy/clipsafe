@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-luma-vs-sat-shadow-highlight-desaturation-rolloff-offline-browser",
+  "routeType": "guides",
+  "slug": "video-luma-vs-sat-shadow-highlight-desaturation-rolloff-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Luma-vs-Sat Curves",
+  "secondaryCtaPath": "/app/skin-tone-fix",
+  "secondaryCtaLabel": "Launch Skin Tone Fix Tool",
+  "title": "Video Luma-vs-Sat Shadow & Highlight Desaturation Rolloff Offline | ClipSafe",
+  "description": "Clean muddy shadow color cast and achieve filmic neutral highlights using Rec.709 Luma-vs-Sat desaturation rolloff curves locally in your browser—100% offline, zero uploads.",
+  "h1": "Video Luma-vs-Sat Shadow & Highlight Desaturation Rolloff Offline",
+  "subtitle": "Pull unwanted chroma noise out of deep shadows and specular highlights with smooth Rec.709 Hermite Luma-vs-Sat curves inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Hue & Luma Secondary Curves panel in Broadcast Video Scopes, and click Filmic Rolloff Neutrals or Clean Skin & Desat Shadows—or switch to Luma vs Sat mode and adjust Shadow Desat (0–100%), Highlight Desat (0–100%), and Mix (0–100%). ClipSafe applies smooth Rec.709 Hermite luminance rolloff locally in your browser so deep blacks and specular whites stay crisp and color-cast free with zero uploads.",
+  "sourceFormat": "Low-Light Night Video, Log/LUT-Graded Footage, High-ISO Shadow Clips, or Mixed-Lighting Interviews (MP4, MOV, WebM)",
+  "targetFormat": "Cinema-Balanced Video With Clean Neutral Blacks, Filmic Highlight Rolloff & Intact Midtone Color (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Rec.709 Hermite Luma-vs-Sat Rolloff vs. Global Desaturation",
+      "from": "Lowering global saturation washes out rich midtone skin, wardrobe, and skies just to hide shadow noise",
+      "to": "Smooth Hermite luminance knees below 35% IRE and above 65% IRE selectively desaturate deep shadows and bright highlights while leaving midtones vibrant"
+    },
+    {
+      "aspect": "Instant Filmic Neutral Presets & Telemetry vs. Manual Curve Points",
+      "from": "Tediously drawing multi-point luminance-saturation splines by eye across every clip",
+      "to": "One-click Filmic Rolloff Neutrals (68% shadow / 58% highlight desat) and Clean Skin & Desat Shadows presets with live saturation/luma telemetry"
+    },
+    {
+      "aspect": "100% Client-Side Privacy vs. Cloud Film-Emulation Platforms",
+      "from": "Uploading private event or client interview footage to cloud grading apps",
+      "to": "Zero-upload offline processing with deterministic FFmpeg.wasm eq/curves export directly in your browser"
+    }
+  ],
+  "pitfalls": [
+    "After applying a heavy creative LUT or high-ISO boost, set Shadow Desat between 50% and 70% to neutralize purple/green sensor color blotches in dark backgrounds.",
+    "Use Highlight Desat (40–60%) on bright windows, practical lamps, and specular skin highlights so clipped zones roll off toward clean filmic white instead of neon yellow.",
+    "Keep Mix around 80–90% in Full Secondary Curves mode if you want subtle shadow warmth retained for moody candlelight scenes.",
+    "Want to refine portrait skin warmth alongside shadow cleanup? Combine with ClipSafe's Skin Tone Fix (/app/skin-tone-fix) or Color Balance (/app/color-balance)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Import Footage",
+      "text": "Open /editor and load your MP4, MOV, or WebM file directly from disk with zero cloud uploads."
+    },
+    {
+      "name": "Open Hue & Luma Secondary Curves in Video Scopes",
+      "text": "Expand the Hue & Luma Secondary Curves section inside the Broadcast Video Scopes drawer."
+    },
+    {
+      "name": "Choose Filmic Rolloff Neutrals or Luma vs Sat Mode",
+      "text": "Click Filmic Rolloff Neutrals (or Luma vs Sat mode) and tune Shadow Desat (0–100%), Highlight Desat (0–100%), and Mix (0–100%)."
+    },
+    {
+      "name": "Verify Bypass & Export Privately",
+      "text": "Toggle Bypass to compare neutral blacks and clean highlights against the original frame, then export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do film colorists desaturate shadows and highlights with Luma-vs-Sat?",
+      "answer": "Real motion-picture film stock naturally loses chroma in deep shadows and bright specular highlights. Attenuating shadow and highlight saturation removes digital color-noise blotches in blacks and prevents harsh neon clipping in bright whites."
+    },
+    {
+      "question": "Does Luma-vs-Sat affect midtone skin tones?",
+      "answer": "No. ClipSafe's Rec.709 Luma-vs-Sat rolloff leaves midtones between 35% and 65% luminance untouched, preserving natural skin tones and subject colors."
+    },
+    {
+      "question": "Can I combine Luma-vs-Sat with Hue-vs-Sat and Hue-vs-Luma in one pass?",
+      "answer": "Yes. Full Secondary Curves mode runs Hue-vs-Sat, Hue-vs-Luma, and Luma-vs-Sat together in a single deterministic RGBA pass."
+    },
+    {
+      "question": "Does ClipSafe upload my video to perform Luma-vs-Sat grading?",
+      "answer": "Never. All pixel processing and FFmpeg.wasm rendering happen 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/skin-tone-fix",
+    "/app/color-balance",
+    "/app/auto-color-correct-ai"
+  ]
+}

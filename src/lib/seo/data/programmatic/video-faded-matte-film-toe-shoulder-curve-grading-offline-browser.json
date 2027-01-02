@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-faded-matte-film-toe-shoulder-curve-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-faded-matte-film-toe-shoulder-curve-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Create Film Toe & Matte Curves in Editor",
+  "secondaryCtaPath": "/app/curves",
+  "secondaryCtaLabel": "Launch Standalone Tone Curves Tool",
+  "title": "Faded Matte Film Toe & Highlight Shoulder Curve Grading Offline | ClipSafe",
+  "description": "Lift the black point floor for editorial faded matte shadows and roll off highlight shoulders smoothly with 256-entry film spline curves locally in your browser—zero uploads.",
+  "h1": "Faded Matte Film Toe & Highlight Shoulder Curve Grading Offline",
+  "subtitle": "Dial authentic analog black-point lift and soft highlight compression using ClipSafe's Parametric Curves engine inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your footage locally, open Video Scopes, and select Faded Matte Editorial or Cinematic Film Toe/Shoulder in Parametric RGB & Luma Spline Curves. Raise Black Point (0.00–0.35) to lift crushed blacks into a creamy film toe while White Point (0.65–1.00) softly rolls off bright highlights—100% locally with zero uploads.",
+  "sourceFormat": "Digital Rec.709, Documentary, Editorial, Music Video, or Vlog Footage (MP4, MOV, WebM)",
+  "targetFormat": "Filmic Faded Matte Video With Lifted Black Toe & Soft Highlight Shoulder (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "True Black Point Lift & White Point Roll-Off vs. Flat Exposure",
+      "from": "Lowering contrast globally, which makes midtones look muddy and washed out",
+      "to": "Dedicated Black Point floor lift (0..0.35) and White Point shoulder compression (0.65..1.0) preserving midtone clarity"
+    },
+    {
+      "aspect": "Film Toe/Shoulder Presets With Live Tonal Telemetry",
+      "from": "Guessing curve points blindly without checking shadow/highlight IRE deltas or clipping",
+      "to": "Instant Faded Matte Editorial and Cinematic Film Toe/Shoulder presets paired with Rec.709 Waveform and Histogram scopes"
+    },
+    {
+      "aspect": "Zero-Upload Client-Side Grading Pipeline",
+      "from": "Uploading private wedding, documentary, or brand shoots to third-party online filter apps",
+      "to": "100% local in-browser spline LUT engine with deterministic FFmpeg curves export and instant bit-identical Bypass"
+    }
+  ],
+  "pitfalls": [
+    "Keep Black Point between 0.03 and 0.12 for a tasteful editorial matte look—pushing above 0.20 can wash out dark scenes.",
+    "Pair a lifted Black Point with slightly negative Darks (-6 to -12) so subjects retain crisp midtone contrast.",
+    "Roll off White Point to 0.91–0.96 to soften harsh digital highlights on skin and bright windows.",
+    "Want a fast single-file vintage film curve pass? Try ClipSafe's standalone Tone Curves tool (/app/curves)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your video clip from your device. No files are ever uploaded."
+    },
+    {
+      "name": "Open Video Scopes & Select Faded Matte Editorial",
+      "text": "Expand Parametric RGB & Luma Spline Curves inside Video Scopes and click Faded Matte Editorial or Cinematic Film Toe/Shoulder."
+    },
+    {
+      "name": "Dial Black Point Lift & Highlight Roll-Off",
+      "text": "Adjust Black Point to set your matte shadow floor, refine Shadows and Highlights, and blend with Mix (%)."
+    },
+    {
+      "name": "Verify Clipped Blacks/Whites & Export Offline",
+      "text": "Check the Waveform scope and Bypass toggle, then export your graded video locally using FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is a film toe and highlight shoulder in color grading?",
+      "answer": "The toe is the lower shadow region of a tone curve where blacks gently lift or compress instead of clipping hard to 0, while the shoulder is the upper highlight region where bright tones roll off smoothly below 100 IRE."
+    },
+    {
+      "question": "How much Black Point lift should I use for a faded matte look?",
+      "answer": "A subtle cinematic film toe uses 0.02–0.05 Black Point, while a classic faded matte editorial look works best around 0.08–0.14."
+    },
+    {
+      "question": "Can I combine faded matte curves with film grain?",
+      "answer": "Yes. You can layer ClipSafe's Film Grain texture controls or run the standalone Film Grain tool (/app/film-grain) for an authentic 16mm/35mm print aesthetic."
+    },
+    {
+      "question": "Does ClipSafe work completely offline after loading?",
+      "answer": "Yes. All curve calculations, scopes, and FFmpeg.wasm exports run locally in your browser with zero server dependency."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/curves",
+    "/app/film-grain",
+    "/guides/video-parametric-rgb-luma-spline-curves-grading-offline-browser"
+  ]
+}

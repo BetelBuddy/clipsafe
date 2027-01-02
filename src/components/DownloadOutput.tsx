@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { useShallow } from 'zustand/react/shallow';
 import { useVideoStore } from '@/stores/videoStore';
 import { useEditorStore } from '@/stores/editorStore';
@@ -104,51 +108,54 @@ export function DownloadOutput() {
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-subtle space-y-5">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-          <span className="font-semibold text-base">
-            {isZip && outputFrameCount > 0
-              ? `Done — extracted ${outputFrameCount} frames into ZIP`
-              : 'Done — your file is ready'}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          {canCompare && (
-            <div
-              role="group"
-              aria-label="Before and after comparison view"
-              className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs"
-            >
-              {(
-                [
-                  { id: 'after', label: 'Processed' },
-                  { id: 'split', label: 'Side-by-Side' },
-                  { id: 'before', label: 'Original' },
-                ] as const
-              ).map((mode) => (
-                <button
-                  key={mode.id}
-                  type="button"
-                  aria-pressed={compareMode === mode.id}
-                  onClick={() => setCompareMode(mode.id)}
-                  className={cn(
-                    'px-2.5 py-1 rounded-md font-medium transition-colors inline-flex items-center gap-1',
-                    compareMode === mode.id
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {mode.id === 'split' && <Columns2 className="w-3 h-3" aria-hidden="true" />}
-                  {mode.label}
-                </button>
-              ))}
-            </div>
-          )}
-          <span className="text-xs font-mono text-muted-foreground">{outputFileName}</span>
-        </div>
-      </div>
+    <Card padding={6} className="rounded-2xl border border-border bg-card shadow-subtle">
+      <VStack gap={5}>
+        <HStack align="center" justify="between" wrap="wrap" gap={2}>
+          <HStack align="center" gap={2} className="text-emerald-700 dark:text-emerald-400">
+            <CheckCircle2 className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+            <Text weight="semibold" size="base" color="inherit">
+              {isZip && outputFrameCount > 0
+                ? `Done — extracted ${outputFrameCount} frames into ZIP`
+                : 'Done — your file is ready'}
+            </Text>
+          </HStack>
+          <HStack align="center" wrap="wrap" gap={2}>
+            {canCompare && (
+              <div
+                role="group"
+                aria-label="Before and after comparison view"
+                className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 text-xs"
+              >
+                {(
+                  [
+                    { id: 'after', label: 'Processed' },
+                    { id: 'split', label: 'Side-by-Side' },
+                    { id: 'before', label: 'Original' },
+                  ] as const
+                ).map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    aria-pressed={compareMode === mode.id}
+                    onClick={() => setCompareMode(mode.id)}
+                    className={cn(
+                      'px-2.5 py-1 rounded-md font-medium transition-colors inline-flex items-center gap-1',
+                      compareMode === mode.id
+                        ? 'bg-background text-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {mode.id === 'split' && <Columns2 className="w-3 h-3" aria-hidden="true" />}
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <Text size="xsm" color="secondary" className="text-xs font-mono text-muted-foreground">
+              {outputFileName}
+            </Text>
+          </HStack>
+        </HStack>
 
       {/* Inline Output Preview / Before-After Comparison */}
       {isVideo && compareMode === 'split' && fileUrl ? (
@@ -266,13 +273,13 @@ export function DownloadOutput() {
       </div>
 
       {/* Actions */}
-      <div className="flex flex-wrap gap-3">
+      <HStack wrap="wrap" gap={3}>
         <Button
           onClick={() => triggerDownload(outputUrl, outputFileName)}
           size="lg"
           className="flex-1 min-w-[160px]"
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-4 h-4" aria-hidden="true" />
           Download {outputFileName}
         </Button>
 
@@ -339,10 +346,11 @@ export function DownloadOutput() {
         )}
 
         <Button variant="outline" size="lg" onClick={resetOutput}>
-          <RotateCcw className="w-4 h-4" />
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
           Process Again
         </Button>
-      </div>
-    </div>
+      </HStack>
+      </VStack>
+    </Card>
   );
 }

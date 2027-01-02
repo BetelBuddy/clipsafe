@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-dialogue-deboxer-room-mud-250hz-removal-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-dialogue-deboxer-room-mud-250hz-removal-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Dialogue De-Boxer",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Launch Audio Equalizer Tool",
+  "title": "Audio Dialogue De-Boxer & 250 Hz Room Mud Removal Offline | ClipSafe",
+  "description": "Remove boxy 150–500 Hz untreated room mud, sub-bass handling rumble, and low-mid boom from podcast and interview dialogue locally in your browser with zero uploads.",
+  "h1": "Audio Dialogue De-Boxer & 250 Hz Room Mud Removal Offline",
+  "subtitle": "Carve resonant room boxiness with RBJ biquad high-pass, dynamic 250 Hz de-boxing, and clip-safe limiting inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Dialogue De-Boxer & Vocal Clarity panel inside the Audio Mixer, and select Podcast De-Box Clean, Lavalier Mic Rescue, Nasal Vocal Tamer, or Broadcast Dialogue Polish—or dial High-Pass (40–160 Hz), Box Resonance Freq (150–500 Hz), Box Cut (-15..0 dB), Nasal Notch, Clarity Boost, and Mix manually. ClipSafe executes pure planar Float32 stereo biquad DSP locally in your browser with zero server uploads.",
+  "sourceFormat": "Untreated-Room Podcasts, Zoom Interviews, Voiceovers, or Dialogue Stems (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Clean, De-Boxed Broadcast Dialogue With Tight Low-End and Natural Vocal Presence (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dynamic/Parametric Box Dip vs. Broad Low-Shelf Cut",
+      "from": "Broad low-shelf cuts thin out the speaker's natural vocal warmth while leaving the resonant 250 Hz room mode audible",
+      "to": "Targeted 150–500 Hz RBJ peaking dip with dynamic box-energy scaling removes cardboard mud while preserving chest body"
+    },
+    {
+      "aspect": "4 Studio Dialogue Presets vs. Paid Post-Production Suites",
+      "from": "Paying for subscription dialogue cleanup plugins just to fix boxy home-office or hotel-room recordings",
+      "to": "One-click Podcast De-Box Clean, Lavalier Mic Rescue, Nasal Vocal Tamer, and Broadcast Dialogue Polish presets with bit-identical Bypass"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Voice Enhancers",
+      "from": "Uploading confidential client interviews or embargoed podcasts to remote AI servers with quotas and privacy risks",
+      "to": "Zero-upload Float32 biquad DSP and deterministic FFmpeg.wasm highpass/equalizer/treble/alimiter export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Sweep Box Resonance Freq between 220 Hz and 320 Hz on untreated drywall rooms—that is where cardboard room modes concentrate.",
+    "Set High-Pass Rumble around 75–90 Hz for male voices and 95–120 Hz for higher voices to remove desk bumps without thinning fundamentals.",
+    "Avoid cutting Box Cut past -10 dB unless dealing with severe corner-loaded mic boom; use Mix (%) to blend natural room warmth back in.",
+    "Need quick multi-band EQ tweaks on a standalone clip? Launch ClipSafe's standalone Audio Equalizer tool (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Dialogue Clip",
+      "text": "Launch /editor and import your video or audio recording locally. All decoding and dialogue restoration run strictly on your device."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Dialogue De-Boxer & Vocal Clarity",
+      "text": "Open the Audio Mixer panel and locate the collapsible Dialogue De-Boxer & Vocal Clarity section with 4 studio presets, 4 modes, and 7 sliders."
+    },
+    {
+      "name": "Select Podcast De-Box Clean or Sweep Box Frequency",
+      "text": "Click Podcast De-Box Clean or Broadcast Dialogue Polish, then fine-tune High-Pass (40–160 Hz), Box Freq (150–500 Hz), Box Cut, and Mix."
+    },
+    {
+      "name": "Export Privately With Soft-Knee Ceiling Protection",
+      "text": "Export your cleaned dialogue track via FFmpeg.wasm locally with deterministic <= 0.99 limiting, zero uploads, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does home-office dialogue sound boxy around 250 Hz?",
+      "answer": "Small untreated rooms create standing-wave resonances between 180 Hz and 400 Hz that build up muddy low-mid energy. ClipSafe's RBJ peaking dip and dynamic box scaling attenuate that band cleanly."
+    },
+    {
+      "question": "Does the Dialogue De-Boxer mutate my original audio buffers?",
+      "answer": "No. The engine is pure and non-mutating, and clicking Bypass or setting Mix to 0% returns exact bit-identical Float32 stereo copies."
+    },
+    {
+      "question": "Can I combine high-pass rumble removal with nasal notch and clarity boost?",
+      "answer": "Yes. ClipSafe chains an RBJ Butterworth high-pass filter, dynamic box-resonance dip, narrow nasal honk notch, and vocal presence shelf in one clip-safe stereo stage."
+    },
+    {
+      "question": "Are my interviews or voiceovers uploaded to a server?",
+      "answer": "Never. ClipSafe runs 100% locally inside your browser using WebAssembly and local Float32 DSP with zero uploads and zero accounts."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/compressor",
+    "/guides/audio-lavalier-nasal-notch-vocal-clarity-restorer-offline-browser"
+  ]
+}

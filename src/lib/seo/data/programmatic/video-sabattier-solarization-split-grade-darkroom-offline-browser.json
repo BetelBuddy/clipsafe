@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-sabattier-solarization-split-grade-darkroom-offline-browser",
+  "routeType": "guides",
+  "slug": "video-sabattier-solarization-split-grade-darkroom-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/solarize",
+  "secondaryCtaLabel": "Open Standalone Solarize Tool",
+  "title": "Apply Sabattier Solarization & Split-Grade Darkroom Toning to Video Offline | ClipSafe",
+  "description": "Create Man Ray Sabattier silver reversal, Grade 00–5 split-grade paper contrast, and archival selenium darkroom toning locally in your browser with zero uploads.",
+  "h1": "Apply Sabattier Solarization & Split-Grade Darkroom Toning to Video Offline",
+  "subtitle": "Control Sabattier reversal thresholds (20–90%), split-grade contrast ratios, and selenium vs. warmtone darkroom chemistry in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Lith-Print, Sabattier Solarization & Split-Grade Darkroom panel, and select Sabattier Silver Reversal or Split-Grade Selenium. Dial Sabattier Reversal Amount (0–100%), Sabattier Threshold (20–90%), Split-Grade Balance (G00–G5), and Selenium/Warmth Tint locally with live telemetry badges and zero cloud uploads.",
+  "sourceFormat": "Experimental Cinema, Music Videos, Fashion Reels, or Title Sequences (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Sabattier Solarized / Split-Grade Darkroom MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Controlled Sabattier Reversal & Split-Grade Contrast vs. Harsh Full-Frame Invert",
+      "from": "Crude negative filters that flip every pixel indiscriminately and destroy midtone legibility",
+      "to": "Threshold-gated Sabattier silver reversal combined with Grade 00–5 split-grade contrast balance and selenium toning"
+    },
+    {
+      "aspect": "Interactive Tone Map Diagnostics vs. Guessing Reversal Boundaries",
+      "from": "Exporting test renders just to see where solarization folds highlights back into midtones",
+      "to": "One-click Tone Map overlay and live Sabattier threshold, Grade contrast ratio, and Kelvin tint HUD badges"
+    },
+    {
+      "aspect": "Private Local Browser Engine vs. Paid Desktop Plug-ins",
+      "from": "Installing heavy GPU plug-ins or uploading private shoots to online effect generators",
+      "to": "Zero-dependency client-side TypeScript & FFmpeg.wasm pipeline running offline in any modern browser"
+    }
+  ],
+  "pitfalls": [
+    "Setting Sabattier Threshold too low (under 35%) reverses most of the frame; start around 50–60% to preserve facial structure while folding bright highlights.",
+    "Pair Split-Grade Selenium (-28 warmth tint, +16 grade balance) with 0–10% Sabattier reversal for gallery-grade archival monochrome without surreal inversion.",
+    "Toggle Tone Map on to verify exact shadow-toe and reversal boundaries before disabling it for final render.",
+    "Want a fast single-clip RGB solarization export without opening the full NLE? Use ClipSafe's standalone Solarize tool (/app/solarize)."
+  ],
+  "howTo": [
+    {
+      "name": "Import Footage Into ClipSafe Studio Editor (/editor)",
+      "text": "Load your MP4, MOV, WebM, or MKV clip into the browser timeline with zero uploads."
+    },
+    {
+      "name": "Select Sabattier Silver Reversal or Split-Grade Selenium",
+      "text": "Expand the Lith-Print, Sabattier Solarization & Split-Grade Darkroom panel and click a studio darkroom preset."
+    },
+    {
+      "name": "Refine Reversal Threshold & Split-Grade Balance",
+      "text": "Adjust Sabattier Reversal Amount, Sabattier Threshold (20–90%), Split-Grade Balance (G00–G5), and Warmth/Selenium Tint."
+    },
+    {
+      "name": "Export Your Darkroom Master Offline",
+      "text": "Confirm your live telemetry badges and render locally via FFmpeg WebAssembly with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Sabattier solarization differ from a simple negative inversion?",
+      "answer": "Sabattier solarization only partially reverses tones above a chosen luminance threshold, creating metallic highlight folds and bright Mackie-line contours while keeping darker shadows positive."
+    },
+    {
+      "question": "What does Split-Grade Balance (G00–G5) control?",
+      "answer": "Split-grade printing combines soft Grade 00 exposure for smooth highlights with hard Grade 5 exposure for punchy blacks. Moving the slider from -50 to +50 shifts the contrast ratio from airy soft paper to high-contrast silver print."
+    },
+    {
+      "question": "Can I switch between warm lith tones and cool selenium toning?",
+      "answer": "Yes. Positive Warmth Tint values shift highlights toward infectious apricot/amber, while negative values produce cool aubergine-silver archival selenium tones."
+    },
+    {
+      "question": "Does this darkroom engine work offline without an account?",
+      "answer": "Yes. ClipSafe runs 100% locally in your browser with no account, no cloud upload, and no export watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/solarize",
+    "/guides/video-lith-print-infective-development-darkroom-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-phase-aligned-sub-bass-tightener-club-mono-sub-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-phase-aligned-sub-bass-tightener-club-mono-sub-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Open Bass Boost Tool",
+  "title": "Tighten Sub-Bass & Collapse Club Mono-Sub Audio Offline in Browser | ClipSafe",
+  "description": "Tighten muddy stereo low-end, clear subsonic rumble, and collapse sub-bass to pure mono below a complementary crossover with phase alignment—100% locally in your browser.",
+  "h1": "Tighten Sub-Bass & Collapse Club Mono-Sub Audio Offline in Browser",
+  "subtitle": "Deliver punchy, phase-coherent low-end for club PA systems, vinyl cuts, and YouTube mixes with ClipSafe's Phase-Aligned Sub-Bass & Club Mono-Sub engine inside /editor—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Phase-Aligned Sub-Bass & Club Mono-Sub panel in the Audio Mixer, and click Club PA Mono Sub or Vinyl Master Sub Clean. The zero-dependency stereo DSP splits your mix at a complementary crossover (40–250 Hz), filters infrasonic rumble (15–60 Hz), collapses low-end stereo width to pure mono, and enforces a safe 0.99 Float32 ceiling—100% offline in your browser.",
+  "sourceFormat": "Wide Stereo Bass Mixes, Electronic Tracks, DJ Sets, or Video Soundtracks (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Tight, Phase-Coherent Mono-Sub Low-End With Clean Subsonic Headroom (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Crossover Mono-Sub Collapsing vs. Full-Spectrum Mono Summing",
+      "from": "Narrowing the entire mix to mono, which collapses wide synths, reverbs, and stereo vocals",
+      "to": "Complementary 2-way Linkwitz-Riley-style crossover collapsing only frequencies below 40–250 Hz to mono while keeping highs wide"
+    },
+    {
+      "aspect": "Subsonic Rumble Cut & Ceiling Safety vs. Uncontrolled Bass Boost",
+      "from": "Generic bass shelves that amplify 15–30 Hz infrasonic mud and trigger harsh digital clipping",
+      "to": "2-pole 15–60 Hz subsonic HPF paired with calibrated sub gain (-12 to +12 dB) and soft-knee <= 0.99 Float32 ceiling"
+    },
+    {
+      "aspect": "100% Local Browser Mastering vs. Cloud Audio Processors",
+      "from": "Uploading unreleased stems, client commercial mixes, or DJ masters to third-party servers",
+      "to": "Deterministic client-side Float32 stereo DSP and FFmpeg.wasm export directly on your device with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Set the Crossover around 95–130 Hz for club PA and vinyl mixes so stereo chorus or reverb tails above 150 Hz remain spacious.",
+    "Always engage the Sub Rumble HPF at 26–35 Hz (or 40–45 Hz for vinyl) to reclaim headroom from inaudible infrasonic energy.",
+    "Sweep Phase Alignment (-180° to +180°) in 15° increments while listening to kick-and-bass impact to lock in maximum low-end punch.",
+    "Use the Bypass button and Dry/Wet Mix slider to verify that sub-bass tightening improves clarity without thinning out your mix."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video or Audio Track in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, WAV, or MP3 file into ClipSafe's multi-track Studio Editor. Your media stays 100% local."
+    },
+    {
+      "name": "Open Phase-Aligned Sub-Bass & Club Mono-Sub in the Audio Mixer",
+      "text": "Open the Audio Mixer drawer and locate the collapsible Phase-Aligned Sub-Bass & Club Mono-Sub panel."
+    },
+    {
+      "name": "Apply a One-Click Studio Sub-Bass Preset",
+      "text": "Select Club PA Mono Sub, Warm Laptop Harmonics, Tight Kick Phase Lock, or Vinyl Master Sub Clean to dial in your target low-end contour."
+    },
+    {
+      "name": "Fine-Tune Crossover, Mono Width & Export Offline",
+      "text": "Adjust Crossover Hz, Sub Rumble HPF, Mono-Sub Width, Sub Gain, Harmonic Warmth, Phase Alignment, and Dry/Wet Mix, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why should sub-bass below 110 Hz be collapsed to mono for club and video mixes?",
+      "answer": "Large club subwoofers, mono phone speakers, and vinyl cutting lathes sum low frequencies to mono. Wide out-of-phase stereo sub-bass causes phase cancellation and weak impact; collapsing below the crossover preserves full punch everywhere."
+    },
+    {
+      "question": "Does Mono-Sub collapsing narrow my stereo vocals, guitars, or synth pads?",
+      "answer": "No. ClipSafe uses a complementary 2-way crossover so Mid/Side mono collapsing, subsonic filtering, and phase alignment affect only the low band below your chosen crossover frequency."
+    },
+    {
+      "question": "How does the engine prevent clipping when boosting sub-bass gain?",
+      "answer": "Every processed sample passes through a deterministic soft-knee Float32 ceiling strictly capped at or below 0.99, and FFmpeg exports append alimiter=limit=0.99:level=false."
+    },
+    {
+      "question": "Are my audio stems or video soundtracks uploaded to any server?",
+      "answer": "Never. All stereo sub-bass DSP, phase alignment, and FFmpeg.wasm exports run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/app/equalizer",
+    "/app/compressor"
+  ]
+}

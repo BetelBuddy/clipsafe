@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-aces-filmic-tone-map-highlight-rolloff-offline-browser",
+  "routeType": "guides",
+  "slug": "video-aces-filmic-tone-map-highlight-rolloff-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/aces-convert",
+  "ctaLabel": "Launch ACES Filmic Tone Map Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Video Editor",
+  "title": "ACES Filmic Tone Mapping & Highlight Roll-Off for Video Offline | ClipSafe",
+  "description": "Apply cinema-grade ACES filmic S-curve contrast and smooth highlight roll-off to digital video locally in your browser with 4 studio presets and zero uploads.",
+  "h1": "ACES Filmic Tone Mapping & Highlight Roll-Off for Video Offline",
+  "subtitle": "Tame harsh digital highlights and add theatrical Rec.709 S-curve depth with ClipSafe's standalone ACES Filmic Tone Map (/app/aces-convert)—100% private in your browser.",
+  "directAnswer": "Open ClipSafe's ACES Filmic Tone Map tool (/app/aces-convert), drop in your video locally, and pick one of 4 deeply frozen studio presets—ACES Rec.709 Standard, Soft Highlight Roll-Off, High-Contrast Cinema, or Vivid Commercial—or dial Highlight Roll-Off (0.50–1.20), Filmic Contrast (0.80–1.60), and Color Saturation (0.50–1.60). ClipSafe renders an ACES-inspired filmic S-curve locally via FFmpeg.wasm with live telemetry and zero uploads.",
+  "sourceFormat": "Mirrorless Camera Clips, Smartphone Video, Drone Footage, or Digital Cinema Exports (MP4, MOV, WebM)",
+  "targetFormat": "Filmic ACES-Style Tone-Mapped Rec.709 Video With Smooth Highlight Roll-Off (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "ACES Filmic Highlight Roll-Off vs. Hard Digital Highlight Clipping",
+      "from": "Standard brightness/contrast sliders abruptly clip bright skies, windows, and skin speculars into flat white patches",
+      "to": "An ACES-inspired filmic S-curve with configurable highlight roll-off gently compresses upper luminance while anchoring rich shadows"
+    },
+    {
+      "aspect": "4 Frozen Studio Presets & Live Telemetry vs. Complex Color Management Pipelines",
+      "from": "Configuring multi-node OCIO/ACES transforms in heavy desktop suites for quick web deliverables",
+      "to": "One-click ACES Rec.709 Standard, Soft Highlight Roll-Off, High-Contrast Cinema, and Vivid Commercial presets with instant live status feedback"
+    },
+    {
+      "aspect": "100% Client-Side FFmpeg.wasm vs. Cloud Color Grading Tools",
+      "from": "Uploading gigabytes of client video to remote servers with file-size limits and watermarks",
+      "to": "Zero-upload browser-side FFmpeg curves and eq processing with even-dimension protection and instant local download"
+    }
+  ],
+  "pitfalls": [
+    "For bright midday outdoor footage or sunlit skies, choose Soft Highlight Roll-Off (0.70) to preserve cloud texture without darkening midtones.",
+    "Use High-Contrast Cinema (1.28 contrast, 0.90 roll-off) on flat or overcast clips that need deeper blacks and theatrical punch.",
+    "Keep Quality CRF at 18–20 when exporting smooth sky gradients so H.264 compression does not introduce highlight banding.",
+    "Working with raw HDR/HLG camera captures? Pair ACES Filmic Tone Map with ClipSafe's HDR to SDR Tone Map (/app/hdr-to-sdr) or full Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ACES Filmic Tone Map & Load Your Video",
+      "text": "Navigate to /app/aces-convert and select your MP4, MOV, or WebM file locally in your browser."
+    },
+    {
+      "name": "Select One of 4 Frozen Studio Presets",
+      "text": "Click ACES Rec.709 Standard, Soft Highlight Roll-Off, High-Contrast Cinema, or Vivid Commercial to apply a calibrated filmic curve."
+    },
+    {
+      "name": "Fine-Tune Roll-Off, Contrast, and Saturation",
+      "text": "Adjust Highlight Roll-Off, Filmic Contrast, Color Saturation, and CRF while watching the live status readout."
+    },
+    {
+      "name": "Render & Download Locally",
+      "text": "Click Process to render your tone-mapped video via FFmpeg.wasm directly on your device—zero uploads, zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does Highlight Roll-Off do in ACES Filmic Tone Mapping?",
+      "answer": "Highlight Roll-Off controls how gently bright luminance values approach pure white. Lower values (0.70) compress highlights more softly to retain sky and specular detail, while higher values (0.95) create a crisper, brighter commercial look."
+    },
+    {
+      "question": "Does ACES Filmic Tone Map work on standard 8-bit smartphone and mirrorless footage?",
+      "answer": "Yes. The tool applies a browser-safe filmic S-curve and gamma/contrast/saturation pipeline designed specifically to give standard Rec.709 and 8-bit camera footage a smooth cinema response."
+    },
+    {
+      "question": "Will my video resolution or aspect ratio change?",
+      "answer": "No. ClipSafe preserves your clip's aspect ratio and automatically ensures even pixel dimensions for universal H.264/MP4 playback."
+    },
+    {
+      "question": "Are my videos uploaded to a server for tone mapping?",
+      "answer": "Never. All FFmpeg.wasm processing happens 100% locally in your browser with zero uploads and no sign-up required."
+    }
+  ],
+  "relatedPaths": [
+    "/app/aces-convert",
+    "/app/hdr-to-sdr",
+    "/app/sdr-to-hdr",
+    "/editor"
+  ]
+}

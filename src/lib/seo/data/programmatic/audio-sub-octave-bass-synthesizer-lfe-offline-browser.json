@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-sub-octave-bass-synthesizer-lfe-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-sub-octave-bass-synthesizer-lfe-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Sub-Octave Synth",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Launch Bass Boost Tool",
+  "title": "Audio Sub-Octave Bass Synthesizer & LFE Boom Offline | ClipSafe",
+  "description": "Generate pitch-tracked sub-octave bass and cinema LFE weight below 40–240 Hz using envelope-tracked zero-crossing synthesis locally in your browser with zero uploads.",
+  "h1": "Audio Sub-Octave Bass Synthesizer & LFE Boom Offline",
+  "subtitle": "Synthesize clean, phase-coherent sub-octave bass and warm vocal chest weight inside ClipSafe's Studio Editor (/editor) with soft-knee ceiling safety—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Sub-Octave Synth & Octave Shimmer panel inside the Audio Mixer, and select Cinematic Sub Drop or Warm Voice Chest Sub—or dial Sub-Octave Level, Bass Crossover (40–240 Hz), Harmonics Warmth, and Wet Mix manually. ClipSafe filters the bass band, tracks its amplitude envelope with a smoothed zero-crossing sub-octave divider, and enforces a clip-safe Float32 ceiling locally in your browser with zero uploads.",
+  "sourceFormat": "Dialogue Stems, Trailer Sound Design, Kick/Bass Loops, or Thin Podcast Recordings (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Sub-Octave Enhanced Audio With Pitch-Tracked LFE Foundation and Clip-Safe Headroom (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Envelope-Tracked Sub-Octave Divider vs. Static Bass Shelf EQ",
+      "from": "Boosting a static bass EQ shelf amplifies room rumble and mud when no true low-end fundamental exists",
+      "to": "Pitch-tracked zero-crossing division synthesizes a clean octave-below fundamental locked to the input bass envelope"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & 4 Synth Modes vs. Paid Sub-Bass Plugins",
+      "from": "Installing paid DAW sub-harmonic generators just to add trailer LFE impact or vocal chest warmth",
+      "to": "One-click Cinematic Sub Drop, Warm Voice Chest Sub, Ambient Octave Shimmer, and Dual-Octave Organ Glue presets with instant Bypass"
+    },
+    {
+      "aspect": "100% Local Browser DSP vs. Cloud Audio Mastering Sites",
+      "from": "Uploading unreleased voiceovers or client mixes to remote servers with file-size caps and wait queues",
+      "to": "Zero-upload planar Float32 stereo synthesis and deterministic FFmpeg.wasm lowpass/bass/aexciter/alimiter export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Set Bass Crossover between 90–120 Hz for trailers and music drums so mid-range vocals do not trigger unwanted sub-octave rumble.",
+    "For spoken word and podcast voiceovers, choose Warm Voice Chest Sub and keep Mix under 50% so consonants remain crisp and intelligible.",
+    "Always toggle Bypass to compare dry vs. wet headroom and confirm sub-bass energy translates cleanly on both headphones and laptop speakers.",
+    "Need quick single-band low-end shaping without sub-octave synthesis? Launch ClipSafe's standalone Bass Boost tool (/app/bass-boost)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Media",
+      "text": "Launch /editor and import your video or audio clip locally. All decoding and sub-octave synthesis run strictly inside your browser."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Sub-Octave Synth",
+      "text": "Open the Audio Mixer panel and locate the collapsible Sub-Octave Synth & Octave Shimmer section to access presets, modes, and controls."
+    },
+    {
+      "name": "Select a Sub-Octave Preset or Tune Crossover & Warmth",
+      "text": "Click Cinematic Sub Drop or Warm Voice Chest Sub, or dial Sub-Octave Level, Bass Crossover (40–240 Hz), Harmonics Warmth, and Mix."
+    },
+    {
+      "name": "Export Clip-Safe Audio & Video Privately",
+      "text": "Export your finished timeline via FFmpeg.wasm locally with zero server uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe generate a sub-octave bass signal without external plugins?",
+      "answer": "ClipSafe isolates the mono bass band below your chosen crossover frequency (40–240 Hz), tracks its amplitude envelope, divides positive zero-crossings by two, and smooths the result through a cascaded low-pass filter and optional warmth saturation."
+    },
+    {
+      "question": "Will adding sub-octave bass cause digital clipping?",
+      "answer": "No. ClipSafe applies a deterministic soft-knee Float32 ceiling (<= 0.99) in browser DSP and includes an alimiter stage in the FFmpeg export filtergraph to protect headroom."
+    },
+    {
+      "question": "Does Bypass preserve the original audio bit-identically?",
+      "answer": "Yes. Clicking Bypass or setting Mix to 0% returns an exact bit-identical stereo copy without mutating the source Float32 buffers."
+    },
+    {
+      "question": "Are my audio or video files uploaded during processing?",
+      "answer": "Never. ClipSafe runs 100% locally inside your browser with zero server uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/app/pitch-shift",
+    "/guides/audio-octave-up-harmonic-shimmer-exciter-offline-browser"
+  ]
+}

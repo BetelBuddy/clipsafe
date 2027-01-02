@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-orthochromatic-glass-plate-silver-density-halation-offline-browser",
+  "routeType": "guides",
+  "slug": "video-orthochromatic-glass-plate-silver-density-halation-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Open Film Grain Tool",
+  "title": "Grade Video With Orthochromatic Glass-Plate Silver Density & Halation Offline | ClipSafe",
+  "description": "Recreate early-20th-century orthochromatic dry-plate red-insensitivity rolloff, silver-gelatin toe/shoulder density, and glass-plate halation locally in your browser.",
+  "h1": "Grade Video With Orthochromatic Glass-Plate Silver Density & Halation Offline",
+  "subtitle": "Model classic blue-green spectral sensitivity, deep silver D-max curves, and optical corner falloff inside ClipSafe Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe Studio Editor (/editor), expand Autochrome Lumière Starch-Grain & Orthochromatic Plate inside Video Scopes, and select Orthochromatic Silver-Gelatin Tint. Tune Orthochromatic Red Rolloff (0–100%), Emulsion Silver-Density Curve, and Glass-Plate Halation & Vignette while tracking live Ortho Balance, D-Max, and Plate EV telemetry badges—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Portraits, Historical Documentaries, Music Videos, or Indie Cinema (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Orthochromatic Glass-Plate Graded MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Orthochromatic Red Rolloff vs. Standard Desaturation",
+      "from": "Simple monochrome or desaturation sliders that treat red, green, and blue luminance identically",
+      "to": "Authentic orthochromatic spectral modeling that darkens deep reds and lips while lifting blue-violet skies and cyan-green foliage"
+    },
+    {
+      "aspect": "Silver-Gelatin Toe/Shoulder & Glass Halation vs. Linear Contrast",
+      "from": "Harsh digital contrast curves that clip highlights abruptly without vintage glass-plate rolloff",
+      "to": "Smooth S-curve silver-density compression paired with warm highlight blooming and calibrated radial corner vignette stops"
+    },
+    {
+      "aspect": "Zero-Upload Browser NLE vs. Desktop Plugin Subscriptions",
+      "from": "Installing heavy GPU plugins or paying monthly fees to emulate archival glass-plate emulsions",
+      "to": "Instant zero-install browser workflow with deterministic pixel processing and offline FFmpeg export"
+    }
+  ],
+  "pitfalls": [
+    "Pushing Orthochromatic Red Rolloff above 80% on warm tungsten skin tones can darken faces significantly; balance with Highlight Blooming (25–35%) or lower Mix to 75–85%.",
+    "Check the D-Max telemetry badge when stacking high Silver-Density Curve values so shadow detail remains legible above 1.9–2.4 logD.",
+    "Keep Glass-Plate Halation & Vignette between 35% and 55% to evoke brass-lens coverage falloff without crushing frame edges.",
+    "If you only need fast organic 16mm/35mm temporal grain on a single clip, try ClipSafe's standalone Film Grain tool (/app/film-grain)."
+  ],
+  "howTo": [
+    {
+      "name": "Import Footage Into ClipSafe Studio Editor (/editor)",
+      "text": "Drag your MP4, MOV, WebM, or MKV clip into the timeline for 100% local browser processing."
+    },
+    {
+      "name": "Select Orthochromatic Silver-Gelatin Tint Preset",
+      "text": "Expand Autochrome Lumière Starch-Grain & Orthochromatic Plate in Video Scopes and click Orthochromatic Silver-Gelatin Tint."
+    },
+    {
+      "name": "Shape Red Rolloff, Silver Density & Plate Vignette",
+      "text": "Adjust Orthochromatic Red Rolloff, Emulsion Silver-Density Curve, and Glass-Plate Halation & Vignette while watching the Ortho and D-Max badges."
+    },
+    {
+      "name": "Render Offline in WebAssembly",
+      "text": "Export your finished archival sequence locally with zero cloud uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do orthochromatic plates darken red tones?",
+      "answer": "Early orthochromatic silver-halide emulsions were sensitive to blue, violet, and green light but largely insensitive to red light, rendering reds darker and skies brighter."
+    },
+    {
+      "question": "How does Emulsion Silver-Density Curve affect my footage?",
+      "answer": "It applies a smooth silver-gelatin toe lift and shoulder rolloff S-curve that increases midtone richness while protecting specular highlights from harsh digital clipping."
+    },
+    {
+      "question": "Can I combine orthochromatic red rolloff with subtle color starch grain?",
+      "answer": "Yes. Keep Starch Mosaic Density around 30–45% in Orthochromatic Silver mode for a delicate hand-tinted early-century plate look."
+    },
+    {
+      "question": "Does this workflow work offline?",
+      "answer": "Yes. Once ClipSafe is loaded as a PWA, all orthochromatic plate grading and FFmpeg exports run completely offline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/guides/video-autochrome-lumiere-starch-grain-pointillist-color-plate-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/dynamic-range-audio-compressor-podcast-video-offline-browser",
+  "routeType": "guides",
+  "slug": "dynamic-range-audio-compressor-podcast-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/compressor",
+  "ctaLabel": "Open Audio Compressor Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Audio Mixer in Editor",
+  "title": "Dynamic Range Audio Compressor for Podcast & Video Offline | ClipSafe",
+  "description": "Even out loud laughs and quiet whispers in podcast and interview videos using FFmpeg dynamic range compression with 4 studio presets (Vocal Leveler, Podcast Broadcast, Gentle Master, Punchy Limiter) locally in your browser—zero uploads.",
+  "h1": "Compress Dynamic Range on Podcast and Video Audio Privately in Your Browser",
+  "subtitle": "Balance uneven speaker volumes and add studio radio presence to interviews, tutorials, and video podcasts using ClipSafe's Audio Compressor (/app/compressor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Audio Compressor tool (/app/compressor), load your video or audio locally, and select Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter. ClipSafe applies FFmpeg's acompressor filter with customizable threshold, ratio, attack, release, and makeup gain while copying your video stream losslessly—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Multi-Speaker Interviews, Video Podcasts, Tutorials, Gameplay Commentary, or Dynamic Music Clips (MP4, MOV, MKV, WebM)",
+  "targetFormat": "Consistent, Broadcast-Balanced Video Audio With Lossless Video Stream Copy (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Studio Dynamic Range Compression vs. Flat Volume Gain",
+      "from": "Boosting overall volume so quiet whispers become audible while loud laughs and claps clip painfully",
+      "to": "Configurable threshold (-40 to -2 dB), ratio (1.5:1 to 16:1), attack/release timing, and makeup gain for smooth consistent dialogue"
+    },
+    {
+      "aspect": "4 Calibrated Voice & Mastering Presets",
+      "from": "Guessing obscure compressor numbers and accidentally introducing harsh pumping or breathing artifacts",
+      "to": "One-click Vocal Leveler, Podcast Broadcast, Gentle Master, and Punchy Limiter presets with live status telemetry"
+    },
+    {
+      "aspect": "Instant Local Processing & Lossless Video Copy",
+      "from": "Uploading multi-gigabyte video podcasts to cloud audio enhancers and waiting in export queues",
+      "to": "100% offline FFmpeg.wasm audio compression with -c:v copy video preservation and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "For natural talking-head videos and interviews, start with Vocal Leveler (-18 dB threshold, 3.5:1 ratio) so voices stay even without sounding over-processed.",
+    "Heavy compression raises background room hiss during pauses—run ClipSafe's Noise Gate (/app/noise-gate) first if your room has fan or HVAC noise.",
+    "Pair compression with EBU R128 Loudness Normalize (/app/loudnorm) or the Studio Editor True-Peak Limiter (/editor) for final -14/-16 LUFS delivery.",
+    "Select 320 kbps (Studio Master) audio bitrate when exporting compressed audio intended for further editing."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Audio Compressor & Load Your File",
+      "text": "Navigate to /app/compressor and drop your podcast, interview, or video clip locally in your browser."
+    },
+    {
+      "name": "Pick a Studio Compression Preset",
+      "text": "Click Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter to load proven studio dynamics parameters."
+    },
+    {
+      "name": "Fine-Tune Threshold, Ratio, Attack, Release & Makeup",
+      "text": "Adjust any slider while monitoring the live telemetry bar showing threshold, ratio profile, timing, makeup gain, and bitrate quality."
+    },
+    {
+      "name": "Export With Lossless Video Preservation",
+      "text": "Process locally via FFmpeg.wasm (-c:v copy) and download your balanced, broadcast-ready video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Audio Compressor preset is best for podcasts and YouTube voiceovers?",
+      "answer": "Start with Vocal Leveler (-18 dB, 3.5:1) for natural YouTube dialogue, or Podcast Broadcast (-22 dB, 5:1) for punchy multi-host radio consistency."
+    },
+    {
+      "question": "Does compressing audio degrade my video resolution?",
+      "answer": "No. ClipSafe copies your video track directly (-c:v copy) without re-encoding video frames."
+    },
+    {
+      "question": "Does ClipSafe upload my podcast or interview audio to the cloud?",
+      "answer": "Never. All audio compression runs 100% locally in your browser using FFmpeg.wasm."
+    },
+    {
+      "question": "Should I compress audio before or after loudness normalization?",
+      "answer": "Apply dynamic range compression first to tame loud spikes and bring up quiet speech, then normalize to -14 or -16 LUFS with true-peak limiting."
+    }
+  ],
+  "relatedPaths": [
+    "/app/compressor",
+    "/app/loudnorm",
+    "/editor",
+    "/app/noise-gate"
+  ]
+}

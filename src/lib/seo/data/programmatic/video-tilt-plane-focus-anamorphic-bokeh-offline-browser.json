@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-tilt-plane-focus-anamorphic-bokeh-offline-browser",
+  "routeType": "guides",
+  "slug": "video-tilt-plane-focus-anamorphic-bokeh-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Multi-Track Studio Editor",
+  "secondaryCtaPath": "/app/blur",
+  "secondaryCtaLabel": "Open Blur Video Tool",
+  "title": "Add Tilt-Plane Focus Blur & Anamorphic Edge Bokeh Offline | ClipSafe",
+  "description": "Shape Scheimpflug tilt-plane miniature focus falloff, 2x anamorphic oval edge bokeh squeeze, cat's-eye corner vignetting, and out-of-focus highlight bloom locally in your browser—100% offline.",
+  "h1": "Add Tilt-Plane Focus Blur & Anamorphic Edge Bokeh Offline",
+  "subtitle": "Combine Scheimpflug tilted focal-plane blur with 2.0x anamorphic oval bokeh squeeze, cat's-eye vignetting, and highlight bloom inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Split-Field Diopter & Tilt-Plane Bokeh panel inside Video Scopes, and pick Tilt-Plane Miniature Shift (Scheimpflug falloff) or Anamorphic 2x Edge Bokeh (2.00x oval squeeze, 58% cat's-eye vignette, 52% highlight bloom). Fine-tune falloff gradient, anamorphic squeeze ratio, cat's-eye intensity, and highlight bloom 100% offline in your browser.",
+  "sourceFormat": "Cinema, Drone, Mirrorless, or Smartphone Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Scheimpflug Tilt-Plane Focus & 2x Anamorphic Edge Bokeh (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Anamorphic Oval Edge Bokeh vs. Circular Digital Blur",
+      "from": "Flat isotropic blur that looks synthetic and lacks optical lens character at frame edges",
+      "to": "Anisotropic 1.0x–2.4x oval bokeh squeeze paired with radial cat's-eye corner vignetting and bright specular highlight bloom"
+    },
+    {
+      "aspect": "Scheimpflug Tilt-Plane Control vs. Static Vignette",
+      "from": "Simple center-only radial blur that cannot follow tilted architectural lines or horizon bands",
+      "to": "Adjustable focal band center, tilt-plane angle, and progressive falloff gradient for authentic tilt-shift miniature optics"
+    },
+    {
+      "aspect": "Zero-Upload Browser Engine vs. Heavy Desktop Plug-Ins",
+      "from": "Paid lens-blur plug-ins requiring desktop installs or cloud transcoding",
+      "to": "Instant browser-native optical focus & anamorphic bokeh processing with deterministic telemetry and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Anamorphic Squeeze (x) around 1.33x–2.00x for classic cinema oval bokeh; pushing to 2.40x works best on wide night cityscapes with specular point lights.",
+    "Dial Cat's-Eye Vignette (%) between 25% and 60% to add vintage mechanical barrel shading without crushing dark corner shadows.",
+    "Use Tilt-Plane Miniature Shift on elevated drone or cityscape footage where a narrow focal band creates a convincing scale-model illusion.",
+    "Moderate Highlight Bloom (%) to 20%–55% so streetlights and specular reflections glow organically without clipping skin highlights."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your clip locally in your browser and open the Video Scopes drawer to reveal the Split-Field Diopter & Tilt-Plane Bokeh controls."
+    },
+    {
+      "name": "Select Tilt-Plane Miniature Shift or Anamorphic 2x Edge Bokeh",
+      "text": "Apply Tilt-Plane Miniature Shift for Scheimpflug focus falloff or Anamorphic 2x Edge Bokeh for widescreen oval edge bokeh and cat's-eye vignetting."
+    },
+    {
+      "name": "Dial In Squeeze Ratio, Cat's-Eye & Highlight Bloom",
+      "text": "Fine-tune Tilt-Plane Falloff (%), Anamorphic Squeeze (1.00x–2.40x), Cat's-Eye Vignette (%), Highlight Bloom (%), and Mix (%)."
+    },
+    {
+      "name": "Export Your Optical Look Offline",
+      "text": "Render the finished video locally in your browser via FFmpeg.wasm with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Scheimpflug tilt-plane focus blur?",
+      "answer": "Tilting a lens relative to the sensor rotates the plane of sharp focus (the Scheimpflug principle), creating a narrow angled band of crisp focus with progressive blur falling off above and below."
+    },
+    {
+      "question": "What does Anamorphic Squeeze (x) do to the bokeh?",
+      "answer": "Anamorphic Squeeze stretches the vertical blur kernel relative to the horizontal kernel (1.00x to 2.40x), emulating the signature tall oval out-of-focus bokeh of 2x anamorphic cinema lenses."
+    },
+    {
+      "question": "What is cat's-eye edge bokeh vignetting?",
+      "answer": "Wide-aperture cinema lenses mechanically clip off-axis light cones near frame corners, creating subtle peripheral darkening and cat's-eye bokeh falloff toward the edges."
+    },
+    {
+      "question": "Are my video files uploaded to apply tilt-plane or anamorphic bokeh?",
+      "answer": "No. All optical focus blur, bokeh squeeze, and FFmpeg exports execute 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/tilt-shift",
+    "/app/blur",
+    "/app/lens-correction"
+  ]
+}

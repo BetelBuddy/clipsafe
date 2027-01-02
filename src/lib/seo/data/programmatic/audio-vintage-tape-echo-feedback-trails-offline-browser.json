@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vintage-tape-echo-feedback-trails-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vintage-tape-echo-feedback-trails-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Vintage Tape Echo in Editor",
+  "secondaryCtaPath": "/app/audio-delay",
+  "secondaryCtaLabel": "Launch Standalone Audio Delay Tool",
+  "title": "Vintage Tape Echo & Dub Feedback Trails Offline in Browser | ClipSafe",
+  "description": "Create warm analog tape echo with subtle wow/flutter pitch modulation, dark high-cut feedback roll-off, and cinematic dub trails locally in your browser—zero uploads.",
+  "h1": "Vintage Tape Echo & Dub Feedback Trails Offline in Your Browser",
+  "subtitle": "Capture classic magnetic space-echo warmth, deterministic tape flutter modulation, and lush dub feedback trails inside ClipSafe (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your audio or video file locally, open the Audio Mixer, and expand Stereo Delay & Tape Echo. Choose Warm Tape Space Echo (340/365 ms, 54% feedback, 3.4 kHz high-cut, 62% tape flutter) or Cinematic Dub Trails (520/760 ms, 68% feedback) for warm magnetic repeats with soft saturation and Float32 limiting (<= 0.99)—100% offline with zero uploads.",
+  "sourceFormat": "Music Stems, Lo-Fi Beats, Guitars, Ambient Video Soundscapes, or Film Dialogue (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Warm Magnetic Tape-Echoed Audio With Modulated Dub Feedback Trails (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Analog Tape Flutter & Soft Feedback Saturation vs. Sterile Digital Repeats",
+      "from": "Identical clinical digital echoes that sound rigid and harsh on acoustic instruments or atmospheric video beds",
+      "to": "Deterministic dual-LFO tape wow/flutter modulation (0–100%), progressive 2.6–3.4 kHz high-cut darkening, and gentle feedback soft saturation"
+    },
+    {
+      "aspect": "Predictable RT60 Tail Decay & Peak Headroom vs. Uncontrolled Self-Oscillation",
+      "from": "High-feedback tape delays that runaway-clip into harsh digital distortion during loud transients",
+      "to": "Clamped 0–85% feedback ceiling, deterministic RT60 tail telemetry, and a Float32-safe soft ceiling (<= 0.99) that keeps every repeat musical"
+    },
+    {
+      "aspect": "Zero-Upload Browser Tape DSP vs. Heavy Cloud Audio Plugins",
+      "from": "Installing paid desktop VST plugins or uploading private stems to online mastering servers",
+      "to": "Pure zero-dependency client-side Float32Array tape delay engine and FFmpeg export executing 100% locally in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Roll off high frequencies to 2600–3600 Hz in Vintage Tape Echo mode so each subsequent repeat melts warmly into the background.",
+    "Keep Mix between 30% and 55% for cinematic dub trails so the dry attack stays punchy while stereo tails bloom behind it.",
+    "Use Bypass frequently to check that long 60%+ feedback trails do not blur scene transitions or upcoming speech.",
+    "Need simple time-offset delay alignment rather than creative feedback trails? Use ClipSafe's standalone Audio Delay tool (/app/audio-delay)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Local Clip in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your video or audio clip locally. No files ever leave your browser."
+    },
+    {
+      "name": "Expand Stereo Delay & Tape Echo in the Audio Mixer",
+      "text": "Open the Audio Mixer panel and expand the Stereo Delay & Tape Echo controls."
+    },
+    {
+      "name": "Select Warm Tape Space Echo or Cinematic Dub Trails",
+      "text": "Click Warm Tape Space Echo for classic 340/365 ms modulated magnetic repeats, or Cinematic Dub Trails for expansive 520/760 ms stereo tails."
+    },
+    {
+      "name": "Sculpt Feedback, Timing & Dry/Wet Mix",
+      "text": "Adjust Left Delay (ms), Right Delay (ms), Feedback (%), and Mix (%) until the tail decay fits your edit, then export locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What creates the classic vintage tape echo sound?",
+      "answer": "Three qualities define magnetic tape echo: subtle speed-drift pitch modulation (wow/flutter), progressive high-frequency roll-off on each repeat, and gentle soft saturation in the feedback loop."
+    },
+    {
+      "question": "Can high feedback settings cause digital clipping in ClipSafe?",
+      "answer": "No. Feedback is safely clamped at 85% and both the feedback loop and output stage pass through a Float32-safe soft ceiling (<= 0.99) plus FFmpeg alimiter on export."
+    },
+    {
+      "question": "Does Vintage Tape Echo work on mono and stereo clips?",
+      "answer": "Yes. Both mono and stereo planar Float32 buffers are supported cleanly with deterministic L/R modulation and mid/side spread."
+    },
+    {
+      "question": "Is any audio uploaded to a cloud server?",
+      "answer": "Never. ClipSafe runs all audio DSP and FFmpeg WebAssembly export strictly inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/audio-delay",
+    "/app/equalizer"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/tighten-muddy-low-end-mono-sub-bass-podcast-mixing-offline",
+  "routeType": "guides",
+  "slug": "tighten-muddy-low-end-mono-sub-bass-podcast-mixing-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Launch Standalone Audio Equalizer Tool",
+  "title": "Tighten Muddy Low-End & Mono Sub-Bass for Podcast & Video Mixing Offline | ClipSafe",
+  "description": "Eliminate muddy stereo low-end, phase-canceling sub-bass, and boominess in podcasts and video mixes by folding frequencies below 90–140 Hz to mono locally in your browser—zero uploads.",
+  "h1": "Tighten Muddy Low-End & Mono Sub-Bass for Podcast and Video Mixing Offline",
+  "subtitle": "Center stereo low-end below your crossover cutoff (40–220 Hz) with ClipSafe's Mono-Low Tightener, 45 Hz sub-sonic rumble guard, and Podcast Chest Warmth preset—100% locally in your browser with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), open the Audio Mixer, and enable Sub-Bass Harmonics & Low-End Tightener. Select Podcast Chest Warmth (140 Hz crossover, 90% mono-low folding, 45 Hz rumble high-pass) or Tight Club Sub (95 Hz crossover, 100% mono-low folding) to collapse phasey stereo bass into a focused, punchy center—100% offline with zero uploads.",
+  "sourceFormat": "Muddy Stereo Podcast Recordings, Wide Music Beds, Room-Boomy Interviews, or Video Mixes (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Tight, Phase-Coherent Mono-Low Mastered Audio Ready for Headphones, Car Stereos & Mono Phones (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Frequency-Selective Mono-Low Folding",
+      "from": "Collapsing an entire stereo mix to mono just to fix boomy, phase-canceling bass",
+      "to": "Mid/Side low-band folding that locks frequencies below 40–220 Hz to tight center mono while preserving crisp wide stereo highs"
+    },
+    {
+      "aspect": "Podcast Chest Warmth Without Room Mud",
+      "from": "Heavy 20–50 Hz mic-stand thumps and wide stereo room reflections muddying spoken dialogue",
+      "to": "45 Hz rumble high-pass guard paired with 90% mono-low tightening below 140 Hz and gentle +2.5 dB chest warmth"
+    },
+    {
+      "aspect": "Zero-Upload Offline Mixing",
+      "from": "Sending private client interviews or unreleased podcasts to cloud mastering services",
+      "to": "100% browser-local DSP inside ClipSafe's Studio Editor (/editor) and standalone Equalizer (/app/equalizer)—zero uploads, works offline"
+    }
+  ],
+  "pitfalls": [
+    "Keep the crossover cutoff between 90 Hz and 140 Hz for podcasts and music; setting mono-low above 180 Hz can narrow stereo guitars, synths, and room ambience.",
+    "Use 90–100% Mono Low for club bass, trailers, and phone playback so stereo bass never cancels out when summed to a mono speaker.",
+    "Pair Mono-Low Tightener with the 45 Hz rumble high-pass guard on close-mic voices to remove desk vibrations before compression.",
+    "If you also need multi-band tonal shaping across low, mid, and high bands, combine with ClipSafe's standalone Audio Equalizer (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Podcast or Video Mix in Studio Editor",
+      "text": "Open /editor and add your local audio or video tracks to the timeline. All processing happens locally inside your browser."
+    },
+    {
+      "name": "Enable Sub-Bass Harmonics & Low-End Tightener",
+      "text": "Open the Audio Mixer panel and choose Podcast Chest Warmth (for voice/dialogue) or Tight Club Sub (for music and punchy low-end)."
+    },
+    {
+      "name": "Set Crossover Cutoff & Mono Low Percentage",
+      "text": "Adjust Crossover Cutoff (e.g. 95–140 Hz) and raise Mono Low toward 90–100% to lock sub-bass energy cleanly into the center channel."
+    },
+    {
+      "name": "Review Status & Export Locally",
+      "text": "Verify the live Sub-Bass Enhancer summary and export your tightened, phase-coherent mix locally with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why should sub-bass below 100–140 Hz be mono in podcasts and video mixes?",
+      "answer": "Human hearing cannot localize low frequencies well, and out-of-phase stereo bass causes muddiness and volume drops when played back on mono smartphone speakers, smart speakers, or club subwoofers. Folding the low band to mono keeps bass tight and consistent everywhere."
+    },
+    {
+      "question": "Does Mono-Low Tightener narrow my upper stereo width?",
+      "answer": "No. ClipSafe splits the signal at your chosen crossover cutoff (40–220 Hz) and applies Mid/Side mono folding only to the low band, leaving mids, vocals, and high-frequency stereo width completely intact."
+    },
+    {
+      "question": "Which preset is best for tightening boomy podcast dialogue?",
+      "answer": "Podcast Chest Warmth uses the mono-low-tightener mode with a 140 Hz crossover, 90% mono-low folding, a 45 Hz rumble guard, and subtle +2.5 dB warmth so voices sound clean and authoritative without boominess."
+    },
+    {
+      "question": "Can I use ClipSafe's Low-End Tightener completely offline?",
+      "answer": "Yes. ClipSafe runs 100% locally in your browser with zero file uploads and supports full offline PWA usage."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/bass-boost",
+    "/app/compressor"
+  ]
+}

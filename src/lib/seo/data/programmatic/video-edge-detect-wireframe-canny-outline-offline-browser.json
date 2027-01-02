@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-edge-detect-wireframe-canny-outline-offline-browser",
+  "routeType": "guides",
+  "slug": "video-edge-detect-wireframe-canny-outline-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/edge-detect",
+  "ctaLabel": "Open Edge Detect Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Multi-Track Video Editor",
+  "title": "Video Edge Detect: Wireframe, Neon Color Mix & Canny Outlines Offline | ClipSafe",
+  "description": "Extract crisp wireframe, neon color-mix, or Canny edge outlines from video with 4 studio presets, dual low/high hysteresis thresholds, and live CRF telemetry—100% offline.",
+  "h1": "Video Edge Detect: Wireframe, Neon Glow & Canny Outlines Offline",
+  "subtitle": "Create Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline videos with live threshold & CRF telemetry in /app/edge-detect—100% offline.",
+  "directAnswer": "Open ClipSafe's Edge Detect tool (/app/edge-detect), drop your video locally, and choose from 4 studio presets: Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline. Fine-tune Low Threshold (0.02–0.40), High Threshold (0.10–0.90), and Quality CRF with live sensitivity telemetry, then export locally with zero uploads.",
+  "sourceFormat": "Dance Videos, Music Visualizers, Technical Demos, Animation References, or Stylized Reels (MP4, MOV, WebM)",
+  "targetFormat": "High-Contrast Wireframe, Neon Color-Mix, or Canny Edge-Detected Video (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "3 Edge Modes + Hysteresis Thresholds vs. Single-Pass Filters",
+      "from": "Noisy, flickering edge outlines that clutter the frame with compression artifacts",
+      "to": "Selectable Wireframe, Color Mix (Neon Glow), and Canny Clean modes with enforced 0.01 <= low < high hysteresis thresholds"
+    },
+    {
+      "aspect": "4 Studio Presets & Live Sensitivity Telemetry",
+      "from": "Guessing abstract decimal thresholds without feedback",
+      "to": "Instant Wireframe Clean, Neon Color Glow, Fine Detail Canny, and Bold Sketch Outline presets with live mode, threshold range, sensitivity tier, and CRF readout"
+    },
+    {
+      "aspect": "100% Offline FFmpeg.wasm Export",
+      "from": "Uploading clips to slow cloud effects generators with watermarks",
+      "to": "Zero-upload browser-side processing with clean MP4/WebM export and full resolution fidelity"
+    }
+  ],
+  "pitfalls": [
+    "Keep Low Threshold below High Threshold—ClipSafe automatically enforces safe hysteresis bounds so FFmpeg never rejects inverted thresholds.",
+    "Use Fine Detail Canny (0.06–0.20) for architectural or portrait contours, and raise thresholds to Bold Sketch Outline (0.18–0.50) to suppress noisy textures.",
+    "Choose Color Mix (Neon Glow) on dark backgrounds with colorful lighting for vivid music-video outlines.",
+    "Need non-destructive Sobel focus peaking to verify lens sharpness while editing? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video in ClipSafe Edge Detect",
+      "text": "Open /app/edge-detect and drop your video clip from local storage. Nothing is uploaded."
+    },
+    {
+      "name": "Select a Studio Edge Preset",
+      "text": "Click Wireframe Clean, Neon Color Glow, Fine Detail Canny, or Bold Sketch Outline to configure mode and hysteresis thresholds."
+    },
+    {
+      "name": "Refine Low/High Thresholds & Quality CRF",
+      "text": "Adjust Low Threshold and High Threshold sliders while watching the live status readout update mode, threshold range, sensitivity tier, and CRF."
+    },
+    {
+      "name": "Export Locally in Your Browser",
+      "text": "Click Process Video to render your edge-detected video privately via FFmpeg.wasm and save it directly to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Wireframe, Color Mix, and Canny Clean?",
+      "answer": "Wireframe draws crisp white outlines on black, Color Mix (Neon Glow) preserves saturated original colors along detected edges, and Canny Clean produces smooth single-pixel contours."
+    },
+    {
+      "question": "How do Low Threshold and High Threshold work in edge detection?",
+      "answer": "High Threshold detects strong primary edges, while Low Threshold connects weaker edge pixels that touch strong edges, reducing broken lines without adding background noise."
+    },
+    {
+      "question": "Does ClipSafe upload my videos to process edge detection?",
+      "answer": "Never. All FFmpeg.wasm edge detection runs 100% locally inside your browser."
+    },
+    {
+      "question": "Can I use edge detection as a focus peaking monitor in the editor?",
+      "answer": "Yes—for real-time non-destructive focus peaking and zebra exposure checks while editing, open /editor and use the False-Color IRE & Focus Peaking panel inside Video Scopes."
+    }
+  ],
+  "relatedPaths": [
+    "/app/edge-detect",
+    "/editor",
+    "/app/sharpen",
+    "/app/thermal"
+  ]
+}

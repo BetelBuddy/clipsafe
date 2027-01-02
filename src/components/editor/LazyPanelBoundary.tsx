@@ -1,4 +1,7 @@
 import { Component, Suspense, type ErrorInfo, type ReactNode } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { AlertTriangle, RotateCw, X } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
 import { PanelRetryContext } from './lazyPanels';
@@ -15,9 +18,9 @@ export function PanelLoadingFallback({ modal = false }: PanelLoadingFallbackProp
         aria-label="Loading panel"
         className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4"
       >
-        <div className="bg-card border border-border rounded-2xl shadow-elevated px-8 py-6 flex items-center justify-center">
+        <Card padding={0} elevation="med" className="bg-card border border-border rounded-2xl shadow-elevated px-8 py-6 flex items-center justify-center">
           <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-        </div>
+        </Card>
       </div>
     );
   }
@@ -72,19 +75,22 @@ export class PanelErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       const content = (
-        <div
+        <VStack
           role="alert"
-          className="flex flex-col items-center justify-center gap-3 text-center max-w-xs"
+          align="center"
+          justify="center"
+          gap={3}
+          className="text-center max-w-xs"
         >
           <AlertTriangle className="w-5 h-5 text-amber-500" aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-foreground">
+          <VStack gap={1}>
+            <Text as="p" weight="semibold" className="text-xs text-foreground">
               Failed to load {this.props.panelName}
-            </p>
-            <p className="text-[11px] text-muted-foreground">
+            </Text>
+            <Text as="p" color="secondary" className="text-[11px]">
               Check your connection and try again. Your project and timeline are unaffected.
-            </p>
-          </div>
+            </Text>
+          </VStack>
           <Button
             type="button"
             variant="outline"
@@ -95,13 +101,13 @@ export class PanelErrorBoundary extends Component<
             <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
             Retry
           </Button>
-        </div>
+        </VStack>
       );
 
       if (this.props.modal) {
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-            <div className="relative bg-card border border-border rounded-2xl shadow-elevated w-full max-w-sm p-6 flex items-center justify-center">
+            <Card padding={0} elevation="med" className="relative bg-card border border-border rounded-2xl shadow-elevated w-full max-w-sm p-6 flex items-center justify-center">
               {this.props.onClose && (
                 <IconButton
                   variant="ghost"
@@ -113,7 +119,7 @@ export class PanelErrorBoundary extends Component<
                 </IconButton>
               )}
               {content}
-            </div>
+            </Card>
           </div>
         );
       }

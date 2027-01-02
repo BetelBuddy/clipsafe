@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-anamorphic-desqueeze-cinemascope-aspect-framing-offline-browser",
+  "routeType": "guides",
+  "slug": "video-anamorphic-desqueeze-cinemascope-aspect-framing-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor",
+  "secondaryCtaPath": "/app/crop",
+  "secondaryCtaLabel": "Open Crop Video Tool",
+  "title": "De-Squeeze Anamorphic Video (1.33x, 1.5x, 2x Scope) Offline in Browser | ClipSafe",
+  "description": "De-squeeze 1.33x, 1.5x, and 2.0x anamorphic camera footage into true 2.39:1 CinemaScope or 1.90:1 IMAX framing with bilinear resampling, pan/crop control, and cinema matte bars—100% locally in your browser.",
+  "h1": "De-Squeeze Anamorphic Video (1.33x, 1.5x, 2x Scope) Offline in Browser",
+  "subtitle": "Convert squeezed Sirui 1.33x, 1.5x, and Atlas 2.0x anamorphic footage into accurate widescreen CinemaScope framing inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Anamorphic De-Squeeze & Cinema Matte panel inside the Video Scopes drawer, and pick Sirui 1.33x Widescreen, Atlas 2x CinemaScope, or IMAX 1.90 Framing Guide. The pure bilinear RGBA engine restores true horizontal geometry, lets you dial Pan X/Y framing and cinema matte bar opacity/softness, and builds a deterministic FFmpeg.wasm scale/crop/pad export—100% offline in your browser.",
+  "sourceFormat": "Anamorphic Squeezed Camera Footage (1.33x, 1.5x, 1.8x, 2.0x MP4, MOV, WebM)",
+  "targetFormat": "De-Squeezed CinemaScope 2.39:1 or IMAX 1.90:1 Widescreen Master (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Bilinear Optical De-Squeeze vs. Simple Aspect Crop",
+      "from": "Cropping squeezed anamorphic footage leaves subjects looking tall and stretched without restoring horizontal proportions",
+      "to": "Exact 1.0x–2.2x bilinear horizontal de-squeeze paired with 1.33:1–2.76:1 cinema framing and pan/crop positioning"
+    },
+    {
+      "aspect": "Live Safe-Zone Framing Guides vs. Blind Letterboxing",
+      "from": "Guessing where 2.39:1 scope mattes will slice off actors' heads or lower-third titles during export",
+      "to": "Toggleable Safe Guides overlay with outer cinema frame borders, 90% action-safe box, and center reticle"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud Transcoders",
+      "from": "Uploading multi-gigabyte raw anamorphic camera dailies to third-party cloud servers with wait queues",
+      "to": "Instant client-side preview and deterministic FFmpeg.wasm scale/crop/pad export directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Match your lens squeeze factor first: use Sirui 1.33x Widescreen for 16:9 sensors, 1.5x Anamorphic for open-gate hybrid cameras, and Atlas 2x CinemaScope for classic 2.0x primes.",
+    "Use Pan X and Pan Y (-50% to +50%) to re-center your subject inside the 2.39:1 scope window before exporting.",
+    "Keep Matte Softness at 0–2px for razor-sharp theatrical letterbox edges, or raise it to 4–8px for softer stylized presentation.",
+    "Toggle Safe Guides off before final master delivery unless you specifically want burn-in framing guides for dailies review."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Anamorphic Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your squeezed MP4, MOV, or WebM camera clip into ClipSafe's Studio Editor. No files are ever uploaded."
+    },
+    {
+      "name": "Expand Anamorphic De-Squeeze & Cinema Matte in Video Scopes",
+      "text": "Open the Video Scopes drawer and locate the collapsible Anamorphic De-Squeeze & Cinema Matte panel."
+    },
+    {
+      "name": "Select a One-Click Anamorphic Lens Preset",
+      "text": "Click Sirui 1.33x Widescreen, Atlas 2x CinemaScope, DCI 2.39 Letterbox Matte, or IMAX 1.90 Framing Guide."
+    },
+    {
+      "name": "Refine Pan, Matte Opacity & Export Locally",
+      "text": "Fine-tune Squeeze Ratio, Target Aspect, Pan X/Y, Matte Opacity, Matte Softness, and Safe Guides, then export offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What squeeze ratios does ClipSafe's Anamorphic De-Squeeze engine support?",
+      "answer": "It supports continuous horizontal de-squeeze from 1.00x up to 2.20x, with dedicated one-click modes for 1.33x Anamorphic, 1.5x Anamorphic, 2.0x Scope, and 1.0x Cinema Matte Crop."
+    },
+    {
+      "question": "Does de-squeezing preserve my original alpha channel and bypass cleanly?",
+      "answer": "Yes. The RGBA processor preserves alpha verbatim on every pixel and returns a bit-identical non-mutated copy whenever the effect is bypassed or Mix is set to 0%."
+    },
+    {
+      "question": "Can I reframe vertical or horizontal composition after de-squeezing?",
+      "answer": "Yes. Use the Pan X (-50% to +50%) and Pan Y (-50% to +50%) sliders to shift framing smoothly within the target cinema aspect window."
+    },
+    {
+      "question": "Are my unreleased film dailies uploaded to any cloud server?",
+      "answer": "Never. All bilinear RGBA de-squeeze processing and FFmpeg.wasm filtergraph exports run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/crop",
+    "/app/resize",
+    "/app/border-frame"
+  ]
+}

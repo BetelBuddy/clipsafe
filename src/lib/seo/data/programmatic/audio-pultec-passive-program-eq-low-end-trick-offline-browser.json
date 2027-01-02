@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-pultec-passive-program-eq-low-end-trick-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-pultec-passive-program-eq-low-end-trick-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Open Audio Equalizer Tool",
+  "title": "Shape Stereo Audio With Passive Pultec Program EQ & Low-End Trick Offline | ClipSafe",
+  "description": "Use ClipSafe's passive Pultec-style dual-band boost/attenuate program EQ to apply the classic low-end trick, resonant high-band silk boost, and iron warmth—100% offline.",
+  "h1": "Shape Stereo Audio With Passive Pultec Program EQ & Low-End Trick Offline",
+  "subtitle": "Combine simultaneous LF boost and offset attenuation, resonant HF bell lift, independent HF shelf cut, and transformer iron saturation in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Passive Pultec Program EQ & Iron. Pick Mastering Low-End Trick, Broadcast Vocal Silk, Warm Transformer Glue, or Classic EQP-1A Smile to apply simultaneous low-frequency shelf boost and offset upper-bass attenuation, resonant high-frequency bell air, and push-pull transformer iron saturation completely offline in your browser.",
+  "sourceFormat": "Stereo Mix Buses, Broadcast Dialogue, Podcasts, Voiceovers, or Music Stems (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Program-EQ Sculpted Stereo Audio & Video With Pultec Low-End Punch (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Simultaneous Passive LF Boost + Attenuate vs. Standard Single-Band Low Shelf",
+      "from": "Boosting 60 Hz on a standard shelf often adds muddy 120–200 Hz buildup that masks dialogue clarity",
+      "to": "Offset passive LF boost and attenuation shelves tighten sub-bass weight while carving upper-bass mud automatically"
+    },
+    {
+      "aspect": "Independent HF Resonant Bell Boost + Passive Shelf Cut vs. Brittle Digital Treble",
+      "from": "Lifting 10–12 kHz air without top-end control can accentuate harsh sibilance and cymbal glare",
+      "to": "Pair a broad resonant bell boost (3–16 kHz) with a gentle 10–20 kHz passive attenuation shelf for silky presence"
+    },
+    {
+      "aspect": "100% Offline Browser DSP vs. Cloud Mastering Services",
+      "from": "Uploading unreleased podcasts, trailers, and client audio mixes to external cloud servers",
+      "to": "Zero-upload deterministic client-side DSP with FFmpeg filtergraph and WebAudio preview parity"
+    }
+  ],
+  "pitfalls": [
+    "Avoid maxing both LF Boost (+10 dB) and Output Trim (+6 dB) at once without checking the live headroom margin badge; trim output by -0.5 to -1.5 dB when adding heavy bass weight.",
+    "For the classic Pultec low-end trick on 60 Hz kick or voice warmth, set LF Boost slightly higher than LF Attenuate (for example +4.5 dB boost and -3.0 dB atten) so sub-bass stays tight while ~110 Hz mud clears out.",
+    "Use a lower HF Bandwidth Q (0.55–0.80) for broad, musical mastering air rather than narrow surgical peaks.",
+    "Need quick standalone multi-band EQ on a single audio or video file? Try ClipSafe's standalone Audio Equalizer (/app/equalizer)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Your Project in ClipSafe Studio Editor (/editor)",
+      "text": "Load your video or audio tracks locally in your browser and open the docked Audio Mixer panel."
+    },
+    {
+      "name": "Expand Passive Pultec Program EQ & Iron",
+      "text": "Start with Mastering Low-End Trick, Classic EQP-1A Smile, Broadcast Vocal Silk, or Warm Transformer Glue."
+    },
+    {
+      "name": "Dial Simultaneous LF Boost/Attenuate & HF Resonant Bell",
+      "text": "Select your LF corner (20/30/60/100 Hz), balance LF Boost and LF Attenuate, then shape HF Boost (3–16 kHz), Bandwidth Q, and HF Atten (5/10/20 kHz)."
+    },
+    {
+      "name": "Blend Transformer Iron Warmth & Export Offline",
+      "text": "Add push-pull tube/transformer iron saturation, set Output Trim and Dry/Wet Mix, and export locally via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does boosting and attenuating the same LF frequency on a Pultec EQ work?",
+      "answer": "In a passive EQP-1A inductor-capacitor circuit, the attenuation shelf sits slightly higher in frequency (~1.75x) than the boost shelf. Turning both up boosts deep sub-bass while carving a musical dip in the upper-bass mud region."
+    },
+    {
+      "question": "What is the difference between HF Boost and HF Atten?",
+      "answer": "HF Boost is a resonant peaking bell with adjustable Bandwidth Q (3–16 kHz) for adding air and sheen, while HF Atten is an independent passive high-shelf cut (5/10/20 kHz) that tames ultra-high harshness."
+    },
+    {
+      "question": "Does ClipSafe's Pultec Program EQ protect against Float32 digital clipping?",
+      "answer": "Yes. The engine enforces a soft safety ceiling at <= 0.99 linear peak and includes a bounded alimiter stage in its FFmpeg filtergraph."
+    },
+    {
+      "question": "Are my audio stems uploaded to a server when using Passive Pultec Program EQ?",
+      "answer": "Never. All stereo DSP math, live telemetry badges, WebAudio parameters, and FFmpeg exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/guides/audio-transformer-iron-warmth-vocal-silk-air-eq-offline-browser"
+  ]
+}

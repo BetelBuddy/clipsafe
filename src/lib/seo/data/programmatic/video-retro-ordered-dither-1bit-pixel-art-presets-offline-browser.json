@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-retro-ordered-dither-1bit-pixel-art-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-retro-ordered-dither-1bit-pixel-art-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/dither",
+  "ctaLabel": "Open Retro Dither Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Video Retro Ordered Dither & 1-Bit Pixel-Art Presets Offline | ClipSafe",
+  "description": "Style video with 16-bit console dithering, chunky 8-bit arcade pixelation, or 1-bit lo-fi newspaper grain using 4 studio presets locally in your browser—zero uploads.",
+  "h1": "Video Retro Ordered Dither & 1-Bit Pixel-Art Presets Offline",
+  "subtitle": "Apply 4 studio Retro Dither presets (Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, 1-Bit Newspaper Lo-Fi) with live CRF telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Retro Dither tool (/app/dither), load your local video, and select one of 4 studio presets: Subtle Print Grain (8 levels, 1× scale), Classic 16-Bit Dither (4 levels, 2× scale), Chunky 8-Bit Arcade (3 levels, 4× scale), or 1-Bit Newspaper Lo-Fi (2 levels, 3× scale, CRF 18). Customize Palette Depth (2–12), Dither Pattern Noise (4–45), and Retro Pixelation (1×–8×) with 100% offline FFmpeg.wasm export.",
+  "sourceFormat": "Gaming Clips, Synthwave Visuals, Lo-Fi Music Videos, or Zine Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Ordered-Dithered 16-Bit, 8-Bit Arcade, or 1-Bit Lo-Fi Pixel-Art Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Nearest-Neighbor Pixelation + Dither Noise vs. Blurry Downscaling",
+      "from": "Bilinear scaling blurs pixel-art edges into soft artifacts before palette reduction",
+      "to": "Nearest-neighbor pixel scaling paired with uniform dither noise preserves razor-sharp retro pixel blocks"
+    },
+    {
+      "aspect": "4 Studio Dither Presets & Live Tier Telemetry vs. Trial-and-Error",
+      "from": "Balancing palette depth, grain amplitude, and CRF compression across multiple test renders",
+      "to": "Instant Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, and 1-Bit Newspaper Lo-Fi presets"
+    },
+    {
+      "aspect": "Zero-Upload Local FFmpeg.wasm vs. Online Retro Video Generators",
+      "from": "Uploading clips to ad-heavy web converters with resolution caps and watermarks",
+      "to": "Private 100% in-browser pixel-art dithering at full resolution with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Lower CRF to 18–19 on heavy dither grain (such as 1-Bit Newspaper Lo-Fi) so H.264 compression preserves crisp pixel edges.",
+    "Use 1× pixel scale with Subtle Print Grain for fine editorial texture, or 3×–4× pixel scale for unmistakable 8-bit arcade blocks.",
+    "Keep Palette Depth at 2 levels for stark 1-bit lo-fi contrast, or 4–6 levels for classic 16-bit console warmth.",
+    "Want comic halftone dot screens instead of pixel dithering? Try ClipSafe's Halftone Print tool (/app/halftone)."
+  ],
+  "howTo": [
+    {
+      "name": "Launch ClipSafe Retro Dither Tool",
+      "text": "Open /app/dither in your browser and drop any local MP4, MOV, WebM, or MKV clip."
+    },
+    {
+      "name": "Choose a Retro Dither Studio Preset",
+      "text": "Pick Subtle Print Grain, Classic 16-Bit Dither, Chunky 8-Bit Arcade, or 1-Bit Newspaper Lo-Fi."
+    },
+    {
+      "name": "Dial Palette Depth, Pattern Noise & Pixel Scale",
+      "text": "Fine-tune Palette Depth (2–12 levels), Dither Pattern Noise (4–45), Retro Pixelation (1×–8×), and CRF quality."
+    },
+    {
+      "name": "Render & Download Locally",
+      "text": "Process your retro dithered video 100% locally via FFmpeg.wasm and save immediately with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does Retro Dither use nearest-neighbor scaling?",
+      "answer": "Nearest-neighbor downscaling and upscaling keeps every enlarged retro pixel block razor-sharp instead of softening corners with bilinear interpolation."
+    },
+    {
+      "question": "What CRF quality should I use for high-grain 1-bit dither?",
+      "answer": "Use CRF 18–19 (the default on 1-Bit Newspaper Lo-Fi and Chunky 8-Bit Arcade) to prevent video codec blocking from smearing fine dither patterns."
+    },
+    {
+      "question": "Are my video files sent to an external server?",
+      "answer": "Never. ClipSafe executes all dithering and encoding 100% locally inside your browser."
+    },
+    {
+      "question": "Can I combine Retro Dither with other effects?",
+      "answer": "Yes. Use one-click tool chaining or open the multi-track Studio Editor (/editor) to layer additional color and audio effects."
+    }
+  ],
+  "relatedPaths": [
+    "/app/dither",
+    "/app/cartoon",
+    "/app/halftone",
+    "/editor"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-color-wheels-lift-gamma-gain-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-color-wheels-lift-gamma-gain-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open 3-Way Color Wheels in Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Launch Standalone Color Balance Tool",
+  "title": "Video 3-Way Lift/Gamma/Gain Color Wheels Grading Offline | ClipSafe",
+  "description": "Grade shadows (Lift), midtones (Gamma), and highlights (Gain) independently with Hollywood Teal & Orange and Warm Golden Midtones presets locally in your browser—zero uploads.",
+  "h1": "Video 3-Way Lift/Gamma/Gain Color Wheels Grading Offline",
+  "subtitle": "Balance shadows, midtones, and highlights with primary and zone-isolated log color wheels inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video locally, open Video Scopes, and expand 3-Way Color Wheels & Contrast Pivot. Choose a studio preset such as Hollywood Teal & Orange, Warm Golden Midtones, Crisp Commercial Pivot, or Moody Cool Shadows—or dial Contrast, Pivot, Saturation, and Dry/Wet Mix—with instant bit-identical Bypass and zero server uploads.",
+  "sourceFormat": "Rec.709, Log, DSLR, Mirrorless, Drone, or Smartphone Video (MP4, MOV, WebM)",
+  "targetFormat": "Cinema-Graded 3-Way Lift/Gamma/Gain Balanced Video (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Independent 3-Way Lift/Gamma/Gain vs. Global Tint",
+      "from": "Applying a flat color cast that muddies shadow blacks and tints highlight whites together",
+      "to": "Dedicated shadow Lift RGB offsets, midtone Gamma power curves, and highlight Gain multipliers with Primary and Log wheel modes"
+    },
+    {
+      "aspect": "Dry/Wet Mix & Instant Bit-Identical Bypass",
+      "from": "Destructive color exports requiring repeated re-renders to check before/after balance",
+      "to": "Non-destructive 0–100% Mix control and one-click bit-identical Bypass directly inside Video Scopes"
+    },
+    {
+      "aspect": "100% Local Browser Color Grading",
+      "from": "Uploading multi-gigabyte client dailies to cloud grading tools with watermarks or queues",
+      "to": "Zero-dependency client-side RGBA color wheels engine preserving alpha verbatim with deterministic FFmpeg colorbalance/eq export"
+    }
+  ],
+  "pitfalls": [
+    "Push cool cyan-blue subtly into Lift (shadows) while keeping Gamma (midtones) warm for natural skin separation without tinting highlights.",
+    "Use Log Tonal Wheels mode when you want strict zone isolation so shadow adjustments never spill into midtone skin.",
+    "Check the RGB Parade and Vectorscope alongside 3-Way Color Wheels to keep blacks neutral and avoid gamut clipping.",
+    "Need a quick single-file shadow/midtone color balance pass without opening the multi-track timeline? Use ClipSafe's standalone Color Balance tool (/app/color-balance)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your video clip from local storage. Your footage never leaves your device."
+    },
+    {
+      "name": "Open Video Scopes & Expand 3-Way Color Wheels & Contrast Pivot",
+      "text": "Open the Video Scopes panel and expand the 3-Way Color Wheels & Contrast Pivot controls."
+    },
+    {
+      "name": "Pick a Studio Preset or Fine-Tune Contrast, Pivot & Saturation",
+      "text": "Click Hollywood Teal & Orange, Warm Golden Midtones, Crisp Commercial Pivot, or Moody Cool Shadows, then adjust Contrast, Pivot, Saturation, and Mix (%)."
+    },
+    {
+      "name": "Verify With Bypass & Export Locally",
+      "text": "Toggle Bypass for instant A/B comparison against your original frame, then export locally in your browser via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Lift, Gamma, and Gain in 3-way color grading?",
+      "answer": "Lift controls shadow RGB offsets (dark tones), Gamma applies a midtone power curve (faces and mid-brightness detail), and Gain multiplies highlight RGB values (bright sky and speculars)."
+    },
+    {
+      "question": "When should I use Primary Wheels vs. Log Wheels mode?",
+      "answer": "Primary Wheels overlap smoothly across the tonal range for organic global grades, while Log Wheels isolate shadows, midtones, and highlights using parabolic zone weights for surgical color separation."
+    },
+    {
+      "question": "Does Bypass guarantee bit-identical frames?",
+      "answer": "Yes. When Bypass is active or Mix is set to 0%, ClipSafe returns an exact bit-identical copy of the source RGBA pixels with verbatim alpha preservation."
+    },
+    {
+      "question": "Are my video files uploaded to any server during color grading?",
+      "answer": "Never. All 3-way color wheel processing, tonal balance telemetry, and FFmpeg exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/app/curves",
+    "/guides/video-contrast-pivot-s-curve-tonal-grading-offline-browser"
+  ]
+}

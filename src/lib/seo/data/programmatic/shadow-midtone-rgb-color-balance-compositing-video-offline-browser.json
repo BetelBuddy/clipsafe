@@ -1,0 +1,82 @@
+{
+  "path": "/guides/shadow-midtone-rgb-color-balance-compositing-video-offline-browser",
+  "routeType": "guides",
+  "slug": "shadow-midtone-rgb-color-balance-compositing-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/color-balance",
+  "ctaLabel": "Open Color Balance Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Match Shadow & Midtone RGB Color Balance for Video Compositing | ClipSafe",
+  "description": "Blend chroma-keyed foregrounds into new backgrounds by balancing Shadow and Midtone RGB channels with 4 studio presets (Warm Sunset, Cool Moonlight, Matrix Green, Teal & Orange) locally in your browser—zero uploads.",
+  "h1": "Match Shadow and Midtone RGB Color Balance for Seamless Video Compositing",
+  "subtitle": "Integrate green-screen subjects into warm sunsets, cool night plates, or cinematic teal-and-orange scenes using ClipSafe's Color Balance tool (/app/color-balance)—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Color Balance tool (/app/color-balance), drop your video locally, and pick Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange—or dial in Shadow R/G/B and Midtone R/G/B sliders independently. ClipSafe displays live cast classification and CRF telemetry and renders via local FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "Chroma-Keyed Clips, Talking-Head Interviews, Multi-Camera Footage, or Color-Mismatched B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Color-Matched Video With Balanced Shadow & Midtone RGB Casts (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Independent Shadow vs. Midtone RGB Control",
+      "from": "Global tint sliders that ruin skin midtones when you only want to cool down dark shadows",
+      "to": "Separate Shadow R/G/B and Midtone R/G/B sliders (-0.50 to +0.50) so you can anchor cool shadows while keeping skin midtones warm"
+    },
+    {
+      "aspect": "4 Studio Color Presets & Live Cast Telemetry",
+      "from": "Guessing RGB offsets from scratch for every composited shot",
+      "to": "One-click Warm Sunset, Cool Moonlight, Matrix Green, and Teal & Orange presets with instant cast classification (Neutral, Warm Cast, Cool Cast, Teal & Orange)"
+    },
+    {
+      "aspect": "100% Client-Side FFmpeg.wasm Privacy",
+      "from": "Uploading client footage or ungraded camera masters to online color graders",
+      "to": "Zero-upload local browser color balancing with configurable CRF quality and watermark-free MP4/WebM export"
+    }
+  ],
+  "pitfalls": [
+    "When compositing a green-screen subject onto a sunset or indoor lamp background, apply a subtle positive Midtone Red (+0.08 to +0.14) and negative Midtone Blue (-0.08) so skin matches the ambient light.",
+    "Always match shadow tint first: if your background plate has cool blue shadows, add slight Shadow Blue (+0.10 to +0.16) to your foreground clip so it sits naturally in the scene.",
+    "Avoid pushing both Shadow and Midtone Green positive unless you want a stylized Matrix Green sci-fi look—green midtones make skin look unnatural.",
+    "Need to key out a green/blue screen first before color balancing? Start with ClipSafe's Chroma Key tool (/app/chroma-key) or the Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Color Balance Tool & Load Your Clip",
+      "text": "Go to /app/color-balance and drop your MP4, MOV, or WebM file. Processing runs 100% locally in your browser."
+    },
+    {
+      "name": "Start From a Curated Studio Preset",
+      "text": "Click Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange to instantly establish a balanced shadow/midtone split."
+    },
+    {
+      "name": "Fine-Tune Shadow & Midtone R/G/B Sliders",
+      "text": "Adjust Shadow Red/Green/Blue and Midtone Red/Green/Blue while watching the live preview and cast status readout."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Choose your Quality CRF and output format, then click Process to render and download your color-balanced video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why is Shadow & Midtone RGB Color Balance essential after green-screen keying?",
+      "answer": "Even after clean keying and spill suppression, a studio-lit foreground often has a different color temperature than the replacement background. Matching shadow and midtone RGB casts makes the composite look shot in-camera."
+    },
+    {
+      "question": "What presets are included in ClipSafe's Color Balance tool?",
+      "answer": "Color Balance includes 4 curated studio presets: Warm Sunset, Cool Moonlight, Matrix Green, and Teal & Orange, all fine-tunable with 6 independent shadow and midtone RGB sliders."
+    },
+    {
+      "question": "Does Color Balance upload my video to a cloud server?",
+      "answer": "No. ClipSafe executes FFmpeg colorbalance filters entirely inside your browser via WebAssembly—your video never leaves your device."
+    },
+    {
+      "question": "Is ClipSafe free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, requires no account, and never adds watermarks to your exported videos."
+    }
+  ],
+  "relatedPaths": [
+    "/app/color-balance",
+    "/app/chroma-key",
+    "/editor",
+    "/app/color-match"
+  ]
+}

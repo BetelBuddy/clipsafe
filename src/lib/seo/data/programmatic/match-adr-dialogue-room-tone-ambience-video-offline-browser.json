@@ -1,0 +1,82 @@
+{
+  "path": "/guides/match-adr-dialogue-room-tone-ambience-video-offline-browser",
+  "routeType": "guides",
+  "slug": "match-adr-dialogue-room-tone-ambience-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Match Dialogue Room Ambience in Editor",
+  "secondaryCtaPath": "/app/audio-hum-remove",
+  "secondaryCtaLabel": "Launch Audio Hum Removal Tool",
+  "title": "Match ADR Dialogue Room Tone & Foley Ambience Offline | ClipSafe",
+  "description": "Blend dry ADR overdubs, studio podcast punch-ins, and foley sound effects naturally into on-location video scenes locally in your browser using ClipSafe's Dialogue Room Match & Tight Foley Booth presets—zero uploads.",
+  "h1": "Match ADR Dialogue Room Tone and Foley Ambience Privately in Your Browser",
+  "subtitle": "Eliminate jarring dry-booth jumps on podcast corrections, voiceover pickups, and foley cuts using ClipSafe's Podcast Room Match and Tight Foley Booth presets inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), place your dry ADR dialogue or foley pickup on the timeline, open the Audio Mixer panel, and click Podcast Room Match (0.45s decay, 8 ms pre-delay) or Tight Foley Booth (0.35s decay, 4 ms pre-delay) in the Studio Room Reverb & Ambience Space panel. ClipSafe adds subtle early reflections and warmly damped room ambience so studio pickups sit seamlessly inside on-location scenes—100% locally with zero uploads.",
+  "sourceFormat": "Dry ADR Dialogue Pickups, Studio Podcast Punch-Ins, Close-Mic Foley Effects, or Narration Cuts (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Naturally Blended Dialogue & Foley Matching On-Location Room Acoustics (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Short Early-Reflection Room Matching",
+      "from": "Dry closet-recorded ADR punch-ins that stick out immediately next to lavalier or boom-mic production dialogue",
+      "to": "Calibrated 0.35–0.45s decay with warm 62–72% HF damping and subtle early reflections that place dry voices back inside a believable room"
+    },
+    {
+      "aspect": "Non-Destructive Bypass & Stereo Width Control",
+      "from": "Permanently baking overly wet reverb onto dialogue clips with no quick A/B comparison",
+      "to": "Instant Bypass toggle and subtle 15–22% Mix control so you can A/B room realism against your production track in real time"
+    },
+    {
+      "aspect": "100% Private Local Post-Production",
+      "from": "Sending confidential client interviews, documentary ADR, or NDA scripts to third-party cloud audio servers",
+      "to": "Zero-upload browser processing with deterministic typed-array DSP, no accounts, and full offline PWA capability"
+    }
+  ],
+  "pitfalls": [
+    "Keep Mix between 12% and 22% for ADR dialogue matching—if you can consciously hear a reverb tail, it is usually too wet.",
+    "Raise Damping (%) to 65–80% for carpeted rooms or offices so high-frequency consonants do not ring unnaturally.",
+    "Remove 50/60 Hz mains hum or clicks before adding room ambience so the reverb network does not amplify background noise—use ClipSafe's Audio Hum Removal (/app/audio-hum-remove) first.",
+    "Use Tight Foley Booth (0.35s decay, 4 ms pre-delay) when gluing close-mic footsteps or cloth rustle into interior scenes."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Production Scene & ADR Pickup in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and place your production footage alongside the dry ADR or podcast pickup track locally."
+    },
+    {
+      "name": "Open Studio Room Reverb & Ambience Space",
+      "text": "Open the Audio Mixer panel and expand the Studio Room Reverb & Ambience Space section."
+    },
+    {
+      "name": "Choose Podcast Room Match or Tight Foley Booth",
+      "text": "Click Podcast Room Match for spoken dialogue pickups or Tight Foley Booth for compact close-mic sound design."
+    },
+    {
+      "name": "A/B With Bypass & Fine-Tune Decay and Mix",
+      "text": "Adjust Decay (s), Pre-Delay (ms), Damping (%), and Mix (%), toggle Bypass to verify seamless blending, and export privately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do studio ADR pickups sound unnatural when cut into location video?",
+      "answer": "Location dialogue naturally contains short early reflections from nearby walls and ceilings. Dry booth recordings lack those reflections, making them sound artificially close until subtle room ambience is matched."
+    },
+    {
+      "question": "Does ClipSafe upload my confidential interview or ADR audio?",
+      "answer": "Never. All audio DSP runs 100% locally inside your browser with zero server uploads and no tracking."
+    },
+    {
+      "question": "What decay time works best for matching a small interview room?",
+      "answer": "Start around 0.35s to 0.55s with 60–75% high-frequency damping and 15–20% wet mix, then adjust slightly up for larger conference rooms."
+    },
+    {
+      "question": "Can I clean hum or clicks from my dialogue before matching room tone?",
+      "answer": "Yes. Use ClipSafe's standalone Audio Hum Remove (/app/audio-hum-remove) or Audio Click Remove (/app/audio-click-remove) tools locally first."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-hum-remove",
+    "/app/audio-click-remove",
+    "/app/echo"
+  ]
+}

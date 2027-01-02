@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-vintage-optical-film-light-leak-prism-offline",
+  "routeType": "guides",
+  "slug": "add-vintage-optical-film-light-leak-prism-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Optical Light Leak & Prism Engine in Editor",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Launch Standalone Film Grain Tool",
+  "title": "Add Vintage Optical Film Light Leak & Prism Overlay Offline (No Upload) | ClipSafe",
+  "description": "Add Super 8 warm amber film light leaks and spectral RGB glass prism edge refractions to video offline in your browser with ClipSafe—100% private with zero uploads.",
+  "h1": "Add Vintage Optical Film Light Leaks & Prism Overlays Offline in Your Browser",
+  "subtitle": "Give clean digital footage tactile analog character using ClipSafe's Studio Editor (/editor) Prism Edge Leak and Super 8 Warm Burn presets—plus standalone Film Grain (/app/film-grain)—100% locally with zero uploads.",
+  "directAnswer": "Open your clip in ClipSafe's Studio Editor (/editor), expand Anamorphic Flare & Light Leaks inside the Video Scopes panel, and select Super 8 Warm Burn (organic amber-crimson celluloid edge light burn) or Prism Edge Leak (spectral RGB glass refraction around frame borders). Fine-tune Intensity, Streak Length, and Tint Hue locally in your browser with zero uploads or stock overlay watermarks.",
+  "sourceFormat": "Clean Digital Camera, Smartphone, or Mirrorless Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Analog-Styled Video With Organic Super 8 Warm Light Leaks or Spectral Prism Edge Refractions (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Procedural Optical Light Leaks vs. Repetitive Stock Packs",
+      "from": "Downloading multi-gigabyte stock light-leak MP4 packs that look identical across every edit and require manual blend modes",
+      "to": "Procedural screen-blended Super 8 Warm Burn and Prism Edge Leak presets with instant Intensity, Streak Length, and Tint Hue control"
+    },
+    {
+      "aspect": "Complete Analog Film Finish",
+      "from": "Applying a light leak alone on razor-sharp digital video so the overlay feels pasted on",
+      "to": "Combining Studio Editor optical light leaks with standalone Film Grain (/app/film-grain) for cohesive 16mm/Super 8 emulsion texture"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading personal travel reels, wedding films, or client brand videos to cloud filter apps",
+      "to": "100% local browser RGBA rendering and FFmpeg.wasm processing—zero uploads, no accounts, and full offline PWA reliability"
+    }
+  ],
+  "pitfalls": [
+    "Keep Super 8 Warm Burn Intensity between 40% and 65% on daylight clips so the amber-crimson edge bloom enhances mood without obscuring subjects.",
+    "Use Prism Edge Leak with Streak Length around 50%–65% on portraits and fashion reels to keep faces sharp in the center while refracting rainbow light along the frame border.",
+    "Rotate Tint Hue slightly (e.g., 18°–36° for Super 8 orange-red or 260°–300° for magenta-violet prism) to complement your clip's existing color palette.",
+    "Pair optical light leaks with subtle texture in /app/film-grain for authentic analog celluloid continuity."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Video Locally in Studio Editor",
+      "text": "Launch ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, or WebM footage onto the timeline. Zero bytes leave your device."
+    },
+    {
+      "name": "Expand Anamorphic Flare & Light Leaks in Video Scopes",
+      "text": "Open the lazy Video Scopes panel and expand the Anamorphic Flare & Light Leaks section."
+    },
+    {
+      "name": "Select Super 8 Warm Burn or Prism Edge Leak",
+      "text": "Apply Super 8 Warm Burn for vintage celluloid edge burns or Prism Edge Leak for rainbow glass border refraction, then dial Intensity, Streak Length, and Tint Hue."
+    },
+    {
+      "name": "A/B Check With Bypass & Export Offline",
+      "text": "Use Bypass to verify your look stays balanced, then export locally in your browser—and optionally add fine texture with /app/film-grain."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are ClipSafe's film light leaks and prism overlays watermark-free?",
+      "answer": "Yes. Every Studio Editor optical effect and standalone tool in ClipSafe exports 100% watermark-free with no account or paywall."
+    },
+    {
+      "question": "Does the optical light leak engine work without an internet connection?",
+      "answer": "Yes. ClipSafe computes all light leaks and prism refractions locally in your browser with zero external API calls and works offline as a PWA."
+    },
+    {
+      "question": "What is the difference between Super 8 Warm Burn and Prism Edge Leak?",
+      "answer": "Super 8 Warm Burn simulates warm amber-crimson light spilling across one side of a vintage film gate, while Prism Edge Leak creates multi-spectral RGB rainbow refraction hugging the outer borders of the frame."
+    },
+    {
+      "question": "Will light leaks alter transparent alpha channels?",
+      "answer": "No. ClipSafe's Anamorphic Flare & Optical Light Leak engine preserves the RGBA alpha channel verbatim on every pixel."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/app/vignette",
+    "/guides/add-anamorphic-lens-flare-streak-video-browser-private"
+  ]
+}

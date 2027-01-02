@@ -40,6 +40,8 @@ import {
   Pencil, Rows3,
 } from 'lucide-react';
 import { Button, IconButton } from '@/components/ui/button';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Text } from '@astryxdesign/core/Text';
 import { Toggle } from '@/components/ui/toggle';
 import {
   DropdownMenu,
@@ -1747,13 +1749,13 @@ export function Timeline() {
             data-testid="timeline-in-out-badge"
             className="inline-flex items-center gap-1 pl-2 pr-0.5 h-6 rounded bg-primary/15 border border-primary/30 text-3xs font-mono text-primary flex-shrink-0"
           >
-            <span>
+            <Text as="span" className="text-3xs font-mono text-primary">
               {inPoint !== null && outPoint !== null && outPoint > inPoint
                 ? `In/Out ${(outPoint - inPoint).toFixed(1)}s`
                 : inPoint !== null
                   ? `In ${inPoint.toFixed(1)}s`
                   : `Out ${(outPoint ?? 0).toFixed(1)}s`}
-            </span>
+            </Text>
             <button
               type="button"
               onClick={clearInOutRange}
@@ -1766,7 +1768,7 @@ export function Timeline() {
           </div>
         )}
 
-        <div className="w-px h-4 bg-border mx-0.5" />
+        <Divider orientation="vertical" className="h-4 mx-0.5" />
 
         <Button type="button" variant={snapEnabled ? 'secondary' : 'ghost'} size="sm" className="h-6 text-3xs gap-1" onClick={toggleSnap} aria-pressed={snapEnabled}>
           <Magnet className="w-3 h-3" aria-hidden="true" /> Snap
@@ -1787,7 +1789,7 @@ export function Timeline() {
           Skim
         </Button>
 
-        <div className="w-px h-4 bg-border mx-0.5" />
+        <Divider orientation="vertical" className="h-4 mx-0.5" />
 
         <div
           role="group"

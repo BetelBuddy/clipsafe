@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-neon-light-trails-rgb-time-echo-offline-browser",
+  "routeType": "guides",
+  "slug": "video-neon-light-trails-rgb-time-echo-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Light Trail Engine",
+  "secondaryCtaPath": "/app/timelapse",
+  "secondaryCtaLabel": "Launch Timelapse Tool",
+  "title": "Add Neon Light Trails & RGB Prism Time Echo to Video Offline | ClipSafe",
+  "description": "Create luminance-gated neon headlight light trails and staggered chromatic RGB time-echo prism streaks locally in your browser with zero uploads or watermarks.",
+  "h1": "Add Neon Light Trails & RGB Prism Time Echo to Video Offline",
+  "subtitle": "Turn night traffic, sparklers, and concert lights into glowing streaks or psychedelic RGB prism echoes inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Temporal Trail & Echo in Video Scopes, and choose Neon Light Trails (luminance-gated Light Trail Max mode) or RGB Time Echo (staggered Chromatic RGB Lag mode). Adjust Luma Threshold (0–100%) to isolate bright neon lights from dark shadows, or dial Chroma Spread (0–100%) to separate red, green, and blue temporal decay—100% offline in your browser.",
+  "sourceFormat": "Night Traffic Clips, Concert Lighting, Sparkler Motion, Cyberpunk Cityscapes, or Music Videos (MP4, MOV, WebM)",
+  "targetFormat": "Glowing Light-Trail & Chromatic RGB Time-Echo Video Exported Locally via FFmpeg.wasm (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Luma-Gated Highlight Trails vs. Muddy Whole-Frame Smearing",
+      "from": "Naive frame averaging blurs dark shadows and washes out night skies along with headlights",
+      "to": "Rec.709 luminance thresholding isolates bright headlights, lasers, and neon signs above your chosen Luma Threshold % while keeping shadows crisp"
+    },
+    {
+      "aspect": "Staggered R/G/B Temporal Decay vs. Static Chromatic Aberration",
+      "from": "Static lens aberration shifts colors spatially even on motionless objects",
+      "to": "Chromatic RGB Lag staggers red, green, and blue decay persistence so prism fringes appear exclusively behind real motion"
+    },
+    {
+      "aspect": "Private Local Browser Engine vs. Subscription VFX Apps",
+      "from": "Paying for mobile or cloud VFX subscriptions that compress footage and stamp watermarks",
+      "to": "Free, zero-upload browser-native processing with deterministic FFmpeg.wasm export and full privacy"
+    }
+  ],
+  "pitfalls": [
+    "Raise Luma Threshold to 60–80% in Light Trail Max mode so only bright car headlights, fireworks, or stage strobes leave glowing streaks without muddying dark buildings.",
+    "In Chromatic RGB Lag mode, set Chroma Spread between 70% and 95% for bold red-to-cyan prism trails behind fast dancers or skateboarders.",
+    "Keep camera motion steady on a tripod when filming night traffic light trails so background architecture stays razor-sharp.",
+    "Want to speed up long night-sky or highway clips before adding light trails? Speed them up locally with ClipSafe's Timelapse tool (/app/timelapse)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Night or Performance Footage in ClipSafe Studio Editor",
+      "text": "Open /editor and drop your video clip locally. No files are ever uploaded to external servers."
+    },
+    {
+      "name": "Choose Neon Light Trails or RGB Time Echo Preset",
+      "text": "Inside the Temporal Trail & Echo panel, click Neon Light Trails for luminance-gated streaks or RGB Time Echo for chromatic prism lag."
+    },
+    {
+      "name": "Dial Luma Threshold, Chroma Spread & Decay",
+      "text": "Fine-tune Luma Threshold (%) to gate highlight trails, Chroma Spread (%) to widen RGB separation, and Decay (%) to control streak length."
+    },
+    {
+      "name": "Render Locally via FFmpeg.wasm",
+      "text": "Export your finished video directly from your browser using deterministic FFmpeg lagfun and tblend filter chains with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Light Trail Max avoid blurring dark backgrounds?",
+      "answer": "Light Trail Max computes Rec.709 luminance per pixel and applies a smooth threshold gate so only previous-frame highlights brighter than your Luma Threshold % persist onto the current frame."
+    },
+    {
+      "question": "What creates the RGB rainbow trail in Chromatic RGB Lag mode?",
+      "answer": "ClipSafe assigns staggered temporal persistence weights to the Red, Green, and Blue channels controlled by Chroma Spread %, causing red to linger longest and blue to clear fastest behind moving subjects."
+    },
+    {
+      "question": "Can I combine neon light trails with timelapse speedups?",
+      "answer": "Yes. You can accelerate night traffic footage in ClipSafe's Timelapse tool (/app/timelapse) or directly in the Studio Editor timeline (/editor) and layer light trails cleanly."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to generate light trails?",
+      "answer": "No. ClipSafe executes 100% locally in your browser using pure TypeScript and FFmpeg.wasm so your clips stay private on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/timelapse",
+    "/app/slow-motion",
+    "/app/flicker-remove"
+  ]
+}

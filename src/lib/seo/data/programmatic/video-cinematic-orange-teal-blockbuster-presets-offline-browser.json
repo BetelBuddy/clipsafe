@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-cinematic-orange-teal-blockbuster-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-cinematic-orange-teal-blockbuster-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/cinematic-orange-teal",
+  "ctaLabel": "Open Cinematic Orange & Teal Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Grade Video With Cinematic Orange & Teal Blockbuster Presets Offline | ClipSafe",
+  "description": "Apply Hollywood orange-and-teal color separation with 4 studio presets (Subtle Cinema, Action Blockbuster, Neon Night, Golden Desert Teal)—100% offline in your browser.",
+  "h1": "Grade Video With Cinematic Orange & Teal Blockbuster Presets Offline",
+  "subtitle": "Push shadows toward cool cinematic teal and highlights toward flattering warm orange directly in your browser using ClipSafe's Cinematic Orange & Teal tool (/app/cinematic-orange-teal)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Cinematic Orange & Teal tool (/app/cinematic-orange-teal), drop your video, and click Subtle Cinema, Action Blockbuster, Neon Night, or Golden Desert Teal. Fine-tune Teal Shadows (0.00–0.40), Orange Highlights (0.00–0.40), Filmic Contrast (0.80–1.60), and Quality CRF (18–20) with instant live status telemetry—100% offline.",
+  "sourceFormat": "Narrative Footage, Action B-Roll, Night Street Clips, or Travel Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cinematic Orange & Teal Graded Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Split Shadow/Highlight Color Balance vs. Global Hue Shift",
+      "from": "Flat global warmth or tint sliders that wash out shadows and turn neutral backgrounds muddy",
+      "to": "Targeted FFmpeg colorbalance separation pushing cool cyan-teal into shadows while warming skin-tone highlights toward golden orange"
+    },
+    {
+      "aspect": "4 Curated Blockbuster Presets vs. Trial-and-Error Grading",
+      "from": "Guessing complementary shadow and highlight ratios from scratch on every clip",
+      "to": "4 deeply frozen studio presets (Subtle Cinema, Action Blockbuster, Neon Night, Golden Desert Teal) tuned for drama, action, night, and desert lighting"
+    },
+    {
+      "aspect": "100% Offline Browser Grading vs. Heavy Desktop NLEs or Cloud Apps",
+      "from": "Waiting for cloud video editors to upload gigabytes of raw B-roll or paying monthly subscription fees",
+      "to": "Instant zero-upload FFmpeg.wasm color grading in your browser with zero accounts and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Subtle Cinema (Teal 0.10, Orange 0.12) on talking-head interviews so skin tones stay natural and believable.",
+    "Avoid pushing both Teal Shadows and Orange Highlights above 0.30 simultaneously on already-saturated footage to prevent clipped skin highlights.",
+    "Use Neon Night (Teal 0.28, Orange 0.16) on urban evening exteriors to emphasize cool ambient shadows against warm streetlamps and signage.",
+    "Export Golden Desert Teal at CRF 18 when grading bright sunset skies to keep smooth tonal transitions free of compression banding."
+  ],
+  "howTo": [
+    {
+      "name": "Open Cinematic Orange & Teal (/app/cinematic-orange-teal)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—your video never leaves your computer."
+    },
+    {
+      "name": "Pick One of the 4 Blockbuster Studio Presets",
+      "text": "Click Subtle Cinema, Action Blockbuster, Neon Night, or Golden Desert Teal to load balanced shadow, highlight, and contrast curves."
+    },
+    {
+      "name": "Refine Teal Shadows, Orange Highlights & Filmic Contrast",
+      "text": "Dial Teal Shadows, Orange Highlights, Filmic Contrast, and Quality CRF while watching the live status readout update in real time."
+    },
+    {
+      "name": "Export Your Graded Video Locally",
+      "text": "Click Process to render your cinematic orange-and-teal video offline via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does the Orange & Teal color palette look so cinematic?",
+      "answer": "Orange and teal sit directly opposite each other on the color wheel. Pushing shadows toward cool teal while warming highlights toward orange creates immediate depth separation that makes human skin tones pop naturally from backgrounds."
+    },
+    {
+      "question": "Which preset should I choose for night footage vs. daytime travel?",
+      "answer": "Use Neon Night for urban evening scenes with cool dark shadows and amber lights, and choose Golden Desert Teal or Subtle Cinema for warm sunlit exteriors and travel footage."
+    },
+    {
+      "question": "Does this tool preserve original resolution and aspect ratio?",
+      "answer": "Yes. ClipSafe enforces even pixel dimensions for H.264/HEVC compatibility while preserving your source resolution and crispness."
+    },
+    {
+      "question": "Does ClipSafe upload my video to apply the orange and teal grade?",
+      "answer": "No. All colorbalance and contrast processing executes 100% locally inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/cinematic-orange-teal",
+    "/app/lut-import",
+    "/app/split-tone",
+    "/editor"
+  ]
+}

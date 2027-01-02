@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-graduated-nd-filter-horizon-sky-darkener-offline-browser",
+  "routeType": "guides",
+  "slug": "video-graduated-nd-filter-horizon-sky-darkener-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Graduated ND Filter in Editor",
+  "secondaryCtaPath": "/app/exposure-fix",
+  "secondaryCtaLabel": "Launch Standalone Exposure Fix Tool",
+  "title": "Video Graduated ND Filter & Horizon Sky Darkener Offline | ClipSafe",
+  "description": "Darken blown outdoor skies and balance bright horizons in video locally in your browser with C1 Hermite graduated ND masks, angle/feather control, and FFmpeg geq export—zero uploads.",
+  "h1": "Video Graduated ND Filter & Horizon Sky Darkener Offline in Browser",
+  "subtitle": "Tame overexposed skies and add sunset warmth along any rotated horizon using ClipSafe's Graduated ND & Radial Spot-Exposure engine inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your landscape or outdoor video locally, open Video Scopes, and expand Graduated ND & Radial Spot-Exposure. Select Soft Sky ND (-2 EV), Sunset Warm Horizon, Portrait Radial Key, or Dramatic Split Cinema, toggle Mask Preview to align the horizon feather and rotation angle, and adjust Exposure (-4.0..+2.0 EV), Feather (5–100%), Angle (-180°..+180°), and Mix (%) with deterministic FFmpeg geq/eq export—100% offline with zero uploads.",
+  "sourceFormat": "Bright Outdoor Landscapes, Drone Footage, Travel Vlogs, or Blown-Sky Clips (MP4, MOV, WebM)",
+  "targetFormat": "Balanced Horizon Video With Optical-Style Graduated ND Sky Darkening & Preserved Foreground (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Spatial C1 Hermite Graduated ND vs. Global Exposure Pull-Down",
+      "from": "Lowering global exposure darkens the foreground and crushes shadow detail just to save a bright sky",
+      "to": "Smooth C1 Hermite linear and dual-split spatial masks darken only the upper sky or outer frame bands while keeping subjects untouched"
+    },
+    {
+      "aspect": "Rotatable Horizon & Grayscale Matte Preview vs. Blind Eyeballing",
+      "from": "Guessing where a fixed top-down gradient ends on tilted drone or handheld horizons",
+      "to": "Full -180°..+180° angle rotation, horizon offset, Invert Mask, and live grayscale Mask Preview matte verification"
+    },
+    {
+      "aspect": "100% Local Browser RGBA + FFmpeg geq Export vs. Cloud Color Grading",
+      "from": "Uploading multi-gigabyte travel or client footage to remote web editors for basic sky balancing",
+      "to": "Pure zero-dependency local RGBA processing and deterministic FFmpeg geq/eq filtergraph export running strictly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Always toggle Mask Preview briefly after setting Angle (°) and Feather (%) so the transition band sits cleanly across the horizon line without leaving a hard seam.",
+    "Use Soft Sky ND (-2 EV) with 45–60% feather for natural daylight clouds; tight feather values under 15% are best reserved for crisp architectural or ocean horizons.",
+    "Avoid pulling Exposure below -3.0 EV on 8-bit sky footage, which can accentuate sky banding—combine -1.5 to -2.2 EV with Mix at 85–90% for smooth tonal gradation.",
+    "Need a quick global EV and gamma adjustment on a single clip instead of a spatial horizon mask? Use ClipSafe's standalone Exposure Fix tool (/app/exposure-fix)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Navigate to /editor and drop your outdoor or drone video file locally. Your media never leaves your device."
+    },
+    {
+      "name": "Open Video Scopes & Expand Graduated ND & Radial Spot-Exposure",
+      "text": "Open Video Scopes to monitor Rec.709 highlight clipping and expand the Graduated ND & Radial Spot-Exposure panel."
+    },
+    {
+      "name": "Pick Soft Sky ND (-2 EV) or Sunset Warm Horizon",
+      "text": "Click a studio preset to load calibrated EV stops, C1 Hermite feathering, and subtle sky tint warmth."
+    },
+    {
+      "name": "Align Angle, Feather & Mix, Then Export Locally",
+      "text": "Use Mask Preview and Invert Mask to verify coverage, A/B compare with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does a digital Graduated ND filter work on recorded video?",
+      "answer": "It evaluates a smooth C1 Hermite spatial mask across each pixel based on your horizon angle, offset, and feather width, applying optical 2^EV stop attenuation and optional sky warmth strictly inside the masked region."
+    },
+    {
+      "question": "Can I darken both the top sky and bottom foreground simultaneously?",
+      "answer": "Yes. Select the Dramatic Split Cinema preset (Dual Split ND mode) to darken both upper and lower bands while keeping the center horizon band at full exposure."
+    },
+    {
+      "question": "Does ClipSafe upload my video when applying a graduated ND filter?",
+      "answer": "Never. Both the real-time RGBA graduated ND preview and the FFmpeg geq/eq export run 100% locally in your browser with zero uploads."
+    },
+    {
+      "question": "What does Invert Mask do in the Graduated ND panel?",
+      "answer": "Invert Mask flips the spatial matte (1 - mask), letting you brighten dark foreground ground or invert a radial spot into a soft edge vignette without changing your horizon angle or feather."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/exposure-fix",
+    "/app/hdr-to-sdr",
+    "/guides/video-radial-spot-exposure-portrait-key-light-offline-browser"
+  ]
+}

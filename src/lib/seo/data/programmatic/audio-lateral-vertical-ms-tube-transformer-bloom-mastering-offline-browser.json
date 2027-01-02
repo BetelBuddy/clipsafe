@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-lateral-vertical-ms-tube-transformer-bloom-mastering-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-lateral-vertical-ms-tube-transformer-bloom-mastering-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Open Loudness Normalize Tool",
+  "title": "Master Wide Stereo Audio With Lateral/Vertical M/S Tube Bloom Offline | ClipSafe",
+  "description": "Use Lateral/Vertical (Mid/Side) Fairchild 670 Vari-Mu compression and DC-blocked interstage transformer bloom to keep center vocals punchy while widening stereo ambience—100% offline.",
+  "h1": "Master Wide Stereo Audio With Lateral/Vertical M/S Tube Bloom Offline",
+  "subtitle": "Decouple Mid (Lateral) punch from Side (Vertical) stereo bloom with adjustable link weighting and harmonic transformer warmth inside ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and select the Lat/Vert M/S Wide Master preset inside Vari-Mu Tube Mastering Bus Compressor. Lateral/Vertical Mid-Side topology compresses center dialogue and kick transients independently from wide stereo ambience while adding DC-blocked even/odd triode and interstage transformer bloom completely offline in your browser.",
+  "sourceFormat": "Wide Stereo Masters, Concert Footage, Film Scores, Spatial Podcasts, or Trailer Mixes (MP4, MOV, WAV, WebM)",
+  "targetFormat": "Lateral/Vertical M/S Mastered Stereo Audio & Video With Analog Bloom (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Lateral/Vertical (Mid/Side) Detection vs. Hard-Linked L/R Compression",
+      "from": "Hard-linked stereo compression pulls down wide ambience and stereo guitars every time a center snare or voice hits",
+      "to": "Lateral/Vertical M/S topology keeps center transients anchored while letting stereo sides breathe naturally"
+    },
+    {
+      "aspect": "DC-Blocked Even/Odd Triode & Transformer Bloom vs. Harsh Digital Clipping",
+      "from": "Pushing digital bus gain into hard 0 dBFS clipping creates fatiguing high-order aliasing distortion",
+      "to": "Warm asymmetric triode 2nd-harmonic and transformer 3rd-harmonic bloom adds perceived loudness and density smoothly"
+    },
+    {
+      "aspect": "Private Client-Side Mastering vs. Cloud Audio Pipelines",
+      "from": "Uploading confidential studio mixes and unreleased soundtrack cues to remote SaaS mastering tools",
+      "to": "100% offline browser execution with instant deterministic telemetry and FFmpeg.wasm export"
+    }
+  ],
+  "pitfalls": [
+    "Keep Stereo Link between 25% and 50% in Lateral/Vertical M/S mode so center and side channels remain cohesive without shifting the stereo image.",
+    "Watch the THD badge when pushing Tube Bias & Transformer Bloom above 60%; subtle 0.8%–2.5% harmonic bloom works best for broadcast dialogue and mastering.",
+    "Pair Lateral/Vertical M/S mastering with parallel Dry/Wet Mix (75%–90%) to retain natural micro-transients on acoustic instruments.",
+    "Need EBU R128 / LUFS broadcast loudness compliance after bus compression? Run ClipSafe's standalone Loudness Normalize tool (/app/loudnorm)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Your Stereo Mix in ClipSafe Studio Editor (/editor)",
+      "text": "Import your video or stereo audio tracks locally and expand the Audio Mixer panel."
+    },
+    {
+      "name": "Select Lateral/Vertical M/S Mode or Lat/Vert M/S Wide Master",
+      "text": "Switch the Vari-Mu Tube Mastering Bus Compressor to Lateral/Vertical M/S to separate Mid (Lateral) and Side (Vertical) detector paths."
+    },
+    {
+      "name": "Balance Stereo Link, Sidechain HPF & Tube Bias Bloom",
+      "text": "Lower Stereo Link toward 30%–45% for wider side release, set Sidechain HPF around 90 Hz, and dial Tube Bias & Transformer Bloom to taste."
+    },
+    {
+      "name": "Verify Live Telemetry & Export Offline",
+      "text": "Confirm Peak GR, Dynamic Ratio, and THD badges stay musical, then export locally with FFmpeg.wasm—zero cloud uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does Lateral/Vertical (Lat/Vert) mean on a Fairchild 670 compressor?",
+      "answer": "Originally designed for vinyl lacquer cutting, Lateral/Vertical mode encodes stereo Left/Right into Mid (Lateral) and Side (Vertical) channels so center energy and stereo width are compressed independently."
+    },
+    {
+      "question": "Why does ClipSafe include a DC blocker after the tube saturation stage?",
+      "answer": "Asymmetric triode waveshaping generates warm even-order harmonics alongside a tiny DC offset; a 10 Hz high-pass DC blocker removes that offset so headroom and speaker excursion stay clean."
+    },
+    {
+      "question": "Can I use parallel compression with the Vari-Mu engine?",
+      "answer": "Yes. Lower the Parallel Dry/Wet Mix slider (for example to 50%–85%) to blend heavily bloomed tube compression underneath your uncompressed transients."
+    },
+    {
+      "question": "Does Lateral/Vertical M/S mastering require an internet connection?",
+      "answer": "No. ClipSafe executes all Mid/Side matrix encoding, Vari-Mu compression, and FFmpeg exports 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/guides/audio-vari-mu-vacuum-tube-mastering-bus-compressor-offline-browser"
+  ]
+}

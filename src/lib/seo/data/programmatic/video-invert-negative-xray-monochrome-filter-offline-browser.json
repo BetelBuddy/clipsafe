@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-invert-negative-xray-monochrome-filter-offline-browser",
+  "routeType": "guides",
+  "slug": "video-invert-negative-xray-monochrome-filter-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/invert",
+  "ctaLabel": "Open Invert / Negative Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open ClipSafe Studio Editor",
+  "title": "Invert Video Colors, Film Negative & X-Ray Monochrome Offline | ClipSafe",
+  "description": "Invert RGB color channels or create X-Ray grayscale film-negative video with 4 studio presets, contrast control, live telemetry, and offline FFmpeg export—zero uploads.",
+  "h1": "Invert Video Colors, Film Negative & X-Ray Monochrome Offline",
+  "subtitle": "Create classic color film negatives, high-contrast inversions, or X-Ray monochrome looks with ClipSafe's /app/invert tool—100% locally in your browser.",
+  "directAnswer": "Open ClipSafe's Invert / Negative tool (/app/invert), load your video locally, and select one of 4 studio presets—Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative. Adjust Invert Mode (Full Color Negative or Grayscale Negative), Contrast (0.60×–1.80×), and CRF quality with real-time preview and live telemetry, then export privately via FFmpeg.wasm.",
+  "sourceFormat": "MP4, MOV, WebM, or MKV Video Footage",
+  "targetFormat": "Inverted Full-Color Film Negative or X-Ray Grayscale Negative Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Full Color Negative & X-Ray Monochrome Modes",
+      "from": "Basic RGB inversion with no luminance-only X-Ray option or contrast shaping",
+      "to": "Selectable Full Color Negative and Grayscale Negative (X-Ray Monochrome) modes with 4 studio presets"
+    },
+    {
+      "aspect": "Real-Time Negative Preview & Live Status Telemetry",
+      "from": "Exporting blindly without seeing how inverted midtones and contrast look",
+      "to": "Instant live CSS negative preview plus live status telemetry reporting mode, profile, contrast, and CRF"
+    },
+    {
+      "aspect": "100% Offline Browser Processing",
+      "from": "Sending private clips to ad-heavy online video inverters with file-size limits",
+      "to": "Zero-upload client-side FFmpeg.wasm negate/eq processing directly in your browser with no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use X-Ray Monochrome mode on bright studio or silhouette footage for clean medical/radiograph-style inverted visuals.",
+    "Dial Contrast down to 0.85× (Soft Film Negative) if your source footage already has heavy contrast that looks harsh when inverted.",
+    "Keep CRF between 18 and 22 when exporting High-Contrast Negative clips so crisp inverted edges stay artifact-free.",
+    "Want to combine negative looks with multi-track compositing or 3-way color wheels? Open ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Invert / Negative Tool & Load Your Clip",
+      "text": "Navigate to /app/invert and drop your MP4, MOV, WebM, or MKV video from local disk."
+    },
+    {
+      "name": "Select One of 4 Studio Negative Presets",
+      "text": "Click Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative."
+    },
+    {
+      "name": "Fine-Tune Mode & Contrast With Live Preview",
+      "text": "Switch between Full Color Negative and Grayscale Negative and adjust Contrast (0.60×–1.80×) while monitoring live telemetry."
+    },
+    {
+      "name": "Export Locally via FFmpeg.wasm",
+      "text": "Pick your output format and CRF quality, then export 100% offline with zero server uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is the difference between Full Color Negative and X-Ray Monochrome?",
+      "answer": "Full Color Negative inverts Red, Green, and Blue channels independently for a traditional film-negative palette, while X-Ray Monochrome desaturates to luminance before inverting for a crisp radiograph look."
+    },
+    {
+      "question": "Can I reverse an already-inverted negative video back to positive?",
+      "answer": "Yes. Applying Classic Negative (Full Color Negative at 1.00× contrast) inverts the RGB channels back to positive locally in your browser."
+    },
+    {
+      "question": "Does the Invert tool work on MP4, MOV, and WebM videos?",
+      "answer": "Yes. ClipSafe supports MP4, MOV, WebM, and MKV inputs and exports clean MP4 or WebM files via FFmpeg.wasm."
+    },
+    {
+      "question": "Are my videos uploaded to any server?",
+      "answer": "Never. All color inversion and encoding happens 100% locally in your browser with zero uploads or watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/invert",
+    "/app/bw",
+    "/editor",
+    "/app/solarize"
+  ]
+}

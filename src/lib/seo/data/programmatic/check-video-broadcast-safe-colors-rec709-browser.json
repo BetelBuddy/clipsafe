@@ -1,0 +1,82 @@
+{
+  "path": "/guides/check-video-broadcast-safe-colors-rec709-browser",
+  "routeType": "guides",
+  "slug": "check-video-broadcast-safe-colors-rec709-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Legalizer in Editor",
+  "secondaryCtaPath": "/app/vectorscope",
+  "secondaryCtaLabel": "Launch Standalone Vectorscope",
+  "title": "Check & Legalize Broadcast-Safe Rec.709 Video Colors in Browser | ClipSafe",
+  "description": "Audit out-of-gamut luma and chroma pixels and legalize video to Rec.709 (16–235), EBU R103, Web sRGB Soft Knee, or BT.2020 SDR standards directly in your browser—100% private with zero uploads.",
+  "h1": "Check & Legalize Broadcast-Safe Rec.709 Video Colors Privately in Your Browser",
+  "subtitle": "Clamp illegal super-whites, crushed blacks, and over-saturated chroma with soft-knee roll-off and live out-of-gamut pixel auditing inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your clip in ClipSafe's Studio Video Editor (/editor), expand the Broadcast Legalizer & Safe Area Guides section inside the lazy-loaded Video Scopes panel, and select Rec.709 Broadcast 16–235, EBU R103 Strict, Web sRGB Soft Knee, or BT.2020 SDR Guard. Every gamut audit and soft-knee legalizer pass runs deterministically inside your browser with zero cloud uploads, no sign-up, and zero watermarks.",
+  "sourceFormat": "Full-Range 0–255 MP4, MOV, WebM, Log/HDR Camera Footage, or High-Saturation Motion Graphics",
+  "targetFormat": "Broadcast-Legal Rec.709 (16–235), EBU R103, Web sRGB, or BT.2020 SDR Compliant Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Gamut Clamping & Soft-Knee Roll-Off",
+      "from": "Harsh hard-clipping filters that flatten highlight detail and shift skin tones into plastic bands",
+      "to": "Deterministic per-pixel Rec.709, EBU R103, and BT.2020 SDR gamut limiting with adjustable Knee Softness (%) and Chroma Limit (%)"
+    },
+    {
+      "aspect": "Out-of-Gamut Auditing & Precision",
+      "from": "Guessing whether bright reds or specular highlights exceed TV broadcast delivery tolerances",
+      "to": "Exact clipped luma, clipped chroma, and total out-of-gamut pixel percentages with verbatim RGBA alpha preservation and instant Bypass A/B toggling"
+    },
+    {
+      "aspect": "Privacy & Client Delivery Security",
+      "from": "Uploading unreleased commercials, broadcast masters, or NDA footage to cloud QC websites",
+      "to": "100% local browser execution via WebAssembly/Canvas with zero server uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Rec.709 Broadcast 16–235 for North American ATSC/cable delivery and EBU R103 Strict when delivering to European broadcasters that enforce tighter 85% chroma ceilings.",
+    "Increase Knee Softness (%) to 25%–45% on sunlit exteriors or neon signage so specular highlights compress smoothly into legal range instead of forming flat white patches.",
+    "Pair the Broadcast Legalizer with ClipSafe's Vectorscope (/app/vectorscope) to confirm skin-tone hue stays aligned on the I-line after reducing Chroma Limit (%).",
+    "Toggle Bypass on and off while inspecting shadows and bright graphics to verify your legalizer settings preserve intentional contrast without crushing detail."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Master Clip Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP4, MOV, or WebM timeline footage. Your media stays strictly in local browser memory with zero uploads."
+    },
+    {
+      "name": "Open Broadcast Legalizer & Safe Area Guides",
+      "text": "Open the Video Scopes panel in /editor and expand the Broadcast Legalizer & Safe Area Guides section."
+    },
+    {
+      "name": "Select a Broadcast Standard Preset",
+      "text": "Click Rec.709 Broadcast 16–235, EBU R103 Strict, Web sRGB Soft Knee, or BT.2020 SDR Guard to configure legal luma/chroma thresholds immediately."
+    },
+    {
+      "name": "Fine-Tune Soft Knee & Export",
+      "text": "Dial Knee Softness (%) and Chroma Limit (%), compare against the original with Bypass, and export your broadcast-compliant master locally."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does checking broadcast-safe colors in ClipSafe upload my footage?",
+      "answer": "No. ClipSafe runs all Broadcast Legalizer gamut audits, scope previews, and FFmpeg.wasm exports 100% locally inside your browser. Your video files never leave your device."
+    },
+    {
+      "question": "Which broadcast color standards does ClipSafe's Broadcast Legalizer support?",
+      "answer": "ClipSafe supports four built-in presets: Rec.709 Broadcast 16–235 (limited-range HDTV), EBU R103 Strict (European broadcast tolerance), Web sRGB Soft Knee (full-range 0–255 web guard), and BT.2020 SDR Guard (wide-gamut down-mapping protection), plus a one-click Bypass reset."
+    },
+    {
+      "question": "What is the difference between Rec.709 limited (16–235) and full-range (0–255)?",
+      "answer": "Broadcast television standards reserve code values 16–235 for luma (and 16–240 for chroma) to leave headroom for signal sync and overshoots, whereas web players typically use full 0–255 sRGB range. Legalizing prevents broadcast QC rejection and crushed shadows."
+    },
+    {
+      "question": "Does ClipSafe require an account or add a watermark to legalized exports?",
+      "answer": "No. ClipSafe is free, open source (MIT), requires zero sign-up, and exports completely watermark-free video even while offline."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vectorscope",
+    "/guides/export-broadcast-ready-video-with-preflight-and-loudness-check-browser",
+    "/guides/add-action-title-safe-area-guides-video-editor"
+  ]
+}

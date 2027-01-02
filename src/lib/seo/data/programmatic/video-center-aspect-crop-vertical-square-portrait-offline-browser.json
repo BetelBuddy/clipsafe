@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-center-aspect-crop-vertical-square-portrait-offline-browser",
+  "routeType": "guides",
+  "slug": "video-center-aspect-crop-vertical-square-portrait-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/smart-crop-ai",
+  "ctaLabel": "Open Center Aspect Crop Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Crop Video to 9:16 Vertical, 1:1 Square & 4:5 Portrait Offline | ClipSafe",
+  "description": "Crop widescreen 16:9 video to 9:16 TikTok/Reels vertical, 1:1 square, or 4:5 Instagram portrait with horizontal subject focus control locally in your browser—zero uploads.",
+  "h1": "Crop Video to 9:16 Vertical, 1:1 Square & 4:5 Portrait Offline",
+  "subtitle": "Reframe horizontal clips into crisp social aspect ratios in /app/smart-crop-ai with 4 deeply frozen studio presets and live focus-anchor telemetry—100% offline.",
+  "directAnswer": "Open ClipSafe's Center Aspect Crop tool (/app/smart-crop-ai), drop your video locally in your browser, and pick one of 4 frozen studio presets: TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, or Vertical 9:16 Left Subject. Adjust Subject Horizontal Focus (0–100%) and CRF quality, preview the live anchor telemetry readout, and export even-dimension H.264/WebM video locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "16:9 Widescreen Interviews, Gaming Clips, YouTube Videos, Podcasts, or Landscape Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Crisp Even-Dimension 9:16 Vertical, 1:1 Square, or 4:5 Portrait Social Video (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Configurable Horizontal Subject Focus (0–100%) vs. Blind Center Cropping",
+      "from": "Blind center crops slice off rule-of-thirds interview speakers and off-center subjects",
+      "to": "Adjustable 0–100% horizontal focus slider with Left Third, Center Anchor, and Right Third live telemetry keeps your subject centered"
+    },
+    {
+      "aspect": "Even-Pixel FFmpeg Crop + SAR 1:1 Normalization vs. Broken Mobile Aspect Ratios",
+      "from": "Odd pixel dimensions or non-square SAR metadata cause encoder errors or stretched playback on mobile feeds",
+      "to": "Automatic even-dimension truncation (trunc(.../2)*2) and setsar=1 guarantee clean H.264 playback across TikTok, Reels, and Shorts"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Video Croppers",
+      "from": "Uploading large 4K/1080p footage to cloud servers with wait queues and watermarks",
+      "to": "Instant client-side FFmpeg.wasm cropping with zero uploads, zero watermarks, and full privacy"
+    }
+  ],
+  "pitfalls": [
+    "Choose Vertical 9:16 Left Subject (30% horizontal focus) when cropping two-person interviews or talking heads framed on the left third.",
+    "Use Instagram 4:5 Portrait at CRF 19 for maximum vertical feed real estate on Instagram and LinkedIn without heavy side cropping.",
+    "Watch the live status readout to confirm Target Aspect Ratio, Horizontal Focus anchor (Left Third / Center Anchor / Right Third), and CRF quality before rendering.",
+    "Need multi-clip reframing, captions, or audio mixing alongside aspect cropping? Open your clip in ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Center Aspect Crop & Load Your Video",
+      "text": "Navigate to /app/smart-crop-ai and drop your widescreen video file locally—nothing is uploaded."
+    },
+    {
+      "name": "Select a Frozen Social Aspect Preset",
+      "text": "Click TikTok / Reels 9:16 Center, Square Feed 1:1 Center, Instagram 4:5 Portrait, or Vertical 9:16 Left Subject."
+    },
+    {
+      "name": "Fine-Tune Horizontal Focus & Quality (CRF)",
+      "text": "Adjust Subject Horizontal Focus (0–100%) to anchor off-center speakers and set Quality (CRF 19–22) for crisp detail."
+    },
+    {
+      "name": "Export Your Cropped Video Locally",
+      "text": "Click Process to render an even-dimension MP4, WebM, or MOV video locally via FFmpeg.wasm and save directly to disk."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I keep an off-center speaker in frame when cropping 16:9 to 9:16?",
+      "answer": "Adjust the Subject Horizontal Focus slider toward 0–35% for left-third subjects or 65–100% for right-third subjects, or click the Vertical 9:16 Left Subject preset."
+    },
+    {
+      "question": "Does Center Aspect Crop keep my original audio?",
+      "answer": "Yes. Your original audio track is preserved cleanly while the video frame is cropped and normalized to square pixels (setsar=1)."
+    },
+    {
+      "question": "Which aspect ratio works best for TikTok, Reels, and YouTube Shorts?",
+      "answer": "9:16 Vertical is the full-screen standard for TikTok, Instagram Reels, and YouTube Shorts, while 4:5 Portrait works best for in-feed Instagram and LinkedIn posts."
+    },
+    {
+      "question": "Are my videos uploaded to a server during cropping?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm entirely inside your local browser with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/smart-crop-ai",
+    "/editor",
+    "/app/auto-reframe",
+    "/app/auto-color-correct-ai"
+  ]
+}

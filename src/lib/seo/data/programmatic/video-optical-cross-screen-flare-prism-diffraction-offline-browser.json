@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-optical-cross-screen-flare-prism-diffraction-offline-browser",
+  "routeType": "guides",
+  "slug": "video-optical-cross-screen-flare-prism-diffraction-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/chromatic-aberration",
+  "secondaryCtaLabel": "Open Chromatic Aberration Tool",
+  "title": "Optical Cross-Screen Flare & Prism Rainbow Diffraction Video Offline | ClipSafe",
+  "description": "Add anamorphic 4-point cross-screen streaks and spectral RGB prism rainbow diffraction rays to concert, neon, and music-video highlights—100% offline in your browser.",
+  "h1": "Optical Cross-Screen Flare & Prism Rainbow Diffraction Video Offline",
+  "subtitle": "Emulate physical cross-screen glass filters and spectral diffraction gratings with cool anamorphic streaks or vivid rainbow rays inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Cinema Starburst & Aperture Glare in Video Scopes, and choose Anamorphic Cross Streak (4-point horizontal-biased cross-screen flare) or Prism Rainbow Sparkle (high-dispersion spectral RGB diffraction). Adjust Chromatic Spread (0–100%), Ray Length (4–48 px), Optical Warmth (-50 to +50), and Dry/Wet Mix locally in your browser with zero uploads.",
+  "sourceFormat": "Music Videos, Concert Stages, Neon Street Footage, or Jewelry B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Optical Cross-Screen Flare & Prism Rainbow Diffraction Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Anamorphic Cross-4 Bias vs. Symmetrical Blur Glows",
+      "from": "Circular Gaussian blooms that blur sharp stage fixtures without directional cinema streaks",
+      "to": "Anamorphic Cross 4 mode that elongates horizontal streaks with cool cyan tint (-22 warmth) just like a coated cross-screen glass filter"
+    },
+    {
+      "aspect": "Spectral RGB Ray Dispersion vs. Monochrome Star Filters",
+      "from": "Flat single-color white spikes that look synthetic on high-contrast concert lighting",
+      "to": "Phase-shifted RGB chromatic dispersion along every diffraction ray length for realistic prism rainbow sparkle"
+    },
+    {
+      "aspect": "Non-Destructive Bypass & Deterministic Telemetry vs. Destructive Renders",
+      "from": "Baking irreversible optical flare passes that require re-exporting from scratch to adjust",
+      "to": "Instant bit-identical Bypass reset, live summary readout, and deterministic FFmpeg.wasm filtergraph generation"
+    }
+  ],
+  "pitfalls": [
+    "In Anamorphic Cross 4 mode, keep Aperture Rotation at 0° to lock horizontal cinema streaks parallel to the horizon line.",
+    "Dial Chromatic Spread between 65% and 90% in Prism Rainbow Diffraction mode to reveal distinct red, green, and blue spectral bands along longer 28–40 px rays.",
+    "Use negative Optical Warmth (-15 to -30) for sci-fi cyan anamorphic flares, or stay near 0 to preserve true RGB rainbow balance.",
+    "Lower Highlight Threshold carefully (68%–75%) on dark concert venues so stage LEDs sparkle without lifting dark crowd shadows."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Clip Into ClipSafe Studio Editor (/editor)",
+      "text": "Drag your MP4, MOV, WebM, or MKV file into the browser NLE—zero files leave your computer."
+    },
+    {
+      "name": "Select Anamorphic Cross 4 or Prism Rainbow Diffraction",
+      "text": "Expand Cinema Starburst & Aperture Glare under Video Scopes and click Anamorphic Cross Streak or Prism Rainbow Sparkle."
+    },
+    {
+      "name": "Tune Chromatic Spread, Ray Length & Warmth",
+      "text": "Refine Chromatic Spread (0–100%), Ray Length (4–48 px), Optical Warmth, and Dry/Wet Mix to match your lighting rig."
+    },
+    {
+      "name": "Export Your Graded Video Locally",
+      "text": "Render offline with FFmpeg.wasm and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Anamorphic Cross 4 differ from Prism Rainbow Diffraction?",
+      "answer": "Anamorphic Cross 4 biases ray length and gain along the horizontal axis with 4 cross-screen points, while Prism Rainbow Diffraction boosts spectral RGB phase dispersion along each ray for vivid rainbow grating streaks."
+    },
+    {
+      "question": "Can I combine cross-screen flare with color scopes in the same panel?",
+      "answer": "Yes. Cinema Starburst & Aperture Glare lives directly inside Video Scopes alongside Rec.709 Waveform, RGB Parade, Histogram, and Vectorscope so you can verify highlight levels while dialing flare intensity."
+    },
+    {
+      "question": "What happens when I click Bypass in the starburst panel?",
+      "answer": "Bypass resets the engine to an exact bit-identical pass-through with verbatim alpha preservation and outputs a 'null' FFmpeg filtergraph."
+    },
+    {
+      "question": "Is my footage uploaded to any cloud server?",
+      "answer": "Never. ClipSafe processes every pixel and renders every export 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/app/split-tone",
+    "/app/vectorscope"
+  ]
+}

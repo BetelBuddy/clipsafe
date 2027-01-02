@@ -1,4 +1,4 @@
-import type { FilterToolConfig } from '@/components/tools/GenericFilterTool';
+import type { FilterToolConfig, ToolPreset } from '@/components/tools/GenericFilterTool';
 import { buildFitScaleFilter, ensureEven } from '@/lib/ffmpegHelpers';
 import { sanitizeNumber } from '@/lib/ffmpegSanitize';
 import {
@@ -27,6 +27,116 @@ const SOCIAL_FIT_MODES = ['pad', 'blur-pad', 'crop', 'stretch'] as const;
 const ALLOWED_SPEED_PRESETS = new Set(['fast', 'medium', 'slow']);
 const ALLOWED_AUDIO_BITRATES = new Set(['96k', '128k', '192k', '256k', '320k']);
 const ALLOWED_AUDIO_SAMPLE_RATES = new Set(['44100', '48000']);
+
+const HIGH_EFFICIENCY_ENCODER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['h264-max', 'H.264 High-Compression (MP4)'],
+  ['vp8', 'VP8 WebM (Open Web)'],
+]);
+
+const HIGH_EFFICIENCY_SPEED_LABELS: ReadonlyMap<string, string> = new Map([
+  ['fast', 'Fast'],
+  ['medium', 'Balanced'],
+  ['slow', 'Smaller File'],
+]);
+
+const PRORES_PROFILE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['all-intra-hq', 'All-Intra HQ (CRF 15 MOV)'],
+  ['all-intra-proxy', 'All-Intra Proxy (720p MOV)'],
+  ['near-lossless', 'Near-Lossless Master (CRF 12 MOV)'],
+]);
+
+const PRORES_AUDIO_CODEC_LABELS: ReadonlyMap<string, string> = new Map([
+  ['pcm', 'PCM 16-bit WAV'],
+  ['aac', 'AAC 320 kbps'],
+]);
+
+const AUDIO_ONLY_FORMAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['mp3', 'MP3'],
+  ['wav', 'WAV (Lossless PCM)'],
+  ['flac', 'FLAC (Lossless)'],
+  ['aac', 'AAC / M4A'],
+  ['ogg', 'OGG Vorbis'],
+]);
+
+const AUDIO_ONLY_BITRATE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['96k', '96 kbps'],
+  ['128k', '128 kbps'],
+  ['192k', '192 kbps'],
+  ['256k', '256 kbps'],
+  ['320k', '320 kbps'],
+]);
+
+const AUDIO_ONLY_SAMPLE_RATE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['44100', '44.1 kHz'],
+  ['48000', '48 kHz'],
+]);
+
+const EXTRACT_FRAMES_FORMAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['png', 'Lossless PNG'],
+  ['jpg', 'JPEG'],
+]);
+
+const DEINTERLACE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['0', 'Send Frame (1× FPS)'],
+  ['1', 'Send Field (2× Bob)'],
+]);
+
+const DEINTERLACE_PARITY_LABELS: ReadonlyMap<string, string> = new Map([
+  ['-1', 'Auto Field Order'],
+  ['0', 'Top Field First (TFF)'],
+  ['1', 'Bottom Field First (BFF)'],
+]);
+
+const DEINTERLACE_FRAME_LABELS: ReadonlyMap<string, string> = new Map([
+  ['all', 'All Frames'],
+  ['interlaced', 'Interlaced Only'],
+]);
+
+const WEBP_LOOP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['infinite', 'Infinite loop'],
+  ['once', 'Play once'],
+]);
+
+const WEBP_QUALITY_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['high', 'High Fidelity'],
+  ['balanced', 'Balanced Web'],
+  ['compact', 'Compact Size'],
+]);
+
+const APNG_LOOP_LABELS: ReadonlyMap<string, string> = new Map([
+  ['infinite', 'Infinite Loop'],
+  ['once', 'Play Once'],
+]);
+
+const APNG_MOTION_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['smooth', 'Smooth Motion'],
+  ['standard', 'Standard Web'],
+  ['compact', 'Compact Loop'],
+]);
+
+const THUMBNAIL_RESOLUTION_LABELS: ReadonlyMap<string, string> = new Map([
+  ['1280x720', '1280×720 HD'],
+  ['1920x1080', '1920×1080 Full HD'],
+  ['1080x1080', '1080×1080 Square'],
+  ['1080x1920', '1080×1920 Vertical'],
+  ['original', 'Original Resolution'],
+]);
+
+const THUMBNAIL_FORMAT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['jpg', 'JPEG'],
+  ['png', 'Lossless PNG'],
+]);
+
+function freezeToolPresets(presets: ReadonlyArray<ToolPreset>): ToolPreset[] {
+  return Object.freeze(
+    presets.map((preset) =>
+      Object.freeze({
+        ...preset,
+        values: Object.freeze({ ...preset.values }),
+      }),
+    ),
+  ) as unknown as ToolPreset[];
+}
 
 function makeSocialPreset(spec: {
   id: string;
@@ -92,18 +202,21 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'quality', label: 'WebP Quality', type: 'slider', defaultValue: 75, min: 20, max: 100, step: 5, unit: '%' },
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Tiny Sticker (320px, 12fps)', values: { width: 320, fps: 12, quality: 70, loop: true } },
       { label: 'Web Banner (640px, 15fps)', values: { width: 640, fps: 15, quality: 80, loop: true } },
       { label: 'Smooth Social (720px, 24fps)', values: { width: 720, fps: 24, quality: 85, loop: true } },
       { label: 'Single-Play Preview (480px, 10fps)', values: { width: 480, fps: 10, quality: 75, loop: false } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
       const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1280), 160);
       const quality = Math.round(sanitizeNumber(p.quality, 75, 20, 100));
-      const loopLabel = p.loop ? 'Infinite loop' : 'Play once';
-      return `Animated WebP: ${w}px wide · ${fps} fps · ${quality}% quality · ${loopLabel}`;
+      const loopKey = p.loop ? 'infinite' : 'once';
+      const loopLabel = WEBP_LOOP_LABELS.get(loopKey) ?? 'Infinite loop';
+      const tierKey = quality >= 85 ? 'high' : quality >= 65 ? 'balanced' : 'compact';
+      const tierLabel = WEBP_QUALITY_TIER_LABELS.get(tierKey) ?? 'Balanced Web';
+      return `Animated WebP: ${w}px wide · ${fps} fps · ${quality}% quality (${tierLabel}) · ${loopLabel}`;
     },
     buildArgs: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
@@ -134,17 +247,20 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       { id: 'width', label: 'Output Width', type: 'slider', defaultValue: 480, min: 160, max: 1080, step: 32, unit: 'px' },
       { id: 'loop', label: 'Loop Infinitely', type: 'toggle', defaultValue: true },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Sticker Loop (12 fps)', values: { fps: 12, width: 320, loop: true } },
       { label: 'Standard Web (12 fps)', values: { fps: 12, width: 480, loop: true } },
       { label: 'Smooth HD (24 fps)', values: { fps: 24, width: 720, loop: true } },
       { label: 'Play Once (15 fps)', values: { fps: 15, width: 480, loop: false } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
       const w = ensureEven(sanitizeNumber(p.width, 480, 160, 1080), 160);
-      const loopLabel = p.loop ? 'Infinite Loop' : 'Play Once';
-      return `APNG · ${fps} fps · ${w}px wide · ${loopLabel} · Lossless 24-bit`;
+      const loopKey = p.loop ? 'infinite' : 'once';
+      const loopLabel = APNG_LOOP_LABELS.get(loopKey) ?? 'Infinite Loop';
+      const motionKey = fps >= 20 ? 'smooth' : fps >= 12 ? 'standard' : 'compact';
+      const motionLabel = APNG_MOTION_TIER_LABELS.get(motionKey) ?? 'Standard Web';
+      return `APNG · ${fps} fps (${motionLabel}) · ${w}px wide · ${loopLabel} · Lossless 24-bit`;
     },
     buildArgs: (p) => {
       const fps = Math.round(sanitizeNumber(p.fps, 12, 4, 30));
@@ -176,16 +292,17 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'width', label: 'Max Width (0 = Original)', type: 'number', defaultValue: 0, min: 0, max: 3840, step: 2, unit: 'px' },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Storyboard (0.5 fps JPG)', values: { fps: 0.5, format: 'jpg', width: 1280 } },
       { label: '1 Frame / Sec (PNG)', values: { fps: 1, format: 'png', width: 0 } },
       { label: 'Action Burst (4 fps PNG)', values: { fps: 4, format: 'png', width: 1920 } },
       { label: 'Compact Web (2 fps JPG)', values: { fps: 2, format: 'jpg', width: 720 } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const fps = sanitizeNumber(p.fps, 1, 0.2, 10);
       const width = sanitizeNumber(p.width, 0, 0, 3840);
-      const fmt = p.format === 'jpg' ? 'JPEG' : 'Lossless PNG';
+      const fmtKey = p.format === 'jpg' ? 'jpg' : 'png';
+      const fmt = EXTRACT_FRAMES_FORMAT_LABELS.get(fmtKey) ?? 'Lossless PNG';
       const resLabel = width > 0 ? `${ensureEven(width, 64)}px max width` : 'Original resolution';
       return `Frame Export · ${fps.toFixed(1)} fps · ${fmt} · ${resLabel} · ZIP archive`;
     },
@@ -222,11 +339,21 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'Smaller File (Slower)', value: 'slow' },
       ] },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Smallest MP4 (CRF 30)', values: { encoder: 'h264-max', crf: 30, speed: 'slow' } },
       { label: 'Balanced MP4 (CRF 25)', values: { encoder: 'h264-max', crf: 25, speed: 'medium' } },
-      { label: 'WebM VP8', values: { encoder: 'vp8', crf: 28, speed: 'medium' } },
-    ],
+      { label: 'High-Quality MP4 (CRF 21)', values: { encoder: 'h264-max', crf: 21, speed: 'slow' } },
+      { label: 'WebM VP8 (CRF 28)', values: { encoder: 'vp8', crf: 28, speed: 'medium' } },
+    ]),
+    getLiveStatus: (p) => {
+      const encoder = p.encoder === 'vp8' ? 'vp8' : 'h264-max';
+      const crf = Math.round(sanitizeNumber(p.crf, 28, 18, 40));
+      const speed = ALLOWED_SPEED_PRESETS.has(String(p.speed)) ? String(p.speed) : 'medium';
+      const encoderLabel = HIGH_EFFICIENCY_ENCODER_LABELS.get(encoder) ?? 'H.264 High-Compression (MP4)';
+      const speedLabel = HIGH_EFFICIENCY_SPEED_LABELS.get(speed) ?? 'Balanced';
+      const containerLabel = encoder === 'vp8' ? 'WebM (Vorbis)' : 'MP4 (AAC 128k)';
+      return `High-Efficiency Encode · ${encoderLabel} · CRF ${crf} · ${speedLabel} · ${containerLabel}`;
+    },
     buildArgs: (p) => {
       const crf = Math.round(sanitizeNumber(p.crf, 28, 18, 40));
       const speed = ALLOWED_SPEED_PRESETS.has(String(p.speed)) ? String(p.speed) : 'medium';
@@ -259,20 +386,15 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: 'AAC 320 kbps', value: 'aac' },
       ] },
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'All-Intra HQ + PCM', values: { profile: 'all-intra-hq', audioCodec: 'pcm' } },
       { label: 'Fast Proxy 720p + PCM', values: { profile: 'all-intra-proxy', audioCodec: 'pcm' } },
       { label: 'Near-Lossless CRF 12 + PCM', values: { profile: 'near-lossless', audioCodec: 'pcm' } },
       { label: 'Compact HQ + AAC 320k', values: { profile: 'all-intra-hq', audioCodec: 'aac' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
-      const profileLabels = new Map<string, string>([
-        ['all-intra-hq', 'All-Intra HQ (CRF 15 MOV)'],
-        ['all-intra-proxy', 'All-Intra Proxy (720p MOV)'],
-        ['near-lossless', 'Near-Lossless Master (CRF 12 MOV)'],
-      ]);
-      const profileLabel = profileLabels.get(String(p.profile)) ?? 'All-Intra HQ (CRF 15 MOV)';
-      const audioLabel = p.audioCodec === 'aac' ? 'AAC 320 kbps' : 'PCM 16-bit WAV';
+      const profileLabel = PRORES_PROFILE_LABELS.get(String(p.profile)) ?? 'All-Intra HQ (CRF 15 MOV)';
+      const audioLabel = PRORES_AUDIO_CODEC_LABELS.get(String(p.audioCodec)) ?? 'PCM 16-bit WAV';
       return `Editing Master Export: ${profileLabel} · ${audioLabel}`;
     },
     buildArgs: (p) => {
@@ -314,19 +436,25 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
         { label: '48 kHz (Video / Broadcast)', value: '48000' },
       ] },
     ],
-    presets: AUDIO_EXTRACT_PRESETS.map((preset) => ({
-      id: preset.id,
-      label: preset.label,
-      description: preset.description,
-      values: { format: preset.format, bitrate: preset.bitrate },
-    })),
+    presets: freezeToolPresets(
+      AUDIO_EXTRACT_PRESETS.map((preset) => ({
+        id: preset.id,
+        label: preset.label,
+        description: preset.description,
+        values: { format: preset.format, bitrate: preset.bitrate },
+      })),
+    ),
     getLiveStatus: (p, ctx) => {
-      const fmt = (['mp3', 'wav', 'flac', 'aac', 'ogg'].includes(String(p.format))
-        ? String(p.format)
-        : 'mp3') as AudioExtractFormat;
+      const rawFmt = String(p.format ?? 'mp3');
+      const fmt = (AUDIO_ONLY_FORMAT_LABELS.has(rawFmt) ? rawFmt : 'mp3') as AudioExtractFormat;
+      const formatLabel = AUDIO_ONLY_FORMAT_LABELS.get(fmt) ?? 'MP3';
       const br = ALLOWED_AUDIO_BITRATES.has(String(p.bitrate)) ? String(p.bitrate) : '192k';
-      const sr = Number(p.sampleRate) || 44100;
-      return formatAudioExtractStatus(fmt, br, ctx.duration, sr);
+      const bitrateLabel = AUDIO_ONLY_BITRATE_LABELS.get(br) ?? '192 kbps';
+      const srKey = ALLOWED_AUDIO_SAMPLE_RATES.has(String(p.sampleRate)) ? String(p.sampleRate) : '44100';
+      const srLabel = AUDIO_ONLY_SAMPLE_RATE_LABELS.get(srKey) ?? '44.1 kHz';
+      const isLossless = fmt === 'wav' || fmt === 'flac';
+      const sizeStatus = formatAudioExtractStatus(fmt, br, ctx.duration, Number(srKey));
+      return `Audio Only Export · ${formatLabel} · ${isLossless ? 'Lossless' : bitrateLabel} · ${srLabel} (${sizeStatus})`;
     },
     buildArgs: (p) => {
       const fmt = String(p.format || 'mp3');
@@ -369,32 +497,19 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
       OUTPUT_FORMAT_PARAM,
     ],
-    presets: [
+    presets: freezeToolPresets([
       { label: 'Standard 1× (Auto)', values: { mode: '0', parity: '-1', deint: 'all' } },
       { label: 'Smooth 2× Bob', values: { mode: '1', parity: '-1', deint: 'all' } },
       { label: 'Broadcast TFF (1×)', values: { mode: '0', parity: '0', deint: 'all' } },
       { label: 'DV Camcorder BFF (2×)', values: { mode: '1', parity: '1', deint: 'interlaced' } },
-    ],
+    ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['0', '1'] as const, '0');
       const parity = sanitizeOption(p.parity, ['-1', '0', '1'] as const, '-1');
       const deint = sanitizeOption(p.deint, ['all', 'interlaced'] as const, 'all');
-      const modeLabels = new Map<string, string>([
-        ['0', 'Send Frame (1× FPS)'],
-        ['1', 'Send Field (2× Bob)'],
-      ]);
-      const parityLabels = new Map<string, string>([
-        ['-1', 'Auto Field Order'],
-        ['0', 'Top Field First (TFF)'],
-        ['1', 'Bottom Field First (BFF)'],
-      ]);
-      const deintLabels = new Map<string, string>([
-        ['all', 'All Frames'],
-        ['interlaced', 'Interlaced Only'],
-      ]);
-      const modeName = modeLabels.get(mode) ?? 'Send Frame (1× FPS)';
-      const parityName = parityLabels.get(parity) ?? 'Auto Field Order';
-      const deintName = deintLabels.get(deint) ?? 'All Frames';
+      const modeName = DEINTERLACE_MODE_LABELS.get(mode) ?? 'Send Frame (1× FPS)';
+      const parityName = DEINTERLACE_PARITY_LABELS.get(parity) ?? 'Auto Field Order';
+      const deintName = DEINTERLACE_FRAME_LABELS.get(deint) ?? 'All Frames';
       return `YADIF · ${modeName} · ${parityName} · ${deintName}`;
     },
     buildArgs: (p, ext) => {
@@ -472,12 +587,32 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       ] },
       { id: 'enhance', label: 'Boost Thumbnail Pop', type: 'toggle', defaultValue: true },
     ],
-    presets: [
-      { label: 'YouTube HD (16:9)', values: { resolution: '1280x720', format: 'jpg', enhance: true } },
-      { label: 'Full HD 1080p PNG', values: { resolution: '1920x1080', format: 'png', enhance: true } },
-      { label: 'Reels / Shorts (9:16)', values: { resolution: '1080x1920', format: 'jpg', enhance: true } },
-      { label: 'Square Post (1:1)', values: { resolution: '1080x1080', format: 'jpg', enhance: false } },
-    ],
+    presets: freezeToolPresets([
+      {
+        label: 'YouTube HD (16:9)',
+        description:
+          'Standard 1280×720 widescreen JPEG thumbnail under 2 MB with crisp contrast and saturation pop enhancement.',
+        values: { resolution: '1280x720', format: 'jpg', enhance: true },
+      },
+      {
+        label: 'Full HD 1080p PNG',
+        description:
+          'Lossless 1920×1080 Full HD PNG still frame with subtle sharpening for cover art, design comps, and press kits.',
+        values: { resolution: '1920x1080', format: 'png', enhance: true },
+      },
+      {
+        label: 'Reels / Shorts (9:16)',
+        description:
+          'Center-cropped 1080×1920 vertical JPEG cover frame with vibrant pop enhancement for Reels, Shorts, and TikTok.',
+        values: { resolution: '1080x1920', format: 'jpg', enhance: true },
+      },
+      {
+        label: 'Square Post (1:1)',
+        description:
+          'Clean 1080×1080 square JPEG frame with natural unboosted color for feeds, podcasts, and community posts.',
+        values: { resolution: '1080x1080', format: 'jpg', enhance: false },
+      },
+    ]),
     getLiveStatus: (p) => {
       const res = sanitizeOption(
         p.resolution,
@@ -486,19 +621,8 @@ export const FORMAT_SOCIAL_CONFIGS: Record<string, FilterToolConfig> = {
       );
       const ext = sanitizeOption(p.format, ['jpg', 'png'] as const, 'jpg');
       const t = clampNum(p.time, 1, 0, 3600, 1);
-      const resLabels = new Map<string, string>([
-        ['1280x720', '1280×720 HD'],
-        ['1920x1080', '1920×1080 Full HD'],
-        ['1080x1080', '1080×1080 Square'],
-        ['1080x1920', '1080×1920 Vertical'],
-        ['original', 'Original Resolution'],
-      ]);
-      const fmtLabels = new Map<string, string>([
-        ['jpg', 'JPEG'],
-        ['png', 'Lossless PNG'],
-      ]);
-      const resLabel = resLabels.get(res) ?? '1280×720 HD';
-      const fmtLabel = fmtLabels.get(ext) ?? 'JPEG';
+      const resLabel = THUMBNAIL_RESOLUTION_LABELS.get(res) ?? '1280×720 HD';
+      const fmtLabel = THUMBNAIL_FORMAT_LABELS.get(ext) ?? 'JPEG';
       const popLabel = p.enhance ? 'Pop Enhance On' : 'Natural Frame';
       return `Social Thumbnail · ${resLabel} · ${fmtLabel} @ ${t.toFixed(1)}s · ${popLabel}`;
     },

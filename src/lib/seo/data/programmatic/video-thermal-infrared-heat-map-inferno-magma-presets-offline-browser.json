@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-thermal-infrared-heat-map-inferno-magma-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-thermal-infrared-heat-map-inferno-magma-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/thermal",
+  "ctaLabel": "Open Thermal / Heat Map Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Apply Thermal Infrared & Heat-Map Video Palettes Offline | ClipSafe",
+  "description": "Transform video luminance into Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis false-color thermal heat maps locally in your browser with zero uploads.",
+  "h1": "Apply Thermal Infrared & Heat-Map Video Palettes Offline",
+  "subtitle": "Create FLIR-style infrared visuals, music-video heat maps, and colorblind-safe Viridis luminance visualizations in ClipSafe (/app/thermal) completely offline.",
+  "directAnswer": "Open ClipSafe's Thermal / Heat Map tool (/app/thermal), load your video locally, and select Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis. ClipSafe maps frame luminance through perceptually uniform FFmpeg pseudocolor palettes with adjustable thermal contrast (0.6×–2.0×) 100% offline in your browser.",
+  "sourceFormat": "Music Videos, Sci-Fi Cuts, Sports Highlights, Drone Clips, or Technical Demos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Thermal False-Color Heat-Map MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Perceptually Uniform Scientific Palettes vs. Harsh Rainbow LUTs",
+      "from": "Cheap rainbow gradients introduce artificial edges and make luminance hotspots hard to read",
+      "to": "Inferno, Magma, Plasma, and Viridis map brightness smoothly from cold shadows to incandescent highlights"
+    },
+    {
+      "aspect": "Pre-Palette Contrast Shaping vs. Flat Washed-Out Heat Maps",
+      "from": "Low-contrast footage compresses into the middle of a thermal palette with weak hotspot separation",
+      "to": "Built-in Thermal Contrast (0.6×–2.0×) expands dynamic range before pseudocolor mapping for crisp thermal pop"
+    },
+    {
+      "aspect": "Zero-Upload Browser Rendering vs. Desktop Plugin Subscriptions",
+      "from": "Installing paid NLE plugins or uploading private footage to online filter websites",
+      "to": "Instant client-side FFmpeg.wasm pseudocolor rendering with live status telemetry and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Thermal Contrast between 1.05× and 1.35× for natural subject contours; pushing to 1.8×–2.0× clips highlights into solid white-yellow hotspots.",
+    "Use Scientific Viridis (contrast 1.05×) when sharing technical or accessibility-sensitive heat maps so colorblind viewers can still read brightness gradients accurately.",
+    "Pair Infrared Magma (contrast 1.35×) with moody night footage to make bright headlights, flames, or stage lights glow against deep violet shadows.",
+    "Want to cut thermal clips into a full timeline with transitions and audio mastering? Open ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Thermal / Heat Map (/app/thermal)",
+      "text": "Drop any MP4, MOV, WebM, or MKV clip into your browser—everything stays 100% local."
+    },
+    {
+      "name": "Pick a Calibrated Thermal Palette Preset",
+      "text": "Select Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis (or switch to Turbo rainbow thermal)."
+    },
+    {
+      "name": "Dial Thermal Contrast & Export Quality",
+      "text": "Fine-tune Thermal Contrast (0.6×–2.0×) to control hotspot separation and choose your CRF quality and output format."
+    },
+    {
+      "name": "Render Locally With Zero Uploads",
+      "text": "Click export to process your thermal heat-map video directly in your browser via FFmpeg.wasm and download immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which thermal palette looks most like a real FLIR infrared camera?",
+      "answer": "Classic Inferno (black → purple → orange → yellow) and Infrared Magma closely match modern ironbow thermal imaging displays."
+    },
+    {
+      "question": "Why is Scientific Viridis recommended for analytical or accessible videos?",
+      "answer": "Viridis is perceptually uniform and designed to remain distinguishable under deuteranopia, protanopia, and grayscale printing."
+    },
+    {
+      "question": "Does the Thermal / Heat Map tool measure real temperature?",
+      "answer": "No—it maps visible pixel luminance (brightness) from your standard camera into false-color thermal palettes for stylized visuals and luminance inspection."
+    },
+    {
+      "question": "Is my video uploaded to any cloud server when applying thermal palettes?",
+      "answer": "No. All FFmpeg eq contrast shaping and pseudocolor palette mapping execute 100% offline in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/thermal",
+    "/editor",
+    "/guides/video-film-grain-35mm-16mm-documentary-presets-offline-browser"
+  ]
+}

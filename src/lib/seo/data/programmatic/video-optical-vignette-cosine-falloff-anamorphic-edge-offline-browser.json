@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-optical-vignette-cosine-falloff-anamorphic-edge-offline-browser",
+  "routeType": "guides",
+  "slug": "video-optical-vignette-cosine-falloff-anamorphic-edge-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Optical Vignette Engine",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Launch Standalone Vignette Tool",
+  "title": "Video Optical Vignette Cosine-4th Falloff & Anamorphic Edge Offline | ClipSafe",
+  "description": "Apply physical cosine-4th optical vignette falloff, anamorphic oval geometry, and edge softness to video locally in your browser with zero uploads and zero watermarks.",
+  "h1": "Video Optical Vignette Cosine-4th Falloff & Anamorphic Edge Offline",
+  "subtitle": "Shape cinema-grade cosine-4th lens shading and 2× anamorphic oval falloff inside ClipSafe's Studio Editor Video Scopes—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Optical Vignette & Spotlight panel inside Video Scopes, and select Anamorphic Cinema Frame or Vintage Lens Falloff. Tune Vignette Strength (-100% to +100%), Midpoint (10–90%), Roundness (20–100%), Feather, Edge Softness, and Wet/Dry Mix for deterministic zero-upload optical lens shading with verbatim alpha preservation.",
+  "sourceFormat": "Cinema Dailies, Music Videos, Interviews, or Widescreen Reels (MP4, MOV, WebM)",
+  "targetFormat": "Cosine-4th Optical Vignetted & Anamorphic Edge-Softened Video With Verbatim Alpha (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Physical Cosine-4th Falloff vs. Flat Linear Darkening",
+      "from": "Simple radial gradients create harsh banding rings and muddy midtone corners",
+      "to": "Cosine-4th optical rolloff blended with smoothstep feathering mimics real cinema prime lens illumination"
+    },
+    {
+      "aspect": "Adjustable Anamorphic Oval Roundness vs. Fixed Circles",
+      "from": "Circular vignettes clip top and bottom edges unevenly on widescreen 16:9 and 2.39:1 frames",
+      "to": "Roundness (20–100%) and Anamorphic Oval Falloff mode conform smoothly to widescreen framing"
+    },
+    {
+      "aspect": "100% Offline Browser Engine & FFmpeg Export vs. Cloud Grading Portals",
+      "from": "Uploading multi-gigabyte camera masters to paid cloud grading sites or heavy plugins",
+      "to": "Pure zero-dependency client-side RGBA cosine-4th optics and deterministic vignette/gblur/eq FFmpeg export locally"
+    }
+  ],
+  "pitfalls": [
+    "Use positive Vignette Strength (+35% to +72%) to draw focus inward, or negative strength (-20% to -50%) to compensate for dark wide-angle lens corners.",
+    "Lower Roundness to 40–55% in Anamorphic Oval Falloff mode so widescreen 16:9 and 2.39:1 footage shades naturally toward all four corners.",
+    "Keep Feather above 50% on bright skies and studio backdrops to prevent visible tonal banding rings.",
+    "Need a quick single-clip standalone vignette without opening the multi-track editor? Try ClipSafe's Vignette tool (/app/vignette)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Video Scopes",
+      "text": "Launch /editor, import your video locally, and open the Video Scopes panel containing Optical Vignette & Spotlight."
+    },
+    {
+      "name": "Choose an Optical Vignette Studio Preset",
+      "text": "Start with Anamorphic Cinema Frame, Vintage Lens Falloff, Portrait Key Spotlight, or Soft Dream Edge."
+    },
+    {
+      "name": "Sculpt Strength, Midpoint, Roundness & Edge Softness",
+      "text": "Dial in Vignette Strength (-100% to +100%), Midpoint (10–90%), Roundness (20–100%), Feather, Edge Softness, and Mix (0–100%)."
+    },
+    {
+      "name": "Render & Export Locally Without Uploads",
+      "text": "Export your finished clip directly inside your browser using deterministic FFmpeg.wasm processing with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the Optical Vignette engine preserve transparency and alpha channels?",
+      "answer": "Yes. ClipSafe's Optical Vignette & Spotlight engine preserves alpha values verbatim on every pixel and performs an exact bit-identical bypass whenever disabled or Mix is 0%."
+    },
+    {
+      "question": "Can I lift dark lens corners instead of darkening them?",
+      "answer": "Yes. Negative Vignette Strength values (-1% to -100%) lift peripheral corner luminance to correct mechanical wide-angle lens falloff."
+    },
+    {
+      "question": "How does Anamorphic Oval Falloff differ from Cinema Cosine Vignette?",
+      "answer": "Anamorphic Oval Falloff elongates the horizontal illumination aperture to match 2× widescreen cinema optics, whereas Cinema Cosine Vignette uses a classic spherical prime cosine-4th curve."
+    },
+    {
+      "question": "Are my videos uploaded to any server while applying optical vignette?",
+      "answer": "Never. All RGBA cosine-4th math and FFmpeg.wasm rendering execute 100% privately inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/app/lens-correction",
+    "/guides/video-center-key-spotlight-edge-softness-feather-offline-browser"
+  ]
+}

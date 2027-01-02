@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vinyl-warp-reel-to-reel-warmth-hiss-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vinyl-warp-reel-to-reel-warmth-hiss-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Vinyl & Reel-to-Reel Engine in Studio Editor",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Open Audio Bass Boost Tool",
+  "title": "Audio Vinyl 33 RPM Warp Drift & 15 IPS Reel-to-Reel Warmth Offline | ClipSafe",
+  "description": "Emulate sun-warped 33.3 RPM vinyl platter drift or studio 15 IPS reel-to-reel tape warmth with gentle analog rolloff and soft-knee limiting offline in your browser.",
+  "h1": "Audio Vinyl 33 RPM Warp Drift & 15 IPS Reel-to-Reel Warmth Offline",
+  "subtitle": "Add subtle 15 IPS master-bus glue or expressive 0.55 Hz warped LP pitch drift inside ClipSafe's Studio Editor (/editor)—100% private and offline.",
+  "directAnswer": "Launch ClipSafe's Studio Editor (/editor), open the Audio Mixer panel, and select Warm Reel Master (15 IPS) or Warped Vinyl 33 RPM inside Tape Wow, Flutter & Lo-Fi Character. Warm Reel Master applies gentle 0.35 Hz pitch movement, velvety tanh saturation, and whisper-low hiss, while Warped Vinyl 33 RPM models a 0.55 Hz platter warp cycle with warm stylus rolloff—all processed 100% locally in Float32 stereo with zero uploads.",
+  "sourceFormat": "Master Mixes, Lo-Fi Instrumentals, Podcast Intros, or Film Scores (WAV, MP3, MP4, MOV, WebM)",
+  "targetFormat": "Warm 15 IPS Reel Master or Warped 33 RPM Vinyl Stereo Audio (100% Offline, Peak <= 0.99)",
+  "comparison": [
+    {
+      "aspect": "15 IPS Reel-to-Reel Polish vs. Harsh Digital Mastering",
+      "from": "Sterile digital exports with brittle high-frequency transients and zero harmonic glue",
+      "to": "Gentle 15 IPS analog rolloff, unity-normalized tanh warmth saturation, and micro-pitch movement that smooths harsh peaks"
+    },
+    {
+      "aspect": "33.3 RPM Platter Cycle Modeling vs. Generic Vibrato",
+      "from": "Fast symmetrical vibrato LFOs that sound like a guitar chorus pedal instead of a turntable",
+      "to": "Asymmetric 0.55 Hz vinyl warp drift coupled with warm stylus rolloff and deterministic Mulberry32 surface hiss"
+    },
+    {
+      "aspect": "Local Browser Processing vs. Cloud Mastering Subscriptions",
+      "from": "Uploading unreleased music stems to remote servers with monthly paywalls and export watermarks",
+      "to": "100% client-side, free, watermark-free studio DSP with bit-identical bypass and deterministic FFmpeg export"
+    }
+  ],
+  "pitfalls": [
+    "Use Warm Reel Master with Mix between 55% and 80% on full music masters to add subtle tape glue without audible pitch wobble.",
+    "Set Wow Rate to 0.55 Hz (one revolution per 1.8 seconds) when modeling a classic 33.3 RPM LP warp cycle.",
+    "Avoid stacking high Tape Warmth (>80%) with heavy external low-pass filters if you want hi-hats and vocal air to remain crisp.",
+    "Combine Vinyl Warp Drift in /editor with ClipSafe's standalone Bass Boost (/app/bass-boost) or Audio Delay (/app/audio-delay) for rich dub and lo-fi textures."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Stereo Audio or Video Track in /editor",
+      "text": "Open ClipSafe's Studio Editor and import your WAV, MP3, MP4, or MOV media locally—no files ever leave your device."
+    },
+    {
+      "name": "Open Tape Wow, Flutter & Lo-Fi Character in Audio Mixer",
+      "text": "Expand the Audio Mixer panel and locate the Tape Wow, Flutter & Lo-Fi Character section."
+    },
+    {
+      "name": "Choose Warm Reel Master or Warped Vinyl 33 RPM",
+      "text": "Apply either preset in one click, or switch modes between Reel-to-Reel 15 IPS and Vinyl Warp Drift and dial Warmth, Hiss, and parallel Mix."
+    },
+    {
+      "name": "Inspect Live Telemetry & Export Offline",
+      "text": "Confirm your live mode, wow/flutter rates, warmth, and hiss readout, then render locally with guaranteed peak ceiling safety <= 0.99."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why is 0.55 Hz used for the Warped Vinyl 33 RPM preset?",
+      "answer": "A standard 33.3 RPM vinyl record completes 33.33 / 60 ≈ 0.555 revolutions per second, so a 0.55 Hz wow LFO matches the physical once-per-revolution pitch cycle of a warped LP."
+    },
+    {
+      "question": "How does Reel-to-Reel 15 IPS differ from Cassette Wow & Flutter?",
+      "answer": "Reel-to-Reel 15 IPS uses a much tighter pitch excursion ceiling, a higher analog rolloff floor (preserving air), gentler tanh saturation, and half the tape hiss floor of a Type-I cassette deck."
+    },
+    {
+      "question": "Does the engine mutate my source Float32Array buffers?",
+      "answer": "No. The engine is completely pure and non-mutating, returning fresh Float32Array stereo channels and exact bit-identical copies on Bypass or Mix 0%."
+    },
+    {
+      "question": "Are my audio tracks uploaded to any server?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser using deterministic TypeScript DSP and FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/app/audio-delay",
+    "/app/pitch-shift"
+  ]
+}

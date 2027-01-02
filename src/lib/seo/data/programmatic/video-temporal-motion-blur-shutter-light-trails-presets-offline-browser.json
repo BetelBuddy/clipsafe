@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-temporal-motion-blur-shutter-light-trails-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-temporal-motion-blur-shutter-light-trails-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/motion-blur",
+  "ctaLabel": "Open Temporal Motion Blur Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Cinematic Motion Blur & Neon Light Trails to Video Offline | ClipSafe",
+  "description": "Smooth choppy high-shutter action footage or paint dreamy neon light trails with four calibrated Temporal Motion Blur presets (tmix & tblend) in ClipSafe—100% offline.",
+  "h1": "Add Cinematic Motion Blur & Neon Light Trails to Video Offline",
+  "subtitle": "Blend consecutive frames locally via FFmpeg tmix and tblend with Cinematic Shutter, Silky Long Trail, Neon Light Trails, and Dreamy Screen Glow presets (/app/motion-blur).",
+  "directAnswer": "Open ClipSafe's Temporal Motion Blur tool (/app/motion-blur), load your clip locally, and pick Cinematic Shutter (4-frame tmix), Silky Long Trail (8-frame tmix), Neon Light Trails (tblend lighten), or Dreamy Screen Glow (tblend screen). ClipSafe renders smooth temporal trails in your browser via FFmpeg.wasm with live telemetry and zero uploads.",
+  "sourceFormat": "Action Cam Clips, Drone Pans, Night Traffic, Gameplay, or Music Video Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Temporally Motion-Blurred or Light-Trailed MP4/WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "FFmpeg tmix Frame Averaging vs. Strobe-Like High-Shutter Footage",
+      "from": "Daylight action-cam and drone footage shot without ND filters looks jittery and staccato during fast pans",
+      "to": "Cinematic Shutter (4-frame tmix) blends adjacent frames to emulate a smooth 180-degree cinema shutter angle"
+    },
+    {
+      "aspect": "tblend Lighten & Screen Trails vs. Standard Blur Filters",
+      "from": "Spatial blur smears the entire frame indiscriminately, losing crisp static architecture around moving lights",
+      "to": "Neon Light Trails (lighten) and Dreamy Screen Glow (screen) streak moving highlights while preserving static backgrounds"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Video Renderers",
+      "from": "Waiting in online upload queues to apply simple temporal frame-blending effects",
+      "to": "Instant local FFmpeg.wasm processing in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "High frame-rate source clips (60fps or 120fps) yield the cleanest tmix motion blur trails without ghosting artifacts.",
+    "Use Neon Light Trails (tblend lighten) on tripod-locked night traffic, fireworks, or sparkler shots so moving lights streak cleanly.",
+    "Avoid pushing Trail Length above 8 frames on handheld talking-head clips, as faces may ghost—stick to 3–4 frames for natural shutter smoothing.",
+    "Want to combine motion blur with multi-track cuts, audio DSP, and color grading? Open ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Temporal Motion Blur (/app/motion-blur)",
+      "text": "Drop your MP4, MOV, or WebM video into ClipSafe locally in your browser with zero server uploads."
+    },
+    {
+      "name": "Select a Calibrated Motion Blur Preset",
+      "text": "Choose Cinematic Shutter for 180-degree smoothing, Silky Long Trail for slow-shutter flow, Neon Light Trails for night headlights, or Dreamy Screen Glow for music videos."
+    },
+    {
+      "name": "Adjust Trail Length & Blend Style",
+      "text": "Tune Trail Length (2–12 frames for tmix) or switch between Frame Average, Lighten Trails, and Screen Glow while checking the live status summary."
+    },
+    {
+      "name": "Render & Download Locally",
+      "text": "Pick your CRF quality and output format, then export your motion-blurred video directly from your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use tmix vs. tblend lighten or screen?",
+      "answer": "Use tmix (Frame Average) to smooth choppy motion and simulate a 180-degree cinema shutter or long-exposure flow. Use tblend lighten or screen to create bright neon headlight streaks and dreamy highlight trails."
+    },
+    {
+      "question": "Why does 60fps footage produce better temporal motion blur than 24fps?",
+      "answer": "Because 60fps clips capture smaller motion steps between consecutive frames, averaging 4–8 frames produces seamless continuous streaks instead of visible stepped ghosts."
+    },
+    {
+      "question": "Does Temporal Motion Blur preserve audio and video resolution?",
+      "answer": "Yes. ClipSafe preserves your video dimensions (with even-dimension safety for H.264/WebM encoders) and lets you choose the exact CRF quality."
+    },
+    {
+      "question": "Are my videos uploaded to the cloud for motion-blur rendering?",
+      "answer": "No. All FFmpeg.wasm temporal frame blending runs 100% offline on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/motion-blur",
+    "/editor",
+    "/guides/video-tilt-shift-miniature-diorama-focus-band-presets-offline-browser"
+  ]
+}

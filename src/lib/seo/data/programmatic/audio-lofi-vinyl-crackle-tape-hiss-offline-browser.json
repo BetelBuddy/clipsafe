@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-lofi-vinyl-crackle-tape-hiss-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-lofi-vinyl-crackle-tape-hiss-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Lo-Fi Vinyl & Tape Hiss in Editor",
+  "secondaryCtaPath": "/app/audio-only-export",
+  "secondaryCtaLabel": "Launch Audio Only Export Tool",
+  "title": "Add Lo-Fi Vinyl Crackle & Analog Tape Hiss Offline in Browser | ClipSafe",
+  "description": "Layer deterministic vinyl dust crackle, warm cassette tape hiss, and smooth high-frequency roll-off onto video audio or chill beats locally in your browser—zero uploads.",
+  "h1": "Add Lo-Fi Vinyl Crackle & Analog Tape Hiss Offline in Browser",
+  "subtitle": "Blend warm 14-bit vinyl coloration, deterministic dust pops, and soft tape hiss inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video or audio locally, open the Audio Mixer, and expand Bitcrusher & Lo-Fi Vinyl. Choose Vinyl Dust & Crackle or Subtle Lo-Fi Hiss, adjust Vinyl Crackle (0–100%), Bit Depth, and Mix (0–100%), then export locally via FFmpeg.wasm with soft ceiling protection—100% offline with zero uploads.",
+  "sourceFormat": "Lo-Fi Beats, Study Vlogs, Documentary Voiceovers, Montage Music, or Podcast Intros (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Warm Lo-Fi Vinyl & Analog Tape-Textured Stereo Audio With Soft Ceiling Safety (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Deterministic Mulberry32 Crackle & Hiss vs. Looped Static Samples",
+      "from": "Short downloaded vinyl crackle loops repeat audibly every few seconds and clash with stereo mixes",
+      "to": "Deterministic per-channel Mulberry32 synthesis generates non-repeating stereo dust pops and pink-tilted tape hiss that stay 100% repeatable across renders"
+    },
+    {
+      "aspect": "Warm Saturation + One-Pole Tone Shaping vs. Thin Digital Noise",
+      "from": "Raw white noise layered over bright digital audio sounds harsh and fatiguing on headphones",
+      "to": "Lo-Fi Vinyl Warmth and Tape Hiss & Dust combine gentle soft-saturation drive, 65 Hz rumble roll-off, and smooth lowpass damping for cohesive analog warmth"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Lo-Fi Generators",
+      "from": "Uploading private vlogs, music stems, or client projects to cloud lo-fi web apps",
+      "to": "Zero-dependency planar Float32 stereo DSP and local FFmpeg.wasm export running strictly inside your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep Vinyl Crackle under 50% on spoken-word vlogs so dust impulses add cozy atmosphere without distracting from dialogue consonants.",
+    "Use Subtle Lo-Fi Hiss (45% Mix, 11.5 kHz lowpass) for modern chill-hop and acoustic beds, or Vinyl Dust & Crackle (65% Mix, 6.2 kHz lowpass) for nostalgic 1970s record texture.",
+    "Toggle Bypass in the Bitcrusher & Lo-Fi Vinyl panel to verify your lo-fi texture doesn't bury quiet ambient details.",
+    "Need to export just the finished lo-fi soundtrack as WAV, FLAC, or MP3? Chain into ClipSafe's standalone Audio Only Export tool (/app/audio-only-export)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Drop Your Media",
+      "text": "Open /editor and load your video or audio clip locally—nothing is uploaded to any server."
+    },
+    {
+      "name": "Expand Bitcrusher & Lo-Fi Vinyl in Audio Mixer",
+      "text": "Open the Audio Mixer panel and expand the Bitcrusher & Lo-Fi Vinyl section."
+    },
+    {
+      "name": "Pick Vinyl Dust & Crackle or Subtle Lo-Fi Hiss",
+      "text": "Click a studio preset to load calibrated vinyl warmth, deterministic dust impulses, tape hiss floor, and lowpass tone."
+    },
+    {
+      "name": "Dial Crackle & Mix and Export Locally",
+      "text": "Fine-tune Vinyl Crackle (%) and Mix (%), compare with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the vinyl crackle sound identical in both left and right channels?",
+      "answer": "No. ClipSafe seeds the deterministic Mulberry32 generator independently per channel so dust pops and tape hiss naturally span the stereo image while remaining 100% repeatable on every export."
+    },
+    {
+      "question": "Can I add subtle tape hiss without heavy bitcrushing?",
+      "answer": "Yes. Select the Subtle Lo-Fi Hiss preset, which uses 15-bit resolution and 1× downsample factor so the audio stays smooth while adding gentle cassette hiss and 11.5 kHz tone rounding."
+    },
+    {
+      "question": "Will vinyl pops cause audio clipping on export?",
+      "answer": "No. All wet and mixed samples pass through Float32 soft-knee ceiling protection (<= 0.99) and FFmpeg alimiter=limit=0.99 on export."
+    },
+    {
+      "question": "Are my audio or video files uploaded when adding lo-fi vinyl effects?",
+      "answer": "Never. All DSP synthesis and FFmpeg.wasm rendering happen 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-only-export",
+    "/app/slow-motion",
+    "/app/timelapse"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/auto-detect-scene-cuts-shot-changes-video-no-upload",
+  "routeType": "guides",
+  "slug": "auto-detect-scene-cuts-shot-changes-video-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/app/scene-detect",
+  "ctaLabel": "Open Scene Detect Tool (Free, No Upload)",
+  "secondaryCtaPath": "/app/split",
+  "secondaryCtaLabel": "Launch Standalone Video Splitter",
+  "title": "Auto-Detect Scene Cuts & Shot Changes in Video (No Upload) | ClipSafe",
+  "description": "Automatically detect exact scene cut timestamps, frame numbers, and shot changes—or extract an HD 1280px PNG scene keyframe storyboard ZIP—locally in your browser with FFmpeg.wasm and zero uploads.",
+  "h1": "Auto-Detect Scene Cuts & Shot Changes in Video Privately (No Upload)",
+  "subtitle": "Pinpoint every camera cut and chapter break or export a PNG keyframe storyboard ZIP using Sensitive Cuts (0.20), Standard Cuts (0.35), Major Scenes Only (0.55), or HD Keyframe Storyboard (ZIP) presets in ClipSafe (/app/scene-detect)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Scene Detect tool (/app/scene-detect), drop your local MP4, MOV, WebM, or MKV video, and select one of 4 built-in presets—Sensitive Cuts (0.20), Standard Cuts (0.35), Major Scenes Only (0.55), or HD Keyframe Storyboard (ZIP, 1280px PNGs)—to extract exact scene-change timestamps and frame numbers locally via FFmpeg.wasm scene scoring with zero uploads.",
+  "sourceFormat": "Any Local Edited Video, Movie Trailer, Commercial, Screen Recording, or Multi-Shot Footage (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Exact Scene-Cut Timestamp & Frame Report (JSON/Table) or HD PNG Scene Keyframe Storyboard ZIP (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "FFmpeg Scene-Change Scoring & 4 Studio Presets",
+      "from": "Manually scrubbing frame-by-frame to log every camera cut or paying for cloud AI shot-detection APIs",
+      "to": "4 one-click presets (Sensitive Cuts 0.20, Standard Cuts 0.35, Major Scenes Only 0.55, HD Keyframe Storyboard ZIP), fine sensitivity slider (0.10–0.80), and live status readout"
+    },
+    {
+      "aspect": "Instant Timestamp Report OR HD Keyframe ZIP Export",
+      "from": "Separate tools needed to log cut timecodes versus extracting visual storyboard frames for each shot",
+      "to": "Switch seamlessly between fast Timestamp Report (JSON/table with exact seconds & frame numbers) and Extract Scene Keyframes (ZIP) at 320px–1920px PNG width"
+    },
+    {
+      "aspect": "100% Zero-Upload Local Video Analysis Privacy",
+      "from": "Uploading unreleased films, client ad cuts, or proprietary training videos to cloud scene-detection platforms",
+      "to": "100% browser-local FFmpeg.wasm scene scoring—your footage never leaves your device, works offline, and has zero file-count paywalls"
+    }
+  ],
+  "pitfalls": [
+    "Start with Standard Cuts (0.35) for typical YouTube edits and commercials; lower to Sensitive Cuts (0.20) for subtle B-roll dissolves or slow camera cuts.",
+    "Choose Major Scenes Only (0.55) on action-heavy footage with fast camera pans or strobe lighting so motion bursts do not trigger false scene splits.",
+    "Switch to HD Keyframe Storyboard (ZIP) when building client shot lists, pitch decks, or thumbnail reference boards—it exports crisp 1280px PNGs for every detected shot.",
+    "Once you have exact cut timestamps, chain directly into ClipSafe's standalone Split Video (/app/split) or multi-track Studio Editor (/editor) to slice clips at those exact frames locally."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Locally Into Scene Detect",
+      "text": "Open ClipSafe's Scene Detect tool (/app/scene-detect) and drop your local MP4, MOV, WebM, or MKV file. Analysis runs 100% in your browser with zero uploads."
+    },
+    {
+      "name": "Select a Scene Sensitivity or Storyboard Preset",
+      "text": "Click Sensitive Cuts (0.20), Standard Cuts (0.35), Major Scenes Only (0.55), or HD Keyframe Storyboard (ZIP) to configure threshold, output mode, and keyframe width."
+    },
+    {
+      "name": "Adjust Sensitivity & Keyframe Width if Needed",
+      "text": "Fine-tune Scene Change Sensitivity (0.10–0.80) or Keyframe Width (320px–1920px in ZIP mode) while monitoring the live status summary."
+    },
+    {
+      "name": "Run Detect Scenes & Export Timestamps or Keyframes",
+      "text": "Click Detect Scenes to inspect every cut timestamp and frame number locally, download the JSON report or PNG keyframe ZIP, and optionally split clips in /app/split."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe's Scene Detect tool upload my video to detect shot changes?",
+      "answer": "No. ClipSafe runs FFmpeg.wasm scene-change scoring 100% locally inside your browser. Your video file never leaves your device."
+    },
+    {
+      "question": "What does the Scene Change Sensitivity value (0.10 to 0.80) mean?",
+      "answer": "It represents the normalized FFmpeg scene-change score between consecutive frames. Lower values (like 0.20) catch subtle lighting shifts and B-roll cuts, while higher values (like 0.55) trigger only on hard scene changes and major chapter transitions."
+    },
+    {
+      "question": "Can I export an image of every detected scene automatically?",
+      "answer": "Yes. Select the HD Keyframe Storyboard (ZIP) preset (or switch Output Mode to Extract Scene Keyframes) to capture a PNG keyframe at every detected scene cut at up to 1920px width and download them in one ZIP archive."
+    },
+    {
+      "question": "How can I split my video using the detected scene timestamps?",
+      "answer": "Copy the exact timestamps from Scene Detect's report and use ClipSafe's standalone Split Video tool (/app/split) or Studio Editor (/editor) to cut and export individual shots locally with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/scene-detect",
+    "/app/split",
+    "/app/thumbnail-grid",
+    "/guides/auto-remove-silence-jump-cuts-video-audio-browser"
+  ]
+}

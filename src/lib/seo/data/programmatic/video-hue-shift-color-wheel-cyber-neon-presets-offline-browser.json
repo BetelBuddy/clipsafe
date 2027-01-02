@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-hue-shift-color-wheel-cyber-neon-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-hue-shift-color-wheel-cyber-neon-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/hue-shift",
+  "ctaLabel": "Open Hue Shift Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Shift Video Hue & Color Wheel With Cyber Neon & Teal Presets Offline | ClipSafe",
+  "description": "Rotate video hues by any degree (-180° to +180°) and boost saturation using Warm Shift, Cool Teal, Cyber Neon, and Color Invert presets locally in your browser—zero uploads.",
+  "h1": "Shift Video Hue & Color Wheel With Cyber Neon & Teal Presets Offline",
+  "subtitle": "Preview real-time color-wheel rotations and saturation adjustments with 4 studio presets and offline FFmpeg hue rendering in ClipSafe (/app/hue-shift).",
+  "directAnswer": "Open ClipSafe's Hue Shift tool (/app/hue-shift), load your video locally in the browser, and select Warm Shift, Cool Teal, Cyber Neon, or Color Invert—or scrub Hue Rotation (-180° to +180°) and Saturation (0% to 250%) with real-time preview. ClipSafe exports your hue-shifted video offline via FFmpeg.wasm with zero cloud uploads.",
+  "sourceFormat": "Music Videos, Gaming Highlights, Synthwave Edits, Product Demos, or Title Cards (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Hue-Rotated & Saturation-Graded MP4, WebM, or MOV Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Real-Time Color-Wheel Preview vs. Blind Filter Exports",
+      "from": "Waiting for slow re-encodes just to see whether a +120° or -35° hue shift looks right",
+      "to": "Instant live CSS hue-rotate and saturate preview matched to exact FFmpeg hue=h:s export math"
+    },
+    {
+      "aspect": "Calibrated 4-Preset Palette vs. Raw Degree Guesswork",
+      "from": "Oversaturating footage or picking awkward hue angles that break visual cohesion",
+      "to": "One-click Warm Shift (+20°), Cool Teal (-35°), Cyber Neon (+120°), and Color Invert (180°) presets"
+    },
+    {
+      "aspect": "100% Browser-Local Privacy vs. Online Video Filter Sites",
+      "from": "Uploading unreleased music videos and client clips to remote servers with watermarks",
+      "to": "Zero-upload, watermark-free FFmpeg.wasm processing directly in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep hue rotations within -40° to +30° on footage featuring human faces so skin tones stay natural rather than turning magenta or green.",
+    "When using Cyber Neon (+120° hue, 160% saturation), verify that bright neon signage does not clip; pull saturation back to 130–145% for HDR camera clips.",
+    "Use Color Invert (180° hue rotation) for complementary spectrum flips that preserve luminance, unlike full RGB negative inversion.",
+    "Need multi-clip transitions, audio mixing, and keyframed effects? Switch to ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Hue Shift (/app/hue-shift)",
+      "text": "Drop your MP4, MOV, WebM, or MKV video into the browser—files never leave your machine."
+    },
+    {
+      "name": "Choose a Studio Hue Shift Preset",
+      "text": "Click Warm Shift, Cool Teal, Cyber Neon, or Color Invert to test calibrated color-wheel looks instantly."
+    },
+    {
+      "name": "Dial Hue Angle & Saturation With Live Preview",
+      "text": "Fine-tune Hue Rotation (-180° to +180°) and Saturation (0 to 2.5×) while checking the live look telemetry."
+    },
+    {
+      "name": "Export Your Video Offline",
+      "text": "Pick your CRF quality and output format, then render locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How is a 180° Hue Shift different from an RGB Invert negative?",
+      "answer": "A 180° hue rotation flips every color to its opposite on the color wheel while keeping brightness and shadows upright, whereas RGB negative inversion also inverts blacks and whites."
+    },
+    {
+      "question": "Does the live preview match the exported FFmpeg hue filter?",
+      "answer": "Yes. Both the live preview and the FFmpeg hue=h=<angle>:s=<saturation> export use the exact same bounded angle and saturation values."
+    },
+    {
+      "question": "Can I desaturate a clip to grayscale inside Hue Shift?",
+      "answer": "Yes. Setting the Saturation slider to 0 removes all chroma while keeping your chosen hue angle neutral."
+    },
+    {
+      "question": "Are my videos uploaded to the cloud when using Hue Shift?",
+      "answer": "Never. All preview rendering and FFmpeg.wasm encoding execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/hue-shift",
+    "/editor",
+    "/guides/video-color-balance-teal-orange-sunset-moonlight-presets-offline-browser"
+  ]
+}

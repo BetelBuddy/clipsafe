@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-countdown-timer-overlay-stream-workout-offline-browser",
+  "routeType": "guides",
+  "slug": "video-countdown-timer-overlay-stream-workout-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/countdown-timer",
+  "ctaLabel": "Open Countdown Timer Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Editor",
+  "title": "Add Countdown Timer Overlay to Video (Stream, Workout & Quiz) Offline | ClipSafe",
+  "description": "Burn a live ticking countdown clock onto MP4, MOV, or WebM videos with 4 studio presets (10s Stream Intro, 30s Workout Interval, 60s Quiz Timer, 5s Rapid Cue)—100% offline.",
+  "h1": "Add Countdown Timer Overlay to Video (Stream, Workout & Quiz) Offline",
+  "subtitle": "Burn crisp ticking countdown timers onto livestreams, HIIT workout videos, and quiz reels with 4 studio presets inside /app/countdown-timer—zero uploads.",
+  "directAnswer": "Open ClipSafe's Countdown Timer tool (/app/countdown-timer), load your video, and click one of 4 deeply frozen studio presets—10s Stream Intro, 30s Workout Interval, 60s Quiz Timer, or 5s Rapid Cue—or set any custom start duration from 1 to 3,600 seconds. Live telemetry confirms duration, placement, font size, dark box opacity, and CRF before FFmpeg.wasm burns the timer 100% locally.",
+  "sourceFormat": "Livestream Intros, HIIT Workout Clips, Trivia Reels, or Product Reveal Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Crisp Burned-In Ticking Countdown Overlay (MP4 or WebM, 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dynamic Frame-Accurate Drawtext Clocks vs. Static Title Cards",
+      "from": "Manually keyframing individual number layers for 30 or 60 seconds in a timeline editor",
+      "to": "Automatic FFmpeg.wasm expression-driven ticking countdown (1–3,600s) with bundled TTF font and outline"
+    },
+    {
+      "aspect": "4 Purpose-Built Studio Presets vs. Blank Timer Templates",
+      "from": "Tweaking font size, box opacity, and safe placement from scratch on every workout or quiz clip",
+      "to": "Instant 10s Stream Intro, 30s Workout Interval, 60s Quiz Timer, and 5s Rapid Cue presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Client-Side Rendering vs. Cloud Video Timer Generators",
+      "from": "Uploading fitness classes or creator videos to slow cloud render queues with watermarks",
+      "to": "Zero-upload, zero-watermark local WebAssembly encoding right inside your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep Dark Backing Box opacity at 55%–70% over bright or busy workout backgrounds so every ticking second stays effortless to read.",
+    "Use Top-Right or Top-Center placement for fitness and quiz videos so the countdown stays clear of bottom captions and social app buttons.",
+    "Match your countdown start duration to your clip length; once the timer reaches 0, it holds cleanly at 0 for any remaining seconds.",
+    "Use Quality CRF 18–20 so crisp white timer numerals and dark outlines avoid compression ringing."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Countdown Timer Tool (/app/countdown-timer)",
+      "text": "Navigate to /app/countdown-timer and select or drag-and-drop your video clip. Nothing is ever uploaded."
+    },
+    {
+      "name": "Choose a Studio Countdown Preset",
+      "text": "Click 10s Stream Intro, 30s Workout Interval, 60s Quiz Timer, or 5s Rapid Cue—or dial any custom start seconds from 1s to 3,600s."
+    },
+    {
+      "name": "Customize Placement, Font Size & Contrast Box",
+      "text": "Adjust Position, Font Size, Timer Color, Outline Thickness, and Box Opacity while verifying the live status readout."
+    },
+    {
+      "name": "Export Your Countdown Video Offline",
+      "text": "Click Apply & Export to burn the ticking countdown locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What countdown presets are built into ClipSafe's Countdown Timer tool?",
+      "answer": "ClipSafe includes 4 deeply frozen studio presets: 10s Stream Intro (centered 84px), 30s Workout Interval (top-right 72px), 60s Quiz Timer (top-center 64px), and 5s Rapid Cue (centered 96px)."
+    },
+    {
+      "question": "How long can I set a custom countdown timer?",
+      "answer": "You can set any start duration between 1 second and 3,600 seconds (1 hour) using the Start Countdown From input."
+    },
+    {
+      "question": "Does the countdown timer work without installing fonts or plugins?",
+      "answer": "Yes. ClipSafe bundles a clean TTF font directly inside its local FFmpeg.wasm pipeline so burned-in timers render reliably offline."
+    },
+    {
+      "question": "Does ClipSafe upload my video to add a countdown timer?",
+      "answer": "Never. All video processing and rendering happen 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/countdown-timer",
+    "/app/timestamp",
+    "/app/text-overlay",
+    "/editor"
+  ]
+}

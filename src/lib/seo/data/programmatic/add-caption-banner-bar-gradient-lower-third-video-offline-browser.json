@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-caption-banner-bar-gradient-lower-third-video-offline-browser",
+  "routeType": "guides",
+  "slug": "add-caption-banner-bar-gradient-lower-third-video-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-gradient-bg",
+  "ctaLabel": "Launch Caption Banner Bar Tool",
+  "secondaryCtaPath": "/app/lower-third",
+  "secondaryCtaLabel": "Launch Lower Third Banner Tool",
+  "title": "Add Full-Width Caption Banner Bar to Video Offline | ClipSafe",
+  "description": "Burn crisp headlines, breaking-news tickers, and accessible lower-banner captions over a full-width semi-transparent bar locally in your browser with 4 studio presets—zero uploads.",
+  "h1": "Add a Full-Width Caption Banner Bar to Video Privately in Your Browser",
+  "subtitle": "Overlay clean, readable lower-frame caption banners on interviews, tutorials, and social clips using ClipSafe's Caption Banner Bar (/app/caption-gradient-bg) with 4 studio presets (Broadcast Lower Bar, Breaking News Ticker, Cinema Subtle Strip, Bold Social Banner)—100% offline.",
+  "directAnswer": "Open ClipSafe's Caption Banner Bar tool (/app/caption-gradient-bg), drop your video locally, type your caption headline, and pick one of the 4 calibrated studio presets (Broadcast Lower Bar, Breaking News Ticker, Cinema Subtle Strip, or Bold Social Banner). ClipSafe renders a full-width semi-transparent dark backdrop bar with centered bundled TTF typography via local FFmpeg.wasm—100% privately in your browser with zero uploads.",
+  "sourceFormat": "Interviews, Product Demos, News Clips, Tutorials, or Social Reels (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Broadcast-Ready Video With Full-Width Semi-Transparent Caption Banner Bar (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Consistent Contrast Over Busy Footage",
+      "from": "Unbacked caption text that disappears whenever bright backgrounds or fast motion pass behind the lower frame",
+      "to": "Full-width semi-transparent dark banner bar (48–220 px height, 20–100% opacity) guaranteeing WCAG-friendly legibility"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets + Live Status",
+      "from": "Manually guessing font size, bar height, and opacity every time you export a social or news clip",
+      "to": "One-click Broadcast Lower Bar, Breaking News Ticker, Cinema Subtle Strip, and Bold Social Banner presets with live parameter readout"
+    },
+    {
+      "aspect": "100% Private Local FFmpeg.wasm Rendering",
+      "from": "Uploading internal company announcements or unreleased creator clips to cloud caption editors with watermarks",
+      "to": "Zero-upload browser rendering with bundled TTF fonts, custom CRF quality control, and clean watermark-free exports"
+    }
+  ],
+  "pitfalls": [
+    "Keep Banner Height at least 2.1× your Font Size (for example, 96 px bar for 42 px text) so captions have balanced vertical breathing room.",
+    "Use 75–88% Bar Opacity over bright outdoor or screen-recording footage so white or yellow headlines remain effortlessly readable.",
+    "Keep headline text concise so it sits cleanly inside horizontal title-safe margins across both 16:9 and 9:16 exports.",
+    "Need a speaker name plus role/subtitle card with timed appear/disappear controls? Use ClipSafe's Lower Third Banner (/app/lower-third)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Caption Banner Bar (/app/caption-gradient-bg)",
+      "text": "Launch /app/caption-gradient-bg in your browser and select or drag-and-drop your local video file."
+    },
+    {
+      "name": "Enter Your Caption Headline & Pick a Preset",
+      "text": "Type your banner text and choose Broadcast Lower Bar, Breaking News Ticker, Cinema Subtle Strip, or Bold Social Banner."
+    },
+    {
+      "name": "Fine-Tune Font Size, Bar Height & Opacity",
+      "text": "Adjust Font Size (px), Banner Height (px), Bar Opacity, Text Color, and Quality CRF while checking the live preview and status summary."
+    },
+    {
+      "name": "Render & Download Privately",
+      "text": "Click export to burn the full-width caption banner bar locally with FFmpeg.wasm and save your watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe upload my video to add a caption banner bar?",
+      "answer": "No. Caption Banner Bar runs 100% locally in your browser using FFmpeg.wasm. Your footage never leaves your device."
+    },
+    {
+      "question": "Can I customize the banner height and transparency?",
+      "answer": "Yes. You can adjust Banner Height from 48 px to 220 px and Bar Opacity from 20% to 100%, or start from one of the 4 studio presets."
+    },
+    {
+      "question": "Will the text stay centered inside the lower banner bar?",
+      "answer": "Yes. ClipSafe automatically centers your caption vertically inside the banner bar height and horizontally across the video frame."
+    },
+    {
+      "question": "Is ClipSafe's Caption Banner Bar free without watermarks?",
+      "answer": "Yes. It is 100% free, requires no account, and adds zero watermarks to exported videos."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-gradient-bg",
+    "/app/lower-third",
+    "/app/caption-box",
+    "/app/auto-caption-style"
+  ]
+}

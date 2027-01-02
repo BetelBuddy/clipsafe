@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-slow-motion-frame-blending-pitch-audio-offline-browser",
+  "routeType": "guides",
+  "slug": "video-slow-motion-frame-blending-pitch-audio-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/slow-motion",
+  "ctaLabel": "Open Slow Motion Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Slow Motion Video Maker With 60fps Frame Blending & Pitch-Preserved Audio Offline | ClipSafe",
+  "description": "Create silky 0.25×, 0.5×, and 0.75× slow motion videos locally in your browser with 4 frozen studio presets, optional 60 fps frame blending, and chained pitch-preserved audio—zero uploads.",
+  "h1": "Slow Motion Video Maker With 60fps Frame Blending & Pitch-Preserved Audio Offline",
+  "subtitle": "Slow down MP4, MOV, or WebM clips with optical-style tblend frame blending, chained FFmpeg atempo audio, and live speed-tier telemetry in /app/slow-motion—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Slow Motion tool (/app/slow-motion), drop your video locally, and click one of 4 frozen studio presets—Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25×, or Gentle 0.75×. Review the live speed-tier and estimated output duration readout, then export via FFmpeg.wasm with setpts, optional fps+tblend frame blending, and chained pitch-preserved atempo audio—100% offline with zero uploads.",
+  "sourceFormat": "Sports Action Clips, Travel B-Roll, Product Shots, or Dialogue Clips (MP4, MOV, WebM)",
+  "targetFormat": "Smooth 0.25×–0.75× Slow-Motion Video With Optional 60fps Frame Blending & Pitch-Preserved Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Chained FFmpeg atempo Audio vs. Chipmunk/Monster Pitch Distortion",
+      "from": "Naive speed reducers drop audio pitch by an octave or desync dialogue at 0.25× speed",
+      "to": "Automatically chained atempo filters (e.g., atempo=0.5,atempo=0.5 for 0.25×) slow audio cleanly while preserving natural pitch"
+    },
+    {
+      "aspect": "Optional 60 fps Frame Blending (tblend) vs. Stuttering 30 fps Playback",
+      "from": "Slowing 30 fps footage to 0.25× without interpolation produces choppy 7.5 fps stutter",
+      "to": "Enabling Smooth Frame Blending interpolates intermediate frames at 30 or 60 fps via FFmpeg fps+tblend for fluid motion"
+    },
+    {
+      "aspect": "100% Offline FFmpeg.wasm vs. Cloud Slow-Motion Websites",
+      "from": "Uploading gigabytes of 4K camera footage to slow cloud servers with watermarks",
+      "to": "Zero-upload, watermark-free FFmpeg.wasm slow-motion rendering directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Enable Smooth Frame Blending (60 fps) when slowing standard 30 fps footage to 0.5× or 0.25×; keep it off for native 120 fps high-speed camera clips to preserve razor-sharp frames.",
+    "Mute audio on extreme 0.25× dramatic B-roll (as configured in Dramatic 0.25×) so stretched room noise doesn't muddy your soundtrack.",
+    "Check the live status readout before exporting to confirm your estimated output duration (e.g., a 10s clip becomes 20.0s at 0.5× or 40.0s at 0.25×).",
+    "Need to combine slow-motion B-roll with titles, music ducking, or color grading? Open ClipSafe's multi-track Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Slow Motion Tool & Drop Your Video",
+      "text": "Navigate to /app/slow-motion and drop your MP4, MOV, or WebM clip locally—nothing is uploaded."
+    },
+    {
+      "name": "Choose a Frozen Slow-Motion Studio Preset",
+      "text": "Click Cinematic 0.5×, Silky 60fps 0.5×, Dramatic 0.25×, or Gentle 0.75× to configure speed, blending, and audio."
+    },
+    {
+      "name": "Verify Live Speed-Tier & Duration Telemetry",
+      "text": "Check the polite live status readout to confirm speed tier, frame blending mode, audio pitch preservation, and estimated output length."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Click process to render locally via FFmpeg.wasm and download your watermark-free slow-motion clip."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Slow Motion preserve audio pitch at 0.5× and 0.25×?",
+      "answer": "Yes. When Slow Down Audio is enabled, ClipSafe automatically chains FFmpeg atempo stages (such as atempo=0.5,atempo=0.5 for 0.25×) to keep pitch natural without distortion."
+    },
+    {
+      "question": "When should I use 60 fps Smooth Frame Blending?",
+      "answer": "Turn on Smooth Frame Blending (60 fps) when slowing 24 fps or 30 fps footage to 0.5× or 0.25× to eliminate choppy frame stepping."
+    },
+    {
+      "question": "What is the slowest speed supported by ClipSafe Slow Motion?",
+      "answer": "The standalone Slow Motion tool supports 0.75× (Gentle Slow), 0.5× (Cinematic 2× Slow), and 0.25× (Dramatic 4× Slow)."
+    },
+    {
+      "question": "Are my videos uploaded to a server to create slow motion?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/slow-motion",
+    "/app/timelapse",
+    "/editor",
+    "/app/speed-change"
+  ]
+}

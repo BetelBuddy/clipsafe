@@ -1,0 +1,82 @@
+{
+  "path": "/guides/auto-reframe-widescreen-video-social-pan-offset-offline-browser",
+  "routeType": "guides",
+  "slug": "auto-reframe-widescreen-video-social-pan-offset-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/auto-reframe",
+  "ctaLabel": "Launch Auto Reframe for Socials",
+  "secondaryCtaPath": "/app/smart-crop-ai",
+  "secondaryCtaLabel": "Launch Center Aspect Crop Tool",
+  "title": "Auto Reframe Widescreen Video to 9:16, 1:1 & 4:5 With Pan Offset Offline | ClipSafe",
+  "description": "Convert 16:9 widescreen videos into 1080×1920 vertical, 1080×1080 square, or 1080×1350 portrait social clips with calibrated pan-offset presets locally in your browser—zero uploads.",
+  "h1": "Auto Reframe Widescreen Video for Socials With Precision Pan Offset Offline",
+  "subtitle": "Turn 16:9 YouTube, podcast, or interview footage into 9:16 TikTok/Reels, 1:1 Square, or 4:5 Instagram Portrait deliverables using ClipSafe's Auto Reframe (/app/auto-reframe) with 4 studio presets and Lanczos scaling—100% offline.",
+  "directAnswer": "Open ClipSafe's Auto Reframe for Socials tool (/app/auto-reframe), drop your 16:9 widescreen video locally, and pick one of 4 calibrated presets—TikTok / Reels 9:16 (1080×1920), Square Feed 1:1 (1080×1080), Instagram 4:5 Portrait (1080×1350), or 9:16 Left-Third Pan. ClipSafe scales with sharp Lanczos resampling and crops cleanly in FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "16:9 Widescreen YouTube Videos, Podcasts, Interviews, Webinars, or Screen Recordings (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Crisp 1080×1920 Vertical (9:16), 1080×1080 Square (1:1), or 1080×1350 Portrait (4:5) Social Video (Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Exact Social Pixel Targets & Lanczos Scaling",
+      "from": "Blurry bilinear crops that leave mismatched aspect ratios or awkward letterboxing on TikTok and Instagram",
+      "to": "Exact 1080×1920, 1080×1080, 1080×1350, and 1920×1080 deliverables using FFmpeg Lanczos interpolation and setsar=1"
+    },
+    {
+      "aspect": "Off-Center Subject Pan Offset",
+      "from": "Rigid center-only crops that slice off rule-of-thirds interview speakers or dual-host podcast guests",
+      "to": "0–100% horizontal Pan Offset slider plus the 9:16 Left-Third Pan preset and live anchor status readout"
+    },
+    {
+      "aspect": "100% Private Local FFmpeg.wasm Execution",
+      "from": "Uploading long podcast episodes or unreleased client footage to cloud social repurposing subscriptions",
+      "to": "Runs completely offline inside your browser—zero uploads, no watermarks, and no sign-up required"
+    }
+  ],
+  "pitfalls": [
+    "Use 9:16 Left-Third Pan (30% pan offset) when repurposing two-person podcasts or rule-of-thirds interviews where the speaker sits left of center.",
+    "Choose Instagram 4:5 Portrait (1080×1350, CRF 19) for feed posts so you maximize vertical screen real estate without cropping too tightly.",
+    "Keep Quality CRF between 18 and 20 when reframing 4K or 1080p footage to prevent compression artifacts after Lanczos upscaling.",
+    "If you want to keep your original vertical resolution without rescaling to 1080px, try ClipSafe's Center Aspect Crop (/app/smart-crop-ai)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Auto Reframe for Socials & Drop Your Video",
+      "text": "Visit /app/auto-reframe and load your local widescreen MP4, MOV, WebM, or MKV clip. Your file stays on your device."
+    },
+    {
+      "name": "Select a Social Deliverable Preset",
+      "text": "Click TikTok / Reels 9:16, Square Feed 1:1, Instagram 4:5 Portrait, or 9:16 Left-Third Pan to configure dimensions and CRF automatically."
+    },
+    {
+      "name": "Fine-Tune Horizontal Pan Offset",
+      "text": "Drag the Pan Offset (0–100%) slider to center your subject—check the live status readout showing Left Third, Center Anchor, or Right Third."
+    },
+    {
+      "name": "Render & Download Your Reframed Clip",
+      "text": "Click Apply Auto Reframe to encode locally via FFmpeg.wasm and download your watermark-free vertical or square video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Auto Reframe upload my widescreen video to a server?",
+      "answer": "No. ClipSafe processes the entire Lanczos rescale and aspect crop locally inside your browser using FFmpeg.wasm with zero uploads."
+    },
+    {
+      "question": "What output resolutions does Auto Reframe support?",
+      "answer": "Auto Reframe exports exact social-ready resolutions: 9:16 Vertical (1080×1920), 1:1 Square (1080×1080), 4:5 Portrait (1080×1350), and 16:9 Landscape (1920×1080)."
+    },
+    {
+      "question": "How do I reframe a speaker who is not in the exact center of the frame?",
+      "answer": "Click the 9:16 Left-Third Pan preset (30%) or slide Pan Offset between 0% (far left) and 100% (far right) to lock onto your subject."
+    },
+    {
+      "question": "Is the original audio track preserved when reframing?",
+      "answer": "Yes. ClipSafe keeps your clip's original audio cleanly synced in the exported social video."
+    }
+  ],
+  "relatedPaths": [
+    "/app/auto-reframe",
+    "/app/smart-crop-ai",
+    "/editor",
+    "/app/auto-enhance"
+  ]
+}

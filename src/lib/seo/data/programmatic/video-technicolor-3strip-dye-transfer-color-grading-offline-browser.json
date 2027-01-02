@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-technicolor-3strip-dye-transfer-color-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-technicolor-3strip-dye-transfer-color-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor (3-Strip Technicolor)",
+  "secondaryCtaPath": "/app/film-print",
+  "secondaryCtaLabel": "Open Standalone Film Print Tool",
+  "title": "3-Strip Technicolor Dye-Transfer Video Color Grading Offline | ClipSafe",
+  "description": "Emulate classic 3-strip Technicolor IB CMY dye-transfer color separation, bleach-bypass silver retention, and optical highlight saturation roll-off locally in your browser—zero uploads.",
+  "h1": "3-Strip Technicolor Dye-Transfer Video Color Grading Offline",
+  "subtitle": "Shape authentic cyan, magenta, and yellow imbibition dye matrices, ENR silver retention, and print-stock shadow/highlight split tint inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the 3-Strip Technicolor & Print Halation panel in Video Scopes, and select the 3-Strip Technicolor IB or Bleach Bypass Noir studio preset. Dial Cyan, Magenta, and Yellow Dye Density alongside Bleach Bypass Silver retention and Film Gamma to build rich photochemical color separation locally in your browser with zero uploads.",
+  "sourceFormat": "Log, Rec.709, Cinema Camera, or Smartphone Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Graded Video With 3-Strip Technicolor IB CMY Dye-Transfer Matrix & Optical Roll-Off (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Subtractive CMY Dye-Transfer Matrix vs. Basic Saturation Boost",
+      "from": "Flat digital saturation sliders that clip neon highlights and turn skin tones plastic",
+      "to": "Authentic 3-strip subtractive cyan/magenta/yellow dye-density crosstalk with optical highlight saturation roll-off"
+    },
+    {
+      "aspect": "Bleach-Bypass Silver Retention vs. Simple Desaturation",
+      "from": "Washed-out grey footage when lowering saturation on high-contrast scenes",
+      "to": "Calibrated ENR metallic silver S-curve contrast layered over cool-split shadows for steely cinema noir depth"
+    },
+    {
+      "aspect": "100% Local Browser Grading vs. Subscription Cloud Suites",
+      "from": "Uploading multi-gigabyte camera originals to remote cloud color grading tools or paying recurring fees",
+      "to": "Deterministic client-side grading and FFmpeg colorchannelmixer/curves export locally in your browser with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Keep Cyan, Magenta, and Yellow Dye Density balanced between 45% and 70% when emulating classic 1950s 3-strip Technicolor IB prints so skin tones stay natural.",
+    "Pair high Bleach Bypass Silver retention (55%–75%) with a moderate Cineon Shoulder Softness (35%–50%) so bright highlights do not clip harshly.",
+    "Dial Mix (%) to 85%–95% when grading already-contrasty 8-bit Rec.709 camera footage to retain clean shadow detail.",
+    "Use the Bypass button to A/B compare your 3-strip dye separation against the original linear frame before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Import your video clip locally in the browser—zero files leave your device—and open the Video Scopes color grading inspector."
+    },
+    {
+      "name": "Select 3-Strip Technicolor IB or Bleach Bypass Noir",
+      "text": "Click a studio preset in the 3-Strip Technicolor & Print Halation panel to load calibrated CMY dye densities, film gamma, and split tint."
+    },
+    {
+      "name": "Fine-Tune CMY Dye Density & Silver Retention",
+      "text": "Adjust Cyan, Magenta, and Yellow Dye Density sliders, Film Gamma, and Bleach Bypass Silver (%) while monitoring the live telemetry summary."
+    },
+    {
+      "name": "Export Graded Video 100% Offline",
+      "text": "Render your Technicolor dye-transfer color grade locally in WebAssembly with zero watermarks and zero cloud uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does 3-strip Technicolor IB dye-transfer differ from a standard LUT?",
+      "answer": "Instead of a static lookup table, ClipSafe synthesizes subtractive cyan, magenta, and yellow dye-density crosstalk dynamically with adjustable silver retention, optical saturation roll-off, and Cineon print shoulder controls."
+    },
+    {
+      "question": "Can I combine Bleach Bypass Noir with red-orange film halation?",
+      "answer": "Yes. The Bleach Bypass Noir preset retains steely silver contrast while adding subtle focused red-orange highlight halation, and you can adjust Halation Intensity and Radius independently."
+    },
+    {
+      "question": "Does this Technicolor grading engine work on 8-bit smartphone footage?",
+      "answer": "Yes. Using Cineon Shoulder Softness and 85%–92% Mix keeps 8-bit smartphone clips smooth and cinematic without crushing shadows."
+    },
+    {
+      "question": "Are my raw video files uploaded to a server during color grading?",
+      "answer": "No. ClipSafe executes all color grading and FFmpeg export 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-print",
+    "/app/color-balance",
+    "/app/lut-import"
+  ]
+}

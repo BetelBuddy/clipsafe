@@ -1,5 +1,7 @@
 import { History, Undo2, Redo2, CheckCircle2, Clock } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Text } from '@astryxdesign/core/Text';
 import {
   Dialog,
   DialogContent,
@@ -54,7 +56,7 @@ export function HistoryModal({ open, onOpenChange }: HistoryModalProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-2 pb-1">
+        <HStack align="center" gap={2} className="pb-1">
           <Button
             type="button"
             variant="outline"
@@ -77,7 +79,7 @@ export function HistoryModal({ open, onOpenChange }: HistoryModalProps) {
             <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
             Redo
           </Button>
-        </div>
+        </HStack>
 
         <div
           role="list"
@@ -86,7 +88,9 @@ export function HistoryModal({ open, onOpenChange }: HistoryModalProps) {
         >
           {past.length === 0 && future.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
-              No edit history yet. Make a change on the timeline to record undoable snapshots.
+              <Text as="p" className="text-xs text-muted-foreground">
+                No edit history yet. Make a change on the timeline to record undoable snapshots.
+              </Text>
             </div>
           ) : (
             <>

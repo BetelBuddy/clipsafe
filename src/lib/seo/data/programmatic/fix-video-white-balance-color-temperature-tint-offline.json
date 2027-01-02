@@ -1,0 +1,82 @@
+{
+  "path": "/guides/fix-video-white-balance-color-temperature-tint-offline",
+  "routeType": "guides",
+  "slug": "fix-video-white-balance-color-temperature-tint-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open White Balance & Tint Controls in Studio Editor",
+  "secondaryCtaPath": "/app/white-balance-auto",
+  "secondaryCtaLabel": "Launch Standalone Auto White Balance Tool",
+  "title": "Fix Video White Balance, Color Temperature & Tint Offline | ClipSafe",
+  "description": "Correct orange tungsten casts, cold blue shade, and green fluorescent lighting in MP4, MOV, or WebM videos using Kelvin Temperature (-100..+100) and Green/Magenta Tint (-100..+100) controls locally in your browser—100% offline.",
+  "h1": "Fix Video White Balance, Color Temperature & Tint Offline in Your Browser",
+  "subtitle": "Neutralize yellow indoor lighting, icy blue outdoor shade, or sickly green fluorescent casts with precision Temp (K) and Tint (G/M) sliders in ClipSafe's Studio Editor or Auto White Balance tool—zero uploads.",
+  "directAnswer": "Load your video in ClipSafe's Studio Video Editor (/editor), expand the Color Temp, Split-Tone & Film Print LUT section inside the lazy Video Scopes panel, and adjust Temp (K) (-100 cool blue to +100 warm amber) and Tint (G/M) (-100 green to +100 magenta) with Print Mix at 100% to restore natural neutrals and accurate skin tones—100% offline in your browser with zero uploads and zero watermarks.",
+  "sourceFormat": "Any Local Video With Warm Tungsten, Cool Shade, or Green/Magenta Lighting Cast (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Color-Corrected Video With Neutral Whites & Natural Skin Tones (100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Dual-Axis Kelvin Temperature + Green/Magenta Tint",
+      "from": "Basic brightness/contrast sliders that cannot neutralize green LED/fluorescent spikes or warm tungsten casts without muddying skin tones",
+      "to": "Independent Temp (K) (-100..+100 cool-to-warm) and Tint (G/M) (-100..+100 green-to-magenta) axes plus dry/wet Mix control and live Video Scopes feedback"
+    },
+    {
+      "aspect": "Instant Creative Presets + Exact Bypass A/B Verification",
+      "from": "Guessing whether a white-balance correction went too far without a quick before/after toggle or scopes reference",
+      "to": "One-click Bypass toggle for instant before/after comparison, polite live parameter readout, and optional Golden Hour Warmth or Fuji 3513 Cool Mint starting looks"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload PWA Architecture",
+      "from": "Uploading multi-gigabyte camera originals to slow cloud editors that require internet access, subscriptions, or add export watermarks",
+      "to": "Runs 100% locally in your browser with deterministic RGBA color math and FFmpeg.wasm—works completely offline once loaded with zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Fix green fluorescent or cheap LED lighting casts first by nudging Tint (G/M) toward magenta (+6 to +18) before dialing Kelvin Temp (K) so skin tones stay healthy.",
+    "Use neutral white shirts, paper, or gray walls while toggling Bypass on and off to confirm your eyes have not adapted to a lingering warm or cool color cast.",
+    "When warming up overcast outdoor footage, start with a gentle Temp (K) shift of +10 to +25 (or Golden Hour Warmth at 40%–60% Mix) to avoid clipping yellow highlights.",
+    "Need one-click automatic white-balance neutralization on a standalone clip without opening a timeline? Launch ClipSafe's Auto White Balance (/app/white-balance-auto) or Color Balance (/app/color-balance) tool."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Color-Cast Video Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP4, MOV, WebM, or MKV clip onto the timeline. Your video stays in local browser memory and works even offline."
+    },
+    {
+      "name": "Open Video Scopes & Expand Color Temp / Split-Tone",
+      "text": "Open the lazy-loaded Video Scopes panel in /editor and expand the Color Temp, Split-Tone & Film Print LUT section to reveal Temp (K) and Tint (G/M)."
+    },
+    {
+      "name": "Neutralize Temperature & Green/Magenta Tint",
+      "text": "Drag Temp (K) negative to cool overly orange tungsten shots or positive to warm blue shade, then adjust Tint (G/M) toward magenta or green to remove LED/fluorescent casts."
+    },
+    {
+      "name": "A/B Check With Bypass & Export Privately",
+      "text": "Toggle Bypass to compare original vs corrected neutrals, confirm the live status readout, and export your color-balanced video locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I fix video white balance in ClipSafe without an internet connection?",
+      "answer": "Yes. ClipSafe is an offline-capable PWA powered by client-side JavaScript and FFmpeg.wasm. Once loaded in your browser, white-balance, temperature, and tint grading run 100% locally with zero uploads."
+    },
+    {
+      "question": "What is the difference between Temp (K) and Tint (G/M) when fixing white balance?",
+      "answer": "Temp (K) corrects the blue-to-amber Kelvin axis caused by daylight shade vs warm tungsten bulbs, while Tint (G/M) corrects the green-to-magenta axis commonly caused by fluorescent tubes and mixed LED panels."
+    },
+    {
+      "question": "Does white-balance adjustment in ClipSafe preserve video alpha transparency?",
+      "answer": "Yes. ClipSafe's Color Temperature & Split-Tone RGBA engine adjusts only the RGB channels and preserves the alpha channel verbatim without mutating source frame buffers."
+    },
+    {
+      "question": "When should I use /editor versus the standalone /app/white-balance-auto tool?",
+      "answer": "Use /editor when you want manual Kelvin Temp (K) and Tint (G/M) precision alongside Video Scopes, split-toning, and multi-track timeline edits. Use /app/white-balance-auto for fast automatic single-clip correction."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/white-balance-auto",
+    "/app/color-balance",
+    "/guides/apply-kodak-2383-film-print-lut-split-tone-video-browser"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-chromatic-aberration-lens-fringe-crt-phosphor-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-chromatic-aberration-lens-fringe-crt-phosphor-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/chromatic-aberration",
+  "ctaLabel": "Open Chromatic Aberration Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Video Chromatic Aberration, Lens Fringe & CRT Phosphor RGB Shift Offline | ClipSafe",
+  "description": "Apply Subtle Lens, CRT Phosphor Fringe, Music Video, or Extreme 3D red/blue RGB channel shifts to video locally in your browser with FFmpeg rgbashift and zero uploads.",
+  "h1": "Add Video Chromatic Aberration, Lens Fringe & CRT Phosphor RGB Shift Offline",
+  "subtitle": "Create authentic vintage lens dispersion, CRT phosphor misconvergence, or bold RGB split effects in ClipSafe (/app/chromatic-aberration) with zero uploads.",
+  "directAnswer": "Open ClipSafe's standalone Chromatic Aberration tool (/app/chromatic-aberration), drop your video clip, and choose Subtle Lens, CRT Phosphor Fringe, Music Video, or Extreme 3D. Dial Red Horizontal Shift (-30 to +30 px), Blue Horizontal Shift (-30 to +30 px), and Vertical Fringe (-15 to +15 px) with live pixel-spread telemetry, then export locally via FFmpeg WebAssembly with zero watermarks.",
+  "sourceFormat": "Music Videos, Gaming Edits, Retro VHS Reels, or Stylized Promos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Chromatic-Aberration Stylized MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Independent Red/Blue Horizontal & Vertical Pixel Shift vs. Fixed Presets",
+      "from": "One-size-fits-all glitch filters that blur text and offer no control over horizontal vs. vertical fringe geometry",
+      "to": "Precision FFmpeg rgbashift controls for Red Horizontal, Blue Horizontal, and symmetrical Vertical Fringe backed by four studio presets"
+    },
+    {
+      "aspect": "Four Calibrated Intensity Tiers vs. Guessing Pixel Offsets",
+      "from": "Overshooting pixel shifts on 1080p clips and making titles unreadable",
+      "to": "Four tailored tiers—Subtle Lens (±3 px), CRT Phosphor Fringe (±6 px), Music Video (±10 px), and Extreme 3D (±22 px)—with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Client-Side Rendering vs. Watermarked Web FX Sites",
+      "from": "Uploading clips to online effect generators that add logos or cap export resolution",
+      "to": "Zero-upload browser-local FFmpeg rendering with full CRF quality control and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Subtle Lens (±3 px, 0 px vertical) for narrative footage or clips containing small subtitles so text remains crisp and legible.",
+    "Use CRT Phosphor Fringe (±6 px, +1 px vertical) to mimic analog cathode-ray beam misconvergence without overwhelming midtone detail.",
+    "Extreme 3D (±22 px, +6 px vertical) works best on short beat-drop transitions, title hits, or psychedelic visuals rather than entire long-form videos.",
+    "Want multi-track timeline keyframes and live optical scopes alongside vintage color plates? Open ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Chromatic Aberration (/app/chromatic-aberration)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—your media stays 100% local."
+    },
+    {
+      "name": "Pick a Chromatic Aberration Preset",
+      "text": "Select Subtle Lens, CRT Phosphor Fringe, Music Video, or Extreme 3D for instant calibrated RGB channel separation."
+    },
+    {
+      "name": "Fine-Tune Horizontal & Vertical Fringe",
+      "text": "Adjust Red Horizontal Shift, Blue Horizontal Shift, Vertical Fringe, and CRF quality while checking the live telemetry readout."
+    },
+    {
+      "name": "Export Offline in Your Browser",
+      "text": "Render your stylized MP4 or WebM locally with FFmpeg WebAssembly—zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe generate chromatic aberration?",
+      "answer": "ClipSafe uses FFmpeg's native rgbashift filter to offset the Red and Blue color planes horizontally and vertically relative to Green with even-dimension safety."
+    },
+    {
+      "question": "Which preset looks most like a vintage cinema lens?",
+      "answer": "Subtle Lens (±3 px horizontal, 0 px vertical) introduces a restrained red/blue edge fringe modeled after wide-open vintage glass without distracting from the subject."
+    },
+    {
+      "question": "Can I create an asymmetric RGB shift?",
+      "answer": "Yes. Red Horizontal Shift and Blue Horizontal Shift have independent sliders (-30 to +30 px) so you can shift one channel further than the other."
+    },
+    {
+      "question": "Does Chromatic Aberration work offline with zero uploads?",
+      "answer": "Yes. All video processing happens locally in your browser via WebAssembly with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/chromatic-aberration",
+    "/editor",
+    "/guides/video-tone-curves-vintage-cinematic-cross-process-presets-offline-browser"
+  ]
+}

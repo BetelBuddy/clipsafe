@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-film-print-2383-halation-cineon-shoulder-offline-browser",
+  "routeType": "guides",
+  "slug": "video-film-print-2383-halation-cineon-shoulder-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor (2383 Print Halation)",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Open Film Grain Tool",
+  "title": "Add 2383 Film Print Halation & Cineon Log Shoulder Offline | ClipSafe",
+  "description": "Create authentic Kodak 2383 print-film red-orange highlight halation scatter and Cineon Log-to-Lin soft shoulder highlight roll-off locally in your browser—100% offline.",
+  "h1": "Add 2383 Film Print Halation & Cineon Log Shoulder Offline",
+  "subtitle": "Emulate anti-halation backing red-orange highlight bloom, 10-bit Cineon black/white reference curves, and theatrical 2383 print roll-off inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the 3-Strip Technicolor & Print Halation panel inside Video Scopes, and click the 2383 Print Halation or Cineon Soft Shoulder preset. Tune Film Gamma, Cineon Shoulder Softness, Halation Intensity, and Halation Radius (px) to add red-orange specular halation and creamy highlight compression locally in your browser with zero uploads.",
+  "sourceFormat": "Digital Cinema, Mirrorless Log, or Rec.709 Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Filmic 2383 Print Video With Red-Orange Highlight Halation & Soft Cineon Shoulder (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Red-Orange Emulsion Halation vs. Generic White Glow",
+      "from": "Milky white digital bloom that washes out midtones and lowers perceived sharpness",
+      "to": "Threshold-gated red-orange scatter mimicking light reflecting off motion-picture film base backing around bright practicals"
+    },
+    {
+      "aspect": "Cineon Print Shoulder Compression vs. Hard Digital Highlight Clipping",
+      "from": "Harsh digital highlight clipping around windows, streetlights, and sky speculars",
+      "to": "Smooth Cineon 10-bit black/white reference mapping with hyperbolic shoulder knee softness and optical saturation roll-off"
+    },
+    {
+      "aspect": "Zero-Upload Browser Rendering vs. Paid Film Emulation Plugins",
+      "from": "Installing heavy GPU plugins or uploading footage to cloud film-look web apps",
+      "to": "Instant deterministic browser preview and FFmpeg curves/gblur/blend export with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Halation Radius between 4px and 7px for 1080p footage so red-orange edge bloom hugs high-contrast practical lights naturally.",
+    "Use Cineon Soft Shoulder (70%–85% shoulder softness) on bright outdoor daylight clips to compress sky highlights smoothly without losing midtone punch.",
+    "Avoid pushing Halation Intensity past 60% on bright indoor interviews so skin highlights remain clean and balanced.",
+    "Verify the live telemetry summary (Mode, Dye C/M/Y, Gamma, Halation %, Radius, Mix %) before rendering your final master."
+  ],
+  "howTo": [
+    {
+      "name": "Load Footage in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your clip directly into the browser timeline and open the Video Scopes inspector—everything runs 100% locally."
+    },
+    {
+      "name": "Apply 2383 Print Halation or Cineon Soft Shoulder",
+      "text": "Select a one-click studio preset in the 3-Strip Technicolor & Print Halation panel for instant theatrical print response."
+    },
+    {
+      "name": "Sculpt Cineon Shoulder & Halation Radius",
+      "text": "Refine Cineon Shoulder Softness (%), Film Gamma, Halation Intensity (%), and Halation Radius (px) to match your lighting."
+    },
+    {
+      "name": "Render Offline Without Watermarks",
+      "text": "Export your finished 2383 print-emulated video locally using FFmpeg.wasm with complete privacy."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What causes red-orange halation on real 35mm motion-picture film?",
+      "answer": "Intense highlights pass through the film emulsion, reflect off the film base backing, and re-expose the red-sensitive bottom layer—creating a warm red-orange halo around bright edges."
+    },
+    {
+      "question": "What is the Cineon Soft Shoulder preset best used for?",
+      "answer": "Cineon Soft Shoulder applies gentle print toe lift and wide hyperbolic highlight compression (78% shoulder softness) so digital highlights roll off smoothly like scanned motion-picture negative."
+    },
+    {
+      "question": "Can I use 2383 Print Halation with ClipSafe's Film Grain tool?",
+      "answer": "Yes. You can grade with 2383 Print Halation in the Studio Editor and layer organic grain via /app/film-grain or the editor's denoise/grain panel."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply film halation?",
+      "answer": "Never. All pixel processing and FFmpeg filtergraph rendering run 100% offline inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/app/film-print",
+    "/app/vignette"
+  ]
+}

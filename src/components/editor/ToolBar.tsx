@@ -1,6 +1,9 @@
 import { useState, useCallback, useRef, useEffect, Suspense } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Link } from 'react-router-dom';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Text } from '@astryxdesign/core/Text';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useEditorStore } from '@/stores/editorStore';
 import { useCaptionsStore } from '@/stores/captionsStore';
@@ -163,7 +166,7 @@ export function ToolBar({
         className="min-h-11 py-1 border-b border-border flex flex-wrap items-center justify-between px-2 sm:px-2.5 gap-x-1 gap-y-1 sm:gap-x-1.5 bg-card flex-shrink-0 w-full min-w-0"
       >
         {/* Left: Home (Pinned), Project Name (Pinned) & Save Status */}
-        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 xl:flex-initial">
+        <HStack align="center" gap={1} className="sm:gap-1.5 min-w-0 flex-1 xl:flex-initial">
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 pr-1 hover:opacity-80 transition-opacity shrink-0"
@@ -171,10 +174,12 @@ export function ToolBar({
             aria-label="Back to Home"
           >
             <Home className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
-            <span className={cn('text-xs font-bold tracking-tight', isCompact ? 'hidden' : 'hidden xl:inline')}>ClipSafe</span>
+            <Text as="span" className={cn('text-xs font-bold tracking-tight', isCompact ? 'hidden' : 'hidden xl:inline')}>
+              ClipSafe
+            </Text>
           </Link>
 
-          <div className={cn('w-px h-4 bg-border shrink-0', desktopBlockOnly)} />
+          <Divider orientation="vertical" className={cn('h-4 shrink-0', desktopBlockOnly)} />
 
           {editingName ? (
             <Input
@@ -235,11 +240,11 @@ export function ToolBar({
               Storage full
             </span>
           )}
-        </div>
+        </HStack>
 
         {/* Undo/Redo (Pinned) + Desktop Secondary Editing Controls */}
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-          <div className={cn('w-px h-4 bg-border mx-0.5', desktopBlockOnly)} />
+          <Divider orientation="vertical" className={cn('h-4 mx-0.5', desktopBlockOnly)} />
 
           <Tooltip>
             <TooltipTrigger asChild>

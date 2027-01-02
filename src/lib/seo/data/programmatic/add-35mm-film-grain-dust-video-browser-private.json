@@ -1,0 +1,82 @@
+{
+  "path": "/guides/add-35mm-film-grain-dust-video-browser-private",
+  "routeType": "guides",
+  "slug": "add-35mm-film-grain-dust-video-browser-private",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Film Grain Engine in Studio Editor",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Launch Standalone Film Grain Tool",
+  "title": "Add 35mm Film Grain & Organic Dust to Video in Browser (Private) | ClipSafe",
+  "description": "Apply deterministic Kodak Vision3 35mm, Tri-X 16mm monochrome, and IMAX 65mm silver-halide film grain with organic dust speckles directly in your browser—100% private with zero uploads.",
+  "h1": "Add 35mm Film Grain & Archival Dust to Video Privately in Your Browser",
+  "subtitle": "Give clean digital footage tactile Kodak Vision3 35mm and Tri-X 16mm silver-halide grain, adjustable grain size (0.5–4.0 px), organic dust speckles, and subtle gate weave inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Open your footage in ClipSafe's Studio Video Editor (/editor), launch the lazy-loaded Video Scopes & Color panel, and expand Film Grain & 35mm Texture. Pick a one-click studio preset—Kodak Vision3 35mm, Tri-X 16mm Doc, Super8 Home Reel, or IMAX 65mm Clean—or dial Intensity (0–100%), Grain Size (0.5–4.0 px), Dust (0–100%), and Gate Weave (0–4 px) locally in your browser with zero file uploads, no account required, and zero watermarks.",
+  "sourceFormat": "Digital Mirrorless, Cinema, Smartphone, or Screen-Recorded Video (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Cinematic 35mm / 16mm Film-Grained Video With Silver-Halide Midtone Texture & Organic Dust (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Silver-Halide Luma Weighting & Deterministic Stocks",
+      "from": "Flat uniform noise overlays that muddy deep shadows, clip highlights, and repeat obvious looped grain patterns",
+      "to": "Four deterministic photographic stocks (35mm Kodak 250D, 16mm Tri-X Mono, Super8 Vintage, IMAX 65mm Fine) with midtone/shadow luma weighting, chroma dye-cloud control, and repeatable 32-bit integer hashing"
+    },
+    {
+      "aspect": "Studio Presets, Dust Speckles & Instant A/B Bypass",
+      "from": "Stacking gigabyte-sized stock grain ProRes plates and blend modes across multiple timeline tracks",
+      "to": "Four one-click studio presets (Kodak Vision3 35mm, Tri-X 16mm Doc, Super8 Home Reel, IMAX 65mm Clean) plus live Intensity, Grain Size, Dust, and Gate Weave sliders with one-click Bypass A/B comparison"
+    },
+    {
+      "aspect": "Zero-Upload Browser Privacy",
+      "from": "Uploading unreleased client commercials, indie short films, or documentary footage to cloud film-emulation services",
+      "to": "100% browser-side deterministic RGBA processing and FFmpeg.wasm export—zero server uploads, zero sign-up, offline PWA support, and watermark-free exports"
+    }
+  ],
+  "pitfalls": [
+    "Start with Kodak Vision3 35mm (45% intensity, 1.4 px grain size, 12% dust) for narrative 1080p/4K footage, or switch to IMAX 65mm Clean (22% intensity, 0.8 px size, 0% dust) when you only want subtle digital de-sterilization.",
+    "Use Tri-X 16mm Doc (68% intensity, 2.2 px grain size, 0% chroma grain) on monochrome or desaturated documentary sequences so grain stays purely luma-driven without distracting color speckles.",
+    "Keep Dust (%) under 20% on modern 35mm looks—high dust density reads naturally on archival 16mm and Super8 reels but can distract viewers during clean commercial interviews.",
+    "Export at a slightly higher bitrate or lower CRF (18–20) after adding fine 35mm film grain so H.264 compression preserves crisp organic silver-halide texture instead of smoothing it into macroblocks."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Clip Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP4, MOV, or WebM footage onto the timeline. Every frame remains strictly in local browser memory with zero server uploads."
+    },
+    {
+      "name": "Expand Film Grain & 35mm Texture",
+      "text": "Open the Video Scopes panel in /editor and expand the collapsible Film Grain & 35mm Texture section."
+    },
+    {
+      "name": "Choose a Photographic Stock Preset",
+      "text": "Click Kodak Vision3 35mm, Tri-X 16mm Doc, Super8 Home Reel, or IMAX 65mm Clean to immediately configure stock luma response, grain cluster size, chroma texture, dust, and gate weave."
+    },
+    {
+      "name": "Fine-Tune Grain, Dust & Export Privately",
+      "text": "Adjust Intensity (%), Grain Size (px), Dust (%), and Gate Weave (px), toggle Bypass to A/B check your frame, and export your finished film-textured video locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does adding 35mm film grain and dust in ClipSafe upload my video to a server?",
+      "answer": "No. ClipSafe executes its deterministic Film Grain & 35mm Texture engine and FFmpeg.wasm export 100% locally inside your web browser. Your media files never leave your device."
+    },
+    {
+      "question": "What film stocks are included in ClipSafe's Film Grain & 35mm Texture engine?",
+      "answer": "ClipSafe includes four studio presets backed by distinct stocks: Kodak Vision3 35mm (35mm-kodak-250d), Tri-X 16mm Doc (16mm-tri-x-mono), Super8 Home Reel (super8-vintage), and IMAX 65mm Clean (imax-65mm-fine)."
+    },
+    {
+      "question": "When should I use the Studio Editor Film Grain engine vs the standalone Film Grain tool (/app/film-grain)?",
+      "answer": "Use the Studio Editor (/editor) when you want full 35mm/16mm/Super8/65mm stock modeling with adjustable grain size (0.5–4.0 px), archival dust speckles, gate weave, and multi-track grading. Use /app/film-grain for rapid single-file FFmpeg noise grain presets."
+    },
+    {
+      "question": "Is ClipSafe's 35mm film grain and dust workflow free and watermark-free?",
+      "answer": "Yes. ClipSafe is 100% free, open source (MIT), requires no account or sign-up, works offline once loaded, and never adds watermarks to your exports."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/guides/create-super8-vintage-film-gate-weave-effect-online",
+    "/guides/add-film-halation-bloom-glow-video-browser"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-compressor-vocal-podcast-broadcast-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-compressor-vocal-podcast-broadcast-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/compressor",
+  "ctaLabel": "Open Audio Compressor Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Compress Video & Podcast Audio With Studio Vocal & Broadcast Presets Offline | ClipSafe",
+  "description": "Even out quiet dialogue and loud peaks using 4 studio compressor presets—Vocal Leveler, Podcast Broadcast, Gentle Master, and Punchy Limiter—100% offline.",
+  "h1": "Compress Video & Podcast Audio With Studio Vocal & Broadcast Presets Offline",
+  "subtitle": "Tame erratic speaking levels and add broadcast presence without re-encoding video using ClipSafe's Audio Compressor tool (/app/compressor)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Audio Compressor tool (/app/compressor), drop your video or audio file, and pick one of 4 studio presets: Vocal Leveler (3.5:1), Podcast Broadcast (5:1), Gentle Master (2:1), or Punchy Limiter (8:1). ClipSafe applies FFmpeg acompressor with calibrated threshold, attack, release, and makeup gain while copying your video stream losslessly—100% locally in your browser.",
+  "sourceFormat": "Podcasts, YouTube Talking-Head Videos, Interviews, Gaming Clips, or Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Dynamically Compressed Broadcast Audio & Stream-Copied Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Dynamic Compression vs. Raw Unprocessed Dialogue",
+      "from": "Viewers constantly riding their volume knob because whispers are inaudible and laughter clips",
+      "to": "Smooth 2:1 to 8:1 FFmpeg acompressor leveling that keeps every word clear and consistent"
+    },
+    {
+      "aspect": "4 Studio Presets With Live Telemetry vs. Guesswork Sliders",
+      "from": "Struggling to balance threshold, ratio, attack, release, and makeup gain from scratch",
+      "to": "One-click Vocal Leveler, Podcast Broadcast, Gentle Master, and Punchy Limiter presets with live status readouts"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy vs. Cloud Re-Encoding",
+      "from": "Uploading multi-gigabyte video files to cloud audio fixers that compress video quality",
+      "to": "Instant local FFmpeg.wasm audio compression with lossless video stream copy and zero server uploads"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Makeup Gain too high on noisy recordings, as heavy compression raises room hum and air-conditioner noise between sentences.",
+    "Use Vocal Leveler (3.5:1, 10 ms attack) for single-speaker narration and Podcast Broadcast (5:1, -22 dB threshold) when multiple guests have uneven mic distances.",
+    "Choose Gentle Master (2:1, 25 ms attack) for music-heavy videos so drum transients retain natural punch.",
+    "Follow dynamic compression with Volume Normalize (/app/volume-normalize) if you also need an exact -14 LUFS YouTube or -16 LUFS podcast target."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Audio Compressor (/app/compressor)",
+      "text": "Drag and drop your MP4, MOV, WebM, WAV, or MP3 file into the browser—everything stays local on your device."
+    },
+    {
+      "name": "Pick a Studio Compression Preset",
+      "text": "Click Vocal Leveler, Podcast Broadcast, Gentle Master, or Punchy Limiter to load tuned threshold, ratio, attack, release, and makeup values."
+    },
+    {
+      "name": "Fine-Tune Threshold, Ratio & Bitrate",
+      "text": "Optionally adjust Threshold (-40 to -2 dB), Ratio (1.5:1 to 16:1), Attack/Release, and 128–320 kbps output bitrate while checking the live status bar."
+    },
+    {
+      "name": "Export Offline With Zero Video Re-Encoding",
+      "text": "Click Export to download your compressed, broadcast-ready file locally with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which Audio Compressor preset is best for YouTube and podcasts?",
+      "answer": "Start with Vocal Leveler (3.5:1 at -18 dB) for single-host videos, or Podcast Broadcast (5:1 at -22 dB) for multi-guest conversations with wider volume swings."
+    },
+    {
+      "question": "Does compressing audio degrade my video quality?",
+      "answer": "No. ClipSafe copies the video stream directly without re-encoding, processing only the audio track via FFmpeg.wasm."
+    },
+    {
+      "question": "What does Makeup Gain do in the Audio Compressor?",
+      "answer": "Makeup Gain restores overall loudness after loud peaks are reduced by compression, bringing quieter dialogue up to an even, comfortable listening level."
+    },
+    {
+      "question": "Is my audio sent to any external server?",
+      "answer": "Never. All compression runs 100% locally inside your web browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/compressor",
+    "/editor",
+    "/guides/audio-volume-normalize-lufs-streaming-broadcast-presets-offline-browser"
+  ]
+}

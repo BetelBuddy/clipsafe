@@ -1,0 +1,82 @@
+{
+  "path": "/guides/extract-video-frames-zip-png-jpg-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "extract-video-frames-zip-png-jpg-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/extract-frames",
+  "ctaLabel": "Launch Extract Frames (ZIP) Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Full Studio Video Editor",
+  "title": "Extract Video Frames to ZIP (PNG & JPG Presets) Offline | ClipSafe",
+  "description": "Batch-extract lossless PNG or compact JPEG image sequences from any video into a downloadable ZIP archive locally in your browser with 4 frozen studio presets—zero uploads.",
+  "h1": "Extract Video Frames to ZIP (PNG & JPG Presets) Offline in Browser",
+  "subtitle": "Export storyboards, ML training frames, or 4 fps action bursts into a ready-to-download ZIP archive using /app/extract-frames—100% offline.",
+  "directAnswer": "Open ClipSafe's Extract Frames (ZIP) tool (/app/extract-frames), drop your video locally, and pick one of 4 deeply frozen studio presets: Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG). Fine-tune Extraction Rate (0.2–10 fps), Image Format (PNG/JPEG), and Max Width, then click Extract Frames to ZIP—100% offline with zero uploads.",
+  "sourceFormat": "MP4, MOV, WebM, MKV, or Screen Recordings Requiring Image Sequence Extraction",
+  "targetFormat": "Numbered Lossless PNG or High-Quality JPEG Image Sequence Packaged in a Single ZIP Archive (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Frozen Studio Presets + Live Status Telemetry vs. Manual CLI Flags",
+      "from": "Memorizing FFmpeg fps, scale, and q:v flags and manually zipping hundreds of frame files",
+      "to": "One-click frozen studio presets with live fps, format, and resolution readout plus automatic ZIP packaging"
+    },
+    {
+      "aspect": "Lossless PNG vs. Compact JPEG Image Sequences",
+      "from": "Exporting uncompressed frames when you only need a lightweight storyboard, or losing crisp text detail in compressed JPEGs",
+      "to": "Switch cleanly between Lossless PNG for UI/design captures and q:v=2 JPEG for fast multi-minute storyboards"
+    },
+    {
+      "aspect": "100% Local Browser Extraction vs. Cloud Video-to-Images Sites",
+      "from": "Uploading private product demos, medical footage, or unreleased trailers to third-party servers",
+      "to": "FFmpeg.wasm extracts and zips every frame strictly inside your browser with zero uploads and no watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Avoid setting 10 fps PNG on long multi-minute 4K videos—each uncompressed 4K PNG can exceed 8 MB, so use Storyboard (0.5 fps JPG) or set Max Width to 1280px for long clips.",
+    "Set Max Width to 0 to preserve the exact original video resolution without rescaling.",
+    "Use Action Burst (4 fps PNG, 1920px max width) when hunting for the sharpest sports or product-shot still frame to use as a thumbnail.",
+    "Need to trim your clip down to a short segment before extracting frames? Open ClipSafe's Studio Editor (/editor) first."
+  ],
+  "howTo": [
+    {
+      "name": "Open Extract Frames (ZIP) & Drop Your Video",
+      "text": "Navigate to /app/extract-frames and select your local video file. Processing happens entirely on your device."
+    },
+    {
+      "name": "Select One of 4 Studio Extraction Presets",
+      "text": "Click Storyboard (0.5 fps JPG), 1 Frame / Sec (PNG), Action Burst (4 fps PNG), or Compact Web (2 fps JPG)."
+    },
+    {
+      "name": "Review Live Frame Rate, Format & Resolution Status",
+      "text": "Adjust Extraction Rate (0.2–10 fps), PNG/JPEG format, or Max Width while checking the live status summary."
+    },
+    {
+      "name": "Extract & Download the Complete ZIP Archive",
+      "text": "Click Extract Frames to ZIP to generate numbered frame_0001 images and download them bundled in extracted_frames.zip."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How are extracted frames named inside the ZIP archive?",
+      "answer": "Frames are sequentially zero-padded as frame_0001.png (or frame_0001.jpg) in chronological order, making them ready for storyboards, timelapses, or dataset pipelines."
+    },
+    {
+      "question": "Does ClipSafe preserve aspect ratio when I set a Max Width?",
+      "answer": "Yes. ClipSafe applies even-dimension scaling (scale=WIDTH:-2) so the height adjusts proportionally with zero stretching or distortion."
+    },
+    {
+      "question": "Can I preview extracted frames before downloading the ZIP?",
+      "answer": "Yes. ClipSafe displays instant visual previews of extracted frames alongside the complete extracted_frames.zip download."
+    },
+    {
+      "question": "Are my videos or extracted frames ever uploaded to a server?",
+      "answer": "Never. All FFmpeg.wasm frame decoding and ZIP packaging happen 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/extract-frames",
+    "/editor",
+    "/app/deinterlace",
+    "/app/audio-only-export"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/make-slowed-tape-varispeed-audio-offline-no-upload",
+  "routeType": "guides",
+  "slug": "make-slowed-tape-varispeed-audio-offline-no-upload",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Tape Varispeed Engine in Studio Editor",
+  "secondaryCtaPath": "/app/audio-speed",
+  "secondaryCtaLabel": "Launch Standalone Audio Speed Tool",
+  "title": "Make Slowed Tape Varispeed Audio Offline (No Upload) | ClipSafe",
+  "description": "Create warm slowed-down analog tape varispeed (0.84x / -3 st) and wide stereo micro-detune (±12¢) audio locally in your browser—100% private offline DSP with zero uploads or watermarks.",
+  "h1": "Make Slowed Tape Varispeed & Stereo Micro-Detune Audio Offline (No Upload)",
+  "subtitle": "Craft dreamy slowed + pitched tape varispeed edits and lush opposing ±12¢ stereo micro-detune thickening using Slowed Tape (-3 st) and Stereo Micro-Detune (±12¢) inside ClipSafe's Studio Editor—zero uploads.",
+  "directAnswer": "Drop your track or video into ClipSafe's Studio Video Editor (/editor), open the lazy Audio Mixer panel, expand Pitch Shifter & Tape Varispeed, and click Slowed Tape (-3 st) for classic 0.84x linearly resampled analog tape slowdown—or click Stereo Micro-Detune (±12¢) for wide opposing left/right micro-shift thickening. Everything runs 100% locally in your browser with soft safety limiting, zero uploads, offline PWA support, and zero watermarks.",
+  "sourceFormat": "Any Local Song, Beat, Lo-Fi Loop, Vocal Stem, or Video Clip (MP4, MOV, WAV, MP3, M4A, or WebM)",
+  "targetFormat": "Slowed Tape Varispeed or Wide Stereo Micro-Detuned Audio/Video (Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Authentic Tape Varispeed vs Time-Stretched Slowdown",
+      "from": "Digital tempo-only slowdowns that leave pitch locked and introduce metallic granular phasiness on drums and synths",
+      "to": "True linearly resampled Tape Varispeed mode where pitch and speed drop together (e.g., Slowed Tape -3 st ≈ 0.84x speed) for smooth, artifact-free analog warmth"
+    },
+    {
+      "aspect": "Opposing L/R Stereo Micro-Detune Thickening",
+      "from": "Stacking multiple duplicated tracks manually and nudging cents per channel in a heavy desktop DAW just to widen a mono synth or chorus",
+      "to": "One-click Stereo Micro-Detune (±12¢) preset applying opposing +12¢ left and -12¢ right micro-shifts at 50% dry/wet Mix for instant, phase-balanced stereo depth"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Browser Processing",
+      "from": "Uploading unreleased demos, copyrighted beats, or personal edits to ad-heavy online 'slowed + reverb' generators with queue delays",
+      "to": "100% browser-local Float32Array DSP and FFmpeg.wasm export—works completely offline after first load with zero uploads and watermark-free output"
+    }
+  ],
+  "pitfalls": [
+    "Start with Slowed Tape (-3 st) for the classic ~0.84x slowed-down lo-fi aesthetic; pushing below -6 semitones can make kick drums and sub-bass lose punch unless you trim low-end mud in the Audio Mixer EQ.",
+    "Pair Stereo Micro-Detune (±12¢) with a 40%–60% Mix on guitars, synth pads, or backing vocals—keeping Mix at 100% can sound chorusy on lead narration.",
+    "Always toggle Bypass after dialing varispeed or micro-detune to check perceived loudness; ClipSafe's soft safety limiter keeps peaks <= 0.99 to prevent harsh digital clipping.",
+    "If you want to layer lush hall reverb or slapback echo on top of your slowed edit, chain your output directly into ClipSafe's standalone Echo & Reverb tool (/app/echo) or adjust tempo cleanly in Audio Speed (/app/audio-speed)."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Audio or Video Locally in /editor",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your MP3, WAV, M4A, MP4, or MOV clip onto the timeline. Your media stays strictly on your device with zero uploads."
+    },
+    {
+      "name": "Open Pitch Shifter & Tape Varispeed in Audio Mixer",
+      "text": "Open the Audio Mixer panel inside /editor and expand the collapsible Pitch Shifter & Tape Varispeed section."
+    },
+    {
+      "name": "Apply Slowed Tape (-3 st) or Stereo Micro-Detune (±12¢)",
+      "text": "Click Slowed Tape (-3 st) to engage linearly resampled 0.84x tape varispeed slowdown, or select Stereo Micro-Detune (±12¢) to widen stereo tracks with opposing L/R cents."
+    },
+    {
+      "name": "Fine-Tune Pitch, Fine Cents & Mix, Then Export Offline",
+      "text": "Adjust Pitch (st), Fine (¢), and Mix (%) to taste, compare against dry audio with Bypass, and export your slowed or widened file locally without watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I make slowed tape varispeed audio completely offline in ClipSafe?",
+      "answer": "Yes. Once ClipSafe has loaded as a PWA in your browser, both the Audio Pitch Shifter & Tape Varispeed engine in /editor and standalone FFmpeg.wasm audio tools work 100% offline with zero uploads."
+    },
+    {
+      "question": "What is the difference between Tape Varispeed and standard Audio Speed?",
+      "answer": "Tape Varispeed links playback speed and pitch together like slowing down an analog reel-to-reel tape machine (-3 semitones equals ~0.84x speed), producing warm, artifact-free timbre. Standard tempo tools like /app/audio-speed let you change speed independently."
+    },
+    {
+      "question": "How does Stereo Micro-Detune (±12¢) widen a track?",
+      "answer": "Stereo Micro-Detune shifts the left channel up by +fineCents and the right channel down by -fineCents (default ±12¢ at 50% dry/wet Mix), creating subtle stereo decorrelation and lush studio thickening without harsh comb filtering."
+    },
+    {
+      "question": "How can I make a full 'slowed + reverb' edit privately in ClipSafe?",
+      "answer": "Apply the Slowed Tape (-3 st) preset in /editor's Audio Mixer, then add room or hall ambience using ClipSafe's Echo & Reverb tool (/app/echo) for a 100% local, watermark-free slowed + reverb export."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/audio-speed",
+    "/app/echo",
+    "/guides/change-audio-pitch-preserve-voice-formants-browser"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-petzval-swirl-field-curvature-astigmatism-offline-browser",
+  "routeType": "guides",
+  "slug": "video-petzval-swirl-field-curvature-astigmatism-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Open Video Vignette Tool",
+  "title": "Add Petzval Swirl Field-Curvature & Portrait Tunnel Optics Offline | ClipSafe",
+  "description": "Emulate 1840 Joseph Petzval brass portrait lens field curvature, sharp central sweet-spot falloff, and tangential radial swirl in video directly in your browser—100% offline.",
+  "h1": "Add Petzval Swirl Field-Curvature & Portrait Tunnel Optics Offline",
+  "subtitle": "Keep your center subject crisp while curving the focal plane into classic tangential brass-lens swirl inside ClipSafe Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand Petzval Swirl Field-Curvature & Brass Astigmatism inside Video Scopes, and choose 85mm Brass Portrait or Dreamy Portrait Tunnel. Tune Tangential Swirl Strength (0–100%), Petzval Field Curvature (0–100%), Sweet-Spot Radius (15–75%), and Optical Barrel Vignette while previewing the Sweet-Spot Mask diagnostic—100% offline.",
+  "sourceFormat": "Digital Portrait, Narrative Cinema, Music Video, or Documentary Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Petzval Curved-Field Swirl & Brass Vignette Graded Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Petzval Field-Curvature Sweet Spot vs. Uniform Radial Blur",
+      "from": "Generic radial blur smears center facial detail and creates harsh synthetic rings at frame edges",
+      "to": "Smoothstep central sweet-spot radius preserves tack-sharp subject detail while progressively swirling peripheral textures"
+    },
+    {
+      "aspect": "Tangential-vs-Sagittal Astigmatic Kernel vs. Circular Gaussian Defocus",
+      "from": "Isotropic Gaussian blur flattens background highlights into dull gray smudges",
+      "to": "Directional tangential arc sampling reproduces authentic 19th-century Petzval concentric bokeh swirl"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Paid Optical Cinema Plugins",
+      "from": "Expensive desktop NLE lens suites or cloud render queues that upload unreleased footage",
+      "to": "Zero-dependency deterministic browser RGBA optics with live diopter, swirl index, and sweet-spot telemetry"
+    }
+  ],
+  "pitfalls": [
+    "Set Sweet-Spot Radius between 34% and 46% for medium close-up portraits so eyes remain razor sharp while shoulders and foliage swirl gently.",
+    "Toggle the Sweet-Spot Mask diagnostic overlay to verify your subject sits inside the emerald focus zone before committing final mix levels.",
+    "Avoid stacking 100% Optical Barrel Vignette on already dark night exteriors; 35–55% creates natural mechanical brass-barrel falloff without crushing corners.",
+    "Need quick standalone corner darkening without curved-field swirl? Use ClipSafe's dedicated Video Vignette tool (/app/vignette)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your portrait or cinema clip locally in the browser—your video never leaves your device."
+    },
+    {
+      "name": "Expand Petzval Swirl Field-Curvature & Brass Astigmatism",
+      "text": "Open Video Scopes and expand the Petzval Swirl panel to inspect live Swirl, Field Curvature (D), and Sweet-Spot Coverage telemetry."
+    },
+    {
+      "name": "Pick a Studio Preset & Check the Sweet-Spot Mask",
+      "text": "Click 85mm Brass Portrait or Dreamy Portrait Tunnel, then toggle Sweet-Spot Mask to dial Sweet-Spot Radius around your subject."
+    },
+    {
+      "name": "Balance Field Curvature, Brass Flare & Dry/Wet Mix",
+      "text": "Fine-tune Tangential Swirl Strength, Petzval Field Curvature, Uncoated Brass Flare Tint, and Mix for natural cinema character."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is Petzval field curvature in vintage brass portrait lenses?",
+      "answer": "Petzval field curvature is an optical property of 1840s brass doublet portrait lenses where the plane of sharp focus bends into a bowl shape, keeping the center tack-sharp while edges fall rapidly into tangential swirling bokeh."
+    },
+    {
+      "question": "How does the Sweet-Spot Mask diagnostic help during grading?",
+      "answer": "Sweet-Spot Mask highlights the tack-sharp central focus zone in emerald, draws a golden contour at the exact Sweet-Spot Radius boundary, and maps peripheral astigmatic intensity in amber-magenta."
+    },
+    {
+      "question": "Does setting Dry/Wet Mix to 0% or clicking Bypass alter my pixels?",
+      "answer": "No. ClipSafe's Petzval Swirl engine guarantees exact bit-identical non-mutating bypass whenever disabled or Mix is 0%, preserving alpha channels verbatim."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply Petzval swirl optics?",
+      "answer": "Never. All optical pixel processing, telemetry, and FFmpeg exports execute 100% locally in your browser with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/guides/video-brass-lens-radial-astigmatism-chromatic-fringing-offline-browser"
+  ]
+}

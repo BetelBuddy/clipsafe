@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-white-balance-temperature-tint-fix-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-white-balance-temperature-tint-fix-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/white-balance-auto",
+  "ctaLabel": "Open White Balance Fix Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Fix Video White Balance, Tungsten & Fluorescent Color Casts Offline | ClipSafe",
+  "description": "Remove orange tungsten casts, green fluorescent tints, and cool outdoor shifts with 4 white balance studio presets and optional auto gray-world normalization—100% offline.",
+  "h1": "Fix Video White Balance, Tungsten & Fluorescent Color Casts Offline",
+  "subtitle": "Correct mismatched indoor bulbs, green office lighting, and chilly daylight clips directly in your browser using ClipSafe's White Balance Fix tool (/app/white-balance-auto)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's White Balance Fix tool (/app/white-balance-auto), drop your clip, and click one of 4 studio presets: Fix Tungsten (Cool Down), Fix Fluorescent (Add Magenta), Warm Daylight, or Neutral Studio Auto. Fine-tune Temperature (-0.4 to +0.4), Tint (-0.3 to +0.3), and Auto Gray-World Normalize while checking live telemetry—100% offline in your browser.",
+  "sourceFormat": "Orange Tungsten, Green Fluorescent, or Cool Daylight Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Color-Balanced Neutral Video (MP4, WebM, MOV — 100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Temperature + Tint + Gray-World Control vs. Single Warmth Sliders",
+      "from": "Simple warmth filters that cannot remove green-magenta fluorescent casts from office or stage lighting",
+      "to": "Dual Temperature (cool/warm) and Tint (green/magenta) color-balance controls plus optional automatic gray-world histogram normalization"
+    },
+    {
+      "aspect": "4 Studio Presets + Live Status Telemetry vs. Trial-and-Error Grading",
+      "from": "Guessing numeric RGB offsets on every interview clip without clear feedback on active temperature or auto-balance state",
+      "to": "One-click Fix Tungsten, Fix Fluorescent, Warm Daylight, and Neutral Studio Auto presets with live temperature, tint, and CRF telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local Processing vs. Cloud Color Correction Apps",
+      "from": "Uploading private client interviews or family videos to remote cloud servers with slow turnaround",
+      "to": "Zero-upload on-device FFmpeg.wasm color correction with zero accounts and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Disable Auto Gray-World Normalize when correcting stylized sunsets or neon scenes so the auto pass does not flatten intentional mood lighting.",
+    "Use Fix Fluorescent (+0.12 magenta tint) for overhead office LEDs and tube lights that give skin a subtle greenish cast.",
+    "Keep Temperature adjustments between -0.22 and +0.20 on 8-bit footage to avoid introducing color banding in skies or studio backdrops.",
+    "Verify corrected neutrals and skin tones afterward with ClipSafe's Vectorscope (/app/vectorscope) or RGB Parade (/app/rgb-parade) tools."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe's White Balance Fix Tool (/app/white-balance-auto)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—your footage never leaves your device."
+    },
+    {
+      "name": "Choose a Lighting Correction Preset",
+      "text": "Click Fix Tungsten (Cool Down), Fix Fluorescent (Add Magenta), Warm Daylight, or Neutral Studio Auto to remove the dominant color cast instantly."
+    },
+    {
+      "name": "Refine Temperature, Tint & Auto Gray-World",
+      "text": "Dial Temperature and Tint sliders while reviewing live status telemetry (e.g., White Balance · Cool Tungsten Fix (Temp -0.18, Tint +0.00) · Manual Cast Fix · Quality CRF 20)."
+    },
+    {
+      "name": "Export Your Balanced Video Offline",
+      "text": "Render locally via FFmpeg.wasm and download your color-corrected master with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How do I fix orange indoor lighting on video?",
+      "answer": "Select the Fix Tungsten (Cool Down) preset (-0.18 temperature) to neutralize heavy warm orange casts from incandescent or tungsten bulbs."
+    },
+    {
+      "question": "How do I remove a green tint from fluorescent office lights?",
+      "answer": "Select the Fix Fluorescent (Add Magenta) preset, which adds +0.12 magenta tint and +0.04 warmth to restore natural skin tones."
+    },
+    {
+      "question": "When should I enable Auto Gray-World Normalize?",
+      "answer": "Enable Auto Gray-World Normalize (or pick Neutral Studio Auto) for interviews, tutorials, and studio clips that contain neutral whites or grays."
+    },
+    {
+      "question": "Does ClipSafe upload my video to fix white balance?",
+      "answer": "No. All white-balance color correction and encoding runs 100% locally in your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/white-balance-auto",
+    "/editor",
+    "/app/vectorscope",
+    "/app/rgb-parade"
+  ]
+}

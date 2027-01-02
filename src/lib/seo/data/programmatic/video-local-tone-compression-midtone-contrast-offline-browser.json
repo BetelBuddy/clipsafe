@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-local-tone-compression-midtone-contrast-offline-browser",
+  "routeType": "guides",
+  "slug": "video-local-tone-compression-midtone-contrast-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Local Tone Compression in Editor",
+  "secondaryCtaPath": "/app/hdr-to-sdr",
+  "secondaryCtaLabel": "Launch Standalone HDR to SDR Tool",
+  "title": "Video Local Tone Compression & Midtone Contrast Offline | ClipSafe",
+  "description": "Compress wide dynamic range into punchy cinematic SDR with S-curve midtone contrast, configurable shadow/highlight pivots, and zero-upload FFmpeg curves export.",
+  "h1": "Video Local Tone Compression & Midtone Contrast Offline in Browser",
+  "subtitle": "Shape HDR-like local dynamic range and crisp midtone punch on flat log or high-contrast clips inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your flat log or high-dynamic-range clip locally, open Video Scopes, and expand Shadow/Highlight Recovery & Local Tone. Choose Cinematic Local Dynamic Range or Subtle Midtone Punch to combine shadow opening, smooth highlight roll-off, and an S-curve midtone contrast boost (-50..+50) around 50% luminance—100% offline with zero uploads.",
+  "sourceFormat": "Log Camera Footage, Drone Landscapes, Action Cam Clips, or Flat Webcams (MP4, MOV, WebM)",
+  "targetFormat": "Locally Tone-Compressed Video With Crisp Midtone S-Curve Contrast (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Local Tone Compression + Midtone S-Curve vs. Flat Contrast Slider",
+      "from": "Cranking a standard contrast slider crushes shadows to pure black and clips bright highlights simultaneously",
+      "to": "Compressing shadows (+42) and highlights (-48) while boosting Midtone Contrast (+22) delivers depth without losing extreme detail"
+    },
+    {
+      "aspect": "Deterministic Telemetry Readouts vs. Blind Grading",
+      "from": "Guessing how much of your frame sits in shadow/highlight zones or whether blacks and whites are clipping",
+      "to": "Real-time Rec.709 waveform scopes and deterministic shadow/highlight zone %, clipped black/white %, and dynamic range spread"
+    },
+    {
+      "aspect": "Zero-Upload Browser Processing vs. Cloud Color Grading Suites",
+      "from": "Uploading multi-gigabyte drone or cinema clips to cloud tone-mapping services",
+      "to": "Pure client-side RGBA tone compression and deterministic FFmpeg curves/eq filtergraphs running privately in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep Midtone Contrast between +10 and +28 for natural cinematic pop; extreme values (+45 to +50) can exaggerate skin texture on close-up portraits.",
+    "When compressing very bright outdoor skies, pair negative Highlights (-45 to -70) with a slightly lower highlight pivot so clouds retain smooth tonal roll-off.",
+    "Use Subtle Midtone Punch on flat webcam or screen-recorded presentations to restore crisp legibility without altering white balance.",
+    "Converting native HDR/HLG phone footage to Rec.709 SDR? Use ClipSafe's dedicated standalone HDR to SDR Tone Map tool (/app/hdr-to-sdr)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Video Locally in ClipSafe Editor",
+      "text": "Open /editor and drop your log, drone, or high-contrast video clip directly into the browser workspace."
+    },
+    {
+      "name": "Open Video Scopes & Shadow/Highlight Recovery",
+      "text": "Inspect your luma distribution in Video Scopes and expand the Shadow/Highlight Recovery & Local Tone panel."
+    },
+    {
+      "name": "Apply Cinematic Local Dynamic Range or Subtle Midtone Punch",
+      "text": "Click Cinematic Local Dynamic Range for full HDR-style tone compression, or Subtle Midtone Punch for gentle S-curve micro-contrast."
+    },
+    {
+      "name": "Dial Midtone Contrast & Mix and Export Locally",
+      "text": "Refine Midtone Contrast (-50..+50) and wet/dry Mix (%), verify zero unwanted clipping on the waveform, and export privately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does the S-curve Midtone Contrast slider work?",
+      "answer": "Around the 50% midtone pivot, positive Midtone Contrast gently deepens lower midtones while lifting upper midtones using a smooth sinusoidal bell curve that tapers to zero at pure black and pure white."
+    },
+    {
+      "question": "Why combine shadow lift and highlight recovery with midtone contrast?",
+      "answer": "Lifting shadows and pulling down highlights compresses overall dynamic range, which can look flat on its own. Adding midtone S-curve contrast restores three-dimensional punch while keeping extremes protected."
+    },
+    {
+      "question": "Does ClipSafe preserve the alpha channel and exact bypass when Mix is 0%?",
+      "answer": "Yes. Setting Mix to 0% or clicking Bypass returns a bit-identical untouched frame and emits a clean 'null' FFmpeg filtergraph."
+    },
+    {
+      "question": "Is my footage uploaded to any server during tone compression?",
+      "answer": "No. ClipSafe executes all RGBA tone shaping and FFmpeg.wasm exports 100% on-device in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/hdr-to-sdr",
+    "/app/exposure-fix",
+    "/app/sdr-to-hdr"
+  ]
+}

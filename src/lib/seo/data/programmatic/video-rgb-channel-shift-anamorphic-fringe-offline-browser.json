@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-rgb-channel-shift-anamorphic-fringe-offline-browser",
+  "routeType": "guides",
+  "slug": "video-rgb-channel-shift-anamorphic-fringe-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Anamorphic RGB Fringe in Editor",
+  "secondaryCtaPath": "/app/glitch",
+  "secondaryCtaLabel": "Launch Standalone RGB Glitch & CRT Tool",
+  "title": "Anamorphic Cyan-Red Fringe & RGB Channel Shift Offline | ClipSafe",
+  "description": "Create horizontal anamorphic cyan-red lens fringing, angled RGB prism splits, and cyber channel offsets offline in your browser—zero uploads.",
+  "h1": "Anamorphic Cyan-Red Fringe & RGB Channel Shift Offline in Browser",
+  "subtitle": "Replicate vintage anamorphic cinema glass edge fringing and bold music-video RGB channel splits inside ClipSafe (/editor)—100% private and offline.",
+  "directAnswer": "Load your footage in ClipSafe's Studio Editor (/editor), open Video Scopes, and expand Chromatic Aberration & Lens Dispersion. Click Anamorphic Cinema Fringe for classic horizontal cyan-red edge separation, Prism Music Video for angled lateral prism shifts, or Cyber RGB Split for high-contrast channel offsets—all computed locally with deterministic FFmpeg rgbashift export.",
+  "sourceFormat": "Widescreen 2.39:1, 16:9 Cinema, Music Video, or Social Clips (MP4, MOV, WebM)",
+  "targetFormat": "Anamorphic Cyan-Red Fringed & RGB-Split Video (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Anamorphic Horizontal Dispersion vs. Generic Blur Filters",
+      "from": "Blurry glow filters that smear highlights evenly in every direction",
+      "to": "Directional horizontal cyan-red edge dispersion with attenuated vertical shift mirroring real cylindrical anamorphic elements"
+    },
+    {
+      "aspect": "4 Calibrated Modes & Real-Time Dry/Wet Mix Control",
+      "from": "Hard-coded effect presets that cannot be dialed back for subtle grading",
+      "to": "Radial Lens Dispersion, Anamorphic Cyan/Red, Lateral RGB Prism, and Glitch Channel Offset with 0–100% Mix"
+    },
+    {
+      "aspect": "Private Local Rendering vs. Cloud VFX Subscriptions",
+      "from": "Slow cloud uploads, account walls, and compressed previews for simple RGB shifts",
+      "to": "Instant offline browser preview and deterministic FFmpeg rgbashift=edge=smear export on your own machine"
+    }
+  ],
+  "pitfalls": [
+    "Pair Anamorphic Cinema Fringe with subtle film grain and warm highlights for a cohesive vintage widescreen aesthetic.",
+    "Dial Mix (%) between 40% and 70% on bright outdoor skylines so cyan-red edges stay cinematic rather than overpowering.",
+    "Use Cyber RGB Split sparingly on beat drops or transition frames to create punchy music-video accents.",
+    "Need quick RGB shift + CRT scanlines on a single clip? Use ClipSafe's standalone RGB Glitch & CRT tool (/app/glitch)."
+  ],
+  "howTo": [
+    {
+      "name": "Launch ClipSafe Editor & Import Your Clip",
+      "text": "Open /editor and load your local video file directly in your browser with zero cloud uploads."
+    },
+    {
+      "name": "Expand Chromatic Aberration & Lens Dispersion",
+      "text": "Open the Video Scopes panel and scroll to Chromatic Aberration & Lens Dispersion."
+    },
+    {
+      "name": "Choose Anamorphic Cinema Fringe or Prism Music Video",
+      "text": "Click Anamorphic Cinema Fringe for horizontal cyan-red edge fringing, or Prism Music Video / Cyber RGB Split for bolder stylized separation."
+    },
+    {
+      "name": "Refine Red/Blue Shift & Export Offline",
+      "text": "Fine-tune Red Shift (px), Blue Shift (px), Radial Falloff (%), and Mix (%), compare with Bypass, and export locally via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Anamorphic Cyan/Red mode differ from Radial Lens Dispersion?",
+      "answer": "Anamorphic Cyan/Red emphasizes horizontal separation along the left and right edges of the frame while attenuating vertical dispersion, mimicking cylindrical anamorphic cinema lenses."
+    },
+    {
+      "question": "What FFmpeg filter does ClipSafe generate for RGB channel shifts?",
+      "answer": "ClipSafe builds a deterministic FFmpeg rgbashift=rh=...:rv=...:bh=...:bv=...:edge=smear filtergraph for directional modes and a center-protected geq filtergraph for radial dispersion."
+    },
+    {
+      "question": "Can I adjust Red and Blue channel shifts independently?",
+      "answer": "Yes. Red Shift (px) and Blue Shift (px) each span -24px to +24px in 0.5px increments, allowing asymmetric or symmetric color fringing."
+    },
+    {
+      "question": "Does this work offline without creating an account?",
+      "answer": "Yes. ClipSafe requires no account, no login, and no server upload—everything runs locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/glitch",
+    "/guides/video-chromatic-aberration-lens-dispersion-offline-browser",
+    "/guides/video-rgb-glitch-crt-scanlines-presets-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-waveform-monitor-luma-scope-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-waveform-monitor-luma-scope-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/waveform-monitor",
+  "ctaLabel": "Open Waveform Monitor Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Render Video Waveform Monitor Luma Scopes & Exposure Overlays Offline | ClipSafe",
+  "description": "Burn in corner or full-screen FFmpeg luminance waveform monitors with 4 deeply frozen studio presets (Column Luma Overlay, Row Scan Overlay, Full-Screen Column Scope, Full-Screen Row Scan)—100% offline.",
+  "h1": "Render Video Waveform Monitor Luma Scopes & Exposure Overlays Offline",
+  "subtitle": "Audit highlight clipping, crushed shadows, and frame-wide IRE luminance exposure with 4 one-click Waveform Monitor presets in ClipSafe (/app/waveform-monitor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Waveform Monitor tool (/app/waveform-monitor), load any MP4, MOV, WebM, or MKV video locally, and pick one of 4 studio presets: Column Luma Overlay (360×200 PiP), Row Scan Overlay, Full-Screen Column Scope (CRF 18), or Full-Screen Row Scan (CRF 19). ClipSafe renders an FFmpeg.wasm luminance waveform overlay or full-frame scope 100% offline with zero uploads.",
+  "sourceFormat": "Camera Log Clips, Graded Masters, Tutorials, or Broadcast Dailies (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Corner or Full-Screen Luma Waveform Monitor (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Waveform Presets vs. Manual FFmpeg Filter Complex",
+      "from": "Hand-writing complex FFmpeg split/waveform/scale/overlay expressions and fixing odd-dimension failures",
+      "to": "One-click deeply frozen studio presets with automatic even-dimension scaling and live orientation/layout/CRF telemetry"
+    },
+    {
+      "aspect": "Column vs. Row Luminance Scan Modes",
+      "from": "Relying only on a single histogram that hides where bright or dark regions occur in the frame",
+      "to": "Column mode mapping left-to-right exposure across the frame and Row mode revealing top-to-bottom sky and foreground gradients"
+    },
+    {
+      "aspect": "100% Offline Browser Scope QC vs. Heavy Desktop NLE Suites",
+      "from": "Launching multi-gigabyte color suites just to burn a luma waveform onto a client review clip",
+      "to": "Instant zero-upload FFmpeg.wasm waveform rendering right inside your browser with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Column Luma Overlay for standard left-to-right exposure inspection—any trace flattened against the top edge indicates clipped highlights.",
+    "Switch to Row Scan Overlay when checking vertical studio lighting uniformity or sky-to-ground gradient roll-off.",
+    "Select Full-Screen Column Scope (CRF 18) when archiving dedicated QC deliverables or teaching exposure grading in tutorials.",
+    "Pair Waveform Monitor with RGB Parade (/app/rgb-parade) and Vectorscope (/app/vectorscope) to verify both luminance and color balance."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Video Into Waveform Monitor (/app/waveform-monitor)",
+      "text": "Select any MP4, MOV, WebM, or MKV clip from your device—your video stays 100% local in browser memory."
+    },
+    {
+      "name": "Choose a Calibrated Waveform Preset",
+      "text": "Click Column Luma Overlay, Row Scan Overlay, Full-Screen Column Scope, or Full-Screen Row Scan to apply verified orientation, layout, and CRF values."
+    },
+    {
+      "name": "Confirm Live Scope Telemetry",
+      "text": "Review the live status bar showing Waveform Orientation (Column or Row), Display Layout (360×200 Corner Overlay or Full-Screen), and Quality CRF."
+    },
+    {
+      "name": "Export Your Scope Video Offline",
+      "text": "Click Process to render locally via FFmpeg.wasm with zero cloud uploads, zero sign-up, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does a luma waveform monitor show that a histogram does not?",
+      "answer": "A column waveform preserves horizontal spatial position, so you can see exactly which side of the frame is clipping highlights or crushing shadows."
+    },
+    {
+      "question": "When should I use Row Scan mode instead of Column mode?",
+      "answer": "Row Scan plots luminance vertically from top to bottom, making it ideal for auditing backdrop lighting gradients, studio key-to-fill ratios, and bright skies."
+    },
+    {
+      "question": "What resolution is the corner waveform overlay?",
+      "answer": "Corner Overlay renders a crisp 360×200 luminance waveform anchored 16 pixels from the bottom-right corner with automatic even-dimension video scaling."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to generate the waveform monitor?",
+      "answer": "No. All FFmpeg.wasm waveform filtering and encoding happen 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/waveform-monitor",
+    "/app/rgb-parade",
+    "/app/vectorscope",
+    "/editor"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-invert-negative-xray-high-contrast-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-invert-negative-xray-high-contrast-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/invert",
+  "ctaLabel": "Open Invert / Negative Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Invert Video Colors With Negative & X-Ray Monochrome Presets Offline | ClipSafe",
+  "description": "Create Classic Negative, High-Contrast Negative, X-Ray Monochrome, and Soft Film Negative video looks locally in your browser using FFmpeg negate with zero uploads.",
+  "h1": "Invert Video Colors With Negative & X-Ray Monochrome Presets Offline",
+  "subtitle": "Switch between full RGB color-negative inversion and radiographic X-Ray monochrome presets with live preview and status telemetry in ClipSafe (/app/invert).",
+  "directAnswer": "Open ClipSafe's standalone Invert / Negative tool (/app/invert), load your clip locally, and click Classic Negative (1.00×), High-Contrast Negative (1.40×), X-Ray Monochrome (grayscale negate, 1.25×), or Soft Film Negative (0.85×). Fine-tune Invert Mode, Contrast (0.60–1.80×), and CRF quality with real-time CSS preview and 100% offline FFmpeg.wasm export.",
+  "sourceFormat": "Music Videos, Sci-Fi Intros, Medical Explainers, or Darkroom Negative Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Color-Inverted or X-Ray Monochrome Negative MP4, WebM, or MOV Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dual RGB & Grayscale Negate Modes vs. Basic Single-Toggle Invert",
+      "from": "Simple invert filters that cannot strip chroma for clean radiographic X-ray silhouettes or control post-inversion contrast",
+      "to": "Dedicated Full Color Negative and Grayscale Negative FFmpeg pipelines with adjustable contrast (0.60–1.80×) and 4 studio presets"
+    },
+    {
+      "aspect": "Instant Live Preview & Telemetry Readout vs. Blind Render Passes",
+      "from": "Waiting for full re-encodes just to see whether inverted highlights look too harsh or flat",
+      "to": "Zero-latency browser preview synchronized with live mode, profile, contrast, and CRF telemetry"
+    },
+    {
+      "aspect": "100% Offline Client-Side FFmpeg vs. Cloud Video Converters",
+      "from": "Uploading sensitive or large clips to remote web converters with watermarks and slow queues",
+      "to": "Private WebAssembly rendering right in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Inverting bright daylight footage with High-Contrast Negative (1.40×) can turn skies deep burnt orange; try Soft Film Negative (0.85×) for smoother roll-off.",
+    "Use X-Ray Monochrome when you want clean white-on-black skeletal or silhouette graphics without distracting complementary cyan-magenta color shifts.",
+    "Lower CRF (18–20) when exporting high-contrast inverted edges or sci-fi motion graphics to prevent chroma compression ringing.",
+    "Need multi-track layering, blend modes, or Sabattier darkroom reversal? Open your footage in ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Invert / Negative Tool (/app/invert)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—your video stays 100% private on your device."
+    },
+    {
+      "name": "Pick a Studio Negative Preset",
+      "text": "Click Classic Negative, High-Contrast Negative, X-Ray Monochrome, or Soft Film Negative for instant real-time preview."
+    },
+    {
+      "name": "Refine Mode, Contrast & Quality (CRF)",
+      "text": "Switch between Full Color Negative and Grayscale Negative and dial Contrast (0.60–1.80×) while monitoring the live status bar."
+    },
+    {
+      "name": "Export Your Inverted Video Locally",
+      "text": "Click Export to render with FFmpeg.wasm negate locally in your browser with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does X-Ray Monochrome differ from Classic Negative?",
+      "answer": "X-Ray Monochrome first removes all color saturation (eq=saturation=0) and boosts contrast to 1.25× before inverting luminance, producing a crisp radiographic film look rather than inverted RGB hues."
+    },
+    {
+      "question": "Can I convert a scanned film negative clip back into a positive video?",
+      "answer": "Yes. Classic Negative (1.00× full-color inversion) or Soft Film Negative (0.85×) reverses raw negative luminance and RGB channels locally in your browser."
+    },
+    {
+      "question": "Will inverting video colors change the frame rate or audio?",
+      "answer": "No. ClipSafe preserves your original frame rate and audio stream while applying the negate and contrast video filter."
+    },
+    {
+      "question": "Are my videos sent to a server when inverting colors?",
+      "answer": "Never. All preview filters and FFmpeg exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/invert",
+    "/editor",
+    "/guides/video-silver-halide-density-cinecolor-vintage-print-offline-browser"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-timelapse-hyperlapse-fps-audio-tempo-offline-browser",
+  "routeType": "guides",
+  "slug": "video-timelapse-hyperlapse-fps-audio-tempo-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/timelapse",
+  "ctaLabel": "Open Timelapse Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Video Timelapse & Hyperlapse Maker (4× to 32×) Offline in Browser | ClipSafe",
+  "description": "Accelerate long videos 4×, 8×, 16×, or 32× into crisp 24/30/60 fps timelapses and hyperlapses locally in your browser with 4 frozen studio presets and live speed-tier telemetry—zero uploads.",
+  "h1": "Video Timelapse & Hyperlapse Maker (4× to 32×) Offline in Browser",
+  "subtitle": "Turn hours of sky, cooking, art, or driving footage into silky 24/30/60 fps timelapses with multi-stage audio tempo in /app/timelapse—100% offline.",
+  "directAnswer": "Open ClipSafe's standalone Timelapse tool (/app/timelapse), drop your video locally, and pick one of 4 frozen studio presets—4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset. Check the live speedup-tier and estimated output duration readout, then export via FFmpeg.wasm with setpts, exact target FPS, and optional multi-stage atempo audio—100% offline with zero uploads.",
+  "sourceFormat": "Long Screen Recordings, Cooking/Art Demos, Dashcam Drives, or Sunset/Cloud Footage (MP4, MOV, WebM)",
+  "targetFormat": "Crisp 4×–32× Timelapse or 60fps Hyperlapse Video With Optional Multi-Stage Audio Tempo (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Exact Target FPS (24/30/60 fps) + setpts vs. Dropped-Frame Stutter",
+      "from": "Crude speed-up tools leave erratic variable frame rates that stutter on social feeds and mobile players",
+      "to": "FFmpeg setpts paired with clean 24, 30, or 60 fps frame-rate normalization outputs smooth, broadcast-ready timelapses"
+    },
+    {
+      "aspect": "4 Frozen Speed-Tier Presets + Live Duration Estimator vs. Trial-and-Error",
+      "from": "Guessing how long a 10-minute clip will become at 16× or 32× speedup",
+      "to": "Real-time speed-tier telemetry calculates exact estimated output duration before you click render"
+    },
+    {
+      "aspect": "100% Local Browser FFmpeg.wasm vs. Cloud Timelapse Uploaders",
+      "from": "Waiting to upload multi-gigabyte raw recordings to cloud timelapse sites",
+      "to": "Instant local FFmpeg.wasm processing directly on your machine with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Sped-Up Audio muted (default) for 8×–32× outdoor timelapses and add a clean background music track later in ClipSafe's Studio Editor (/editor).",
+    "Use 16× Hyperlapse 60fps for walking or driving footage so rapid motion stays fluid without jarring frame jumps.",
+    "Choose 8× Cinematic 24fps for urban traffic and travel B-roll when you want classic filmic motion cadence.",
+    "Need to slow a clip down instead of speeding it up? Switch to ClipSafe's standalone Slow Motion tool (/app/slow-motion)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Timelapse Tool & Drop Your Footage",
+      "text": "Navigate to /app/timelapse and drop your MP4, MOV, or WebM recording locally—zero uploads."
+    },
+    {
+      "name": "Pick a Frozen Timelapse or Hyperlapse Preset",
+      "text": "Click 4× Smooth 30fps, 8× Cinematic 24fps, 16× Hyperlapse 60fps, or 32× Cloud / Sunset."
+    },
+    {
+      "name": "Check Live Speedup Tier & Output Duration",
+      "text": "Review the polite live status readout to confirm speedup factor, target FPS, audio mode, and estimated output length."
+    },
+    {
+      "name": "Export & Download Locally",
+      "text": "Run FFmpeg.wasm locally in your browser and download your watermark-free timelapse video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How fast can ClipSafe accelerate a timelapse video?",
+      "answer": "ClipSafe's Timelapse tool supports 4× (Smooth Fast), 8× (Cinematic Lapse), 16× (Hyperlapse), and 32× (Cloud / Sunset) speedup factors."
+    },
+    {
+      "question": "Can I keep audio when speeding up a video 4× or 8×?",
+      "answer": "Yes. Toggle Keep Sped-Up Audio on and ClipSafe automatically chains multi-stage FFmpeg atempo filters to match the exact speedup factor."
+    },
+    {
+      "question": "Which FPS should I choose for a hyperlapse?",
+      "answer": "60 fps is ideal for 16× walking or driving hyperlapses because it keeps fast camera movement smooth, while 24 fps or 30 fps works great for stationary tripod timelapses."
+    },
+    {
+      "question": "Does ClipSafe upload my long recordings to create a timelapse?",
+      "answer": "Never. Everything runs 100% offline in your browser via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/timelapse",
+    "/app/slow-motion",
+    "/editor",
+    "/app/speed-change"
+  ]
+}

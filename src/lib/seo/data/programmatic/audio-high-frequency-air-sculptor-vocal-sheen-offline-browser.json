@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-high-frequency-air-sculptor-vocal-sheen-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-high-frequency-air-sculptor-vocal-sheen-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Air Sculptor",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Launch Stereo Widener Tool",
+  "title": "High-Frequency Air Sculptor & Stereo Vocal Sheen Offline | ClipSafe",
+  "description": "Add silky >10 kHz air shelf lift and Mid/Side stereo high-band sheen to podcasts, vocals, and masters locally in your browser with zero uploads and zero watermarks.",
+  "h1": "High-Frequency Air Sculptor & Stereo Vocal Sheen Offline",
+  "subtitle": "Lift >10 kHz breathiness and widen upper-band stereo shimmer without muddying low frequencies inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Multiband Stereo Exciter & Air Sculptor panel inside the Audio Mixer, and select Crispy Podcast Air or Broadcast Vocal Sheen—or raise Air Boost (0–12 dB above 10 kHz) and Stereo Sheen (0–100% M/S width) with Mix control. ClipSafe sculpts high-frequency air and stereo sheen strictly on the excited high band while keeping low-end mono stability intact locally in your browser.",
+  "sourceFormat": "Podcast Dialogue, Vocal Tracks, Acoustic Instruments, or Stereo Mixdowns (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Airy, Wide Stereo Audio With >10 kHz Presence and Mono-Safe Low End (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "High-Band M/S Stereo Sheen vs. Full-Band Stereo Widening",
+      "from": "Full-band widening smears kick drums and bass fundamentals, causing phase cancellation on phone speakers",
+      "to": "Mid/Side stereo sheen widens only the excited high band above the crossover while locking bass and low-mids securely in the center"
+    },
+    {
+      "aspect": ">10 kHz Air Shelf + Harmonic Exciter vs. Harsh Treble Boost",
+      "from": "Aggressive 4–6 kHz treble boosts accentuate harsh vocal sibilance and digital brittleness",
+      "to": "Dedicated >10 kHz air shelf paired with smooth triode harmonics adds studio breathiness and sparkle without harshness"
+    },
+    {
+      "aspect": "Deterministic Browser DSP vs. Cloud Mastering Subscriptions",
+      "from": "Paying monthly fees or uploading private recordings to cloud vocal polishers",
+      "to": "Free, instant, zero-upload planar Float32 DSP and FFmpeg.wasm export running 100% locally in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep Air Boost between +2.0 dB and +5.5 dB for spoken podcasts so room noise floor does not rise noticeably between sentences.",
+    "Raise Crossover to 4,000–5,500 Hz when using high Stereo Sheen (>50%) so lead vocal fundamentals remain anchored dead-center.",
+    "Use Warm Tube Master at 35–50% Mix on full music beds to add gentle mastering glue and stereo polish without harshness.",
+    "Want dedicated full-band stereo image control on standalone clips? Launch ClipSafe's Stereo Widener tool (/app/stereo-widen)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Audio or Video Clip in Studio Editor",
+      "text": "Open /editor and drop your local recording onto the timeline. Zero bytes ever leave your browser."
+    },
+    {
+      "name": "Expand Multiband Stereo Exciter & Air Sculptor",
+      "text": "Open the Audio Mixer panel and locate the Multiband Stereo Exciter & Air Sculptor section."
+    },
+    {
+      "name": "Dial Air Boost (>10 kHz) & Stereo Sheen",
+      "text": "Choose Crispy Podcast Air or Broadcast Vocal Sheen, then fine-tune Air Boost (0–12 dB), Stereo Sheen (0–100%), and Mix (%)."
+    },
+    {
+      "name": "Verify Headroom & Export Offline",
+      "text": "Toggle Bypass to confirm tonal balance, then export via FFmpeg.wasm with built-in 0.99 ceiling protection."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does ClipSafe place the air shelf above 10 kHz?",
+      "answer": "Boosting above 10 kHz targets vocal breath, acoustic shimmer, and studio openness while avoiding the harsh 3–7 kHz sibilance zone."
+    },
+    {
+      "question": "Will Stereo Sheen ruin mono playback compatibility?",
+      "answer": "No. Stereo Sheen operates exclusively on the excited high band above the crossover while keeping low frequencies phase-coherent and centered."
+    },
+    {
+      "question": "Does the Air Sculptor prevent digital clipping on loud peaks?",
+      "answer": "Yes. Both the browser Float32 DSP engine and the FFmpeg export filtergraph enforce a deterministic soft-knee ceiling at <= 0.99."
+    },
+    {
+      "question": "Is ClipSafe completely private and offline-capable?",
+      "answer": "Yes. Every filter, preset, and export runs 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/app/equalizer",
+    "/guides/audio-multiband-stereo-exciter-tube-harmonics-offline-browser"
+  ]
+}

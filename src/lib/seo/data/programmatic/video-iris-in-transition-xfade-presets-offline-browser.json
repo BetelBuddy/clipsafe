@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-iris-in-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-iris-in-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/iris-in-transition",
+  "ctaLabel": "Open Iris In Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Iris In Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create expanding circular FFmpeg xfade=circleopen iris-in transitions between two clips or single-clip pinhole intros with 4 studio presets (Snappy Pinhole 0.4s, Studio Aperture 1.0s, Classic Film Iris 2.0s, Vertical Shorts 0.5s)—100% offline.",
+  "h1": "Add Iris In Video Transitions With Studio Presets Offline",
+  "subtitle": "Open your scene with a classic expanding circular iris reveal between two clips—or animate a single-clip pinhole intro—with calibrated studio presets, live telemetry, and zero uploads.",
+  "directAnswer": "Open ClipSafe's Iris In Transition tool (/app/iris-in-transition), drop one video clip (for a single-clip expanding iris intro) or two clips (for a true 2-clip FFmpeg xfade=circleopen transition), and select from 4 studio presets: Snappy Pinhole Open (0.4s), Studio Aperture Reveal (1.0s), Classic Film Iris Open (2.0s), or Vertical Shorts Iris Open (0.5s). Export locally with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Expanding FFmpeg xfade=circleopen Iris In Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Expanding FFmpeg xfade=circleopen Iris vs. Plain Fade-Ins",
+      "from": "Generic flat fade-ins that lack focal direction on cold opens and subject spotlights",
+      "to": "Expanding circular iris-in reveals that draw the viewer's eye straight to the center of the frame with 30 fps yuv420p sync"
+    },
+    {
+      "aspect": "4 Studio Aperture Presets vs. Manual Keyframe Masking",
+      "from": "Animating circular masks and feather keyframes manually across multiple NLE tracks",
+      "to": "One-click Snappy Pinhole (0.4s), Studio Aperture (1.0s), Classic Film Iris (2.0s), and Vertical Shorts (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm vs. Cloud Editors",
+      "from": "Uploading private clips to online render farms with queues and watermarked downloads",
+      "to": "Private offline WebAssembly rendering in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Frame your main subject near the center of Clip 2 so the expanding iris reveals the focal point immediately.",
+    "Use Snappy Pinhole Open (0.4s) for energetic vlog cold opens, product reveals, and comedic punchlines.",
+    "Select Vertical Shorts Iris Open (0.5s) for native 9:16 TikTok subject spotlights, Instagram Reels, and YouTube Shorts.",
+    "Confirm Single-Clip Intro vs. 2-Clip xfade mode, pace label, resolution, and CRF in the live status readout before clicking render."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Iris In Transition (/app/iris-in-transition)",
+      "text": "Load your first video clip locally in your browser; optionally add a second clip for a true 2-clip FFmpeg xfade=circleopen iris transition."
+    },
+    {
+      "name": "Choose One of the 4 Studio Presets",
+      "text": "Click Snappy Pinhole Open (0.4s), Studio Aperture Reveal (1.0s), Classic Film Iris Open (2.0s), or Vertical Shorts Iris Open (0.5s)."
+    },
+    {
+      "name": "Review Offset, Canvas Color & Live Status",
+      "text": "Check the live status bar for clip mode, transition duration pace, output resolution, canvas color, and CRF quality."
+    },
+    {
+      "name": "Render & Save 100% Offline",
+      "text": "Process the FFmpeg xfade=circleopen filtergraph locally in WebAssembly and download your watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I use Iris In Transition as an opening intro on a single clip?",
+      "answer": "Yes. Loading a single clip animates an expanding circular iris reveal from your selected canvas color while preserving the clip's original audio."
+    },
+    {
+      "question": "Does Iris In Transition handle clips with different resolutions?",
+      "answer": "Yes. ClipSafe automatically scales, pads to preserve aspect ratio, and normalizes both clips to 30 fps at 720p, 1080p, or 9:16 Vertical before applying xfade=circleopen."
+    },
+    {
+      "question": "What is the best preset for classic cinema or short-film openings?",
+      "answer": "Classic Film Iris Open (2.0s) renders at 1080p Full HD (CRF 18) with a deep charcoal #09090b canvas for a deliberate theatrical aperture reveal."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render the transition?",
+      "answer": "No. Every Iris In transition renders 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/iris-in-transition",
+    "/app/circle-wipe-transition",
+    "/app/clock-wipe-transition",
+    "/editor"
+  ]
+}

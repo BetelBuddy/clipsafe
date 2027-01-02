@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-shot-to-shot-color-match-offline-browser",
+  "routeType": "guides",
+  "slug": "video-shot-to-shot-color-match-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Shot-to-Shot Color Match in Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Launch Standalone Color Balance Tool",
+  "title": "Video Shot-to-Shot Color Match Offline in Browser | ClipSafe",
+  "description": "Match color temperature, exposure, and contrast between A-cam and B-cam video shots using Reinhard Lab transfer and skin-tone protection locally in your browser—zero uploads.",
+  "h1": "Match Video Shots Color-to-Color Offline in Your Browser",
+  "subtitle": "Align multi-camera interviews, cutaways, and B-roll to a consistent look using ClipSafe's Shot Color Match & WB Auto-Align engine inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your video clips locally, open Video Scopes, and expand the Shot Color Match & WB Auto-Align panel. Choose Multi-Cam Interview (Reinhard Lab transfer) or Cinema Ref Grade (RGB moment match) and dial in Color Match (%), Luma Match (%), WB Align (%), and Skin Protect (%) to match shots seamlessly—100% offline with zero uploads.",
+  "sourceFormat": "Multi-Camera Interviews, A-Cam / B-Cam YouTube Shoots, Drone & Mirrorless Cutaways, or Mixed-Light B-Roll (MP4, MOV, WebM)",
+  "targetFormat": "Cohesive, Shot-Matched Video Timeline With Protected Rec.709 Skin Tones & Consistent Luminance (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Reinhard Lab & RGB Moment Transfer vs. Manual Guesswork",
+      "from": "Spending 20 minutes eyeballing temperature, tint, and contrast sliders on every cut only to drift across scenes",
+      "to": "Deterministic perceptual Lab and RGB mean/std moment matching with live ΔK and match-score telemetry"
+    },
+    {
+      "aspect": "Rec.709 YCbCr Skin-Tone Protection",
+      "from": "Heavy shot-matching shifts that turn presenter skin tones magenta or sickly green during aggressive grades",
+      "to": "Dedicated Skin Protect (0–100%) qualifier that shields Rec.709 YCbCr skin pixels while matching backgrounds"
+    },
+    {
+      "aspect": "100% Local Browser Privacy",
+      "from": "Uploading unreleased client interviews or confidential corporate shoots to cloud color-matching SaaS",
+      "to": "Zero-dependency client-side RGBA color matching running entirely on your device with zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Always balance exposure (Luma Match) before pushing Color Match above 80% so clipped highlights do not skew channel means.",
+    "Keep Skin Protect between 60% and 85% for talking-head interviews so warm tungsten-to-daylight corrections preserve natural complexions.",
+    "Use the instant Bypass button alongside the RGB Parade and Vectorscope to verify neutral grays and skin-line alignment.",
+    "Need a quick single-clip RGB shadow/midtone tweak without opening the full timeline? Pair with ClipSafe's standalone Color Balance (/app/color-balance)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clips",
+      "text": "Open /editor and drop your A-cam and B-cam video files from local storage. Your footage never leaves your device."
+    },
+    {
+      "name": "Open Video Scopes & Expand Shot Color Match",
+      "text": "Toggle the Video Scopes panel and expand the Shot Color Match & WB Auto-Align section."
+    },
+    {
+      "name": "Select a Studio Shot-Matching Preset",
+      "text": "Click Multi-Cam Interview, Daylight → Tungsten WB, Cinema Ref Grade, or Luma Exposure Eq to apply a calibrated transfer mode."
+    },
+    {
+      "name": "Refine Color Match, Luma Match, WB Align & Skin Protect",
+      "text": "Fine-tune the four sliders while monitoring the live telemetry readout and toggling Bypass for exact bit-identical A/B checks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Reinhard Lab color transfer match two different cameras?",
+      "answer": "It extracts perceptual luminance and opponent chroma mean and standard deviation from source and reference frames, then maps the source distribution onto the target with optional skin-tone protection."
+    },
+    {
+      "question": "Will shot matching distort presenter skin tones?",
+      "answer": "No. ClipSafe includes a Rec.709 YCbCr skin-tone qualifier (Skin Protect 0–100%) that attenuates chroma shift on skin pixels while still matching the surrounding scene."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to match colors?",
+      "answer": "Never. All RGBA frame analysis, color matching, scopes rendering, and FFmpeg exports run 100% locally in your browser."
+    },
+    {
+      "question": "Can I combine Shot Color Match with Tone Curves and Auto Levels?",
+      "answer": "Yes. You can chain Shot Color Match with Video Scopes Color Wheels, RGB Curves, or standalone tools like /app/curves and /app/auto-levels."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/app/curves",
+    "/app/auto-levels"
+  ]
+}

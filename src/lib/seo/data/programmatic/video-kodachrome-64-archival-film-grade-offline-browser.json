@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-kodachrome-64-archival-film-grade-offline-browser",
+  "routeType": "guides",
+  "slug": "video-kodachrome-64-archival-film-grade-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/kodachrome",
+  "ctaLabel": "Open Kodachrome 64 Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open ClipSafe Studio Editor",
+  "title": "Kodachrome 64 Archival Slide Film Video Grade Offline in Browser | ClipSafe",
+  "description": "Recreate iconic Kodachrome 64 archival slide-film reds, rich contrast, and fine organic grain on video locally in your browser with 4 frozen studio presets—zero uploads.",
+  "h1": "Kodachrome 64 Archival Slide Film Video Grade Offline in Browser",
+  "subtitle": "Grade documentary and street footage with deep Kodachrome reds, timeless midtone warmth, and slide grain in /app/kodachrome—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Kodachrome 64 tool (/app/kodachrome), drop your video locally, pick one of 4 deeply frozen studio presets (Archival Kodachrome 64, Street Documentary, Warm Nostalgia, or Clean Museum Slide), verify the live red-depth and grain telemetry readout, and render locally via FFmpeg.wasm—100% offline with zero uploads.",
+  "sourceFormat": "Street Documentary, Travel, Archival, or Music Video Clips (MP4, MOV, WebM)",
+  "targetFormat": "Kodachrome 64 Archival Slide-Film Graded Video With Organic Grain & Even Dimensions (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Authentic Kodachrome Red Depth + Archival Contrast vs. Generic Sepia/Warm Filters",
+      "from": "Generic vintage filters wash the entire image in flat yellow-brown tint, losing crisp slide-film micro-contrast",
+      "to": "Targeted Kodachrome Red Depth (0.00–0.35) with balanced shadow warmth and 0.90–1.70 archival contrast preserves deep reds and clean highlights"
+    },
+    {
+      "aspect": "4 Deeply Frozen Studio Presets & Live Telemetry vs. Unpredictable Preset Packs",
+      "from": "Guessing grain intensity and contrast strength without feedback",
+      "to": "One-click frozen presets (Archival Kodachrome 64, Street Documentary, Warm Nostalgia, Clean Museum Slide) with live red-depth and grain tier telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Film Emulation Subscriptions",
+      "from": "Uploading private documentary reels to paid cloud servers with slow queues",
+      "to": "Local FFmpeg.wasm rendering directly in browser memory with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Choose Clean Museum Slide (Contrast 1.14, Red +0.10, Grain 2) for crisp 4K architectural or editorial footage where heavy grain would distract.",
+    "Use Street Documentary (Contrast 1.26, Red +0.18, Grain 10) for overcast urban footage to add tactile midtone punch and classic magazine texture.",
+    "Dial Slide Grain to 0 if you plan to heavily compress the clip for low-bitrate social feeds, since film grain consumes extra video codec bitrate.",
+    "Need multi-clip editing, 3D LUT tetrahedral grading, and waveform scopes alongside your film look? Open your project in ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open Kodachrome 64 & Load Your Video Locally",
+      "text": "Navigate to /app/kodachrome and drop your MP4, MOV, or WebM clip directly into your browser."
+    },
+    {
+      "name": "Choose a Frozen Kodachrome 64 Studio Preset",
+      "text": "Click Archival Kodachrome 64, Street Documentary, Warm Nostalgia, or Clean Museum Slide to apply calibrated contrast, red depth, and grain."
+    },
+    {
+      "name": "Refine Archival Contrast, Red Depth & Slide Grain",
+      "text": "Fine-tune Contrast (0.90–1.70), Kodachrome Red Depth (0.00–0.35), and Slide Grain (0–24) while checking the live telemetry status readout."
+    },
+    {
+      "name": "Render Locally via FFmpeg.wasm",
+      "text": "Pick your CRF quality (18–20 recommended for grain) and export locally in MP4 or WebM with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What defines the classic Kodachrome 64 film look?",
+      "answer": "Kodachrome 64 is famous for deep, rich reds, slightly warm archival midtones, crisp slide-film contrast, and tight, fine-grained silver structure ideal for documentary and street storytelling."
+    },
+    {
+      "question": "Can I disable film grain while keeping the Kodachrome color palette?",
+      "answer": "Yes. Set the Slide Grain slider to 0 and ClipSafe skips the temporal noise stage while preserving the Kodachrome contrast and red-depth color balance."
+    },
+    {
+      "question": "How does Kodachrome 64 compare to Fuji Velvia 50 in ClipSafe?",
+      "answer": "Kodachrome 64 emphasizes archival reds, timeless warmth, and documentary contrast, while Fuji Velvia 50 (/app/fuji-velvia) emphasizes ultra-vivid emerald greens and landscape saturation."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render the Kodachrome grade?",
+      "answer": "Never. ClipSafe runs FFmpeg.wasm 100% locally inside your browser so your video files stay private on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/kodachrome",
+    "/app/fuji-velvia",
+    "/app/kodak-portra",
+    "/editor"
+  ]
+}

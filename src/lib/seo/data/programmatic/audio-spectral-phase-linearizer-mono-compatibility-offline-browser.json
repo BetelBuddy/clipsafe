@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-spectral-phase-linearizer-mono-compatibility-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-spectral-phase-linearizer-mono-compatibility-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Phase Linearizer",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Open Stereo Widen Tool",
+  "title": "Linearize Stereo Spectral Phase & Lock Mono Compatibility Offline | ClipSafe",
+  "description": "Rotate asymmetric vocal and broadcast phase with 1st-to-4th order all-pass filters, align boom-plus-lavalier mics, and lock low-end mono compatibility—100% offline in your browser.",
+  "h1": "Linearize Stereo Spectral Phase & Lock Mono Compatibility Offline",
+  "subtitle": "Eliminate hollow dual-mic comb-filtering and tighten EBU R128 mono fold-down with cascaded all-pass phase rotation and sub-180 Hz phase lock in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Spectral Phase Linearizer & Azimuth Align in the Audio Mixer, and choose Broadcast Phase Linearizer or Boom + Lav Mic Align. ClipSafe cascades 1st-to-4th order all-pass phase rotators with sub-180 Hz mono compatibility locking and microsecond dual-mic time alignment locally in your browser with live Correlation and Delta telemetry.",
+  "sourceFormat": "Dual-Mic Interviews (Boom + Lav), Broadcast Mixes, Podcasts, or Stereo Music Masters (WAV, MP3, MP4, MOV)",
+  "targetFormat": "Phase-Linearized & Mono-Compatible Broadcast Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Cascaded All-Pass Phase Linearization vs. Destructive Polarity Flip",
+      "from": "Using a crude 180° polarity invert that fixes one frequency band while canceling another in multi-mic or asymmetric vocal recordings",
+      "to": "Continuous -180° to +180° all-pass phase rotation across selectable 1st-to-4th order stages without altering tonal balance"
+    },
+    {
+      "aspect": "Sub-180 Hz Mono Phase Lock vs. Collapsing Entire Stereo Width",
+      "from": "Forcing the whole mix to mono just to stop bass phase drift on smart speakers, phones, and club PA systems",
+      "to": "Frequency-targeted Mono Compatibility Lock (0%–100%) that tightens low-end phase coherence while preserving lush upper-mid stereo ambience"
+    },
+    {
+      "aspect": "Instant Browser Verification vs. External Meter Round-Trips",
+      "from": "Exporting trial mixes back and forth to check phase correlation in separate analyzer apps",
+      "to": "Built-in Audition Mono Sum toggle plus live Skew Samples, HF Gap Loss, Correlation, and Correlation Delta badges right in /editor"
+    }
+  ],
+  "pitfalls": [
+    "When aligning a boom mic and lavalier mic, start with Boom + Lav Mic Align (+240 µs) and sweep Channel Time Skew while listening in Mono Sum until hollow vocal phrasing disappears.",
+    "Use All-Pass Stage Order 3 or 4 with Broadcast Phase Linearizer to center asymmetric brass or voice waveforms and reclaim 1–2 dB of loudness headroom.",
+    "Keep Mono Compatibility Lock between 60% and 85% for broadcast TV and podcast delivery so bass stays rock-solid on single-speaker phones.",
+    "After locking low-end phase coherence, use Stereo Widen (/app/stereo-widen) carefully if you want subtle extra spaciousness on upper harmonics."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Stereo Mix or Dual-Mic Track (/editor)",
+      "text": "Import your interview, podcast, or music master into ClipSafe's Studio Editor timeline with zero cloud uploads."
+    },
+    {
+      "name": "Choose Broadcast Phase Linearizer or Boom + Lav Mic Align",
+      "text": "Expand Spectral Phase Linearizer & Azimuth Align in the Audio Mixer and click the preset matching your recording workflow."
+    },
+    {
+      "name": "Adjust All-Pass Rotation & Mono Compatibility Lock",
+      "text": "Set All-Pass Stage Order (1–4), sweep All-Pass Phase Rotation (°), and dial Mono Compatibility Lock (%) while watching the Correlation Delta badge."
+    },
+    {
+      "name": "Verify in Mono Sum & Export Locally",
+      "text": "Toggle Audition Mono Sum to confirm zero comb-filtering collapse, disable Mono Sum for final stereo export, and render offline."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does all-pass phase rotation improve broadcast loudness headroom?",
+      "answer": "Spoken voice and brass instruments often have asymmetric positive/negative waveform peaks; rotating phase with cascaded all-pass filters symmetrizes peaks without changing perceived EQ tone."
+    },
+    {
+      "question": "Can this fix comb-filtering between a shotgun boom and lavalier mic?",
+      "answer": "Yes. Dual-Mic Time Align shifts the faster channel by up to ±500 µs with fractional Hermite interpolation so both microphones sum constructively instead of sounding hollow."
+    },
+    {
+      "question": "What does the Correlation Delta telemetry badge indicate?",
+      "answer": "Correlation measures L/R phase coherence from -1.0 (out of phase) to +1.0 (in phase); a positive Correlation Delta confirms your alignment improved mono-fold-down stability."
+    },
+    {
+      "question": "Is my audio processed privately without uploading to a server?",
+      "answer": "Yes. All DSP processing, telemetry analysis, and FFmpeg WebAssembly export run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/guides/audio-azimuth-phase-alignment-tape-head-skew-offline-browser"
+  ]
+}

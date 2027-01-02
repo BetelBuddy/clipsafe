@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-3d-cube-lut-tetrahedral-color-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-3d-cube-lut-tetrahedral-color-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open ClipSafe Studio Editor",
+  "secondaryCtaPath": "/app/lut-import",
+  "secondaryCtaLabel": "Open Standalone .cube LUT Import Tool",
+  "title": "Video 3D .cube LUT Tetrahedral Color Grading Offline in Browser | ClipSafe",
+  "description": "Parse standard .cube 3D LUT lattices and grade footage with exact tetrahedral or trilinear interpolation, highlight roll-off, shadow lift, and saturation locally in your browser—zero uploads.",
+  "h1": "Video 3D .cube LUT Tetrahedral Color Grading Offline in Browser",
+  "subtitle": "Grade video with 6-tetrahedra barycentric 3D LUT interpolation, Kodak 2383 D65 & Fuji 3513 studio presets, and FFmpeg.wasm export—100% offline with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the 3D LUT Cube Color-Space Transform panel in Video Scopes, pick one of 4 frozen studio presets (Cinema 2383 Print, Fuji Emerald Film, LogC Neutral Rec.709, or Silver Noir Contrast) or load a custom .cube LUT in /app/lut-import, toggle Tetrahedral vs. Trilinear interpolation, dial Intensity, Highlight Roll-Off, Shadow Lift, Saturation, and Mix, and export locally via FFmpeg.wasm—100% offline with zero uploads.",
+  "sourceFormat": "Rec.709, LogC, S-Log3, or Cinema Raw Proxy Footage (MP4, MOV, WebM) + Optional .cube 3D LUT",
+  "targetFormat": "Tetrahedrally Graded Broadcast-Safe Video With Calibrated Highlight Roll-Off & Verbatim Alpha (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Tetrahedral 6-Simplex Interpolation vs. Coarse Trilinear Approximation",
+      "from": "Trilinear interpolation blends all 8 cube corners uniformly, which can introduce hue shifts along diagonal skin-tone and foliage transitions",
+      "to": "Exact 6-tetrahedra barycentric interpolation samples the 4 nearest lattice vertices for smoother skin gradients and film-accurate hue preservation"
+    },
+    {
+      "aspect": "Bounded Safe .cube Parser + Built-In Analytical 3D LUTs vs. Unvalidated Cloud LUT Tools",
+      "from": "Uploading private dailies and proprietary .cube LUT files to third-party web servers",
+      "to": "Strict client-side .cube parsing (LUT_3D_SIZE 2..33, DOMAIN_MIN/MAX, comment stripping) plus 4 analytical 17³ studio LUTs run strictly in browser memory"
+    },
+    {
+      "aspect": "Post-LUT Highlight Roll-Off, Shadow Lift & Dry/Wet Mix vs. Destructive 100% Baked LUTs",
+      "from": "Applying a heavy print LUT at 100% strength with no recovery for clipped highlights or crushed shadows",
+      "to": "Non-destructive Intensity (0–100%), Highlight Roll-Off (0–100%), Shadow Lift (-50..+50), Saturation (0–200%), and Mix (0–100%) controls with live gamut guard telemetry"
+    }
+  ],
+  "pitfalls": [
+    "Always prefer Tetrahedral interpolation for skin tones, skies, and aggressive film print LUTs; reserve Trilinear for subtle neutral look transforms or vintage softness.",
+    "Dial Intensity to 70%–88% and add 25%–40% Highlight Roll-Off when applying Kodak 2383 or Fuji 3513 print LUTs to high-contrast Rec.709 footage so specular highlights never hard-clip.",
+    "Verify your .cube file declares LUT_3D_SIZE between 2 and 33 (standard 17³ or 33³ Resolve/Adobe cubes) rather than a 1D LUT_1D_SIZE table.",
+    "For quick one-off standalone .cube file grading without opening the multi-track timeline, use ClipSafe's dedicated LUT Import (.cube) tool (/app/lut-import)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor & Load Your Clip",
+      "text": "Launch /editor and drop your MP4, MOV, or WebM video directly into the local browser timeline."
+    },
+    {
+      "name": "Open Video Scopes → 3D LUT Cube Transform",
+      "text": "Select Cinema 2383 Print, Fuji Emerald Film, LogC Neutral Rec.709, or Silver Noir Contrast to activate the 3D LUT lattice."
+    },
+    {
+      "name": "Choose Tetrahedral or Trilinear & Fine-Tune Controls",
+      "text": "Switch between Tetrahedral and Trilinear interpolation, then refine Intensity, Highlight Roll-Off, Shadow Lift, Saturation, and Mix while watching the live Waveform and Vectorscope."
+    },
+    {
+      "name": "Export Graded Video Locally via FFmpeg.wasm",
+      "text": "Render your graded master directly in your browser using deterministic lut3d/curves/eq filtergraphs with zero cloud uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why is tetrahedral interpolation better than trilinear for 3D .cube LUTs?",
+      "answer": "Tetrahedral interpolation divides each 3D lattice cell into 6 tetrahedra along the neutral gray diagonal, using 4 local vertices instead of 8. That prevents cross-channel hue contamination on skin tones and saturated primaries."
+    },
+    {
+      "question": "What .cube 3D LUT sizes does ClipSafe support?",
+      "answer": "ClipSafe's bounded .cube parser supports standard 3D LUT sizes from 2³ up to 33³ (including industry-standard 17³ and 33³ Resolve/Premiere cubes) along with TITLE, DOMAIN_MIN, DOMAIN_MAX, and # comment directives."
+    },
+    {
+      "question": "Does setting Intensity or Mix to 0% alter my video pixels?",
+      "answer": "No. When bypassed or set to 0% Intensity or 0% Mix, the engine returns an exact bit-identical copy of the RGBA frame and emits a no-op FFmpeg filtergraph."
+    },
+    {
+      "question": "Are my video files or custom .cube LUTs uploaded to a server?",
+      "answer": "Never. Both the tetrahedral 3D LUT preview engine and FFmpeg.wasm export run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/lut-import",
+    "/app/aces-convert",
+    "/app/film-print"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-slide-up-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-slide-up-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/slide-up-transition",
+  "ctaLabel": "Open Slide Up Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Slide Up Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create smooth FFmpeg xfade=slideup vertical transitions between two clips or single-clip slide-up reveals with 4 studio presets (Snappy Feed 0.4s, Curtain Lift 0.9s, Horizon Rise 1.8s, Vertical Reels 0.5s)—100% offline.",
+  "h1": "Add Slide Up Video Transitions With Studio Presets Offline",
+  "subtitle": "Slide Clip 2 smoothly upward over Clip 1—or animate a crisp single-clip slide-up reveal—with calibrated studio presets, live telemetry, zero uploads, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Slide Up Transition tool (/app/slide-up-transition), drop one video clip (for an animated slide-up intro) or two clips (for a true 2-clip FFmpeg xfade=slideup transition), and pick one of 4 studio presets: Snappy Feed Scroll Up (0.4s), Studio Curtain Lift (0.9s), Cinematic Horizon Rise (1.8s), or Vertical Reels Swipe Up (0.5s). Export locally in MP4, WebM, MOV, or MKV with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade=slideup Vertical Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True FFmpeg xfade=slideup vs. Static Hard Cuts",
+      "from": "Abrupt scene switches that break flow in social feeds, product demos, and documentary chapters",
+      "to": "Fluid upward directional slide transitions with automatic aspect-ratio padding, 30 fps sync, and yuv420p compatibility"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Trial & Error",
+      "from": "Re-entering duration, canvas color, output resolution, and CRF compression for every export",
+      "to": "One-click Snappy Feed (0.4s), Studio Curtain Lift (0.9s), Cinematic Horizon Rise (1.8s), and Vertical Reels (0.5s) presets with live telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Rendering vs. Cloud Video Editors",
+      "from": "Slow cloud uploads, account paywalls, and watermarked exports",
+      "to": "Zero-upload FFmpeg.wasm processing locally in your browser up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Transition Start Time (Offset) at least 0.5 seconds before Clip 1 ends so the upward slide completes cleanly into Clip 2.",
+    "Use Vertical Reels Swipe Up (0.5s) for native 9:16 TikTok, Instagram Reels, and YouTube Shorts feed-style storytelling.",
+    "Choose Studio Curtain Lift (0.9s) or Cinematic Horizon Rise (1.8s) for widescreen 1080p presentations and architectural reels.",
+    "Check the live status readout to confirm Single-Clip Intro vs. 2-Clip xfade mode, pace, resolution, and CRF before rendering."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Slide Up Transition (/app/slide-up-transition)",
+      "text": "Load your primary video clip locally in your browser; optionally attach a second clip for a true 2-clip FFmpeg xfade=slideup cut."
+    },
+    {
+      "name": "Select One of the 4 Studio Presets",
+      "text": "Click Snappy Feed Scroll Up (0.4s), Studio Curtain Lift (0.9s), Cinematic Horizon Rise (1.8s), or Vertical Reels Swipe Up (0.5s)."
+    },
+    {
+      "name": "Confirm Offset, Resolution & Live Status",
+      "text": "Verify the live status bar showing clip mode, duration pace, output resolution, canvas hex, and CRF quality."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Process the FFmpeg xfade=slideup filtergraph locally in WebAssembly and save your watermark-free export immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I apply Slide Up Transition to a single video clip?",
+      "answer": "Yes. With one clip loaded, ClipSafe renders an animated upward slide-in reveal from your selected canvas color while keeping your original audio track."
+    },
+    {
+      "question": "What happens if Clip 1 and Clip 2 have different resolutions?",
+      "answer": "ClipSafe automatically scales, letterbox-pads, and normalizes both clips to your selected output resolution (720p, 1080p, or 9:16 Vertical) at 30 fps before running xfade=slideup."
+    },
+    {
+      "question": "Which Slide Up preset is best for TikTok and Instagram Reels?",
+      "answer": "Vertical Reels Swipe Up (0.5s) outputs native 720×1280 9:16 video with a snappy upward swipe that feels natural in vertical feeds."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render transitions?",
+      "answer": "No. Every Slide Up transition renders 100% locally inside your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/slide-up-transition",
+    "/app/slide-down-transition",
+    "/app/slide-left-transition",
+    "/editor"
+  ]
+}

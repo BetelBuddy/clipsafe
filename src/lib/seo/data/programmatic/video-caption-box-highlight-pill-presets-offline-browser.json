@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-caption-box-highlight-pill-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-caption-box-highlight-pill-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/caption-box",
+  "ctaLabel": "Open Caption Box Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Highlight Pill Box Captions to Video With Studio Presets Offline | ClipSafe",
+  "description": "Burn high-legibility tinted highlight pill box captions onto video with 4 one-click studio presets (Dark Cinema Pill, Shorts Neon Highlight, Broadcast Lower Band, Top Info Banner)—100% offline.",
+  "h1": "Add Highlight Pill Box Captions to Video With Studio Presets Offline",
+  "subtitle": "Keep subtitles effortlessly readable over busy footage using customizable box opacity, padding, and 4 studio presets in ClipSafe's Caption Box tool—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's standalone Caption Box tool (/app/caption-box), load your video locally, type your caption text, and pick one of 4 studio presets: Dark Cinema Pill, Shorts Neon Highlight, Broadcast Lower Band, or Top Info Banner. Fine-tune Font Size (18–120px), Box Opacity (20–100%), Box Padding (4–40px), and Anchor Position, then burn captions locally with FFmpeg.wasm.",
+  "sourceFormat": "Reels, YouTube Shorts, Tutorials, News Clips, or Interviews (MP4, MOV, WebM)",
+  "targetFormat": "Video With High-Contrast Highlight Pill Box Captions (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Tinted Highlight Pill Box vs. Bare Unbacked Subtitles",
+      "from": "Plain white text that disappears whenever footage cuts to bright sky, snow, or white UI backgrounds",
+      "to": "Adjustable semi-transparent or solid pill box backing with 4–40px padding for guaranteed WCAG-grade legibility"
+    },
+    {
+      "aspect": "4 One-Click Studio Presets vs. Manual Hex & Padding Trial-and-Error",
+      "from": "Manually guessing font size, box opacity, and padding values for every new social clip",
+      "to": "Instant Dark Cinema Pill, Shorts Neon Highlight, Broadcast Lower Band, and Top Info Banner presets with live telemetry"
+    },
+    {
+      "aspect": "100% Browser FFmpeg Burn-In vs. Watermarked Online Captioners",
+      "from": "Uploading private clips to web caption tools that stamp logos or throttle 1080p exports",
+      "to": "Local FFmpeg.wasm drawtext box rendering with selectable CRF quality (14–35) and zero uploads"
+    }
+  ],
+  "pitfalls": [
+    "Avoid setting Box Opacity below 65% when pairing light text with bright outdoor backgrounds; 75–85% opacity keeps both the caption crisp and the footage subtly visible.",
+    "Match Box Padding (10–18px) proportionally to your Font Size so the highlight pill frames the text cleanly without feeling cramped.",
+    "Use the Shorts Neon Highlight preset (center anchor) for 9:16 vertical hooks so captions stay clear of TikTok and Reels bottom UI buttons.",
+    "Keep Quality CRF between 18 and 20 when burning sharp high-contrast text edges so H.264 compression never halos around letters."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Caption Box (/app/caption-box) & Load Your Video",
+      "text": "Drag and drop your MP4, MOV, or WebM file directly into your browser—no account or upload required."
+    },
+    {
+      "name": "Pick One of 4 Studio Box Presets",
+      "text": "Click Dark Cinema Pill, Shorts Neon Highlight, Broadcast Lower Band, or Top Info Banner to apply calibrated typography and box styling."
+    },
+    {
+      "name": "Customize Caption Text, Box Opacity & Padding",
+      "text": "Enter your text and dial Font Size, Box Color, Box Opacity, and Box Padding while checking the live status readout."
+    },
+    {
+      "name": "Render & Download 100% Offline",
+      "text": "Export your captioned video locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which preset works best for TikTok, Reels, and YouTube Shorts?",
+      "answer": "Shorts Neon Highlight places 56px black text inside a 95% neon-yellow center box with 18px padding and CRF 18 clarity—designed specifically for vertical feeds."
+    },
+    {
+      "question": "Can I change the highlight box opacity and color independently?",
+      "answer": "Yes. You can pick any hex Box Color and adjust Box Opacity from 20% to 100% alongside independent Text Color and Box Padding controls."
+    },
+    {
+      "question": "What does the live status readout show in Caption Box?",
+      "answer": "It displays your active anchor position, font size in pixels, box opacity percentage, box padding in pixels, and export CRF in real time."
+    },
+    {
+      "question": "Are my videos uploaded to a server during caption burn-in?",
+      "answer": "Never. ClipSafe burns the drawtext caption box 100% locally in your browser using WebAssembly FFmpeg."
+    }
+  ],
+  "relatedPaths": [
+    "/app/caption-box",
+    "/app/caption-position",
+    "/app/caption-outline",
+    "/editor"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-spin-360-transition-radial-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-spin-360-transition-radial-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/spin-360-transition",
+  "ctaLabel": "Open Spin 360 Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Spin 360 Radial Video Transitions With Presets Offline | ClipSafe",
+  "description": "Apply rotational FFmpeg xfade=radial 360° spin transitions between two clips or single-clip spin intros with 4 studio presets (Turbo 0.4s, Smooth Radial 1.0s, Hypnotic Orbit 2.0s, Vertical Shorts 0.6s)—100% offline.",
+  "h1": "Add Spin 360 Radial Video Transitions With Presets Offline",
+  "subtitle": "Create energetic 2-clip FFmpeg xfade=radial spin cuts or dynamic single-clip spin reveals with live duration, pace, and resolution telemetry—zero uploads, zero watermarks.",
+  "directAnswer": "Open ClipSafe's Spin 360 Transition tool (/app/spin-360-transition), load one clip (for a radial spin-in intro) or two clips (for a true 2-clip FFmpeg xfade=radial transition), and choose from 4 studio presets: Turbo 360 Whip Spin (0.4s), Smooth Radial Sweep (1.0s), Hypnotic Slow Orbit (2.0s), or Vertical Shorts Spin Cut (0.6s). Export locally with zero uploads or watermarks.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Smooth FFmpeg xfade=radial Spin 360 Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True FFmpeg xfade=radial Spin vs. Plain Cuts",
+      "from": "Static scene switches that feel flat during sports highlights, dance edits, or outfit-swap reels",
+      "to": "Smooth 360° radial rotational transitions with automatic resolution matching, 30 fps sync, and yuv420p compatibility"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual Timing Adjustments",
+      "from": "Manually configuring duration, aspect ratio, and CRF on every export",
+      "to": "One-click Turbo (0.4s), Smooth Radial (1.0s), Hypnotic Orbit (2.0s), and Vertical Shorts (0.6s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Subscription Apps",
+      "from": "Uploading personal videos to web apps that throttle export quality or require paid plans",
+      "to": "Private FFmpeg.wasm processing in your browser at up to 1080p Full HD with zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Transition Start Time (Offset) shorter than Clip 1's total duration minus the spin duration so the full 360° sweep completes cleanly.",
+    "Choose Turbo 360 Whip Spin (0.4s) for high-energy sports or music beat drops, and Hypnotic Slow Orbit (2.0s) for stylized intros.",
+    "Select Vertical 9:16 (720×1280) via the Vertical Shorts Spin Cut preset when exporting for TikTok, Instagram Reels, or YouTube Shorts.",
+    "Verify the live telemetry readout confirms 2-Clip xfade or Single-Clip Intro mode and target CRF quality before rendering."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Spin 360 Transition (/app/spin-360-transition)",
+      "text": "Load your first video clip locally in the browser; optionally attach a second clip for a true 2-clip radial spin transition."
+    },
+    {
+      "name": "Pick One of the 4 Frozen Studio Presets",
+      "text": "Click Turbo 360 Whip Spin (0.4s), Smooth Radial Sweep (1.0s), Hypnotic Slow Orbit (2.0s), or Vertical Shorts Spin Cut (0.6s)."
+    },
+    {
+      "name": "Fine-Tune Offset, Resolution & Quality (CRF)",
+      "text": "Check the live status badge for clip mode, transition pace, resolution, canvas color, and CRF quality."
+    },
+    {
+      "name": "Render & Save 100% Offline",
+      "text": "Process the FFmpeg xfade=radial filtergraph locally via WebAssembly and download your watermark-free video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Spin 360 Transition work with just one clip?",
+      "answer": "Yes. Without a second clip attached, ClipSafe creates an animated radial spin-in reveal from your selected canvas color while preserving your original audio track."
+    },
+    {
+      "question": "Can I combine two clips with different resolutions in Spin 360 Transition?",
+      "answer": "Yes. ClipSafe automatically scales and aspect-pads both clips to 720p, 1080p, or 9:16 Vertical at 30 fps before applying FFmpeg xfade=radial."
+    },
+    {
+      "question": "What spin duration looks best for Reels and Shorts?",
+      "answer": "A fast 0.4s–0.6s spin feels crisp and energetic on vertical short-form platforms, while 1.0s–2.0s suits longer YouTube edits and music videos."
+    },
+    {
+      "question": "Are my videos uploaded to a server when rendering transitions?",
+      "answer": "Never. All FFmpeg.wasm rendering runs 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/app/spin-360-transition",
+    "/app/cross-zoom-transition",
+    "/app/fade-white-transition",
+    "/editor"
+  ]
+}

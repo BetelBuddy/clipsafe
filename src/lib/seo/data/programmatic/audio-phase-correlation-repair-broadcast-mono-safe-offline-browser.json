@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-phase-correlation-repair-broadcast-mono-safe-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-phase-correlation-repair-broadcast-mono-safe-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Phase Correlation Repair in Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Launch Standalone EBU R128 Loudnorm Tool",
+  "title": "Audio Phase Correlation Repair & Broadcast Mono-Safe Mix Offline | ClipSafe",
+  "description": "Detect out-of-phase stereo cancellation (-1 to +1 correlation), invert right-channel polarity, and apply side high-pass repair for broadcast mono-safe audio locally in your browser.",
+  "h1": "Audio Phase Correlation Repair & Broadcast Mono-Safe Mixing Offline",
+  "subtitle": "Eliminate hollow, phase-inverted stereo recordings and guarantee rock-solid mono playback on phones, TVs, and podcasts inside ClipSafe's Studio Editor (/editor)—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your stereo clip locally, open the Audio Mixer, and expand Stereo Mid/Side Matrix & Mono Bass. Click Invert R-Phase to repair inverted-polarity recordings or choose Vinyl Phase Safe / Podcast Center Focus to tighten low-end side excursions and guarantee positive stereo phase correlation—100% offline with zero uploads.",
+  "sourceFormat": "Dual-Mic Interviews, Camera Stereo Audio, Field Recordings, Vinyl Rips, or Broadcast Stems (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Positive-Correlation, Broadcast Mono-Safe Stereo Audio Without Phase Cancellation (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "One-Click Polarity Flip & Side HPF Repair vs. Re-Recording",
+      "from": "Hollow, thin audio that completely disappears when summed to mono on mobile devices due to inverted right-channel wiring",
+      "to": "Instant Invert R-Phase polarity flip paired with 160–220 Hz side high-pass repair to restore full vocal body and mono solidity"
+    },
+    {
+      "aspect": "Correlation-Safe Broadcast Presets",
+      "from": "Exporting mixes without knowing if wide stereo effects will collapse on TV or podcast apps",
+      "to": "Studio-calibrated Vinyl Phase Safe and Podcast Center Focus presets engineered for positive correlation and broadcast mono safety"
+    },
+    {
+      "aspect": "100% Local Offline Browser Processing",
+      "from": "Sending confidential broadcast interviews or field audio to third-party cloud repair services",
+      "to": "Deterministic client-side DSP running entirely in your browser with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "If dialogue sounds hollow or strangely wide on headphones and vanishes on a phone speaker, toggle Invert R-Phase first before applying any EQ.",
+    "Use Vinyl Phase Safe when preparing audio with stereo low-frequency rumble so sub-160 Hz side energy never causes mono collapse.",
+    "Avoid combining heavy stereo widening with already wide ambient stereo mic pairs—narrow Width (%) to 60–90% instead.",
+    "After repairing stereo phase, normalize integrated loudness to -16 LUFS (podcast) or -23 LUFS (broadcast) using /app/loudnorm."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Stereo Clip in ClipSafe Editor",
+      "text": "Open /editor and drop your video or audio file from local storage—nothing is uploaded."
+    },
+    {
+      "name": "Expand Stereo Mid/Side Matrix & Mono Bass",
+      "text": "Open the Audio Mixer panel and locate the Stereo Mid/Side Matrix & Mono Bass controls."
+    },
+    {
+      "name": "Toggle Invert R-Phase or Pick a Phase-Safe Preset",
+      "text": "Click Invert R-Phase to fix polarity-swapped channels, or select Podcast Center Focus / Vinyl Phase Safe to eliminate low-end side cancellation."
+    },
+    {
+      "name": "Verify With Bypass A/B & Export Locally",
+      "text": "Toggle Bypass to confirm restored vocal fullness and center punch, then export directly in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does a negative stereo phase correlation mean?",
+      "answer": "Phase correlation ranges from -1 (completely out of phase) to +1 (identical mono). Values below 0 mean left and right waveforms are opposing each other and will cancel out when summed to mono."
+    },
+    {
+      "question": "When should I use Invert R-Phase?",
+      "answer": "Use Invert R-Phase when a faulty XLR cable, adapter, or dual-mic setup recorded one stereo channel with inverted polarity, making centered audio sound hollow and thin."
+    },
+    {
+      "question": "Does ClipSafe upload my recordings to perform phase repair?",
+      "answer": "No. Every sample is processed strictly in your local browser memory using zero-dependency TypeScript DSP and FFmpeg.wasm."
+    },
+    {
+      "question": "How does Podcast Center Focus improve broadcast mono compatibility?",
+      "answer": "It boosts Mid (+2.0 dB), attenuates Side (-8.0 dB), narrows stereo width to 55%, and mono-sums frequencies below 180 Hz so dialogue stays loud and consistent on every speaker."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/app/stereo-widen",
+    "/app/volume-normalize"
+  ]
+}

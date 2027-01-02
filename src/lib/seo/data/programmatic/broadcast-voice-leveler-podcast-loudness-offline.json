@@ -1,0 +1,82 @@
+{
+  "path": "/guides/broadcast-voice-leveler-podcast-loudness-offline",
+  "routeType": "guides",
+  "slug": "broadcast-voice-leveler-podcast-loudness-offline",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Broadcast Voice Leveler in Studio Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Launch Standalone Loudness Normalize Tool",
+  "title": "Broadcast Voice Leveler & Podcast Loudness Offline (No Upload) | ClipSafe",
+  "description": "Automatically level uneven podcast hosts, interviews, and narration to consistent broadcast loudness (-16 to -20 dBFS/LUFS) with ClipSafe's RMS voice leveler and standalone LUFS normalizer—100% offline.",
+  "h1": "Broadcast Voice Leveler & Podcast Loudness Normalization Offline",
+  "subtitle": "Keep whispers audible and shouts controlled across podcasts, tutorials, and interviews using ClipSafe's Studio Editor RMS Broadcast Voice Leveler (-28 to -6 dBFS target) or standalone Loudness Normalize (/app/loudnorm)—100% private with zero uploads.",
+  "directAnswer": "Open your dialogue or podcast recording in ClipSafe's Studio Editor (/editor), expand the Multi-Band Compressor & Voice Leveler section in the Audio Mixer panel, and select Broadcast Voice (-16 dBFS, 85% strength), Podcast Warm Clarity (-18 dBFS, 70% strength), or Dialogue Control (-20 dBFS, 90% strength) for smooth RMS gain riding with a 0.99 peak ceiling—or run two-pass EBU R128 normalization in standalone /app/loudnorm—100% offline with zero uploads.",
+  "sourceFormat": "Any Local Spoken-Word Recording With Uneven Speaker Levels (Multi-Guest Podcasts, YouTube Talking-Head Videos, Documentaries, Zoom Interviews in MP4, MOV, WAV, or MP3)",
+  "targetFormat": "Consistently Leveled Broadcast & Podcast Speech Targeting -14 to -23 dBFS/LUFS With Protected True Peaks (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Automatic Broadcast RMS Voice Leveling",
+      "from": "Manually drawing dozens of volume automation keyframes to fix guests who lean away from the microphone or laugh loudly",
+      "to": "Smooth RMS broadcast voice leveler (-28 to -6 dBFS target, 0–100% strength) combined with 3-band speech dynamics and soft-knee peak limiting (<= 0.99)"
+    },
+    {
+      "aspect": "Platform-Ready Presets & Standalone LUFS Normalization",
+      "from": "Guessing whether your episode is too quiet on Apple Podcasts or getting turned down by YouTube's -14 LUFS loudness penalty",
+      "to": "One-click Studio presets (Broadcast Voice -16 dBFS, Podcast Warm Clarity -18 dBFS, Dialogue Control -20 dBFS) plus standalone /app/loudnorm presets (YouTube -14, Podcast -16, Broadcast -23, Loud Social -11 LUFS)"
+    },
+    {
+      "aspect": "100% Offline Zero-Upload Confidentiality",
+      "from": "Uploading unreleased podcast episodes, confidential executive town halls, or client interviews to cloud voice-leveling services",
+      "to": "100% client-side browser DSP and local FFmpeg.wasm processing—zero file uploads, no account required, and full offline PWA operation"
+    }
+  ],
+  "pitfalls": [
+    "Choose Podcast Warm Clarity (-18 dBFS) or Broadcast Voice (-16 dBFS) for stereo podcasts and YouTube tutorials; use Dialogue Control (-20 dBFS, 90% strength) for documentary interviews with wide whisper-to-shout swings.",
+    "Avoid setting Voice Leveler Target above -12 dBFS on raw room recordings, or background air-conditioning hum will rise noticeably during pauses—clean room noise first with /app/noise-gate if needed.",
+    "Always leave a safety ceiling (ClipSafe enforces <= 0.99 linear peak automatically) so sudden plosives or laughter never clip when gain rides upward.",
+    "For strict platform delivery compliance (such as YouTube -14 LUFS or EBU R128 -23 LUFS), finish your exported file with standalone Loudness Normalize (/app/loudnorm)."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Podcast or Voiceover Locally",
+      "text": "Open ClipSafe's Studio Editor (/editor) and drop your local MP4, MOV, WAV, or MP3 recording onto the timeline, or open /app/loudnorm for single-file LUFS normalization. Nothing is uploaded."
+    },
+    {
+      "name": "Open Audio Mixer & Expand Multi-Band Compressor / Voice Leveler",
+      "text": "Open the lazy Audio Mixer panel in /editor and expand the Multi-Band Compressor & Voice Leveler section."
+    },
+    {
+      "name": "Select Broadcast Voice, Podcast Warm Clarity, or Dialogue Control",
+      "text": "Click a preset matching your delivery format and adjust the Voice Leveler Target (dBFS) and Mix % sliders until speech loudness stays steady across quiet and loud passages."
+    },
+    {
+      "name": "Compare With Bypass & Export Clean Leveled Audio",
+      "text": "Toggle Bypass to verify consistent intelligibility without harsh pumping, then export locally in your browser with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does ClipSafe's Broadcast Voice Leveler upload my podcast or video?",
+      "answer": "No. Both the Studio Editor RMS voice leveler and standalone /app/loudnorm run 100% locally in your browser via JavaScript DSP and FFmpeg.wasm. Your recordings never leave your device."
+    },
+    {
+      "question": "What target loudness should I use for podcasts vs. YouTube?",
+      "answer": "For podcasts, target -16 to -18 dBFS/LUFS (Broadcast Voice or Podcast Warm Clarity preset). For YouTube, -14 LUFS is standard—you can level speech in /editor and confirm exact EBU R128 loudness in /app/loudnorm."
+    },
+    {
+      "question": "What is the difference between a voice leveler and simple volume normalization?",
+      "answer": "Simple peak or volume normalization (/app/volume-normalize) scales the whole file by one static gain number, leaving quiet sentences still quieter than loud ones. A broadcast voice leveler dynamically rides gain over time so quiet and loud sections converge to a consistent conversational level."
+    },
+    {
+      "question": "Can I level podcast audio completely offline?",
+      "answer": "Yes. Once ClipSafe is loaded, it works offline as a PWA with zero server calls, so you can level interviews and podcasts on flights or air-gapped machines."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/app/volume-normalize",
+    "/guides/multiband-audio-compressor-online-browser-private"
+  ]
+}

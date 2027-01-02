@@ -1,0 +1,82 @@
+{
+  "path": "/guides/convert-sony-slog3-apple-log-to-rec709-lut-offline-browser",
+  "routeType": "guides",
+  "slug": "convert-sony-slog3-apple-log-to-rec709-lut-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Log-to-Rec.709 Camera LUTs in Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Launch Standalone Color Balance Tool",
+  "title": "Convert Sony S-Log3 & Apple Log to Rec.709 LUT Offline in Browser | ClipSafe",
+  "description": "Transform flat Sony S-Log3 and iPhone Pro Apple Log footage into punchy Rec.709 video locally in your browser with Exposure EV, highlight roll-off, and zero uploads.",
+  "h1": "Convert Sony S-Log3 & Apple Log to Rec.709 Offline in Your Browser",
+  "subtitle": "Expand flat log camera profiles into vivid, broadcast-ready Rec.709 contrast and natural chroma using ClipSafe's HDR Tone-Map & Log LUT engine inside /editor—100% offline.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), load your Sony S-Log3 or iPhone Pro Apple Log clip locally, open Video Scopes, and expand HDR Tone-Map & Log LUT. Click Sony S-Log3 → Rec.709 or Apple Log → Rec.709 to expand flat toe/shoulder curves into balanced Rec.709 contrast, then fine-tune Exposure (EV), Highlight Roll-Off (%), Saturation (%), and Mix (%)—100% offline with zero uploads.",
+  "sourceFormat": "Sony S-Log3 / S-Gamut3.Cine (FX3, A7S III, A7 IV) or iPhone Pro Apple Log Footage (MOV, MP4)",
+  "targetFormat": "Calibrated Rec.709 Video With Restored Contrast, Shadow Depth & Chroma (100% Offline, Zero Uploads)",
+  "comparison": [
+    {
+      "aspect": "Calibrated Log-to-Rec.709 S-Curve vs. Generic Contrast Sliders",
+      "from": "Cranking basic contrast sliders on flat log footage, which crushes dark shadows and clips bright highlights",
+      "to": "Dedicated Sony S-Log3 and Apple Log black-floor/white-ceiling expansion with smooth shoulder roll-off"
+    },
+    {
+      "aspect": "Instant Exposure EV & Saturation Recovery",
+      "from": "Juggling external .cube LUT files that break when shots are overexposed by +1 stop",
+      "to": "Built-in -3 to +3 EV exposure compensation and Rec.709 luma-preserving saturation right alongside the LUT"
+    },
+    {
+      "aspect": "Zero-Upload Camera Original Privacy",
+      "from": "Uploading bulky ProRes or 10-bit camera originals to third-party cloud converters",
+      "to": "Instant local browser processing with zero uploads, zero accounts, and bit-identical Bypass A/B"
+    }
+  ],
+  "pitfalls": [
+    "Sony S-Log3 is often exposed +1 to +1.7 stops over middle gray; pull Exposure (EV) down slightly if skies approach 100 IRE on the waveform.",
+    "Apple Log captures slightly deeper shadows than S-Log3—start with the Apple Log → Rec.709 preset (+0.2 EV, 122% saturation) before nudging saturation.",
+    "Toggle the Bypass button frequently to ensure shadow detail is anchored cleanly without crushing dark hair or clothing.",
+    "Need quick shadow/midtone RGB white-balance correction after conversion? Pair with ClipSafe's standalone Color Balance tool (/app/color-balance)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your S-Log3 or Apple Log Clip in /editor",
+      "text": "Open ClipSafe Studio Editor (/editor) and drop your flat log footage from local storage."
+    },
+    {
+      "name": "Open Video Scopes & Expand HDR Tone-Map & Log LUT",
+      "text": "Toggle Video Scopes to view the Rec.709 Luma Waveform and expand the HDR Tone-Map & Log LUT section."
+    },
+    {
+      "name": "Select Sony S-Log3 → Rec.709 or Apple Log → Rec.709",
+      "text": "Click the matching camera profile preset to restore natural black floor, midtone punch, and chroma."
+    },
+    {
+      "name": "Dial Exposure (EV), Highlight Roll-Off & Saturation",
+      "text": "Trim Exposure (EV) and Highlight Roll-Off (%) to protect bright skies, then verify clean Rec.709 levels."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does Sony S-Log3 and Apple Log footage look gray and washed out?",
+      "answer": "Log profiles compress wide camera dynamic range into a flat logarithmic curve so highlights and shadows survive recording. Applying a Log-to-Rec.709 transfer expands that range back to natural display contrast."
+    },
+    {
+      "question": "Does ClipSafe require downloading external .cube LUT files for S-Log3 or Apple Log?",
+      "answer": "No. ClipSafe includes built-in deterministic Sony S-Log3 → Rec.709 and Apple Log → Rec.709 presets directly in the HDR Tone-Map & Log LUT panel."
+    },
+    {
+      "question": "Can I adjust exposure before the Log-to-Rec.709 curve?",
+      "answer": "Yes. The Exposure (EV) slider applies stop-calibrated gain (-3 to +3 EV) directly into the tone-mapping curve so overexposed or underexposed log clips recover cleanly."
+    },
+    {
+      "question": "Does my camera footage ever leave my computer?",
+      "answer": "Never. ClipSafe processes every frame locally in your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/app/curves",
+    "/app/auto-levels"
+  ]
+}

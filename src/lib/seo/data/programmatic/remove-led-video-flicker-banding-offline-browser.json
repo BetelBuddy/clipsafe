@@ -1,0 +1,82 @@
+{
+  "path": "/guides/remove-led-video-flicker-banding-offline-browser",
+  "routeType": "guides",
+  "slug": "remove-led-video-flicker-banding-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open LED Deflicker & Deskew in Studio Editor",
+  "secondaryCtaPath": "/app/flicker-remove",
+  "secondaryCtaLabel": "Launch Standalone Flicker Remove Tool",
+  "title": "Remove LED Video Flicker & Banding Offline in Browser (No Upload) | ClipSafe",
+  "description": "Eliminate rolling 50/60Hz LED, fluorescent, and PWM screen flicker banding from indoor videos and slow-motion clips—100% locally in your browser with zero uploads.",
+  "h1": "Remove LED Video Flicker & Horizontal Banding Offline in Your Browser",
+  "subtitle": "Neutralize periodic 50/60Hz mains scanline brightness waves and straighten fast-pan CMOS rolling-shutter skew using ClipSafe's Studio Editor De-Interlace, Deflicker & Deskew engine or standalone /app/flicker-remove—100% private with zero uploads.",
+  "directAnswer": "Load your flickering video into ClipSafe's Studio Editor (/editor), expand De-Interlace, Deflicker & Deskew inside the lazy Video Scopes panel, and select LED 60Hz Deflicker to neutralize horizontal scanline brightness banding toward the smooth local exposure envelope—or use standalone /app/flicker-remove for single-clip temporal deflickering—100% offline in your browser with zero uploads.",
+  "sourceFormat": "Indoor Video, Interview, Real-Estate Walkthrough, or Slow-Motion Clip With 50/60Hz LED or Fluorescent Flicker Banding (MP4, MOV, WebM, or MKV)",
+  "targetFormat": "Smooth, Banding-Free Video With Consistent Exposure Across Scanlines and Frames (100% Offline, Zero Uploads, Watermark-Free)",
+  "comparison": [
+    {
+      "aspect": "Envelope-Preserving Scanline Deflicker vs. Flat Exposure Crush",
+      "from": "Aggressive global auto-exposure filters that wash out genuine sky-to-ground lighting gradients or introduce pumping halos",
+      "to": "Per-row luminance envelope deflicker that attenuates periodic 50/60Hz horizontal LED banding proportionally to Deflicker (%) while preserving natural vertical scene gradients"
+    },
+    {
+      "aspect": "Unified Deflicker + Rolling-Shutter Deskew Controls",
+      "from": "Buying expensive paid NLE deflicker plugins that still leave handheld CMOS pans looking slanted",
+      "to": "Instant LED 60Hz Deflicker and Action Pan Deskew studio presets with continuous Deflicker (0–100%), Skew (-40 to +40 px), and Mix (0–100%) sliders plus one-click Bypass A/B"
+    },
+    {
+      "aspect": "100% Private Zero-Upload Browser Processing",
+      "from": "Uploading client interviews, corporate events, or unreleased real-estate tours to cloud deflicker platforms",
+      "to": "100% client-side RGBA & FFmpeg.wasm processing in your browser with zero file uploads, no account wall, and full offline PWA capability"
+    }
+  ],
+  "pitfalls": [
+    "Start with the LED 60Hz Deflicker preset (85% Deflicker, 95% Mix) and lower Mix (%) to 70–85% if the scene has subtle backlit gradients you want to keep completely untouched.",
+    "When indoor LED banding appears alongside slanted vertical doorways from fast gimbal or handheld pans, dial Skew (px) between ±6 and ±18 px to deskew CMOS rolling shutter simultaneously.",
+    "Click Bypass inside the De-Interlace, Deflicker & Deskew panel to A/B compare shadow detail and confirm banding waves are neutralized without flattening contrast.",
+    "For severe frame-to-frame timelapse exposure flicker, pair Studio Editor scanline deflickering with standalone Flicker Remove (/app/flicker-remove) for multi-frame temporal smoothing."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Flickering Video Into Studio Editor or /app/flicker-remove",
+      "text": "Open ClipSafe's Studio Editor (/editor) and load your local MP4, MOV, or WebM footage onto the timeline, or open /app/flicker-remove for quick standalone temporal deflickering. Nothing is uploaded."
+    },
+    {
+      "name": "Open Video Scopes & Expand De-Interlace, Deflicker & Deskew",
+      "text": "Launch the lazy Video Scopes panel in /editor and expand the collapsible De-Interlace, Deflicker & Deskew section."
+    },
+    {
+      "name": "Apply LED 60Hz Deflicker & Fine-Tune Strength or Mix",
+      "text": "Click the LED 60Hz Deflicker preset, then adjust Deflicker (%), Skew (px) if needed, and Mix (%) while watching the live status readout."
+    },
+    {
+      "name": "A/B Verify With Bypass & Export Locally",
+      "text": "Toggle Bypass to confirm clean banding removal across moving and static indoor shots, then export locally with zero watermarks or uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do LED lights create dark horizontal rolling bands in video?",
+      "answer": "Many LED drivers dim using high-frequency Pulse Width Modulation (PWM) or 50/60Hz AC mains cycles. When your camera shutter speed is out of sync with the mains frequency, a CMOS rolling shutter captures bright and dark horizontal bands rolling across the frame."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to remove LED flicker?",
+      "answer": "No. Both the Studio Editor deflicker engine and standalone /app/flicker-remove run 100% locally inside your browser. Your media files never leave your device."
+    },
+    {
+      "question": "Will deflickering ruin my video's alpha channel or natural lighting gradient?",
+      "answer": "No. ClipSafe's engine preserves the alpha channel verbatim and uses a wide vertical luminance envelope so periodic horizontal bands are attenuated without flattening natural top-to-bottom lighting."
+    },
+    {
+      "question": "Can I also straighten rolling-shutter jello skew in the same workflow?",
+      "answer": "Yes. Use the Action Pan Deskew preset or adjust the Skew (-40 to +40 px) slider right next to Deflicker (%) to compensate for slanted vertical lines with bilinear horizontal interpolation."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/flicker-remove",
+    "/app/deinterlace",
+    "/guides/deinterlace-1080i-video-remove-combing-browser-private"
+  ]
+}

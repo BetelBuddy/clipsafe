@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-sepia-tone-daguerreotype-parchment-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-sepia-tone-daguerreotype-parchment-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/sepia",
+  "ctaLabel": "Open Sepia Tone Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Apply Sepia Tone, Daguerreotype & Soft Parchment Video Presets Offline | ClipSafe",
+  "description": "Transform video with one-click Warm Nostalgia, Classic Antique, Deep Daguerreotype, and Soft Parchment sepia presets using real color-matrix blending locally in your browser.",
+  "h1": "Apply Sepia Tone, Daguerreotype & Soft Parchment Video Presets Offline",
+  "subtitle": "Pick from 4 studio sepia presets with live intensity/contrast telemetry and zero-upload FFmpeg colorchannelmixer rendering in ClipSafe (/app/sepia).",
+  "directAnswer": "Open ClipSafe's standalone Sepia Tone tool (/app/sepia), drop your video file, and click one of 4 calibrated studio presets—Warm Nostalgia (45% blend), Classic Antique (85% blend), Deep Daguerreotype (100% blend, 1.30× contrast), or Soft Parchment (65% blend, 0.90× contrast). Fine-tune Sepia Intensity and Contrast with live CSS preview and export offline with zero uploads.",
+  "sourceFormat": "Wedding Highlights, Historical Documentaries, Travel Vlogs, or Flashback Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Sepia-Toned Antique MP4, WebM, or MOV Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Linearly Interpolated RGB Sepia Matrix vs. Flat Orange Tint",
+      "from": "Crude warm filters that wash out skin tones without genuine monochrome-to-sepia tonal conversion",
+      "to": "Real FFmpeg colorchannelmixer matrix interpolation from identity to full antique sepia with adjustable contrast"
+    },
+    {
+      "aspect": "4 Calibrated Studio Presets & Live Status Telemetry vs. Trial-and-Error",
+      "from": "Guessing intensity and contrast values without knowing whether the result feels nostalgic or harsh",
+      "to": "One-click Warm Nostalgia, Classic Antique, Deep Daguerreotype, and Soft Parchment presets with live status readout"
+    },
+    {
+      "aspect": "100% Private Browser Export vs. Online Video Filter Sites",
+      "from": "Uploading personal wedding or family clips to third-party servers with file-size limits and watermarks",
+      "to": "Instant local FFmpeg.wasm processing with zero uploads, zero sign-up, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Using Deep Daguerreotype (100% sepia, 1.30× contrast) on already dark indoor footage can crush shadow detail; try Classic Antique (85%, 1.05×) first.",
+    "For subtle golden-hour warmth that retains hints of original blue and green color, start with Warm Nostalgia (45% intensity, 1.00× contrast).",
+    "Choose Soft Parchment (65% intensity, 0.90× contrast) when creating airy matte backgrounds behind white or dark text overlays.",
+    "Need multi-track editing or two-strip bi-pack silver-halide emulsion grading? Open your clip in ClipSafe's Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Sepia Tone Tool (/app/sepia)",
+      "text": "Select or drag any MP4, MOV, WebM, or MKV video directly into your browser—no file upload occurs."
+    },
+    {
+      "name": "Click a Studio Sepia Preset",
+      "text": "Choose Warm Nostalgia, Classic Antique, Deep Daguerreotype, or Soft Parchment and inspect the real-time preview."
+    },
+    {
+      "name": "Fine-Tune Sepia Intensity, Contrast & CRF",
+      "text": "Adjust Sepia Intensity (10–100%), Contrast (0.70–1.60×), and Quality (CRF) while reviewing the live status telemetry bar."
+    },
+    {
+      "name": "Export Your Antique Sepia Video Offline",
+      "text": "Click Export to render locally via FFmpeg.wasm and save your clean, watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe blend partial sepia intensities like 45% or 65%?",
+      "answer": "ClipSafe linearly interpolates the 3×3 RGB identity matrix into the classic sepia matrix inside FFmpeg's colorchannelmixer filter, giving smooth, natural partial toning."
+    },
+    {
+      "question": "What is the difference between Deep Daguerreotype and Soft Parchment?",
+      "answer": "Deep Daguerreotype uses 100% sepia saturation with bold 1.30× darkroom contrast for dramatic portraits, while Soft Parchment uses 65% sepia with 0.90× contrast for gentle matte transitions."
+    },
+    {
+      "question": "Does the Sepia Tone tool preserve my original audio track?",
+      "answer": "Yes. Your audio track is preserved cleanly while the video stream is graded locally in your browser."
+    },
+    {
+      "question": "Are my videos uploaded to the cloud during sepia conversion?",
+      "answer": "Never. All preview filters and FFmpeg exports run 100% locally on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/sepia",
+    "/editor",
+    "/guides/video-two-strip-bipack-red-cyan-emulsion-grading-offline-browser"
+  ]
+}
