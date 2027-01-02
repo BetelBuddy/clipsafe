@@ -7390,5 +7390,49 @@
     "subtitle": "Deliver broadcast-compliant ITU-R BS.1770 loudness with true-peak safety and 4 curated presets using ClipSafe's Loudness Normalize tool (/app/loudnorm)—zero uploads and zero watermarks.",
     "sourceFormat": "Broadcast Deliverables, Podcasts, YouTube Videos, or Social Reels (MP4, MOV, WebM, WAV, MP3)",
     "targetFormat": "EBU R128 / LUFS Normalized Audio & Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-wet-plate-collodion-cyanotype-prussian-blue-offline-browser",
+    "routeType": "guides",
+    "slug": "video-wet-plate-collodion-cyanotype-prussian-blue-offline-browser",
+    "title": "Apply Wet-Plate Collodion Tintype & Cyanotype Prussian-Blue to Video Offline | ClipSafe",
+    "description": "Grade footage with authentic 1851 orthochromatic wet-plate collodion tintype chemistry or 1842 ferric-ferrocyanide Prussian-blue cyanotype sunprints—100% offline in your browser.",
+    "h1": "Apply Wet-Plate Collodion Tintype & Cyanotype Prussian-Blue to Video Offline",
+    "subtitle": "Transform modern digital video into orthochromatic tintypes and Prussian-blue cyanotypes with pour-edge vignettes and live D-Max telemetry inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Standard Rec.709, Documentary, Portrait, or Music Video Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Wet-Plate Collodion Tintype & Prussian-Blue Cyanotype Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-selenium-silver-gelatin-platinum-palladium-toning-offline-browser",
+    "routeType": "guides",
+    "slug": "video-selenium-silver-gelatin-platinum-palladium-toning-offline-browser",
+    "title": "Grade Selenium Silver-Gelatin & Platinum-Palladium Darkroom Prints Offline | ClipSafe",
+    "description": "Emulate archival selenium-toned fiber-base silver-gelatin prints with cool-plum D-max shadows or velvety platinum-palladium matte contact prints—100% offline in your browser.",
+    "h1": "Grade Selenium Silver-Gelatin & Platinum-Palladium Darkroom Prints Offline",
+    "subtitle": "Bring museum-grade monochrome depth, split-grade silver midtones, and warm ivory Arches Platine paper reflectance to any video inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Cinema, Documentary, Architectural, or Portrait Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Archival Selenium Silver-Gelatin & Platinum-Palladium Monochrome Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-volume-normalize-lufs-streaming-broadcast-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-volume-normalize-lufs-streaming-broadcast-presets-offline-browser",
+    "title": "Normalize Video & Audio Volume to LUFS Streaming & Broadcast Presets Offline | ClipSafe",
+    "description": "Hit exact -14 LUFS YouTube, -16 LUFS Podcast, -23 LUFS Broadcast, or -11 LUFS Loud Social targets with true-peak protection and stream-copied video—100% offline.",
+    "h1": "Normalize Video & Audio Volume to LUFS Streaming & Broadcast Presets Offline",
+    "subtitle": "Balance quiet recordings or overly loud clips using 4 curated LUFS & True Peak presets in ClipSafe's Volume Normalize tool (/app/volume-normalize)—zero uploads and zero video re-encoding.",
+    "sourceFormat": "YouTube Videos, Podcasts, Screen Recordings, Interviews, or Social Clips (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "LUFS-Normalized Audio & Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-fade-in-out-linear-exponential-curve-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-fade-in-out-linear-exponential-curve-presets-offline-browser",
+    "title": "Add Smooth Audio Fade In & Fade Out Curves to Video Offline | ClipSafe",
+    "description": "Eliminate abrupt audio clicks and harsh endings with Quick 0.5s, Smooth 1.5s, Cinematic 3s, and Fade Out Only linear, exponential, and logarithmic presets—100% offline.",
+    "h1": "Add Smooth Audio Fade In & Fade Out Curves to Video Offline",
+    "subtitle": "Shape polished linear, exponential, and logarithmic intro/outro audio fades without re-encoding video using ClipSafe's Audio Fade In / Out tool (/app/audio-fade)—zero uploads and zero watermarks.",
+    "sourceFormat": "Podcasts, YouTube Intros, Trailers, Music Beds, or Screen Recordings (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Smoothly Faded Audio & Stream-Copied Video (100% Offline)"
   }
 ]

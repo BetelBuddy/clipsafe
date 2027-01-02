@@ -556,6 +556,7 @@ import type { VideoStarburstApertureGlareConfig } from '@/lib/videoStarburstAper
 import type { VideoHeatHazeRefractionConfig } from '@/lib/videoHeatHazeRefractionEngine';
 import type { VideoHalationBokehSwirlConfig } from '@/lib/videoHalationBokehSwirlEngine';
 import type { VideoInfraredThermalNightVisionConfig } from '@/lib/videoInfraredThermalNightVisionEngine';
+import type { VideoDarkroomCollodionToningConfig } from '@/lib/videoDarkroomCollodionToningEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -573,6 +574,12 @@ const LazyVideoHalationBokehSwirlPanel = lazy(() =>
 const LazyVideoInfraredThermalNightVisionPanel = lazy(() =>
   import('./VideoInfraredThermalNightVisionPanel').then((mod) => ({
     default: mod.VideoInfraredThermalNightVisionPanel,
+  })),
+);
+
+const LazyVideoDarkroomCollodionToningPanel = lazy(() =>
+  import('./VideoDarkroomCollodionToningPanel').then((mod) => ({
+    default: mod.VideoDarkroomCollodionToningPanel,
   })),
 );
 
@@ -802,6 +809,11 @@ export interface VideoScopesPanelProps {
     config: VideoInfraredThermalNightVisionConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Wet-Plate Collodion, Cyanotype Prussian-Blue & Silver-Gelatin Darkroom Toning settings change. */
+  onVideoDarkroomCollodionToningChange?: (
+    config: VideoDarkroomCollodionToningConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -951,6 +963,7 @@ export function VideoScopesPanel({
   onVideoHeatHazeRefractionChange,
   onVideoHalationBokehSwirlChange,
   onVideoInfraredThermalNightVisionChange,
+  onVideoDarkroomCollodionToningChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16471,6 +16484,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoInfraredThermalNightVisionPanel
           onVideoInfraredThermalNightVisionChange={onVideoInfraredThermalNightVisionChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoDarkroomCollodionToningPanel
+          onVideoDarkroomCollodionToningChange={onVideoDarkroomCollodionToningChange}
         />
       </Suspense>
 

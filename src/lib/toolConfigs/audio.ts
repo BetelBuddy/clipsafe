@@ -186,10 +186,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'YouTube (-14 LUFS)', values: { target: -14, truePeak: -1.5 } },
-      { label: 'Podcast (-16 LUFS)', values: { target: -16, truePeak: -1.5 } },
-      { label: 'Broadcast (-23 LUFS)', values: { target: -23, truePeak: -2 } },
-      { label: 'Loud Social (-11 LUFS)', values: { target: -11, truePeak: -1 } },
+      {
+        label: 'YouTube (-14 LUFS)',
+        description:
+          'Balanced -14 LUFS streaming loudness target with -1.5 dBTP true-peak headroom tuned for YouTube, TikTok, and Spotify.',
+        values: { target: -14, truePeak: -1.5 },
+      },
+      {
+        label: 'Podcast (-16 LUFS)',
+        description:
+          'Spoken-word -16 LUFS master loudness with -1.5 dBTP peak protection for Apple Podcasts, narration, and long-form interviews.',
+        values: { target: -16, truePeak: -1.5 },
+      },
+      {
+        label: 'Broadcast (-23 LUFS)',
+        description:
+          'Strict EBU R128 broadcast television target at -23 LUFS integrated loudness with conservative -2.0 dBTP true-peak ceiling.',
+        values: { target: -23, truePeak: -2 },
+      },
+      {
+        label: 'Loud Social (-11 LUFS)',
+        description:
+          'High-impact -11 LUFS mobile feed loudness with -1.0 dBTP ceiling so short-form Reels and Shorts cut through noisy environments.',
+        values: { target: -11, truePeak: -1 },
+      },
     ]),
     getLiveStatus: (p) => {
       const target = sanitizeNumber(p.target, -14, -24, -8);
@@ -295,10 +315,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Quick 0.5s', values: { type: 'both', duration: 0.5, curve: 'tri' } },
-      { label: 'Smooth 1.5s', values: { type: 'both', duration: 1.5, curve: 'exp' } },
-      { label: 'Cinematic 3s', values: { type: 'both', duration: 3, curve: 'exp' } },
-      { label: 'Fade Out Only', values: { type: 'out', duration: 2, curve: 'log' } },
+      {
+        label: 'Quick 0.5s',
+        description:
+          'Crisp 0.5-second linear fade-in and fade-out ramp that eliminates hard edit clicks without delaying dialogue starts.',
+        values: { type: 'both', duration: 0.5, curve: 'tri' },
+      },
+      {
+        label: 'Smooth 1.5s',
+        description:
+          'Natural 1.5-second exponential fade-in and fade-out curve ideal for podcast intros, tutorials, and YouTube B-roll beds.',
+        values: { type: 'both', duration: 1.5, curve: 'exp' },
+      },
+      {
+        label: 'Cinematic 3s',
+        description:
+          'Gradual 3.0-second exponential swell and tail fade tailored for film trailers, documentary scenes, and ambient soundscapes.',
+        values: { type: 'both', duration: 3, curve: 'exp' },
+      },
+      {
+        label: 'Fade Out Only',
+        description:
+          'Clean 2.0-second logarithmic outro fade leaving the opening transient untouched while smoothly resolving the ending.',
+        values: { type: 'out', duration: 2, curve: 'log' },
+      },
     ]),
     getLiveStatus: (p, ctx) => {
       const d = sanitizeNumber(p.duration, 2, 0.2, 10);

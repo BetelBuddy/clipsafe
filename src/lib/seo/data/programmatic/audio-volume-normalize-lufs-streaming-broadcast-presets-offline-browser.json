@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-volume-normalize-lufs-streaming-broadcast-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-volume-normalize-lufs-streaming-broadcast-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/volume-normalize",
+  "ctaLabel": "Open Volume Normalize Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Normalize Video & Audio Volume to LUFS Streaming & Broadcast Presets Offline | ClipSafe",
+  "description": "Hit exact -14 LUFS YouTube, -16 LUFS Podcast, -23 LUFS Broadcast, or -11 LUFS Loud Social targets with true-peak protection and stream-copied video—100% offline.",
+  "h1": "Normalize Video & Audio Volume to LUFS Streaming & Broadcast Presets Offline",
+  "subtitle": "Balance quiet recordings or overly loud clips using 4 curated LUFS & True Peak presets in ClipSafe's Volume Normalize tool (/app/volume-normalize)—zero uploads and zero video re-encoding.",
+  "directAnswer": "Open ClipSafe's Volume Normalize tool (/app/volume-normalize), drop your video or audio file, and click one of 4 calibrated presets: YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS). ClipSafe applies FFmpeg loudnorm with True Peak ceiling protection and copies your video stream losslessly—100% locally in your browser.",
+  "sourceFormat": "YouTube Videos, Podcasts, Screen Recordings, Interviews, or Social Clips (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "LUFS-Normalized Audio & Stream-Copied Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Perceptual LUFS Loudness Normalization vs. Simple Peak Gain",
+      "from": "Peak normalization that leaves speech sounding quiet because of a single loud transient",
+      "to": "ITU-R BS.1770 integrated LUFS loudness targeting with True Peak ceiling safety for consistent perceived volume"
+    },
+    {
+      "aspect": "Stream-Copied Video vs. Full Video Re-Encoding",
+      "from": "Slow cloud audio normalizers that re-encode video frames and degrade sharpness",
+      "to": "Lossless video stream copy (-c:v copy) paired with studio-grade 192–320 kbps normalized audio"
+    },
+    {
+      "aspect": "4 Calibrated Platform Presets vs. Manual Guesswork",
+      "from": "Guessing dB gain offsets that trigger YouTube or Spotify loudness penalties",
+      "to": "One-click YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), and Loud Social (-11 LUFS) presets with live status telemetry"
+    }
+  ],
+  "pitfalls": [
+    "Keep True Peak Ceiling at -1.5 dBTP or lower (-2.0 dBTP for Broadcast) to prevent inter-sample clipping after AAC or Opus compression.",
+    "Use -14 LUFS for YouTube and Spotify so streaming platforms do not turn your master down during playback.",
+    "Choose 192 kbps or 320 kbps audio bitrate when exporting music-heavy videos to preserve high-frequency detail.",
+    "Verify the live status readout before exporting to confirm your target LUFS profile, True Peak ceiling, and stream-copy status."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Volume Normalize (/app/volume-normalize)",
+      "text": "Drop any MP4, MOV, WebM, WAV, or MP3 file into the browser—everything processes locally on your machine."
+    },
+    {
+      "name": "Select a Platform LUFS Preset",
+      "text": "Click YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS)."
+    },
+    {
+      "name": "Fine-Tune True Peak & Bitrate",
+      "text": "Optionally adjust True Peak Ceiling (-3.0 to -0.5 dBTP) and select 128, 192, or 320 kbps audio bitrate."
+    },
+    {
+      "name": "Export Offline With Lossless Video Copy",
+      "text": "Download your loudness-normalized file instantly with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does Volume Normalize re-encode my video track?",
+      "answer": "No. ClipSafe copies the original video stream losslessly while normalizing only the audio track, keeping exports fast and pixel-identical."
+    },
+    {
+      "question": "Which LUFS preset should I use for YouTube and TikTok?",
+      "answer": "Select YouTube (-14 LUFS) with -1.5 dBTP true-peak ceiling for balanced streaming playback, or Loud Social (-11 LUFS) for punchier short-form mobile feeds."
+    },
+    {
+      "question": "What is the difference between Volume Normalize and EBU R128 Loudnorm?",
+      "answer": "Volume Normalize gives you streamlined Target LUFS and True Peak controls with a fixed broadcast-safe 11 LU range, while Loudness Normalize (/app/loudnorm) also exposes custom Loudness Range (LRA)."
+    },
+    {
+      "question": "Are my audio or video files uploaded to a server?",
+      "answer": "Never. FFmpeg.wasm executes 100% inside your browser so private interviews and client deliverables stay on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/volume-normalize",
+    "/editor",
+    "/guides/audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-wet-plate-collodion-cyanotype-prussian-blue-offline-browser",
+  "routeType": "guides",
+  "slug": "video-wet-plate-collodion-cyanotype-prussian-blue-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/sepia",
+  "secondaryCtaLabel": "Open Vintage Sepia Tool",
+  "title": "Apply Wet-Plate Collodion Tintype & Cyanotype Prussian-Blue to Video Offline | ClipSafe",
+  "description": "Grade footage with authentic 1851 orthochromatic wet-plate collodion tintype chemistry or 1842 ferric-ferrocyanide Prussian-blue cyanotype sunprints—100% offline in your browser.",
+  "h1": "Apply Wet-Plate Collodion Tintype & Cyanotype Prussian-Blue to Video Offline",
+  "subtitle": "Transform modern digital video into orthochromatic tintypes and Prussian-blue cyanotypes with pour-edge vignettes and live D-Max telemetry inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning panel inside Video Scopes, and choose Tintype Wet-Plate or Prussian Cyanotype. Adjust Plate Exposure (-2.0 to +2.0 EV), Chemical Contrast, Silver-Nitrate Shoulder, Bath Toning Density, Paper Base Warmth, Pour-Edge Vignette, and deterministic Emulsion Grain—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Standard Rec.709, Documentary, Portrait, or Music Video Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Wet-Plate Collodion Tintype & Prussian-Blue Cyanotype Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Orthochromatic Blue-Sensitive Collodion vs. Basic Black & White",
+      "from": "Flat Rec.709 desaturation where blue skies look dark and skin tones look uniform",
+      "to": "Authentic orthochromatic luminance weighting that brightens blue skies, deepens warm reds, and rolls off highlights with a silver-nitrate shoulder"
+    },
+    {
+      "aspect": "Ferric-Ferrocyanide Prussian-Blue Curve vs. Simple Blue Tint",
+      "from": "Muddy blue color overlays that wash out shadows and turn paper highlights cyan",
+      "to": "Three-stop Prussian-blue D-max shadow and midtone toning paired with warm cotton-rag paper highlights"
+    },
+    {
+      "aspect": "Deterministic Spatial-Hash Pour-Edge Artifacts vs. Paid Darkroom Plugins",
+      "from": "Cloud render queues or expensive third-party vintage film emulation suites",
+      "to": "Zero-upload browser-local RGBA synthesis with deterministic pour-edge vignette, micro-emulsion grain, verbatim alpha preservation, and bit-identical bypass"
+    }
+  ],
+  "pitfalls": [
+    "Keep Silver-Nitrate Shoulder between 50% and 70% in Wet-Plate Collodion mode to preserve glowing specular rolloff without clipping bright skies.",
+    "Dial Paper Base Warmth (+15% to +28%) in Prussian Cyanotype mode so highlights resemble natural cotton watercolor paper rather than stark digital white.",
+    "Use Pour-Edge Vignette between 35% and 60% for hand-poured glass-plate borders without obscuring subjects near frame edges.",
+    "Use the Bypass button to verify tonal separation and shadow D-max against your original Rec.709 source before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—your media never leaves your device."
+    },
+    {
+      "name": "Expand Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning",
+      "text": "Open the Video Scopes dock and expand the Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning panel."
+    },
+    {
+      "name": "Select Tintype Wet-Plate or Prussian Cyanotype",
+      "text": "Click a studio preset, then refine Plate Exposure, Silver-Nitrate Shoulder, Bath Toning Density, Pour-Edge Vignette, and Emulsion Grain."
+    },
+    {
+      "name": "Check Live Darkroom Telemetry & Export Offline",
+      "text": "Inspect D-Max %, Paper %, Tone %, and Pour dB badges, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do skin tones and skies look different in Wet-Plate Collodion mode?",
+      "answer": "Wet-plate collodion emulsions are orthochromatic and primarily sensitive to blue and UV wavelengths, so blue skies brighten dramatically while warm reds and skin tones render deeper and more sculptural."
+    },
+    {
+      "question": "How does Cyanotype Prussian-Blue toning preserve bright highlights?",
+      "answer": "It evaluates a three-stop ferric-ferrocyanide ramp that concentrates rich Prussian-blue density in shadows and midtones while transitioning highlights to warm cotton-rag paper reflectance."
+    },
+    {
+      "question": "Is the collodion emulsion grain deterministic across renders?",
+      "answer": "Yes. Both micro-emulsion grain and irregular pour-edge borders use a pure spatial hash function with zero Math.random() calls, ensuring repeatable frame-accurate output."
+    },
+    {
+      "question": "Does darkroom toning alter video alpha transparency?",
+      "answer": "No. The non-mutating RGBA engine preserves source alpha channels verbatim and produces an exact bit-identical copy whenever bypassed."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/sepia",
+    "/guides/video-selenium-silver-gelatin-platinum-palladium-toning-offline-browser"
+  ]
+}

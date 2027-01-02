@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-selenium-silver-gelatin-platinum-palladium-toning-offline-browser",
+  "routeType": "guides",
+  "slug": "video-selenium-silver-gelatin-platinum-palladium-toning-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/film-grain",
+  "secondaryCtaLabel": "Open Film Grain Tool",
+  "title": "Grade Selenium Silver-Gelatin & Platinum-Palladium Darkroom Prints Offline | ClipSafe",
+  "description": "Emulate archival selenium-toned fiber-base silver-gelatin prints with cool-plum D-max shadows or velvety platinum-palladium matte contact prints—100% offline in your browser.",
+  "h1": "Grade Selenium Silver-Gelatin & Platinum-Palladium Darkroom Prints Offline",
+  "subtitle": "Bring museum-grade monochrome depth, split-grade silver midtones, and warm ivory Arches Platine paper reflectance to any video inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning panel in Video Scopes, and select Selenium Silver-Gelatin or Platinum-Palladium. Sculpt D-max shadow density, Chemical Contrast, Silver-Nitrate Shoulder, Paper Base Warmth, and Emulsion Grain with live darkroom telemetry—100% locally in your browser.",
+  "sourceFormat": "Cinema, Documentary, Architectural, or Portrait Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Archival Selenium Silver-Gelatin & Platinum-Palladium Monochrome Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Selenium Cool-Plum D-Max Shadows vs. Crushed Digital Blacks",
+      "from": "Lifeless clipped blacks and harsh digital monochrome contrast curves",
+      "to": "Split-grade selenium toning that deepens shadow D-max with subtle archival cool-plum resonance while keeping crisp silver midtones"
+    },
+    {
+      "aspect": "Platinum-Palladium Velvety Tonal Scale vs. Flat Desaturation",
+      "from": "Compressed grayscale footage that loses subtle shadow micro-detail",
+      "to": "Extended matte platinum-palladium toe lift and unclipped warm ivory paper highlights inspired by hand-coated contact prints"
+    },
+    {
+      "aspect": "100% Client-Side Optical Toning vs. Desktop Color Suites",
+      "from": "Heavy desktop grading installations or uploading unreleased film dailies to cloud editors",
+      "to": "Instant offline browser processing with bounded FFmpeg.wasm filtergraphs and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Paper Base Warmth slightly cool (-10% to -18%) for Selenium Silver-Gelatin baryta prints, and warm (+20% to +35%) for Platinum-Palladium ivory prints.",
+    "Avoid pushing Chemical Contrast above 1.55x on Platinum-Palladium grades so you preserve its signature velvety shadow micro-detail.",
+    "Use subtle Emulsion Grain (15–28%) to bridge smooth digital gradients without adding distracting luminance noise.",
+    "Watch the live D-Max % and Paper % telemetry badges to confirm balanced darkroom density before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Import any MP4, MOV, WebM, or MKV clip locally—zero files are ever uploaded."
+    },
+    {
+      "name": "Open Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning",
+      "text": "In the Video Scopes dock, expand the Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning panel."
+    },
+    {
+      "name": "Pick Selenium Silver-Gelatin or Platinum-Palladium",
+      "text": "Apply a studio preset and fine-tune Chemical Contrast, Bath Toning Density, Paper Base Warmth, and Dry/Wet Mix."
+    },
+    {
+      "name": "Verify Telemetry & Export Offline",
+      "text": "Confirm D-Max %, Paper %, and Tone % readouts, then render locally with FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes Selenium Silver-Gelatin look different from Platinum-Palladium?",
+      "answer": "Selenium Silver-Gelatin produces higher-contrast split-grade silver midtones with deep cool-plum D-max shadows, whereas Platinum-Palladium lifts shadow micro-detail for a velvety matte tonal range on a warm ivory paper base."
+    },
+    {
+      "question": "Can I blend the darkroom toning grade subtly over color footage?",
+      "answer": "Yes. Lower the Dry/Wet Mix slider (for example to 45–65%) to create a muted bleach-bypass or editorial duotone blend while retaining controlled hints of original color."
+    },
+    {
+      "question": "Does the panel affect page load speed for the rest of ClipSafe?",
+      "answer": "No. The darkroom toning panel is code-split via React.lazy inside VideoScopesPanel, adding zero bytes to the initial entry bundle."
+    },
+    {
+      "question": "Are my videos processed privately on my device?",
+      "answer": "Yes. All pixel toning, telemetry computation, and FFmpeg exports run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/film-grain",
+    "/guides/video-wet-plate-collodion-cyanotype-prussian-blue-offline-browser"
+  ]
+}

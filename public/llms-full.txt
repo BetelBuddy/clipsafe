@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 884 static SEO/AEO routes (203 tools across 15 categories + 672 local workflow guides)
+Prerendered Coverage: 888 static SEO/AEO routes (203 tools across 15 categories + 676 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2822,6 +2822,22 @@ Open ClipSafe's Echo & Reverb tool (/app/echo), load any MP4, MOV, WebM, WAV, or
 ### Normalize Video & Audio to EBU R128 LUFS Broadcast Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser
 Open ClipSafe's Loudness Normalize (EBU R128) tool (/app/loudnorm), drop any MP4, MOV, WebM, WAV, or MP3 file, and select YouTube / Spotify (-14 LUFS), Podcast (-16 LUFS), Broadcast EBU R128 (-23 LUFS), or Loud Social (-11 LUFS · -1 dBTP). Fine-tune Integrated Loudness (-28 to -9 LUFS), Max True Peak (-4 to -0.5 dBTP), and Loudness Range (4–20 LU) 100% locally in your browser.
+
+### Apply Wet-Plate Collodion Tintype & Cyanotype Prussian-Blue to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-wet-plate-collodion-cyanotype-prussian-blue-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning panel inside Video Scopes, and choose Tintype Wet-Plate or Prussian Cyanotype. Adjust Plate Exposure (-2.0 to +2.0 EV), Chemical Contrast, Silver-Nitrate Shoulder, Bath Toning Density, Paper Base Warmth, Pour-Edge Vignette, and deterministic Emulsion Grain—100% locally in your browser with zero uploads.
+
+### Grade Selenium Silver-Gelatin & Platinum-Palladium Darkroom Prints Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-selenium-silver-gelatin-platinum-palladium-toning-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Wet-Plate Collodion, Cyanotype & Silver-Gelatin Toning panel in Video Scopes, and select Selenium Silver-Gelatin or Platinum-Palladium. Sculpt D-max shadow density, Chemical Contrast, Silver-Nitrate Shoulder, Paper Base Warmth, and Emulsion Grain with live darkroom telemetry—100% locally in your browser.
+
+### Normalize Video & Audio Volume to LUFS Streaming & Broadcast Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-volume-normalize-lufs-streaming-broadcast-presets-offline-browser
+Open ClipSafe's Volume Normalize tool (/app/volume-normalize), drop your video or audio file, and click one of 4 calibrated presets: YouTube (-14 LUFS), Podcast (-16 LUFS), Broadcast (-23 LUFS), or Loud Social (-11 LUFS). ClipSafe applies FFmpeg loudnorm with True Peak ceiling protection and copies your video stream losslessly—100% locally in your browser.
+
+### Add Smooth Audio Fade In & Fade Out Curves to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-fade-in-out-linear-exponential-curve-presets-offline-browser
+Open ClipSafe's Audio Fade In / Out tool (/app/audio-fade), drop your video or audio clip, and choose Quick 0.5s, Smooth 1.5s, Cinematic 3s, or Fade Out Only. ClipSafe builds an exact FFmpeg afade chain with linear, exponential, or logarithmic curves while preserving your video stream—100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 
