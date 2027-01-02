@@ -535,10 +535,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Vivid Landscape 50', values: { saturation: 1.38, contrast: 1.14, greenBoost: 0.08, crf: 20 } },
-      { label: 'Emerald Forest', values: { saturation: 1.46, contrast: 1.18, greenBoost: 0.18, crf: 19 } },
-      { label: 'Alpine Golden Hour', values: { saturation: 1.32, contrast: 1.1, greenBoost: 0.04, crf: 19 } },
-      { label: 'Ultra-Punchy Slide', values: { saturation: 1.64, contrast: 1.28, greenBoost: 0.14, crf: 20 } },
+      {
+        label: 'Vivid Landscape 50',
+        description:
+          'Signature Fuji Velvia 50 slide-film richness with 1.38 vivid saturation, 1.14 crisp contrast, and +0.08 emerald foliage lift.',
+        values: { saturation: 1.38, contrast: 1.14, greenBoost: 0.08, crf: 20 },
+      },
+      {
+        label: 'Emerald Forest',
+        description:
+          'Lush botanical slide emulation boosting foliage greens (+0.18) with 1.46 saturation and 1.18 canopy contrast at CRF 19.',
+        values: { saturation: 1.46, contrast: 1.18, greenBoost: 0.18, crf: 19 },
+      },
+      {
+        label: 'Alpine Golden Hour',
+        description:
+          'Balanced 1.32 mountain daylight saturation and gentle 1.10 contrast with subtle +0.04 foliage lift for clean alpine horizons.',
+        values: { saturation: 1.32, contrast: 1.1, greenBoost: 0.04, crf: 19 },
+      },
+      {
+        label: 'Ultra-Punchy Slide',
+        description:
+          'Maximum 1.64 hyper-saturated Velvia 50 slide punch with deep 1.28 contrast and +0.14 foliage separation for dramatic landscapes.',
+        values: { saturation: 1.64, contrast: 1.28, greenBoost: 0.14, crf: 20 },
+      },
     ]),
     getLiveStatus: (p) => {
       const sat = clampNum(p.saturation, 1.38, 1.0, 2.0, 2);
@@ -575,10 +595,30 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Archival Kodachrome 64', values: { contrast: 1.18, redRichness: 0.14, grain: 6, crf: 20 } },
-      { label: 'Street Documentary', values: { contrast: 1.26, redRichness: 0.18, grain: 10, crf: 20 } },
-      { label: 'Warm Nostalgia', values: { contrast: 1.1, redRichness: 0.24, grain: 8, crf: 19 } },
-      { label: 'Clean Museum Slide', values: { contrast: 1.14, redRichness: 0.1, grain: 2, crf: 18 } },
+      {
+        label: 'Archival Kodachrome 64',
+        description:
+          'Timeless Kodachrome 64 slide-film look combining 1.18 archival contrast, +0.14 signature crimson depth, and fine 6-strength slide grain.',
+        values: { contrast: 1.18, redRichness: 0.14, grain: 6, crf: 20 },
+      },
+      {
+        label: 'Street Documentary',
+        description:
+          'Gritty 1.26 photojournalism contrast with +0.18 bold Kodachrome reds and organic 10-strength documentary film grain.',
+        values: { contrast: 1.26, redRichness: 0.18, grain: 10, crf: 20 },
+      },
+      {
+        label: 'Warm Nostalgia',
+        description:
+          'Deep +0.24 vintage crimson midtone glow paired with gentle 1.10 contrast and classic 8-strength warm slide texture at CRF 19.',
+        values: { contrast: 1.1, redRichness: 0.24, grain: 8, crf: 19 },
+      },
+      {
+        label: 'Clean Museum Slide',
+        description:
+          'Near-lossless CRF 18 preservation grade with restrained +0.10 archival red richness, 1.14 contrast, and whisper-fine 2-strength grain.',
+        values: { contrast: 1.14, redRichness: 0.1, grain: 2, crf: 18 },
+      },
     ]),
     getLiveStatus: (p) => {
       const contrast = clampNum(p.contrast, 1.18, 0.9, 1.7, 2);

@@ -534,6 +534,7 @@ import {
 } from '@/lib/audioRhythmicDuckingDelayEngine';
 import type { AudioVinylRiaaMasteringConfig } from '@/lib/audioVinylRiaaMasteringEngine';
 import type { AudioRotarySpeakerCabinetConfig } from '@/lib/audioRotarySpeakerCabinetEngine';
+import type { AudioAnalogVocoderBankConfig } from '@/lib/audioAnalogVocoderBankEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -546,6 +547,12 @@ const LazyAudioVinylRiaaMasteringPanel = lazy(() =>
 const LazyAudioRotarySpeakerCabinetPanel = lazy(() =>
   import('./AudioRotarySpeakerCabinetPanel').then((mod) => ({
     default: mod.AudioRotarySpeakerCabinetPanel,
+  })),
+);
+
+const LazyAudioAnalogVocoderBankPanel = lazy(() =>
+  import('./AudioAnalogVocoderBankPanel').then((mod) => ({
+    default: mod.AudioAnalogVocoderBankPanel,
   })),
 );
 
@@ -759,6 +766,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioRotarySpeakerCabinetConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast 16-Band Analog Vocoder, Carrier Synth Formant Bank & Unvoiced Sibilance Bypass config updates. */
+  onAudioAnalogVocoderBankChange?: (
+    config: Readonly<AudioAnalogVocoderBankConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -811,6 +823,7 @@ export function AudioMixerPanel({
   onAudioRhythmicDuckingDelayChange,
   onAudioVinylRiaaMasteringChange,
   onAudioRotarySpeakerCabinetChange,
+  onAudioAnalogVocoderBankChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14880,6 +14893,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioRotarySpeakerCabinetPanel
           onAudioRotarySpeakerCabinetChange={onAudioRotarySpeakerCabinetChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioAnalogVocoderBankPanel
+          onAudioAnalogVocoderBankChange={onAudioAnalogVocoderBankChange}
         />
       </Suspense>
 

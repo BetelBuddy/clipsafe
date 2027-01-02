@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 872 static SEO/AEO routes (203 tools across 15 categories + 660 local workflow guides)
+Prerendered Coverage: 876 static SEO/AEO routes (203 tools across 15 categories + 664 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2774,6 +2774,22 @@ Open ClipSafe's 35mm Film Print tool (/app/film-print), drop your video clip, an
 ### Grade Video With Kodak Portra 400 Editorial & Golden Hour Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-kodak-portra-400-editorial-presets-offline-browser
 Open ClipSafe's Kodak Portra 400 tool (/app/kodak-portra), drop your clip, and select Warm Editorial 400, Soft Pastel Daylight, Golden Hour Portrait, or Rich Sunset Glow. Adjust Golden Warmth (0.00–0.35), Color Richness (0.70–1.50), and Fine Grain (0–25) with live warmth and grain tier telemetry, then export locally at CRF 19–20 completely offline.
+
+### Add 16-Band Analog Vocoder & Stereo Carrier Synth Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-16-band-analog-vocoder-carrier-synth-offline-browser
+Open ClipSafe's Studio Editor (/editor), open the Audio Mixer panel, expand 16-Band Analog Vocoder & Formant Bank, and choose Vintage 16-Band, Cyber Robot Saw, Lush Choir Pad, or Broadcast Blend. Dial Carrier Pitch (55–440 Hz), Stereo Carrier Detune Spread (0–50 cents), Formant Shift (-12 to +12 semitones), 16-Band Filter Q (1.5–12.0), Envelope Release (5–250 ms), Unvoiced Sibilance Bypass, Dry/Wet Mix, and Output Trim completely offline.
+
+### Sculpt Vocoder Formant Banks & Unvoiced Sibilance Bypass Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vocoder-formant-bank-unvoiced-sibilance-bypass-offline-browser
+In ClipSafe's Studio Editor (/editor), open Audio Mixer → 16-Band Analog Vocoder & Formant Bank and pick Broadcast Blend or Lush Choir Pad. Shift the synthesis filter bank from -12 to +12 semitones to reshape vocal character, then dial Sibilance Bypass Threshold (2%–60%) and Unvoiced Sibilance Bypass Mix (0%–100%) to route high-frequency consonant transients around the carrier bank for broadcast-grade legibility.
+
+### Grade Video With Fuji Velvia 50 Landscape Slide Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-fuji-velvia-50-landscape-slide-presets-offline-browser
+Open ClipSafe's Fuji Velvia 50 tool (/app/fuji-velvia), drop in your video, and pick Vivid Landscape 50, Emerald Forest, Alpine Golden Hour, or Ultra-Punchy Slide. Fine-tune Vivid Saturation (1.00–2.00), Slide Contrast (0.90–1.60), Emerald Foliage Boost (0.00–0.25), and Quality CRF while monitoring live telemetry—100% offline via FFmpeg.wasm.
+
+### Grade Video With Kodachrome 64 Archival Slide Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-kodachrome-64-archival-slide-presets-offline-browser
+Open ClipSafe's Kodachrome 64 tool (/app/kodachrome), load your video locally, and choose Archival Kodachrome 64, Street Documentary, Warm Nostalgia, or Clean Museum Slide. Fine-tune Archival Contrast (0.90–1.70), Kodachrome Red Depth (0.00–0.35), Slide Grain (0–24), and Quality CRF while monitoring live telemetry—100% offline via FFmpeg.wasm.
 
 ## Complete Tool Catalog (203 Tools)
 

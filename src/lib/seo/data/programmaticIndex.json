@@ -7258,5 +7258,49 @@
     "subtitle": "Give portraits, weddings, and travel films timeless pastel warmth and natural skin-tone glow using ClipSafe's Kodak Portra 400 tool (/app/kodak-portra)—zero uploads and zero watermarks.",
     "sourceFormat": "Portrait Video, Wedding Films, Lifestyle Vlogs, or Travel Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Kodak Portra 400 Graded Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/audio-16-band-analog-vocoder-carrier-synth-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-16-band-analog-vocoder-carrier-synth-offline-browser",
+    "title": "Add 16-Band Analog Vocoder & Stereo Carrier Synth Offline | ClipSafe",
+    "description": "Transform vocals, narration, and video dialogue with a classic 16-band log-spaced analog vocoder, detuned stereo saw/choir carrier synth, and formant bank—100% offline in your browser.",
+    "h1": "Add 16-Band Analog Vocoder & Stereo Carrier Synth Offline",
+    "subtitle": "Shape retro talkbox, cyber robot, and lush harmonic choir vocals directly inside ClipSafe's Studio Editor (/editor)—zero cloud uploads and zero watermarks.",
+    "sourceFormat": "Vocals, Voiceovers, Dialogue Stems, Synths, or Video Audio Tracks (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "16-Band Analog Vocoded Stereo Audio & Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vocoder-formant-bank-unvoiced-sibilance-bypass-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vocoder-formant-bank-unvoiced-sibilance-bypass-offline-browser",
+    "title": "Sculpt Vocoder Formant Banks & Unvoiced Sibilance Bypass Offline | ClipSafe",
+    "description": "Keep robotic and choir vocoded vocals crystal clear with ±12 semitone formant bank shifting and high-frequency unvoiced consonant sibilance bypass—100% offline in your browser.",
+    "h1": "Sculpt Vocoder Formant Banks & Unvoiced Sibilance Bypass Offline",
+    "subtitle": "Preserve crisp S, T, and F consonant intelligibility while shifting vocal timbre inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Dialogue, Podcasts, Sung Vocals, Sci-Fi Narration, or Video Clips (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Formant-Shifted & Sibilance-Preserved Vocoded Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/video-fuji-velvia-50-landscape-slide-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-fuji-velvia-50-landscape-slide-presets-offline-browser",
+    "title": "Grade Video With Fuji Velvia 50 Landscape Slide Presets Offline | ClipSafe",
+    "description": "Emulate classic Fujichrome Velvia 50 landscape slide film with vivid saturation, crisp slide contrast, and emerald foliage boost using 4 studio presets—100% offline in your browser.",
+    "h1": "Grade Video With Fuji Velvia 50 Landscape Slide Presets Offline",
+    "subtitle": "Give nature documentaries, drone reels, and travel footage rich Velvia 50 slide-film color inside ClipSafe's Fuji Velvia 50 tool (/app/fuji-velvia)—zero uploads and zero watermarks.",
+    "sourceFormat": "Landscape Footage, Drone Video, Nature Reels, or Travel Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Fuji Velvia 50 Slide-Film Graded Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/video-kodachrome-64-archival-slide-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-kodachrome-64-archival-slide-presets-offline-browser",
+    "title": "Grade Video With Kodachrome 64 Archival Slide Presets Offline | ClipSafe",
+    "description": "Recreate iconic Kodachrome 64 archival slide-film contrast, deep crimson reds, and timeless warm midtones with 4 curated studio presets—100% offline in your browser.",
+    "h1": "Grade Video With Kodachrome 64 Archival Slide Presets Offline",
+    "subtitle": "Give street documentaries, travel journals, and narrative shorts authentic Kodachrome 64 character using ClipSafe's Kodachrome 64 tool (/app/kodachrome)—zero uploads and zero watermarks.",
+    "sourceFormat": "Street Documentary, Travel Video, Vintage Edits, or Narrative Shorts (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Kodachrome 64 Archival Graded Video (MP4, WebM, MOV — 100% Offline)"
   }
 ]

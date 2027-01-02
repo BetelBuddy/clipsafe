@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vocoder-formant-bank-unvoiced-sibilance-bypass-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vocoder-formant-bank-unvoiced-sibilance-bypass-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/equalizer",
+  "secondaryCtaLabel": "Open Audio Equalizer Tool",
+  "title": "Sculpt Vocoder Formant Banks & Unvoiced Sibilance Bypass Offline | ClipSafe",
+  "description": "Keep robotic and choir vocoded vocals crystal clear with ±12 semitone formant bank shifting and high-frequency unvoiced consonant sibilance bypass—100% offline in your browser.",
+  "h1": "Sculpt Vocoder Formant Banks & Unvoiced Sibilance Bypass Offline",
+  "subtitle": "Preserve crisp S, T, and F consonant intelligibility while shifting vocal timbre inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "In ClipSafe's Studio Editor (/editor), open Audio Mixer → 16-Band Analog Vocoder & Formant Bank and pick Broadcast Blend or Lush Choir Pad. Shift the synthesis filter bank from -12 to +12 semitones to reshape vocal character, then dial Sibilance Bypass Threshold (2%–60%) and Unvoiced Sibilance Bypass Mix (0%–100%) to route high-frequency consonant transients around the carrier bank for broadcast-grade legibility.",
+  "sourceFormat": "Dialogue, Podcasts, Sung Vocals, Sci-Fi Narration, or Video Clips (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Formant-Shifted & Sibilance-Preserved Vocoded Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Ratio-Gated Unvoiced Sibilance Bypass vs. Muffled Vocoder Consonants",
+      "from": "Traditional vocoders that smother unvoiced S, SH, T, and K consonants into muddy synth noise",
+      "to": "4.8 kHz high-pass ratio detector that transparently blends crisp unvoiced consonants back into the vocoded wet output"
+    },
+    {
+      "aspect": "Independent ±12 st Formant Bank Shift vs. Static Band Mapping",
+      "from": "Fixed analysis-to-synthesis frequency mapping that locks vocal character to one rigid timbre",
+      "to": "Continuous -12 to +12 semitone synthesis formant transposition for deep android baritones or airy soprano choir pads"
+    },
+    {
+      "aspect": "Offline Deterministic Stereo DSP vs. Heavy DAW Plugin Chains",
+      "from": "Routing separate sidechain gates, high-pass splitters, and formant shifters across paid desktop plugins",
+      "to": "Unified zero-dependency browser-local Float32 stereo vocoder with soft-knee safety limiting (<= 0.99)"
+    }
+  ],
+  "pitfalls": [
+    "Raise Unvoiced Sibilance Bypass Mix to 60%–75% on spoken narration or trailer voiceovers so every consonant cuts cleanly through music.",
+    "Lower Sibilance Bypass Threshold toward 12%–16% for gentle whispered vocals, or raise it toward 22%–30% on bright condenser mics to avoid excessive hiss.",
+    "Shift Formant Bank down (-2 to -5 st) for authoritative cybernetic voices, or up (+2 to +4 st) for ethereal synth-choir harmonies.",
+    "Use Output Trim (-12 to +6 dB) to level-match your vocoded wet blend against dry dialogue without clipping the 0.99 soft-knee ceiling."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Vocal or Video Clip into ClipSafe (/editor)",
+      "text": "Drop your audio or video file onto the multi-track timeline for 100% browser-local processing."
+    },
+    {
+      "name": "Select Broadcast Blend or Lush Choir Pad in the Vocoder Panel",
+      "text": "Open Audio Mixer, expand 16-Band Analog Vocoder & Formant Bank, and activate Broadcast Blend or Lush Choir Pad."
+    },
+    {
+      "name": "Shape Formant Shift & Unvoiced Sibilance Bypass",
+      "text": "Adjust Formant Shift (-12 to +12 st), Sibilance Bypass Threshold, Unvoiced Sibilance Bypass Mix, and Parallel Dry/Wet Mix until lyrics read effortlessly."
+    },
+    {
+      "name": "Render Locally With FFmpeg.wasm",
+      "text": "Export your finished track with zero server uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do vocoders often sound hard to understand without sibilance bypass?",
+      "answer": "Unvoiced consonants like S, T, and F consist of high-frequency noise bursts rather than pitched tones. Passing them through a pitched sawtooth carrier blurs their attack, whereas an unvoiced sibilance bypass routes crisp high-frequency consonants cleanly around the carrier."
+    },
+    {
+      "question": "How does Formant Shift differ from Carrier Pitch?",
+      "answer": "Carrier Pitch controls the musical note played by the internal synthesizer, while Formant Shift transposes the 16 synthesis bandpass frequencies up or down to change perceived vocal tract size and brightness independently of pitch."
+    },
+    {
+      "question": "Can I blend the vocoder softly behind natural dialogue?",
+      "answer": "Yes. Use the Broadcast Blend preset or lower Parallel Dry/Wet Mix to 35%–65% to add subtle robotic or harmonic texture while keeping the natural speaker front and center."
+    },
+    {
+      "question": "Is processing 100% private and offline?",
+      "answer": "Yes. All 16-band filtering, sibilance gating, and FFmpeg.wasm encoding happen locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/equalizer",
+    "/app/pitch-shift",
+    "/guides/audio-16-band-analog-vocoder-carrier-synth-offline-browser"
+  ]
+}
