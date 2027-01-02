@@ -7830,5 +7830,49 @@
     "subtitle": "Control monochrome contrast (0.5–2.2×), brightness exposure lift, and authentic 35mm Tri-X grain with instant live preview in ClipSafe (/app/bw).",
     "sourceFormat": "Interviews, Street Cinema, Music Videos, Documentaries, or Editorial Reels (MP4, MOV, WebM, MKV)",
     "targetFormat": "Monochrome Noir / Silver Halide MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-lith-print-infective-development-darkroom-offline-browser",
+    "routeType": "guides",
+    "slug": "video-lith-print-infective-development-darkroom-offline-browser",
+    "title": "Grade Video With Lith-Print Infective Development Darkroom Presets Offline | ClipSafe",
+    "description": "Emulate authentic silver-gelatin lith-print infective shadow bloom, warm peach highlights, and developer snatch-point roll-off locally in your browser with zero uploads.",
+    "h1": "Grade Video With Lith-Print Infective Development Darkroom Presets Offline",
+    "subtitle": "Shape infectious shadow-toe blackening, highlight snatch points (15–85%), warmth tint shifts, and deterministic fiber grain in ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Music Videos, Art-House Cinema, Documentary Portraits, or Narrative B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Lith-Print Silver-Gelatin Darkroom Graded MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-sabattier-solarization-split-grade-darkroom-offline-browser",
+    "routeType": "guides",
+    "slug": "video-sabattier-solarization-split-grade-darkroom-offline-browser",
+    "title": "Apply Sabattier Solarization & Split-Grade Darkroom Toning to Video Offline | ClipSafe",
+    "description": "Create Man Ray Sabattier silver reversal, Grade 00–5 split-grade paper contrast, and archival selenium darkroom toning locally in your browser with zero uploads.",
+    "h1": "Apply Sabattier Solarization & Split-Grade Darkroom Toning to Video Offline",
+    "subtitle": "Control Sabattier reversal thresholds (20–90%), split-grade contrast ratios, and selenium vs. warmtone darkroom chemistry in ClipSafe (/editor).",
+    "sourceFormat": "Experimental Cinema, Music Videos, Fashion Reels, or Title Sequences (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Sabattier Solarized / Split-Grade Darkroom MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-edge-detect-neon-wireframe-canny-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-edge-detect-neon-wireframe-canny-presets-offline-browser",
+    "title": "Apply Neon, Wireframe & Canny Edge Detection Presets to Video Offline | ClipSafe",
+    "description": "Extract crisp architectural wireframes, glowing neon colormix contours, or fine Canny sketch outlines using 4 studio presets—100% offline in your browser.",
+    "h1": "Apply Neon, Wireframe & Canny Edge Detection Presets to Video Offline",
+    "subtitle": "Switch between Wireframe Clean, Neon Color Glow, Fine Detail Canny, and Bold Sketch Outline with live threshold telemetry in ClipSafe (/app/edge-detect).",
+    "sourceFormat": "Music Videos, Tech Explainers, Motion Graphics, Dance Clips, or Rotoscope Plates (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Wireframe / Neon Glow / Canny Edge-Detected MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-posterize-silkscreen-pop-art-comic-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-posterize-silkscreen-pop-art-comic-presets-offline-browser",
+    "title": "Posterize Video With Silkscreen, Pop Art & Comic Book Presets Offline | ClipSafe",
+    "description": "Transform video into bold Warhol silkscreens, vibrant pop-art promos, or graphic-novel cel frames using 4 calibrated RGB LUT presets—100% offline in your browser.",
+    "h1": "Posterize Video With Silkscreen, Pop Art & Comic Book Presets Offline",
+    "subtitle": "Quantize per-channel RGB levels (2–16) and color boost (0.5–2.2×) with Bold Silkscreen, Pop Art, Comic Book, and Subtle Banding presets in ClipSafe (/app/posterize).",
+    "sourceFormat": "Social Hooks, Music Videos, Title Cards, Concert Visuals, or Illustrated Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Posterized Pop-Art / Graphic-Novel MP4 or WebM Video (100% Offline)"
   }
 ]

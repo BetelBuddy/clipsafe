@@ -309,6 +309,13 @@ const SOLARIZE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
   ['subtle', 'Highlight Accent'],
 ]);
 
+const POSTERIZE_TIER_LABELS: ReadonlyMap<string, string> = new Map([
+  ['silkscreen', 'Bold Silkscreen'],
+  ['popart', 'Pop Art'],
+  ['comic', 'Comic Book'],
+  ['subtle', 'Subtle Banding'],
+]);
+
 export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
   BlurTool: {
     id: 'blur',
@@ -872,10 +879,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Wireframe Clean', values: { mode: 'wires', low: 0.1, high: 0.3 } },
-      { label: 'Neon Color Glow', values: { mode: 'colormix', low: 0.08, high: 0.25 } },
-      { label: 'Fine Detail Canny', values: { mode: 'canny', low: 0.06, high: 0.2 } },
-      { label: 'Bold Sketch Outline', values: { mode: 'wires', low: 0.18, high: 0.5 } },
+      {
+        label: 'Wireframe Clean',
+        description:
+          'Crisp white-on-black architectural wireframe contour extraction (0.10–0.30 thresholds) tailored for HUD overlays, technical explainers, and motion-graphics transitions.',
+        values: { mode: 'wires', low: 0.1, high: 0.3 },
+      },
+      {
+        label: 'Neon Color Glow',
+        description:
+          'Vibrant colormix edge extraction (0.08–0.25 thresholds) that preserves original scene hues along glowing silhouette contours for synthwave edits and music videos.',
+        values: { mode: 'colormix', low: 0.08, high: 0.25 },
+      },
+      {
+        label: 'Fine Detail Canny',
+        description:
+          'High-sensitivity Canny edge detector (0.06–0.20 thresholds) tuned to capture delicate facial contours, foliage texture, and subtle architectural lines cleanly.',
+        values: { mode: 'canny', low: 0.06, high: 0.2 },
+      },
+      {
+        label: 'Bold Sketch Outline',
+        description:
+          'High-threshold wireframe extraction (0.18–0.50) that filters out background noise and isolates bold foreground subject outlines for comic and rotoscope workflows.',
+        values: { mode: 'wires', low: 0.18, high: 0.5 },
+      },
     ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['wires', 'colormix', 'canny'] as const, 'wires');
@@ -910,23 +937,37 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Bold Silkscreen (2 Levels)', values: { levels: 2, saturation: 1.75 } },
-      { label: 'Pop Art (3 Levels)', values: { levels: 3, saturation: 1.5 } },
-      { label: 'Comic Book (5 Levels)', values: { levels: 5, saturation: 1.25 } },
-      { label: 'Subtle Banding (8)', values: { levels: 8, saturation: 1.1 } },
+      {
+        label: 'Bold Silkscreen (2 Levels)',
+        description:
+          'Stark 2-level per-channel RGB quantization paired with 1.75× color boost to recreate bold Andy Warhol screenprint posters and high-impact title cards offline.',
+        values: { levels: 2, saturation: 1.75 },
+      },
+      {
+        label: 'Pop Art (3 Levels)',
+        description:
+          'Punchy 3-level color banding with vibrant 1.50× saturation crafted for retro pop-art promos, concert visuals, and stylized social media hooks with clean tonal blocks.',
+        values: { levels: 3, saturation: 1.5 },
+      },
+      {
+        label: 'Comic Book (5 Levels)',
+        description:
+          'Balanced 5-level graphic-novel posterization with 1.25× color lift that keeps skin tones recognizable while flattening gradients into crisp illustrated cel planes.',
+        values: { levels: 5, saturation: 1.25 },
+      },
+      {
+        label: 'Subtle Banding (8)',
+        description:
+          'Refined 8-level RGB LUT quantization with gentle 1.10× vibrance that adds editorial risograph-style tonal stepping without losing fine subject detail or readability.',
+        values: { levels: 8, saturation: 1.1 },
+      },
     ]),
     getLiveStatus: (p) => {
       const levels = Math.round(clampNum(p.levels, 5, 2, 16, 0));
       const sat = clampNum(p.saturation, 1.2, 0.5, 2.2, 2);
       const crf = Math.round(clampNum(p.crf, 22, 14, 36, 0));
       const tierKey = levels <= 2 ? 'silkscreen' : levels <= 4 ? 'popart' : levels <= 6 ? 'comic' : 'subtle';
-      const tierLabels: ReadonlyMap<string, string> = new Map([
-        ['silkscreen', 'Bold Silkscreen'],
-        ['popart', 'Pop Art'],
-        ['comic', 'Comic Book'],
-        ['subtle', 'Subtle Banding'],
-      ]);
-      const tierLabel = tierLabels.get(tierKey) ?? 'Comic Book';
+      const tierLabel = POSTERIZE_TIER_LABELS.get(tierKey) ?? 'Comic Book';
       return `Posterize · ${tierLabel} · ${levels} levels/ch · Color Boost ${sat.toFixed(2)}× · Quality CRF ${crf}`;
     },
     getPreviewStyle: (p) => ({

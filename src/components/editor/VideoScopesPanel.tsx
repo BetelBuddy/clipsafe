@@ -561,6 +561,7 @@ import type { VideoDichroicPolarizerConfig } from '@/lib/videoDichroicPolarizerE
 import type { VideoBiColorGelLightingConfig } from '@/lib/videoBiColorGelLightingEngine';
 import type { VideoAnaglyphDepthParallaxConfig } from '@/lib/videoAnaglyphDepthParallaxEngine';
 import type { VideoCatadioptricMirrorLensConfig } from '@/lib/videoCatadioptricMirrorLensEngine';
+import type { VideoLithPrintSolarizationConfig } from '@/lib/videoLithPrintSolarizationEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -608,6 +609,12 @@ const LazyVideoAnaglyphDepthParallaxPanel = lazy(() =>
 const LazyVideoCatadioptricMirrorLensPanel = lazy(() =>
   import('./VideoCatadioptricMirrorLensPanel').then((mod) => ({
     default: mod.VideoCatadioptricMirrorLensPanel,
+  })),
+);
+
+const LazyVideoLithPrintSolarizationPanel = lazy(() =>
+  import('./VideoLithPrintSolarizationPanel').then((mod) => ({
+    default: mod.VideoLithPrintSolarizationPanel,
   })),
 );
 
@@ -862,6 +869,11 @@ export interface VideoScopesPanelProps {
     config: VideoCatadioptricMirrorLensConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Cinema Lith-Print Infective Development, Sabattier Solarization & Split-Grade Darkroom settings change. */
+  onVideoLithPrintSolarizationChange?: (
+    config: VideoLithPrintSolarizationConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -1016,6 +1028,7 @@ export function VideoScopesPanel({
   onVideoBiColorGelLightingChange,
   onVideoAnaglyphDepthParallaxChange,
   onVideoCatadioptricMirrorLensChange,
+  onVideoLithPrintSolarizationChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16576,6 +16589,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoCatadioptricMirrorLensPanel
           onVideoCatadioptricMirrorLensChange={onVideoCatadioptricMirrorLensChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoLithPrintSolarizationPanel
+          onVideoLithPrintSolarizationChange={onVideoLithPrintSolarizationChange}
         />
       </Suspense>
 

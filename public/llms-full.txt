@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 924 static SEO/AEO routes (203 tools across 15 categories + 712 local workflow guides)
+Prerendered Coverage: 928 static SEO/AEO routes (203 tools across 15 categories + 716 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2982,6 +2982,22 @@ Open ClipSafe's Vintage Film / VHS tool (/app/vintage), drop your MP4, MOV, WebM
 ### Convert Video to Black & White With Noir & Silver Halide Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-black-and-white-noir-silver-halide-presets-offline-browser
 Open ClipSafe's Black & White tool (/app/bw), load your MP4, MOV, WebM, or MKV clip, and select Clean Classic, Noir High Contrast (1.55× contrast, grain 12), Silver Halide (1.30× contrast, grain 18), or Soft Documentary (0.95× contrast). ClipSafe desaturates and grades your video 100% locally in your browser via FFmpeg WebAssembly with live telemetry and zero watermarks.
+
+### Grade Video With Lith-Print Infective Development Darkroom Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-lith-print-infective-development-darkroom-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Lith-Print, Sabattier Solarization & Split-Grade Darkroom panel in Video Scopes, and choose Warm Infectious Lith, High-Key Bromoil, or Soft Warmtone Fiber. Adjust Infectious Shadow Bloom (0–100%), Highlight Snatch Point (15–85%), Darkroom Warmth/Selenium Tint, and Silver-Halide Paper Grain with live telemetry badges and 100% local offline FFmpeg export.
+
+### Apply Sabattier Solarization & Split-Grade Darkroom Toning to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-sabattier-solarization-split-grade-darkroom-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Lith-Print, Sabattier Solarization & Split-Grade Darkroom panel, and select Sabattier Silver Reversal or Split-Grade Selenium. Dial Sabattier Reversal Amount (0–100%), Sabattier Threshold (20–90%), Split-Grade Balance (G00–G5), and Selenium/Warmth Tint locally with live telemetry badges and zero cloud uploads.
+
+### Apply Neon, Wireframe & Canny Edge Detection Presets to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-edge-detect-neon-wireframe-canny-presets-offline-browser
+Open ClipSafe's Edge Detect tool (/app/edge-detect), drop any MP4, MOV, WebM, or MKV video, and select one of 4 calibrated studio presets: Wireframe Clean (0.10–0.30), Neon Color Glow (colormix 0.08–0.25), Fine Detail Canny (0.06–0.20), or Bold Sketch Outline (0.18–0.50). All edge extraction renders locally in your browser via FFmpeg WebAssembly with zero uploads.
+
+### Posterize Video With Silkscreen, Pop Art & Comic Book Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-posterize-silkscreen-pop-art-comic-presets-offline-browser
+Open ClipSafe's Posterize tool (/app/posterize), drop your MP4, MOV, WebM, or MKV clip, and pick one of 4 studio presets: Bold Silkscreen (2 levels, 1.75× boost), Pop Art (3 levels, 1.50× boost), Comic Book (5 levels, 1.25× boost), or Subtle Banding (8 levels, 1.10× boost). ClipSafe applies exact RGB LUT quantization locally in your browser with live preview and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
