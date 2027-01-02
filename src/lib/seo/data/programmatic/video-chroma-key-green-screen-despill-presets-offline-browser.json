@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-chroma-key-green-screen-despill-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-chroma-key-green-screen-despill-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/chroma-key",
+  "ctaLabel": "Open Chroma Key Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Remove Green Screen & Suppress Edge Spill Offline (Chroma Key) | ClipSafe",
+  "description": "Key out green or blue screens with YUV chromakey, RGB colorkey, automatic edge spill suppression (despill), and four studio presets in ClipSafe—100% offline in your browser.",
+  "h1": "Remove Green Screen & Suppress Edge Spill Offline (Chroma Key)",
+  "subtitle": "Composite clean talking-head, product, and graphics footage with Green Screen → Dark, Blue Screen → White, Studio Soft Key, and Flat Graphic RGB Key presets (/app/chroma-key).",
+  "directAnswer": "Open ClipSafe's Chroma Key tool (/app/chroma-key), drop your green-screen or blue-screen clip, and choose Green Screen → Dark, Blue Screen → White, Studio Soft Key, or Flat Graphic RGB Key. ClipSafe runs FFmpeg YUV chromakey or RGB colorkey with automatic green/blue despill and custom background replacement 100% locally in your browser.",
+  "sourceFormat": "Green-Screen, Blue-Screen, Talking-Head, Streamer, or Motion-Graphic Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Clean Chroma-Keyed & Despilled MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "YUV Chroma Key + Automatic Despill vs. Raw Green-Edge Cutouts",
+      "from": "Harsh green halos around hair and shoulders caused by basic RGB threshold keying with no spill suppression",
+      "to": "Broadcast YUV chromakey with calibrated FFmpeg despill (green/blue) and smooth edge-feather blending"
+    },
+    {
+      "aspect": "Four Studio Keying Presets vs. Trial-and-Error Similarity Tuning",
+      "from": "Spending 20 minutes tweaking similarity, blend, and background hex values on every talking-head recording",
+      "to": "Four instant studio presets covering dark-studio green screen, white-cyclorama blue screen, soft home-office lighting, and flat RGB graphics"
+    },
+    {
+      "aspect": "100% Offline Browser Compositing vs. Cloud Background Removers",
+      "from": "Uploading private presenter recordings to paid cloud green-screen apps with resolution caps",
+      "to": "Zero-upload, full-resolution local FFmpeg.wasm compositing directly on your device"
+    }
+  ],
+  "pitfalls": [
+    "Use YUV Chroma Key (chromakey) for live camera footage and switch to Flat Graphic RGB Key (colorkey) for screen recordings or flat motion graphics.",
+    "Enable Suppress Green Spill (or Blue Spill for blue screens) to eliminate colored bounce light on hair, glasses, and clothing edges.",
+    "Pick Studio Soft Key (0.28 similarity, 0.14 blend) when your home-office backdrop has slight wrinkles or uneven lighting.",
+    "Need multi-layer picture-in-picture or full timeline compositing? Open ClipSafe Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Chroma Key (/app/chroma-key)",
+      "text": "Drop your green-screen or blue-screen clip into your browser—nothing leaves your device."
+    },
+    {
+      "name": "Pick a Studio Chroma Key Preset",
+      "text": "Choose Green Screen → Dark, Blue Screen → White, Studio Soft Key, or Flat Graphic RGB Key to match your backdrop and lighting."
+    },
+    {
+      "name": "Refine Similarity, Edge Softness & Spill Suppression",
+      "text": "Dial in Color Similarity, Edge Softness (Blend), Despill mode, and Replacement Background color while monitoring the live status readout."
+    },
+    {
+      "name": "Export Your Keyed Video Offline",
+      "text": "Select your CRF quality and MP4/WebM format, then render locally in your browser with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use YUV Chroma Key vs. RGB Color Key?",
+      "answer": "YUV Chroma Key matches color in luminance-independent chroma space, making it ideal for real camera footage with slight shadows on the backdrop. RGB Color Key is best for flat digital graphics and screen captures."
+    },
+    {
+      "question": "What does Color Spill Suppression (despill) do?",
+      "answer": "Despill neutralizes green or blue light reflected from the backdrop onto your subject's hair, skin, and shoulders so edges blend cleanly onto your replacement background."
+    },
+    {
+      "question": "Can I replace the keyed background with any custom hex color?",
+      "answer": "Yes. Use the Replacement Background color picker to composite your keyed foreground over any solid hex color in full resolution."
+    },
+    {
+      "question": "Are my green-screen recordings uploaded to a server?",
+      "answer": "Never. All chroma keying, spill suppression, and encoding happen 100% locally in your browser via FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/chroma-key",
+    "/editor",
+    "/guides/video-auto-levels-histogram-equalization-presets-offline-browser"
+  ]
+}

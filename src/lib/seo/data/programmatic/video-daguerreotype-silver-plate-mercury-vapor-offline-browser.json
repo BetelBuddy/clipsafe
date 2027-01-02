@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-daguerreotype-silver-plate-mercury-vapor-offline-browser",
+  "routeType": "guides",
+  "slug": "video-daguerreotype-silver-plate-mercury-vapor-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/sepia",
+  "secondaryCtaLabel": "Open Sepia Tone Tool",
+  "title": "Create 1839 Daguerreotype Mercury-Vapor Silver Plate Video Offline | ClipSafe",
+  "description": "Transform digital footage into authentic 1839 mercury-vapor silvered copper plate daguerreotypes with orthochromatic blue sensitivity, velvet buffing lines, and gold-chloride gilding—100% offline.",
+  "h1": "Create 1839 Daguerreotype Mercury-Vapor Silver Plate Video Offline",
+  "subtitle": "Model Paris 1839 mercury-amalgam reflectivity, Becquerel warm silver plates, Fizeau gold-chloride gilding, and blue-sensitive halide emulsion directly in ClipSafe Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe Studio Editor (/editor), expand Video Scopes → Daguerreotype Silvered Copper Plate & Specular Shift, and pick 1839 Mercury Mirror, Becquerel Warm Plate, Gold-Chloride Gilded, or Tarnished Copper Archive. ClipSafe renders orthochromatic blue/UV silver-iodide sensitivity, mercury-amalgam highlight halation, and fine buffing micro-striations 100% locally in your browser.",
+  "sourceFormat": "Digital Cinema Footage, Portraits, Period Dramas, Music Videos, or Archive Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "1839 Daguerreotype Mercury-Vapor Silver Plate Video Output (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Authentic 1839 Orthochromatic Halide Physics vs. Generic Sepia Filters",
+      "from": "Flat brown-tinted desaturation overlays that ignore blue/UV halide response and metallic silver-mercury mirror sheen",
+      "to": "Pure zero-dependency optical simulation of silver-iodide blue weighting, amalgam highlight halation, and metallic split-toning"
+    },
+    {
+      "aspect": "Four Calibrated Historical Plate Chemistries vs. Manual LUT Stacking",
+      "from": "Chaining five separate curves, grain, and vignette nodes just to approximate an antique silvered copper plate",
+      "to": "Instant studio presets for 1839 Mercury Mirror, Becquerel Warm Plate, Gold-Chloride Gilded, and Tarnished Copper Archive"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud Film-Look Services",
+      "from": "Uploading unreleased period-film dailies to subscription cloud color tools with export limits",
+      "to": "Zero-upload, deterministic, bit-identical bypass processing directly on your local device"
+    }
+  ],
+  "pitfalls": [
+    "High orthochromatic blue weighting (65–85%) naturally brightens skies and blue eyes while deepening red lips and warm skin tones—just like 1839 silver-iodide plates.",
+    "Keep velvet-buffing micro-striations between 20% and 40% for subtle horizontal silver-plate polish without overpowering fine facial detail.",
+    "Use Gold-Chloride Gilded mode when you want deeper velvety blacks and refined champagne midtones for period portraits.",
+    "Need a quick one-click warm antique tint without full optical scopes? Try ClipSafe's standalone Sepia Tone tool (/app/sepia)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your portrait, documentary, or music-video footage locally in your browser with zero uploads."
+    },
+    {
+      "name": "Expand Daguerreotype Silvered Copper Plate & Specular Shift",
+      "text": "Open Video Scopes and toggle the lazy Daguerreotype Silver Plate panel to inspect live reflectivity and orthochromatic telemetry."
+    },
+    {
+      "name": "Choose a Historical Plate Chemistry Preset",
+      "text": "Select 1839 Mercury Mirror, Becquerel Warm Plate, Gold-Chloride Gilded, or Tarnished Copper Archive and fine-tune reflectivity, ortho blue weight, and halation."
+    },
+    {
+      "name": "Verify & Export Offline",
+      "text": "Preview live telemetry and export your graded timeline locally via FFmpeg.wasm with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes a real daguerreotype look different from standard black-and-white video?",
+      "answer": "Daguerreotypes were exposed on mirror-polished silvered copper plates sensitized with iodine vapor, making them intensely blue/UV-sensitive (orthochromatic) with a shimmering metallic surface, fine velvet buffing marks, and oxidized copper edges."
+    },
+    {
+      "question": "What is the difference between Mercury-Vapor Mirror and Becquerel Warm Silver?",
+      "answer": "Mercury-Vapor Mirror models the crisp, cool silver-amalgam sheen of 1839 Paris plates, whereas Becquerel Warm Silver models mercury-free red-glass development with warmer ivory-taupe highlights and gentler contrast."
+    },
+    {
+      "question": "Does the Daguerreotype Silver Plate engine preserve alpha channels and bit-identical bypass?",
+      "answer": "Yes. When disabled or set to 0% mix, the engine performs an exact bit-identical non-mutating bypass, and alpha channels are preserved verbatim on every pixel."
+    },
+    {
+      "question": "Is any footage uploaded to a remote server when applying Daguerreotype optical effects?",
+      "answer": "Never. All RGBA optical processing and FFmpeg filtergraph rendering execute 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/sepia",
+    "/guides/video-daguerreotype-specular-angle-shift-copper-tarnish-offline-browser"
+  ]
+}

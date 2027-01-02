@@ -2339,10 +2339,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Balance (20%)', values: { strength: 0.2, intensity: 0.2 } },
-      { label: 'Natural Pop (35%)', values: { strength: 0.35, intensity: 0.3 } },
-      { label: 'Punchy Contrast (60%)', values: { strength: 0.6, intensity: 0.45 } },
-      { label: 'High-Contrast Rescue (85%)', values: { strength: 0.85, intensity: 0.65 } },
+      {
+        label: 'Subtle Balance (20%)',
+        description:
+          'Gentle 20% histogram equalization with soft 20% blend that lifts flat indoor shadows and tames harsh highlights without shifting natural skin tones.',
+        values: { strength: 0.2, intensity: 0.2 },
+      },
+      {
+        label: 'Natural Pop (35%)',
+        description:
+          'Balanced 35% adaptive contrast expansion with 30% blend designed for hazy outdoor daylight, travel vlogs, and overcast documentary footage.',
+        values: { strength: 0.35, intensity: 0.3 },
+      },
+      {
+        label: 'Punchy Contrast (60%)',
+        description:
+          'Energetic 60% dynamic-range stretch with 45% blend delivering crisp blacks and sparkling highlights for social reels, product demos, and sports clips.',
+        values: { strength: 0.6, intensity: 0.45 },
+      },
+      {
+        label: 'High-Contrast Rescue (85%)',
+        description:
+          'Aggressive 85% histogram recovery with 65% blend built to salvage severely washed-out dashcam, security, or heavily backlit archive recordings.',
+        values: { strength: 0.85, intensity: 0.65 },
+      },
     ]),
     getLiveStatus: (p) => {
       const strength = clampNum(p.strength, 0.3, 0.05, 1, 2);
@@ -2388,10 +2408,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Green Screen → Dark', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.08, despill: 'green', bgColor: '#111827' } },
-      { label: 'Blue Screen → White', values: { keyMode: 'chromakey', keyColor: '#0000ff', similarity: 0.22, blend: 0.08, despill: 'blue', bgColor: '#ffffff' } },
-      { label: 'Studio Soft Key', values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.28, blend: 0.14, despill: 'green', bgColor: '#0f172a' } },
-      { label: 'Flat Graphic RGB Key', values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.18, blend: 0.05, despill: 'off', bgColor: '#000000' } },
+      {
+        label: 'Green Screen → Dark',
+        description:
+          'Broadcast YUV green-screen key (0.22 similarity, 0.08 feather) with green spill suppression over a sleek #111827 studio charcoal backdrop.',
+        values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.22, blend: 0.08, despill: 'green', bgColor: '#111827' },
+      },
+      {
+        label: 'Blue Screen → White',
+        description:
+          'Clean YUV blue-screen key with blue edge despill and bright #FFFFFF cyclorama replacement tailored for green-wardrobe presenters and product shoots.',
+        values: { keyMode: 'chromakey', keyColor: '#0000ff', similarity: 0.22, blend: 0.08, despill: 'blue', bgColor: '#ffffff' },
+      },
+      {
+        label: 'Studio Soft Key',
+        description:
+          'Forgiving 0.28 similarity and silky 0.14 edge blend with green despill for unevenly lit home-office backdrops, fine hair detail, and talking-head streams.',
+        values: { keyMode: 'chromakey', keyColor: '#00ff00', similarity: 0.28, blend: 0.14, despill: 'green', bgColor: '#0f172a' },
+      },
+      {
+        label: 'Flat Graphic RGB Key',
+        description:
+          'Tight 0.18 RGB colorkey pass with crisp 0.05 edge cutoff and zero despill built for motion-graphics overlays, screen captures, and flat UI animations.',
+        values: { keyMode: 'colorkey', keyColor: '#00ff00', similarity: 0.18, blend: 0.05, despill: 'off', bgColor: '#000000' },
+      },
     ]),
     getLiveStatus: (p) => {
       const keyMode = sanitizeOption(p.keyMode, ['chromakey', 'colorkey'] as const, 'chromakey');

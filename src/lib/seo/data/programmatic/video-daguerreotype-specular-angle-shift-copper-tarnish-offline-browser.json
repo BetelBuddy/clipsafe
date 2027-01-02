@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-daguerreotype-specular-angle-shift-copper-tarnish-offline-browser",
+  "routeType": "guides",
+  "slug": "video-daguerreotype-specular-angle-shift-copper-tarnish-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vintage",
+  "secondaryCtaLabel": "Open Vintage Film Tool",
+  "title": "Simulate Daguerreotype Specular Angle-Shift & Copper Tarnish Offline | ClipSafe",
+  "description": "Dial in authentic daguerreotype viewing-angle positive-to-negative specular inversion, oxidized copper-plate edge tarnish, and diagnostic specular reflectance maps locally in ClipSafe—zero uploads.",
+  "h1": "Simulate Daguerreotype Specular Angle-Shift & Copper Tarnish Offline",
+  "subtitle": "Control grazing-angle metallic solarization (-100° to +100°), oxidized copper rim patina, and live Specular Map diagnostics in ClipSafe Studio Editor (/editor)—100% offline.",
+  "directAnswer": "In ClipSafe Studio Editor (/editor), open Video Scopes → Daguerreotype Silvered Copper Plate & Specular Shift to sweep Specular Angle-Shift Inversion from -100° to +100° and dial in Copper-Plate Edge Tarnish. Toggle the Specular Map diagnostic to visualize grazing inversion zones, mercury-amalgam highlights, and oxidized copper rim contours locally with zero uploads.",
+  "sourceFormat": "Portraits, Experimental Cinema, Archival Title Sequences, or Music Videos (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Specular Angle-Shifted & Tarnished Copper Daguerreotype Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Grazing-Angle Specular Inversion vs. Static Negative Filters",
+      "from": "Flat full-frame invert effects that turn the entire image into a harsh digital negative with no metallic rolloff",
+      "to": "Directional viewing-angle specular sweep (-100° to +100°) that partially inverts shadows and midtones just like tilting a real silvered copper plate"
+    },
+    {
+      "aspect": "Oxidized Copper-Plate Rim Patina vs. Plain Black Vignettes",
+      "from": "Generic dark circular vignettes that lack historical bronze-and-violet silver-sulfide edge tarnish",
+      "to": "Mode-calibrated copper-plate edge tarnish with EV falloff telemetry and realistic oxidized bronze/violet rim patina"
+    },
+    {
+      "aspect": "Diagnostic Specular Map Overlay vs. Blind Trial-and-Error",
+      "from": "Guessing where amalgam highlights and grazing inversion zones fall across your frame",
+      "to": "One-click Specular Map diagnostic highlighting inversion intensity, amalgam highlight peaks, and tarnish contours"
+    }
+  ],
+  "pitfalls": [
+    "Subtle specular angle shifts (±15° to ±35°) add unmistakable metallic depth without pushing faces into full solarized negative.",
+    "Use the Specular Map toggle to check highlight amalgam peaks before exporting, then toggle it off for your final render.",
+    "Pair Tarnished Copper Archive with 40–65% Copper-Plate Edge Tarnish to frame subjects like an antique velvet-lined museum case.",
+    "Want a fast standalone retro film look? Try ClipSafe's Vintage Film tool (/app/vintage)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Footage in ClipSafe Studio Editor (/editor)",
+      "text": "Import your video clip directly in your browser—every frame stays private on your machine."
+    },
+    {
+      "name": "Adjust Specular Angle-Shift & Copper Edge Tarnish",
+      "text": "Sweep Specular Angle-Shift (-100° to +100°) to shift grazing metallic reflection from left or right, and dial Copper-Plate Edge Tarnish for rim patina."
+    },
+    {
+      "name": "Inspect the Specular Map Diagnostic",
+      "text": "Toggle Specular Map to visualize cyan grazing-inversion zones, gold mercury-amalgam highlights, and copper rim contours, then disable the overlay before export."
+    },
+    {
+      "name": "Export Your Graded Clip Offline",
+      "text": "Render locally in MP4 or WebM via FFmpeg.wasm with zero cloud uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why do real daguerreotypes flip between positive and negative when tilted?",
+      "answer": "Because the image is formed by microscopic mercury-silver amalgam particles sitting on a mirror-polished silvered copper plate. Depending on the viewing angle relative to raking light, smooth dark silver areas reflect light brightly and appear inverted."
+    },
+    {
+      "question": "What does the Specular Map diagnostic overlay show?",
+      "answer": "It visualizes grazing-angle specular inversion in cyan, bright mercury-amalgam highlight peaks in gold, and the oxidized copper-plate rim contour around the perimeter."
+    },
+    {
+      "question": "Is the fine buffing micro-striation pattern deterministic across renders?",
+      "answer": "Yes. ClipSafe uses a zero-Math.random() deterministic integer hash and analytical wave model so repeated renders produce bit-identical frames."
+    },
+    {
+      "question": "Does this run completely offline without uploading my video?",
+      "answer": "Yes. All optical processing and export run 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vintage",
+    "/guides/video-daguerreotype-silver-plate-mercury-vapor-offline-browser"
+  ]
+}

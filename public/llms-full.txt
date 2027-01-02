@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 956 static SEO/AEO routes (203 tools across 15 categories + 744 local workflow guides)
+Prerendered Coverage: 960 static SEO/AEO routes (203 tools across 15 categories + 748 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -3110,6 +3110,22 @@ Open ClipSafe's Tilt Shift Miniature tool (/app/tilt-shift), drop your MP4, MOV,
 ### Add Cinematic Motion Blur & Neon Light Trails to Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-temporal-motion-blur-shutter-light-trails-presets-offline-browser
 Open ClipSafe's Temporal Motion Blur tool (/app/motion-blur), load your clip locally, and pick Cinematic Shutter (4-frame tmix), Silky Long Trail (8-frame tmix), Neon Light Trails (tblend lighten), or Dreamy Screen Glow (tblend screen). ClipSafe renders smooth temporal trails in your browser via FFmpeg.wasm with live telemetry and zero uploads.
+
+### Create 1839 Daguerreotype Mercury-Vapor Silver Plate Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-daguerreotype-silver-plate-mercury-vapor-offline-browser
+Open ClipSafe Studio Editor (/editor), expand Video Scopes → Daguerreotype Silvered Copper Plate & Specular Shift, and pick 1839 Mercury Mirror, Becquerel Warm Plate, Gold-Chloride Gilded, or Tarnished Copper Archive. ClipSafe renders orthochromatic blue/UV silver-iodide sensitivity, mercury-amalgam highlight halation, and fine buffing micro-striations 100% locally in your browser.
+
+### Simulate Daguerreotype Specular Angle-Shift & Copper Tarnish Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-daguerreotype-specular-angle-shift-copper-tarnish-offline-browser
+In ClipSafe Studio Editor (/editor), open Video Scopes → Daguerreotype Silvered Copper Plate & Specular Shift to sweep Specular Angle-Shift Inversion from -100° to +100° and dial in Copper-Plate Edge Tarnish. Toggle the Specular Map diagnostic to visualize grazing inversion zones, mercury-amalgam highlights, and oxidized copper rim contours locally with zero uploads.
+
+### Auto Levels & Histogram Equalization Video Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-auto-levels-histogram-equalization-presets-offline-browser
+Open ClipSafe's Auto Levels tool (/app/auto-levels), drop your MP4, MOV, or WebM video, and pick one of four calibrated presets—Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), or High-Contrast Rescue (85%). ClipSafe runs FFmpeg histeq histogram equalization locally in your browser with live tier telemetry and zero uploads.
+
+### Remove Green Screen & Suppress Edge Spill Offline (Chroma Key)
+URL: https://clipsafe-edit.vercel.app/guides/video-chroma-key-green-screen-despill-presets-offline-browser
+Open ClipSafe's Chroma Key tool (/app/chroma-key), drop your green-screen or blue-screen clip, and choose Green Screen → Dark, Blue Screen → White, Studio Soft Key, or Flat Graphic RGB Key. ClipSafe runs FFmpeg YUV chromakey or RGB colorkey with automatic green/blue despill and custom background replacement 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

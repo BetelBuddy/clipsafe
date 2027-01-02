@@ -565,6 +565,7 @@ import type { VideoLithPrintSolarizationConfig } from '@/lib/videoLithPrintSolar
 import type { VideoTwoStripBipackConfig } from '@/lib/videoTwoStripBipackEmulsionEngine';
 import type { VideoAutochromeStarchPlateConfig } from '@/lib/videoAutochromeStarchPlateEngine';
 import type { VideoPetzvalSwirlAstigmatismConfig } from '@/lib/videoPetzvalSwirlAstigmatismEngine';
+import type { VideoDaguerreotypeSilverPlateConfig } from '@/lib/videoDaguerreotypeSilverPlateEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -636,6 +637,12 @@ const LazyVideoAutochromeStarchPlatePanel = lazy(() =>
 const LazyVideoPetzvalSwirlAstigmatismPanel = lazy(() =>
   import('./VideoPetzvalSwirlAstigmatismPanel').then((mod) => ({
     default: mod.VideoPetzvalSwirlAstigmatismPanel,
+  })),
+);
+
+const LazyVideoDaguerreotypeSilverPlatePanel = lazy(() =>
+  import('./VideoDaguerreotypeSilverPlatePanel').then((mod) => ({
+    default: mod.VideoDaguerreotypeSilverPlatePanel,
   })),
 );
 
@@ -910,6 +917,11 @@ export interface VideoScopesPanelProps {
     config: VideoPetzvalSwirlAstigmatismConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Cinema Daguerreotype Mercury-Vapor Silvered Copper Plate & Specular Angle-Shift settings change. */
+  onVideoDaguerreotypeSilverPlateChange?: (
+    config: VideoDaguerreotypeSilverPlateConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -1068,6 +1080,7 @@ export function VideoScopesPanel({
   onVideoTwoStripBipackChange,
   onVideoAutochromeStarchPlateChange,
   onVideoPetzvalSwirlAstigmatismChange,
+  onVideoDaguerreotypeSilverPlateChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16660,6 +16673,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoPetzvalSwirlAstigmatismPanel
           onVideoPetzvalSwirlAstigmatismChange={onVideoPetzvalSwirlAstigmatismChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoDaguerreotypeSilverPlatePanel
+          onVideoDaguerreotypeSilverPlateChange={onVideoDaguerreotypeSilverPlateChange}
         />
       </Suspense>
 

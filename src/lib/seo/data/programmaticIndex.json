@@ -8182,5 +8182,49 @@
     "subtitle": "Blend consecutive frames locally via FFmpeg tmix and tblend with Cinematic Shutter, Silky Long Trail, Neon Light Trails, and Dreamy Screen Glow presets (/app/motion-blur).",
     "sourceFormat": "Action Cam Clips, Drone Pans, Night Traffic, Gameplay, or Music Video Footage (MP4, MOV, WebM, MKV)",
     "targetFormat": "Temporally Motion-Blurred or Light-Trailed MP4/WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-daguerreotype-silver-plate-mercury-vapor-offline-browser",
+    "routeType": "guides",
+    "slug": "video-daguerreotype-silver-plate-mercury-vapor-offline-browser",
+    "title": "Create 1839 Daguerreotype Mercury-Vapor Silver Plate Video Offline | ClipSafe",
+    "description": "Transform digital footage into authentic 1839 mercury-vapor silvered copper plate daguerreotypes with orthochromatic blue sensitivity, velvet buffing lines, and gold-chloride gilding—100% offline.",
+    "h1": "Create 1839 Daguerreotype Mercury-Vapor Silver Plate Video Offline",
+    "subtitle": "Model Paris 1839 mercury-amalgam reflectivity, Becquerel warm silver plates, Fizeau gold-chloride gilding, and blue-sensitive halide emulsion directly in ClipSafe Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Digital Cinema Footage, Portraits, Period Dramas, Music Videos, or Archive Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "1839 Daguerreotype Mercury-Vapor Silver Plate Video Output (100% Offline)"
+  },
+  {
+    "path": "/guides/video-daguerreotype-specular-angle-shift-copper-tarnish-offline-browser",
+    "routeType": "guides",
+    "slug": "video-daguerreotype-specular-angle-shift-copper-tarnish-offline-browser",
+    "title": "Simulate Daguerreotype Specular Angle-Shift & Copper Tarnish Offline | ClipSafe",
+    "description": "Dial in authentic daguerreotype viewing-angle positive-to-negative specular inversion, oxidized copper-plate edge tarnish, and diagnostic specular reflectance maps locally in ClipSafe—zero uploads.",
+    "h1": "Simulate Daguerreotype Specular Angle-Shift & Copper Tarnish Offline",
+    "subtitle": "Control grazing-angle metallic solarization (-100° to +100°), oxidized copper rim patina, and live Specular Map diagnostics in ClipSafe Studio Editor (/editor)—100% offline.",
+    "sourceFormat": "Portraits, Experimental Cinema, Archival Title Sequences, or Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Specular Angle-Shifted & Tarnished Copper Daguerreotype Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-auto-levels-histogram-equalization-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-auto-levels-histogram-equalization-presets-offline-browser",
+    "title": "Auto Levels & Histogram Equalization Video Presets Offline | ClipSafe",
+    "description": "Rescue washed-out, hazy, or flat video clips in one click using four calibrated Auto Levels histogram equalization presets in ClipSafe—100% offline in your browser.",
+    "h1": "Auto Levels & Histogram Equalization Video Presets Offline",
+    "subtitle": "Balance shadows and highlights automatically via FFmpeg histeq with Subtle Balance (20%), Natural Pop (35%), Punchy Contrast (60%), and High-Contrast Rescue (85%) presets (/app/auto-levels).",
+    "sourceFormat": "Washed-Out, Hazy, Backlit, Dashcam, or Flat Indoor Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Histogram-Balanced High-Clarity MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-chroma-key-green-screen-despill-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-chroma-key-green-screen-despill-presets-offline-browser",
+    "title": "Remove Green Screen & Suppress Edge Spill Offline (Chroma Key) | ClipSafe",
+    "description": "Key out green or blue screens with YUV chromakey, RGB colorkey, automatic edge spill suppression (despill), and four studio presets in ClipSafe—100% offline in your browser.",
+    "h1": "Remove Green Screen & Suppress Edge Spill Offline (Chroma Key)",
+    "subtitle": "Composite clean talking-head, product, and graphics footage with Green Screen → Dark, Blue Screen → White, Studio Soft Key, and Flat Graphic RGB Key presets (/app/chroma-key).",
+    "sourceFormat": "Green-Screen, Blue-Screen, Talking-Head, Streamer, or Motion-Graphic Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Clean Chroma-Keyed & Despilled MP4 or WebM Video (100% Offline)"
   }
 ]
