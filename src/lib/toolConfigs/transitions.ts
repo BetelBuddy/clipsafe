@@ -463,6 +463,60 @@ const FILM_BURN_PRESETS = freezeToolPresets([
   },
 ]);
 
+const GLITCH_TRANSITION_PRESETS = freezeToolPresets([
+  {
+    label: 'Cyber Stutter Cut (0.4s)',
+    description:
+      'High-voltage 0.4s digital pixelize glitch cut at 1080p Full HD (CRF 18) for gaming montages, tech teasers, and aggressive beat drops.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Broadcast Signal Drop (0.9s)',
+    description:
+      'Balanced 0.9s datamosh-style pixelize transition at 1080p Full HD (CRF 19) for cyber explainers, trailers, and edgy YouTube chapters.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Sci-Fi Corrupt Melt (1.8s)',
+    description:
+      'Extended 1.8s theatrical digital pixelize dissolution at 1080p (CRF 18) with deep indigo-black backdrop for sci-fi films and music videos.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#111827', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Glitch Pop (0.5s)',
+    description:
+      'Punchy 0.5s 9:16 vertical pixelize glitch transition (720×1280, CRF 20) tuned for TikTok hooks, Instagram Reels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const WHIP_PAN_TRANSITION_PRESETS = freezeToolPresets([
+  {
+    label: 'Turbo Camera Whip (0.4s)',
+    description:
+      'Blistering 0.4s horizontal motion-blur whip pan at 1080p Full HD (CRF 18) for travel vlogs, sports action cuts, and seamless match-cuts.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Swish Pan (0.8s)',
+    description:
+      'Smooth 0.8s horizontal blur swish-pan transition at 1080p Full HD (CRF 19) for product showcases, studio interviews, and B-roll jumps.',
+    values: { duration: 0.8, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Anamorphic Blur Sweep (1.8s)',
+    description:
+      'Deliberate 1.8s widescreen horizontal blur sweep at 1080p (CRF 18) for high-energy trailers, documentary timelines, and music videos.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Whip Cut (0.5s)',
+    description:
+      'Crisp 0.5s 9:16 vertical whip-pan transition (720×1280, CRF 20) crafted for TikTok location swaps, Instagram Reels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
 const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
   ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
@@ -480,6 +534,8 @@ const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['IrisInTransitionTool', IRIS_IN_PRESETS],
   ['IrisOutTransitionTool', IRIS_OUT_PRESETS],
   ['FilmBurnTransitionTool', FILM_BURN_PRESETS],
+  ['GlitchTransitionTool', GLITCH_TRANSITION_PRESETS],
+  ['WhipPanTransitionTool', WHIP_PAN_TRANSITION_PRESETS],
 ]);
 
 const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
@@ -502,6 +558,8 @@ const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
   ['IrisInTransitionTool', { variantLabel: 'Iris In', defaultColor: '#000000' }],
   ['IrisOutTransitionTool', { variantLabel: 'Iris Out', defaultColor: '#000000' }],
   ['FilmBurnTransitionTool', { variantLabel: 'Film Burn', defaultColor: '#ff7a1a' }],
+  ['GlitchTransitionTool', { variantLabel: 'Glitch', defaultColor: '#09090b' }],
+  ['WhipPanTransitionTool', { variantLabel: 'Whip Pan', defaultColor: '#000000' }],
 ]);
 
 function formatFadeTransitionLiveStatus(

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-optical-prism-kaleidoscope-diopter-offline-browser",
+  "routeType": "guides",
+  "slug": "video-optical-prism-kaleidoscope-diopter-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Open Vignette Tool",
+  "title": "Optical Prism Kaleidoscope & Diopter Split-Mirror Video Effects Offline | ClipSafe",
+  "description": "Create music-video optical prism kaleidoscope folding, split-mirror diopter reflections, and triangular glass facet refractions with smooth center subject protection—100% offline in your browser.",
+  "h1": "Optical Prism Kaleidoscope & Diopter Split-Mirror Video Effects Offline",
+  "subtitle": "Add physical glass prism symmetry, split-mirror diopter framing, and feathered center protection to any clip inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Optical Prism Kaleidoscope & Caustics panel inside Video Scopes, and select Crystal 6-Facet Prism, Music Video Split-Mirror, Dream Edge Diopter Refract, or Rainbow Caustic Halo. Dial Facet Count (2–12), Prism Rotation (-180° to +180°), Refraction Index, Center Protect, Edge Feather, and Dry/Wet Mix completely offline with zero uploads.",
+  "sourceFormat": "Music Videos, Fashion Reels, B-Roll, or Portrait Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Optical Prism Kaleidoscope & Split-Mirror Diopter Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Optical Center-Protected Prism Engine vs. Full-Frame Kaleidoscope Filters",
+      "from": "Harsh full-frame mirror tiles that slice straight through your subject's face and break visual focus",
+      "to": "Smooth center-radius protection and feathered edge blending that keep the subject sharp while refracting surrounding glass facets"
+    },
+    {
+      "aspect": "4 Calibrated Prism Topologies vs. Manual Displacement Maps",
+      "from": "Building complex multi-layer displacement, polar coordinate, and mirror stacks by hand in desktop NLEs",
+      "to": "One-click Radial Kaleidoscope, Split-Mirror Diopter, Triangular Facet Prism, and Chromatic Caustics Refract modes with live telemetry"
+    },
+    {
+      "aspect": "100% Browser-Local Rendering vs. Cloud VFX Subscriptions",
+      "from": "Uploading raw camera clips to cloud VFX servers with credit limits and watermarks",
+      "to": "Zero-upload local processing with deterministic FFmpeg.wasm geq/rgbashift/gblur export and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Center Protect (%) between 25% and 45% on portrait and music-video shots so the singer or subject stays clear while edges fracture into prism reflections.",
+    "Increase Edge Feather (%) to 35%–55% when using Split-Mirror Diopter so the transition from clean center to mirrored perimeter feels like real handheld glass.",
+    "Keep Facet Count between 4 and 8 for organic crystal geometry; higher counts (10–12) create denser abstract mandala patterns.",
+    "Use Prism Rotation (°) to align the split-mirror seam with architectural lines or shoulder angles for cleaner framing."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV footage onto the timeline—processing stays 100% on your device."
+    },
+    {
+      "name": "Open Video Scopes & Choose a Prism Preset",
+      "text": "Expand the Optical Prism Kaleidoscope & Caustics panel and click Crystal 6-Facet Prism, Music Video Split-Mirror, Dream Edge Diopter Refract, or Rainbow Caustic Halo."
+    },
+    {
+      "name": "Dial Facet Count, Center Protect & Edge Feather",
+      "text": "Adjust Facet Count, Prism Rotation, Refraction Index, Center Protect, and Edge Feather until the glass framing complements your subject."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Render your finished clip offline via FFmpeg.wasm with zero accounts and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Center Protect keep my subject intact inside a kaleidoscope or prism effect?",
+      "answer": "ClipSafe computes a smoothstep radial mask from Center Protect (%) across Edge Feather (%), leaving inner pixels undisturbed while progressively blending prism refraction and reflections toward the frame edges."
+    },
+    {
+      "question": "What is the difference between Radial Kaleidoscope and Split-Mirror Diopter?",
+      "answer": "Radial Kaleidoscope folds polar angles into 2–12 symmetrical crystal wedges around the optical axis, while Split-Mirror Diopter reflects lateral edges like a physical handheld split-glass prism held in front of a cinema lens."
+    },
+    {
+      "question": "Can I reset or bypass the optical prism effect non-destructively?",
+      "answer": "Yes. Clicking Bypass immediately restores bit-identical original pixels with verbatim alpha preservation and outputs a pass-through FFmpeg filtergraph."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to apply prism or kaleidoscope effects?",
+      "answer": "No. All pixel previews and FFmpeg.wasm exports run 100% locally inside your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/app/color-balance",
+    "/app/glitch-transition"
+  ]
+}

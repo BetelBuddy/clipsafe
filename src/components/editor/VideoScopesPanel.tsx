@@ -538,6 +538,19 @@ import {
   type VideoDayForNightMode,
   type VideoDayForNightPresetId,
 } from '@/lib/videoDayForNightMoonlightEngine';
+import {
+  VIDEO_OPTICAL_PRISM_CAUSTICS_MODES,
+  VIDEO_OPTICAL_PRISM_CAUSTICS_PRESETS,
+  createBypassVideoOpticalPrismCausticsConfig,
+  getVideoOpticalPrismCausticsModeLabel,
+  getVideoOpticalPrismCausticsPresetById,
+  isVideoOpticalPrismCausticsBypassed,
+  sanitizeVideoOpticalPrismCausticsConfig,
+  summarizeVideoOpticalPrismCausticsConfig,
+  type VideoOpticalPrismCausticsConfig,
+  type VideoOpticalPrismCausticsMode,
+  type VideoOpticalPrismCausticsPresetId,
+} from '@/lib/videoOpticalPrismCausticsEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -741,6 +754,11 @@ export interface VideoScopesPanelProps {
   ) => void;
   /** Optional callback fired when Video Cinema Day-for-Night, Moonlight Spectral Shift & Practical Highlight settings change. */
   onVideoDayForNightChange?: (config: VideoDayForNightConfig, summary: string) => void;
+  /** Optional callback fired when Video Optical Prism Kaleidoscope, Diopter Split-Mirror & Chromatic Caustics settings change. */
+  onVideoOpticalPrismCausticsChange?: (
+    config: VideoOpticalPrismCausticsConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -885,6 +903,7 @@ export function VideoScopesPanel({
   onVideoTechnicolorDyeTransferChange,
   onVideoSplitDiopterFocusChange,
   onVideoDayForNightChange,
+  onVideoOpticalPrismCausticsChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -1179,6 +1198,11 @@ export function VideoScopesPanel({
   const [videoDayForNightConfig, setVideoDayForNightConfig] = useState<VideoDayForNightConfig>(() =>
     createBypassVideoDayForNightConfig(),
   );
+  const [videoOpticalPrismExpanded, setVideoOpticalPrismExpanded] = useState(true);
+  const [activeVideoOpticalPrismPresetId, setActiveVideoOpticalPrismPresetId] =
+    useState<VideoOpticalPrismCausticsPresetId | null>(null);
+  const [videoOpticalPrismConfig, setVideoOpticalPrismConfig] =
+    useState<VideoOpticalPrismCausticsConfig>(() => createBypassVideoOpticalPrismCausticsConfig());
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeLook = useMemo(() => getColorLookPreset(activeLookId), [activeLookId]);
@@ -1418,6 +1442,10 @@ export function VideoScopesPanel({
   const videoDayForNightSummary = useMemo(
     () => summarizeVideoDayForNightConfig(videoDayForNightConfig),
     [videoDayForNightConfig],
+  );
+  const videoOpticalPrismSummary = useMemo(
+    () => summarizeVideoOpticalPrismCausticsConfig(videoOpticalPrismConfig),
+    [videoOpticalPrismConfig],
   );
   const activeChannelPoints = useMemo(
     () => getCurveChannelPoints(colorCurvesConfig, colorCurvesConfig.activeChannel),
@@ -2543,6 +2571,29 @@ export function VideoScopesPanel({
 
   const handleResetVideoDayForNight = () => {
     commitVideoDayForNightConfig(createBypassVideoDayForNightConfig(), null);
+  };
+
+  const commitVideoOpticalPrismConfig = (
+    nextConfig: Partial<VideoOpticalPrismCausticsConfig>,
+    presetId: VideoOpticalPrismCausticsPresetId | null,
+  ) => {
+    const sanitized = sanitizeVideoOpticalPrismCausticsConfig(nextConfig);
+    setVideoOpticalPrismConfig(sanitized);
+    setActiveVideoOpticalPrismPresetId(presetId);
+    onVideoOpticalPrismCausticsChange?.(
+      sanitized,
+      summarizeVideoOpticalPrismCausticsConfig(sanitized),
+    );
+  };
+
+  const handleSelectVideoOpticalPrismPreset = (presetId: VideoOpticalPrismCausticsPresetId) => {
+    const preset = getVideoOpticalPrismCausticsPresetById(presetId);
+    if (!preset) return;
+    commitVideoOpticalPrismConfig(preset.config, preset.id);
+  };
+
+  const handleResetVideoOpticalPrism = () => {
+    commitVideoOpticalPrismConfig(createBypassVideoOpticalPrismCausticsConfig(), null);
   };
 
   const commitWheelGrade = (
@@ -15959,6 +16010,388 @@ export function VideoScopesPanel({
               className="text-3xs font-mono"
             >
               {videoDayForNightSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      <VStack gap={1.5} data-testid="video-optical-prism-caustics-panel">
+        <HStack align="center" justify="between" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="video-optical-prism-caustics-toggle"
+              aria-expanded={videoOpticalPrismExpanded}
+              onClick={() => setVideoOpticalPrismExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {videoOpticalPrismExpanded ? '▾' : '▸'} Optical Prism Kaleidoscope &amp; Caustics
+            </Button>
+            <Badge
+              variant={
+                !isVideoOpticalPrismCausticsBypassed(videoOpticalPrismConfig)
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                !isVideoOpticalPrismCausticsBypassed(videoOpticalPrismConfig)
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="video-optical-prism-caustics-reset"
+            onClick={handleResetVideoOpticalPrism}
+            className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+          >
+            Bypass
+          </Button>
+        </HStack>
+
+        {videoOpticalPrismExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Optical Prism Kaleidoscope studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_OPTICAL_PRISM_CAUSTICS_PRESETS.map((preset) => {
+                const isActive = activeVideoOpticalPrismPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'outline'}
+                    data-testid={`video-optical-prism-caustics-preset-${preset.id}`}
+                    aria-pressed={isActive}
+                    title={preset.description}
+                    onClick={() => handleSelectVideoOpticalPrismPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Optical Prism Kaleidoscope topologies"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {VIDEO_OPTICAL_PRISM_CAUSTICS_MODES.map((prismMode: VideoOpticalPrismCausticsMode) => {
+                const isActive = videoOpticalPrismConfig.mode === prismMode;
+                return (
+                  <Button
+                    key={prismMode}
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'secondary' : 'ghost'}
+                    data-testid={`video-optical-prism-caustics-mode-${prismMode}`}
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      commitVideoOpticalPrismConfig(
+                        {
+                          ...videoOpticalPrismConfig,
+                          enabled: true,
+                          mode: prismMode,
+                          refractionIndex:
+                            videoOpticalPrismConfig.refractionIndex > 0
+                              ? videoOpticalPrismConfig.refractionIndex
+                              : 60,
+                          chromaticDispersion:
+                            videoOpticalPrismConfig.chromaticDispersion > 0
+                              ? videoOpticalPrismConfig.chromaticDispersion
+                              : 45,
+                          mix:
+                            videoOpticalPrismConfig.mix > 0 ? videoOpticalPrismConfig.mix : 90,
+                        },
+                        null,
+                      )
+                    }
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getVideoOpticalPrismCausticsModeLabel(prismMode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Facet Count
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoOpticalPrismConfig.facetCount}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Prism Facet Count"
+                  data-testid="video-optical-prism-caustics-facets-slider"
+                  min={2}
+                  max={12}
+                  step={1}
+                  value={[videoOpticalPrismConfig.facetCount]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: true,
+                        facetCount: value,
+                        mix: Math.max(85, videoOpticalPrismConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Prism Rotation (°)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {videoOpticalPrismConfig.rotationDeg > 0 ? '+' : ''}
+                    {videoOpticalPrismConfig.rotationDeg.toFixed(0)}°
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Prism Rotation Angle (degrees)"
+                  data-testid="video-optical-prism-caustics-rotation-slider"
+                  min={-180}
+                  max={180}
+                  step={1}
+                  value={[videoOpticalPrismConfig.rotationDeg]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: true,
+                        rotationDeg: value,
+                        mix: Math.max(85, videoOpticalPrismConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Refraction Index (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalPrismConfig.refractionIndex)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Prism Refraction Index (%)"
+                  data-testid="video-optical-prism-caustics-refraction-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalPrismConfig.refractionIndex]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: true,
+                        refractionIndex: value,
+                        mix: Math.max(85, videoOpticalPrismConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Chromatic Dispersion (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalPrismConfig.chromaticDispersion)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Spectral Chromatic Dispersion (%)"
+                  data-testid="video-optical-prism-caustics-dispersion-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalPrismConfig.chromaticDispersion]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: true,
+                        chromaticDispersion: value,
+                        mix: Math.max(85, videoOpticalPrismConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Caustic Glow (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalPrismConfig.causticGlow)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Specular Caustic Highlight Glow (%)"
+                  data-testid="video-optical-prism-caustics-glow-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalPrismConfig.causticGlow]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: true,
+                        causticGlow: value,
+                        mix: Math.max(85, videoOpticalPrismConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Center Protect (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalPrismConfig.centerRadius)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Center Subject Protection Radius (%)"
+                  data-testid="video-optical-prism-caustics-center-slider"
+                  min={0}
+                  max={85}
+                  step={1}
+                  value={[videoOpticalPrismConfig.centerRadius]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: true,
+                        centerRadius: value,
+                        mix: Math.max(85, videoOpticalPrismConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Edge Feather (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalPrismConfig.edgeFeather)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Prism Edge Transition Feather (%)"
+                  data-testid="video-optical-prism-caustics-feather-slider"
+                  min={5}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalPrismConfig.edgeFeather]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: true,
+                        edgeFeather: value,
+                        mix: Math.max(85, videoOpticalPrismConfig.mix),
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(videoOpticalPrismConfig.mix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Optical Prism Dry/Wet Mix (%)"
+                  data-testid="video-optical-prism-caustics-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[videoOpticalPrismConfig.mix]}
+                  onValueChange={([value]) => {
+                    if (value === undefined) return;
+                    commitVideoOpticalPrismConfig(
+                      {
+                        ...videoOpticalPrismConfig,
+                        enabled: value > 0,
+                        refractionIndex:
+                          value > 0 && videoOpticalPrismConfig.refractionIndex <= 0
+                            ? 60
+                            : videoOpticalPrismConfig.refractionIndex,
+                        mix: value,
+                      },
+                      null,
+                    );
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="video-optical-prism-caustics-status"
+              className="text-3xs font-mono"
+            >
+              {videoOpticalPrismSummary}
             </Text>
           </VStack>
         )}

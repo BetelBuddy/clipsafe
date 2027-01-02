@@ -6950,5 +6950,49 @@
     "subtitle": "Blend two scenes with an analog overexposed film-burn flash—or add a warm 16mm light-leak intro to a single clip—using calibrated studio presets, live telemetry, and zero uploads.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Warm Analog FFmpeg xfade=fadegrays Film Burn Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-optical-prism-kaleidoscope-diopter-offline-browser",
+    "routeType": "guides",
+    "slug": "video-optical-prism-kaleidoscope-diopter-offline-browser",
+    "title": "Optical Prism Kaleidoscope & Diopter Split-Mirror Video Effects Offline | ClipSafe",
+    "description": "Create music-video optical prism kaleidoscope folding, split-mirror diopter reflections, and triangular glass facet refractions with smooth center subject protection—100% offline in your browser.",
+    "h1": "Optical Prism Kaleidoscope & Diopter Split-Mirror Video Effects Offline",
+    "subtitle": "Add physical glass prism symmetry, split-mirror diopter framing, and feathered center protection to any clip inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+    "sourceFormat": "Music Videos, Fashion Reels, B-Roll, or Portrait Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Optical Prism Kaleidoscope & Split-Mirror Diopter Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-chromatic-caustics-prism-refraction-offline-browser",
+    "routeType": "guides",
+    "slug": "video-chromatic-caustics-prism-refraction-offline-browser",
+    "title": "Chromatic Caustics & Spectral RGB Prism Refraction Video Effects Offline | ClipSafe",
+    "description": "Add optical spectral RGB chromatic dispersion and specular caustic highlight halos to video footage using physically inspired glass refraction—100% offline in your browser.",
+    "h1": "Chromatic Caustics & Spectral RGB Prism Refraction Video Effects Offline",
+    "subtitle": "Create rainbow glass caustics, spectral prism RGB fringing, and luminous highlight halos inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+    "sourceFormat": "Concert Visuals, Music Videos, Neon B-Roll, or Editorial Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Chromatic Caustics & Spectral Prism Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-glitch-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-glitch-transition-xfade-presets-offline-browser",
+    "title": "Add Glitch Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create digital pixelize FFmpeg xfade=pixelize glitch transitions between two clips or single-clip cyber intros with 4 studio presets (Cyber Stutter Cut 0.4s, Broadcast Signal Drop 0.9s, Sci-Fi Corrupt Melt 1.8s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Glitch Video Transitions With Studio Presets Offline",
+    "subtitle": "Splice two clips with a punchy digital pixelize glitch cut—or add an edgy signal-drop intro to a single clip—using calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Digital FFmpeg xfade=pixelize Glitch Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-whip-pan-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-whip-pan-transition-xfade-presets-offline-browser",
+    "title": "Add Whip Pan Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create high-speed horizontal blur FFmpeg xfade=hblur whip-pan transitions between two clips or single-clip swish intros with 4 studio presets (Turbo Camera Whip 0.4s, Studio Swish Pan 0.8s, Anamorphic Blur Sweep 1.8s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Whip Pan Video Transitions With Studio Presets Offline",
+    "subtitle": "Connect two scenes with a seamless high-speed camera whip-pan blur—or add a dynamic horizontal swish intro to a single clip—with calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Horizontal Blur FFmpeg xfade=hblur Whip Pan Transition (100% Offline)"
   }
 ]
