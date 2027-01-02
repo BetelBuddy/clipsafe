@@ -319,10 +319,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Soft Focus', values: { type: 'gblur', intensity: 3 } },
-      { label: 'Privacy Blur', values: { type: 'gblur', intensity: 12 } },
-      { label: 'Heavy Censorship', values: { type: 'boxblur', intensity: 24 } },
-      { label: 'Background Bokeh', values: { type: 'gblur', intensity: 8 } },
+      {
+        label: 'Soft Focus',
+        description:
+          'Gentle 3 px Gaussian sigma glow that smooths harsh digital sensor aliasing, skin texture, and screen-recording shimmer while keeping typography legible.',
+        values: { type: 'gblur', intensity: 3 },
+      },
+      {
+        label: 'Privacy Blur',
+        description:
+          'Balanced 12 px Gaussian diffusion designed to obscure emails, dashboards, badges, and background passersby before publishing tutorials or demos.',
+        values: { type: 'gblur', intensity: 12 },
+      },
+      {
+        label: 'Heavy Censorship',
+        description:
+          'Strong 24 px fast Box Blur anonymization built to completely redact sensitive credentials, faces, license plates, and confidential documents offline.',
+        values: { type: 'boxblur', intensity: 24 },
+      },
+      {
+        label: 'Background Bokeh',
+        description:
+          'Smooth 8 px optical-style Gaussian blur ideal for full-frame background plates, lyric videos, podcast visualizers, and picture-in-picture backdrops.',
+        values: { type: 'gblur', intensity: 8 },
+      },
     ]),
     getLiveStatus: (p) => {
       const type = sanitizeOption(p.type, ['gblur', 'boxblur', 'hblur', 'vblur'] as const, 'gblur');
@@ -370,10 +390,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Clarity', values: { intensity: 0.5, radius: '3' } },
-      { label: 'Crisp Web', values: { intensity: 0.9, radius: '3' } },
-      { label: 'Punchy', values: { intensity: 1.8, radius: '5' } },
-      { label: 'Ultra Detail', values: { intensity: 2.8, radius: '7' } },
+      {
+        label: 'Subtle Clarity',
+        description:
+          'Light 0.5 unsharp mask with a tight 3×3 kernel that restores micro-contrast after H.264 compression without introducing edge halos on skin tones.',
+        values: { intensity: 0.5, radius: '3' },
+      },
+      {
+        label: 'Crisp Web',
+        description:
+          'Clean 0.9 unsharp amount on a fine 3×3 matrix tailored for UI screen captures, code tutorials, and 1080p/4K YouTube talking-head exports.',
+        values: { intensity: 0.9, radius: '3' },
+      },
+      {
+        label: 'Punchy',
+        description:
+          'Assertive 1.8 unsharp boost across a standard 5×5 kernel to bring out architectural detail, product textures, and slightly soft handheld camera footage.',
+        values: { intensity: 1.8, radius: '5' },
+      },
+      {
+        label: 'Ultra Detail',
+        description:
+          'High-acutance 2.8 unsharp mask with a broad 7×7 kernel built to rescue heavily softened archival clips, sports action, and upscaled low-res video.',
+        values: { intensity: 2.8, radius: '7' },
+      },
     ]),
     getLiveStatus: (p) => {
       const radiusKey = sanitizeOption(p.radius, ['3', '5', '7'] as const, '5');

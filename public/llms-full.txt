@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 912 static SEO/AEO routes (203 tools across 15 categories + 700 local workflow guides)
+Prerendered Coverage: 916 static SEO/AEO routes (203 tools across 15 categories + 704 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2934,6 +2934,22 @@ Open ClipSafe's Vocal De-Esser (/app/de-esser), load your video or audio file lo
 ### Fix Audio Lip-Sync Drift & Bluetooth Delay With Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-delay-lip-sync-bluetooth-drift-presets-offline-browser
 Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), load your video locally, and pick one of 4 studio presets—Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms). Fine-tune the millisecond offset (-2000 to +2000 ms) using FFmpeg adelay or atrim with lossless video stream copy—100% offline in your browser with zero uploads.
+
+### Fix Tape Azimuth Skew & Stereo Phase Alignment Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-azimuth-phase-alignment-tape-head-skew-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Spectral Phase Linearizer & Azimuth Align panel inside the Audio Mixer, and select Reel-to-Reel 15 IPS or Cassette Skew Rescue. ClipSafe applies deterministic fractional Hermite sub-sample channel alignment, cascaded all-pass phase rotation, and +0 to +12 dB head-gap high-frequency recovery locally in your browser with live Mono Sum auditioning and zero uploads.
+
+### Linearize Stereo Spectral Phase & Lock Mono Compatibility Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-spectral-phase-linearizer-mono-compatibility-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Spectral Phase Linearizer & Azimuth Align in the Audio Mixer, and choose Broadcast Phase Linearizer or Boom + Lav Mic Align. ClipSafe cascades 1st-to-4th order all-pass phase rotators with sub-180 Hz mono compatibility locking and microsecond dual-mic time alignment locally in your browser with live Correlation and Delta telemetry.
+
+### Blur Video With Soft Focus, Privacy & Bokeh Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-blur-studio-presets-soft-focus-privacy-bokeh-offline-browser
+Open ClipSafe's Blur Video tool (/app/blur), drop your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Soft Focus (3 px Gaussian), Background Bokeh (8 px Gaussian), Privacy Blur (12 px Gaussian), or Heavy Censorship (24 px Box Blur). Preview the diffusion live, inspect the real-time telemetry readout, and export locally via FFmpeg.wasm with zero uploads and zero watermarks.
+
+### Sharpen Video With Unsharp Mask Kernel Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-sharpen-unsharp-mask-kernel-studio-presets-offline-browser
+Open ClipSafe's Sharpen Video tool (/app/sharpen), load your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Subtle Clarity (0.5, 3×3), Crisp Web (0.9, 3×3), Punchy (1.8, 5×5), or Ultra Detail (2.8, 7×7). ClipSafe runs luma-only FFmpeg unsharp masking with chroma untouched to prevent color-fringe halos, 100% offline in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

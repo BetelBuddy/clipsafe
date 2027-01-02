@@ -539,6 +539,7 @@ import type { AudioTapeDelaySpringMatrixConfig } from '@/lib/audioTapeDelaySprin
 import type { AudioMasteringSoftClipperConfig } from '@/lib/audioMasteringSoftClipperEngine';
 import type { AudioDeclipperRestorerConfig } from '@/lib/audioDeclipperRestorerEngine';
 import type { AudioImpulseDeclickRestorerConfig } from '@/lib/audioImpulseDeclickRestorerEngine';
+import type { AudioAzimuthPhaseAlignConfig } from '@/lib/audioAzimuthPhaseAlignEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -581,6 +582,12 @@ const LazyAudioDeclipperRestorerPanel = lazy(() =>
 const LazyAudioImpulseDeclickRestorerPanel = lazy(() =>
   import('./AudioImpulseDeclickRestorerPanel').then((mod) => ({
     default: mod.AudioImpulseDeclickRestorerPanel,
+  })),
+);
+
+const LazyAudioAzimuthPhaseAlignPanel = lazy(() =>
+  import('./AudioAzimuthPhaseAlignPanel').then((mod) => ({
+    default: mod.AudioAzimuthPhaseAlignPanel,
   })),
 );
 
@@ -819,6 +826,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioImpulseDeclickRestorerConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Spectral Phase Linearizer, Azimuth Alignment & Tape Head Skew Corrector config updates. */
+  onAudioAzimuthPhaseAlignChange?: (
+    config: Readonly<AudioAzimuthPhaseAlignConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -876,6 +888,7 @@ export function AudioMixerPanel({
   onAudioMasteringSoftClipperChange,
   onAudioDeclipperRestorerChange,
   onAudioImpulseDeclickRestorerChange,
+  onAudioAzimuthPhaseAlignChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14985,6 +14998,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioImpulseDeclickRestorerPanel
           onAudioImpulseDeclickRestorerChange={onAudioImpulseDeclickRestorerChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioAzimuthPhaseAlignPanel
+          onAudioAzimuthPhaseAlignChange={onAudioAzimuthPhaseAlignChange}
         />
       </Suspense>
 

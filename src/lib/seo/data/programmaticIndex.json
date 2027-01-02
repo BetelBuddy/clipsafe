@@ -7698,5 +7698,49 @@
     "subtitle": "Correct out-of-sync wireless headset recordings, capture cards, and external recorders with lossless video stream copy in ClipSafe (/app/audio-delay).",
     "sourceFormat": "Screen Recordings, Bluetooth Mic Vlogs, Capture-Card Gameplay, or Multi-Cam Interviews (MP4, MOV, WebM, MKV)",
     "targetFormat": "Lip-Synced Video With Lossless Video Stream Copy (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-azimuth-phase-alignment-tape-head-skew-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-azimuth-phase-alignment-tape-head-skew-offline-browser",
+    "title": "Fix Tape Azimuth Skew & Stereo Phase Alignment Offline | ClipSafe",
+    "description": "Correct reel-to-reel and cassette tape head azimuth skew, fractional microsecond channel lag, and high-frequency head-gap loss locally in your browser with zero uploads.",
+    "h1": "Fix Tape Azimuth Skew & Stereo Phase Alignment Offline",
+    "subtitle": "Realign quarter-inch 15 IPS reel-to-reel transfers and compact cassette digitizations with fractional Hermite sub-sample delay and HF head-gap sheen recovery in ClipSafe (/editor).",
+    "sourceFormat": "Reel-to-Reel 15 IPS Masters, Compact Cassette Transfers, VHS Hi-Fi Captures, or Archival Stereo Stems (WAV, FLAC, MP3, MP4, MOV)",
+    "targetFormat": "Phase-Aligned & Azimuth-Corrected Broadcast Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-spectral-phase-linearizer-mono-compatibility-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-spectral-phase-linearizer-mono-compatibility-offline-browser",
+    "title": "Linearize Stereo Spectral Phase & Lock Mono Compatibility Offline | ClipSafe",
+    "description": "Rotate asymmetric vocal and broadcast phase with 1st-to-4th order all-pass filters, align boom-plus-lavalier mics, and lock low-end mono compatibility—100% offline in your browser.",
+    "h1": "Linearize Stereo Spectral Phase & Lock Mono Compatibility Offline",
+    "subtitle": "Eliminate hollow dual-mic comb-filtering and tighten EBU R128 mono fold-down with cascaded all-pass phase rotation and sub-180 Hz phase lock in ClipSafe (/editor).",
+    "sourceFormat": "Dual-Mic Interviews (Boom + Lav), Broadcast Mixes, Podcasts, or Stereo Music Masters (WAV, MP3, MP4, MOV)",
+    "targetFormat": "Phase-Linearized & Mono-Compatible Broadcast Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/video-blur-studio-presets-soft-focus-privacy-bokeh-offline-browser",
+    "routeType": "guides",
+    "slug": "video-blur-studio-presets-soft-focus-privacy-bokeh-offline-browser",
+    "title": "Blur Video With Soft Focus, Privacy & Bokeh Studio Presets Offline | ClipSafe",
+    "description": "Apply 4 studio video blur presets—Soft Focus (3 px), Background Bokeh (8 px), Privacy Blur (12 px), and Heavy Censorship (24 px Box Blur)—with live preview, 100% offline in your browser.",
+    "h1": "Blur Video With Soft Focus, Privacy & Bokeh Studio Presets Offline",
+    "subtitle": "Smooth harsh footage, build optical-style background plates, or redact sensitive screens using Gaussian, Box, and directional motion blur in ClipSafe (/app/blur).",
+    "sourceFormat": "Screen Recordings, Tutorials, Vlogs, Interviews, or Background Plates (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Gaussian, Box, or Motion-Blurred MP4/WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-sharpen-unsharp-mask-kernel-studio-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-sharpen-unsharp-mask-kernel-studio-presets-offline-browser",
+    "title": "Sharpen Video With Unsharp Mask Kernel Studio Presets Offline | ClipSafe",
+    "description": "Restore crisp edge clarity using 4 calibrated unsharp-mask presets—Subtle Clarity (3x3), Crisp Web (3x3), Punchy (5x5), and Ultra Detail (7x7)—100% offline in your browser.",
+    "h1": "Sharpen Video With Unsharp Mask Kernel Studio Presets Offline",
+    "subtitle": "Recover fine micro-contrast in screen recordings, soft camera clips, and archival footage with selectable 3×3, 5×5, and 7×7 luma unsharp kernels in ClipSafe (/app/sharpen).",
+    "sourceFormat": "Soft Camera Footage, Screen Recordings, Compressed Web Clips, or Upscaled Archives (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Luma-Sharpened High-Clarity MP4/WebM Video (100% Offline)"
   }
 ]
