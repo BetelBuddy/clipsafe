@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 944 static SEO/AEO routes (203 tools across 15 categories + 732 local workflow guides)
+Prerendered Coverage: 948 static SEO/AEO routes (203 tools across 15 categories + 736 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -3062,6 +3062,22 @@ Open ClipSafe's standalone Tone Curves tool (/app/curves), drop your video file,
 ### Add Video Chromatic Aberration, Lens Fringe & CRT Phosphor RGB Shift Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-chromatic-aberration-lens-fringe-crt-phosphor-presets-offline-browser
 Open ClipSafe's standalone Chromatic Aberration tool (/app/chromatic-aberration), drop your video clip, and choose Subtle Lens, CRT Phosphor Fringe, Music Video, or Extreme 3D. Dial Red Horizontal Shift (-30 to +30 px), Blue Horizontal Shift (-30 to +30 px), and Vertical Fringe (-15 to +15 px) with live pixel-spread telemetry, then export locally via FFmpeg WebAssembly with zero watermarks.
+
+### Master Stereo Buses With Vari-Mu Vacuum-Tube Compression Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vari-mu-vacuum-tube-mastering-bus-compressor-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Vari-Mu Tube Mastering Bus Compressor. Choose Fairchild 670 Master Glue, Lat/Vert M/S Wide Master, Broadcast Dialogue Leveler, or Transformer Bloom Limiter to apply progressive variable-mu compression, dual-stage program-dependent release, and harmonic transformer bloom 100% locally in your browser with zero uploads.
+
+### Master Wide Stereo Audio With Lateral/Vertical M/S Tube Bloom Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-lateral-vertical-ms-tube-transformer-bloom-mastering-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and select the Lat/Vert M/S Wide Master preset inside Vari-Mu Tube Mastering Bus Compressor. Lateral/Vertical Mid-Side topology compresses center dialogue and kick transients independently from wide stereo ambience while adding DC-blocked even/odd triode and interstage transformer bloom completely offline in your browser.
+
+### Add 35mm, 16mm & Documentary Film Grain Presets to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-film-grain-35mm-16mm-documentary-presets-offline-browser
+Open ClipSafe's Film Grain tool (/app/film-grain), drop in your video, and pick Fine 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty. ClipSafe applies temporal FFmpeg film grain with customizable grain strength (2–60) and character (35mm uniform, 16mm gritty, or averaged soft) 100% locally in your browser without uploading your footage.
+
+### Apply Thermal Infrared & Heat-Map Video Palettes Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-thermal-infrared-heat-map-inferno-magma-presets-offline-browser
+Open ClipSafe's Thermal / Heat Map tool (/app/thermal), load your video locally, and select Classic Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis. ClipSafe maps frame luminance through perceptually uniform FFmpeg pseudocolor palettes with adjustable thermal contrast (0.6×–2.0×) 100% offline in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 

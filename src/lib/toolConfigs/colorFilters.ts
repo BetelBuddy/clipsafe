@@ -1543,10 +1543,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Fine 35mm', values: { strength: 10, flags: 't+u' } },
-      { label: 'Soft Documentary', values: { strength: 14, flags: 't+a' } },
-      { label: 'Classic 16mm', values: { strength: 22, flags: 't' } },
-      { label: 'Heavy Gritty', values: { strength: 40, flags: 't' } },
+      {
+        label: 'Fine 35mm',
+        description:
+          'Subtle strength-10 organic uniform temporal 35mm cinema stock grain that breaks up digital banding while keeping skin textures and fine titles crisp.',
+        values: { strength: 10, flags: 't+u' },
+      },
+      {
+        label: 'Soft Documentary',
+        description:
+          'Balanced strength-14 temporally averaged grain tuned for handheld interviews, indie documentaries, and natural daylight footage without harsh chroma noise.',
+        values: { strength: 14, flags: 't+a' },
+      },
+      {
+        label: 'Classic 16mm',
+        description:
+          'Pronounced strength-22 gritty temporal 16mm emulsion texture adding tactile vintage celluloid movement for music videos, travel reels, and flashback sequences.',
+        values: { strength: 22, flags: 't' },
+      },
+      {
+        label: 'Heavy Gritty',
+        description:
+          'Aggressive strength-40 pushed high-ISO 16mm grain profile delivering raw underground cinema grit and unmistakable archival texture on dark scenes.',
+        values: { strength: 40, flags: 't' },
+      },
     ]),
     getLiveStatus: (p) => {
       const strength = Math.round(clampNum(p.strength, 16, 2, 60, 0));
@@ -1648,10 +1668,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Classic Inferno', values: { preset: 'inferno', contrast: 1.15 } },
-      { label: 'Infrared Magma', values: { preset: 'magma', contrast: 1.35 } },
-      { label: 'High-Contrast Plasma', values: { preset: 'plasma', contrast: 1.55 } },
-      { label: 'Scientific Viridis', values: { preset: 'viridis', contrast: 1.05 } },
+      {
+        label: 'Classic Inferno',
+        description:
+          'Perceptually uniform black-to-purple-to-orange-yellow Inferno false-color thermal ramp at 1.15× contrast for recognizable FLIR-style heat-map visuals.',
+        values: { preset: 'inferno', contrast: 1.15 },
+      },
+      {
+        label: 'Infrared Magma',
+        description:
+          'Deep nocturnal violet-to-incandescent peach Magma thermal palette at 1.35× contrast emphasizing bright hotspots against moody low-light shadows.',
+        values: { preset: 'magma', contrast: 1.35 },
+      },
+      {
+        label: 'High-Contrast Plasma',
+        description:
+          'Bold 1.55× contrast indigo-magenta-gold Plasma heat map engineered for high-energy music videos, sci-fi HUD overlays, and dramatic thermal cutaways.',
+        values: { preset: 'plasma', contrast: 1.55 },
+      },
+      {
+        label: 'Scientific Viridis',
+        description:
+          'Colorblind-safe blue-teal-green-yellow Viridis scientific luminance mapping at balanced 1.05× contrast for clean analytical and technical visualizations.',
+        values: { preset: 'viridis', contrast: 1.05 },
+      },
     ]),
     getLiveStatus: (p) => {
       const palette = sanitizeOption(p.preset, ['inferno', 'magma', 'plasma', 'viridis', 'turbo'] as const, 'inferno');

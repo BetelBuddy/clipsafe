@@ -8050,5 +8050,49 @@
     "subtitle": "Create authentic vintage lens dispersion, CRT phosphor misconvergence, or bold RGB split effects in ClipSafe (/app/chromatic-aberration) with zero uploads.",
     "sourceFormat": "Music Videos, Gaming Edits, Retro VHS Reels, or Stylized Promos (MP4, MOV, WebM, MKV)",
     "targetFormat": "Chromatic-Aberration Stylized MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vari-mu-vacuum-tube-mastering-bus-compressor-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vari-mu-vacuum-tube-mastering-bus-compressor-offline-browser",
+    "title": "Master Stereo Buses With Vari-Mu Vacuum-Tube Compression Offline | ClipSafe",
+    "description": "Glue stereo mixes with ClipSafe's Fairchild 670-style Vari-Mu vacuum-tube mastering bus compressor, progressive ratio curvature, dual-stage release, and transformer bloom—100% offline.",
+    "h1": "Master Stereo Buses With Vari-Mu Vacuum-Tube Compression Offline",
+    "subtitle": "Shape cohesive broadcast and music masters with progressive variable-mu gain reduction, 6 classic time constants, sidechain HPF, and DC-blocked triode warmth in ClipSafe (/editor).",
+    "sourceFormat": "Stereo Mix Buses, Broadcast Dialogue, Podcasts, Film Trailers, or Music Masters (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Cohesive Vari-Mu Tube-Mastered Stereo Audio & Video With Soft-Knee Headroom (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-lateral-vertical-ms-tube-transformer-bloom-mastering-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-lateral-vertical-ms-tube-transformer-bloom-mastering-offline-browser",
+    "title": "Master Wide Stereo Audio With Lateral/Vertical M/S Tube Bloom Offline | ClipSafe",
+    "description": "Use Lateral/Vertical (Mid/Side) Fairchild 670 Vari-Mu compression and DC-blocked interstage transformer bloom to keep center vocals punchy while widening stereo ambience—100% offline.",
+    "h1": "Master Wide Stereo Audio With Lateral/Vertical M/S Tube Bloom Offline",
+    "subtitle": "Decouple Mid (Lateral) punch from Side (Vertical) stereo bloom with adjustable link weighting and harmonic transformer warmth inside ClipSafe (/editor).",
+    "sourceFormat": "Wide Stereo Masters, Concert Footage, Film Scores, Spatial Podcasts, or Trailer Mixes (MP4, MOV, WAV, WebM)",
+    "targetFormat": "Lateral/Vertical M/S Mastered Stereo Audio & Video With Analog Bloom (100% Offline)"
+  },
+  {
+    "path": "/guides/video-film-grain-35mm-16mm-documentary-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-film-grain-35mm-16mm-documentary-presets-offline-browser",
+    "title": "Add 35mm, 16mm & Documentary Film Grain Presets to Video Offline | ClipSafe",
+    "description": "Apply organic temporal 35mm, Soft Documentary, Classic 16mm, or Heavy Gritty film grain presets to video locally in your browser with FFmpeg noise and zero uploads.",
+    "h1": "Add 35mm, 16mm & Documentary Film Grain Presets to Video Offline",
+    "subtitle": "Give clean digital footage authentic celluloid texture with four studio Film Grain presets in ClipSafe (/app/film-grain)—zero uploads, zero watermarks.",
+    "sourceFormat": "Digital Mirrorless/Cinema Clips, Interviews, Music Videos, or Travel Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Film-Grain Textured MP4 or WebM Video With Temporal Celluloid Motion (100% Offline)"
+  },
+  {
+    "path": "/guides/video-thermal-infrared-heat-map-inferno-magma-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-thermal-infrared-heat-map-inferno-magma-presets-offline-browser",
+    "title": "Apply Thermal Infrared & Heat-Map Video Palettes Offline | ClipSafe",
+    "description": "Transform video luminance into Inferno, Infrared Magma, High-Contrast Plasma, or Scientific Viridis false-color thermal heat maps locally in your browser with zero uploads.",
+    "h1": "Apply Thermal Infrared & Heat-Map Video Palettes Offline",
+    "subtitle": "Create FLIR-style infrared visuals, music-video heat maps, and colorblind-safe Viridis luminance visualizations in ClipSafe (/app/thermal) completely offline.",
+    "sourceFormat": "Music Videos, Sci-Fi Cuts, Sports Highlights, Drone Clips, or Technical Demos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Thermal False-Color Heat-Map MP4 or WebM Video (100% Offline)"
   }
 ]

@@ -543,6 +543,7 @@ import type { AudioAzimuthPhaseAlignConfig } from '@/lib/audioAzimuthPhaseAlignE
 import type { AudioFletcherMunsonContourConfig } from '@/lib/audioFletcherMunsonContourEngine';
 import type { AudioOptoLevelingAmpConfig } from '@/lib/audioOptoLevelingAmpEngine';
 import type { AudioPultecProgramEqConfig } from '@/lib/audioPultecProgramEqEngine';
+import type { AudioVariMuBusCompressorConfig } from '@/lib/audioVariMuBusCompressorEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -609,6 +610,12 @@ const LazyAudioOptoLevelingAmpPanel = lazy(() =>
 const LazyAudioPultecProgramEqPanel = lazy(() =>
   import('./AudioPultecProgramEqPanel').then((mod) => ({
     default: mod.AudioPultecProgramEqPanel,
+  })),
+);
+
+const LazyAudioVariMuBusCompressorPanel = lazy(() =>
+  import('./AudioVariMuBusCompressorPanel').then((mod) => ({
+    default: mod.AudioVariMuBusCompressorPanel,
   })),
 );
 
@@ -867,6 +874,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioPultecProgramEqConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Vari-Mu Vacuum-Tube Mastering Bus Compressor & Harmonic Transformer Bloom config updates. */
+  onAudioVariMuBusCompressorChange?: (
+    config: Readonly<AudioVariMuBusCompressorConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -928,6 +940,7 @@ export function AudioMixerPanel({
   onAudioFletcherMunsonContourChange,
   onAudioOptoLevelingAmpChange,
   onAudioPultecProgramEqChange,
+  onAudioVariMuBusCompressorChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -15069,6 +15082,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioPultecProgramEqPanel
           onAudioPultecProgramEqChange={onAudioPultecProgramEqChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioVariMuBusCompressorPanel
+          onAudioVariMuBusCompressorChange={onAudioVariMuBusCompressorChange}
         />
       </Suspense>
 
