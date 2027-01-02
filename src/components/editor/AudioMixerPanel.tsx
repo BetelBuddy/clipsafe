@@ -536,6 +536,7 @@ import type { AudioVinylRiaaMasteringConfig } from '@/lib/audioVinylRiaaMasterin
 import type { AudioRotarySpeakerCabinetConfig } from '@/lib/audioRotarySpeakerCabinetEngine';
 import type { AudioAnalogVocoderBankConfig } from '@/lib/audioAnalogVocoderBankEngine';
 import type { AudioTapeDelaySpringMatrixConfig } from '@/lib/audioTapeDelaySpringMatrixEngine';
+import type { AudioMasteringSoftClipperConfig } from '@/lib/audioMasteringSoftClipperEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -560,6 +561,12 @@ const LazyAudioAnalogVocoderBankPanel = lazy(() =>
 const LazyAudioTapeDelaySpringMatrixPanel = lazy(() =>
   import('./AudioTapeDelaySpringMatrixPanel').then((mod) => ({
     default: mod.AudioTapeDelaySpringMatrixPanel,
+  })),
+);
+
+const LazyAudioMasteringSoftClipperPanel = lazy(() =>
+  import('./AudioMasteringSoftClipperPanel').then((mod) => ({
+    default: mod.AudioMasteringSoftClipperPanel,
   })),
 );
 
@@ -783,6 +790,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioTapeDelaySpringMatrixConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Mastering Soft-Clipper, Oversampled Crest-Factor Sculptor & Harmonic Ceiling config updates. */
+  onAudioMasteringSoftClipperChange?: (
+    config: Readonly<AudioMasteringSoftClipperConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -837,6 +849,7 @@ export function AudioMixerPanel({
   onAudioRotarySpeakerCabinetChange,
   onAudioAnalogVocoderBankChange,
   onAudioTapeDelaySpringMatrixChange,
+  onAudioMasteringSoftClipperChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14922,6 +14935,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioTapeDelaySpringMatrixPanel
           onAudioTapeDelaySpringMatrixChange={onAudioTapeDelaySpringMatrixChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioMasteringSoftClipperPanel
+          onAudioMasteringSoftClipperChange={onAudioMasteringSoftClipperChange}
         />
       </Suspense>
 

@@ -796,10 +796,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Vocal Leveler', values: { threshold: -18, ratio: 3.5, attack: 10, release: 150, makeup: 2 } },
-      { label: 'Podcast Broadcast', values: { threshold: -22, ratio: 5, attack: 8, release: 200, makeup: 2.5 } },
-      { label: 'Gentle Master', values: { threshold: -12, ratio: 2, attack: 25, release: 300, makeup: 1.5 } },
-      { label: 'Punchy Limiter', values: { threshold: -24, ratio: 8, attack: 5, release: 120, makeup: 3 } },
+      {
+        label: 'Vocal Leveler',
+        description:
+          'Balanced 3.5:1 compression at -18 dB threshold with 10 ms attack and 2× makeup gain to smooth everyday narration and talking-head dialogue.',
+        values: { threshold: -18, ratio: 3.5, attack: 10, release: 150, makeup: 2 },
+      },
+      {
+        label: 'Podcast Broadcast',
+        description:
+          'Tighter 5:1 broadcast voice leveling at -22 dB threshold with 8 ms attack and 2.5× makeup for consistent multi-speaker podcast episodes.',
+        values: { threshold: -22, ratio: 5, attack: 8, release: 200, makeup: 2.5 },
+      },
+      {
+        label: 'Gentle Master',
+        description:
+          'Transparent 2:1 mix-bus glue at -12 dB threshold with slow 25 ms attack and 300 ms release that preserves natural musical transients.',
+        values: { threshold: -12, ratio: 2, attack: 25, release: 300, makeup: 1.5 },
+      },
+      {
+        label: 'Punchy Limiter',
+        description:
+          'Aggressive 8:1 peak control at -24 dB threshold with fast 5 ms attack and 3× makeup gain to tame loud spikes in gaming or action clips.',
+        values: { threshold: -24, ratio: 8, attack: 5, release: 120, makeup: 3 },
+      },
     ]),
     getLiveStatus: (p) => {
       const threshDb = sanitizeNumber(p.threshold, -18, -40, -2);
@@ -845,10 +865,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Voice Clarity', values: { b60: -4, b230: -2, b1k: 2, b3k: 4, b12k: 2 } },
-      { label: 'Bass & Sparkle (V-Shape)', values: { b60: 6, b230: 2, b1k: -2, b3k: 3, b12k: 5 } },
-      { label: 'Warm Radio', values: { b60: 3, b230: 4, b1k: 1, b3k: -1, b12k: -2 } },
-      { label: 'Flat Neutral', values: { b60: 0, b230: 0, b1k: 0, b3k: 0, b12k: 0 } },
+      {
+        label: 'Voice Clarity',
+        description:
+          'Cuts muddy 60 Hz rumble and 230 Hz boxiness while boosting 1 kHz–3.5 kHz vocal presence for crisp, intelligible speech and interviews.',
+        values: { b60: -4, b230: -2, b1k: 2, b3k: 4, b12k: 2 },
+      },
+      {
+        label: 'Bass & Sparkle (V-Shape)',
+        description:
+          'Classic energetic V-curve adding deep +6 dB sub-bass weight and +5 dB 12 kHz air with a gentle -2 dB midrange scoop for music and trailers.',
+        values: { b60: 6, b230: 2, b1k: -2, b3k: 3, b12k: 5 },
+      },
+      {
+        label: 'Warm Radio',
+        description:
+          'Rich broadcast announcer tone boosting 60 Hz–230 Hz chest warmth while softly rolling off 3.5 kHz–12 kHz sibilance for intimate voiceovers.',
+        values: { b60: 3, b230: 4, b1k: 1, b3k: -1, b12k: -2 },
+      },
+      {
+        label: 'Flat Neutral',
+        description:
+          'Zeroed 0 dB reference curve across all five frequency bands for clean A/B comparison or starting a custom mastering EQ curve from scratch.',
+        values: { b60: 0, b230: 0, b1k: 0, b3k: 0, b12k: 0 },
+      },
     ]),
     getLiveStatus: (p) => {
       const b60 = sanitizeNumber(p.b60, 0, -12, 12);

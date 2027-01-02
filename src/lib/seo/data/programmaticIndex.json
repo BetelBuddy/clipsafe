@@ -7434,5 +7434,49 @@
     "subtitle": "Shape polished linear, exponential, and logarithmic intro/outro audio fades without re-encoding video using ClipSafe's Audio Fade In / Out tool (/app/audio-fade)—zero uploads and zero watermarks.",
     "sourceFormat": "Podcasts, YouTube Intros, Trailers, Music Beds, or Screen Recordings (MP4, MOV, WebM, WAV, MP3)",
     "targetFormat": "Smoothly Faded Audio & Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-mastering-soft-clipper-oversampled-crest-factor-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-mastering-soft-clipper-oversampled-crest-factor-offline-browser",
+    "title": "Master Audio With Oversampled Soft-Clipper & Crest-Factor Sculptor Offline | ClipSafe",
+    "description": "Shave stray drum transients and boost broadcast perceived loudness using 2×/4× oversampled Hard Brickwall and Cubic Soft-Knee clipping—100% offline in your browser.",
+    "h1": "Master Audio With Oversampled Soft-Clipper & Crest-Factor Sculptor Offline",
+    "subtitle": "Control peak crest factor and protect your -1.0 dBTP broadcast ceiling inside ClipSafe's Studio Editor (/editor) Audio Mixer with zero uploads and deterministic Float32 DSP.",
+    "sourceFormat": "Stereo Mixes, Podcasts, Video Dialogue, Drum Buses, or Trailers (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Oversampled Soft-Clipped Broadcast Master Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-tape-tube-asymmetric-soft-clipping-ceiling-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-tape-tube-asymmetric-soft-clipping-ceiling-offline-browser",
+    "title": "Add Analog Tape Tanh & Asymmetric Tube Soft-Clipping to Video Audio Offline | ClipSafe",
+    "description": "Warm up sterile digital audio with symmetric Tape Tanh saturation and DC-blocked Tube Asymmetric triode clipping with parallel dry/wet mix—100% offline.",
+    "h1": "Add Analog Tape Tanh & Asymmetric Tube Soft-Clipping to Video Audio Offline",
+    "subtitle": "Blend musical even-and-odd harmonics, DC-blocked triode warmth, and safe -0.5 to -1.0 dBTP mastering ceilings inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Digital Voiceovers, Synth Stems, Music Videos, Documentary Mixes, or Trailers (MP4, MOV, WebM, WAV)",
+    "targetFormat": "Analog-Warm Tape & Tube Soft-Clipped Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-compressor-vocal-podcast-broadcast-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-compressor-vocal-podcast-broadcast-presets-offline-browser",
+    "title": "Compress Video & Podcast Audio With Studio Vocal & Broadcast Presets Offline | ClipSafe",
+    "description": "Even out quiet dialogue and loud peaks using 4 studio compressor presets—Vocal Leveler, Podcast Broadcast, Gentle Master, and Punchy Limiter—100% offline.",
+    "h1": "Compress Video & Podcast Audio With Studio Vocal & Broadcast Presets Offline",
+    "subtitle": "Tame erratic speaking levels and add broadcast presence without re-encoding video using ClipSafe's Audio Compressor tool (/app/compressor)—zero uploads and zero watermarks.",
+    "sourceFormat": "Podcasts, YouTube Talking-Head Videos, Interviews, Gaming Clips, or Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Dynamically Compressed Broadcast Audio & Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-5-band-equalizer-voice-clarity-warm-radio-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-5-band-equalizer-voice-clarity-warm-radio-presets-offline-browser",
+    "title": "Sculpt Video & Voice Audio With 5-Band Equalizer Presets Offline | ClipSafe",
+    "description": "Fix muddy dialogue or thin recordings with 4 studio 5-Band EQ presets—Voice Clarity, Bass & Sparkle (V-Shape), Warm Radio, and Flat Neutral—100% offline.",
+    "h1": "Sculpt Video & Voice Audio With 5-Band Equalizer Presets Offline",
+    "subtitle": "Shape 60 Hz sub-bass, 230 Hz warmth, 1 kHz midrange, 3.5 kHz presence, and 12 kHz air without re-encoding video using ClipSafe's 5-Band Equalizer (/app/equalizer)—zero uploads.",
+    "sourceFormat": "Interviews, Podcasts, Tutorials, Music Videos, or Screen Recordings (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "5-Band Equalized Audio & Stream-Copied Video (100% Offline)"
   }
 ]

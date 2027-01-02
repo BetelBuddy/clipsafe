@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-tape-tube-asymmetric-soft-clipping-ceiling-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-tape-tube-asymmetric-soft-clipping-ceiling-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor Tool",
+  "title": "Add Analog Tape Tanh & Asymmetric Tube Soft-Clipping to Video Audio Offline | ClipSafe",
+  "description": "Warm up sterile digital audio with symmetric Tape Tanh saturation and DC-blocked Tube Asymmetric triode clipping with parallel dry/wet mix—100% offline.",
+  "h1": "Add Analog Tape Tanh & Asymmetric Tube Soft-Clipping to Video Audio Offline",
+  "subtitle": "Blend musical even-and-odd harmonics, DC-blocked triode warmth, and safe -0.5 to -1.0 dBTP mastering ceilings inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "In ClipSafe's Studio Editor (/editor), open the Audio Mixer and expand Mastering Soft-Clipper & Crest Sculptor. Click Master Tape Clip (Tape Tanh saturation, -0.5 dBTP ceiling, +5.0 dB drive) for cohesive odd-harmonic glue, or Warm Tube Maximizer (Tube Asymmetric clipping with 20 Hz DC-blocker HPF, 35% bias, 4× oversampling) for rich even-harmonic warmth—100% locally in your browser.",
+  "sourceFormat": "Digital Voiceovers, Synth Stems, Music Videos, Documentary Mixes, or Trailers (MP4, MOV, WebM, WAV)",
+  "targetFormat": "Analog-Warm Tape & Tube Soft-Clipped Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Tape Tanh Symmetric Saturation vs. Tube Asymmetric Triode Clipping",
+      "from": "Flat, clinical digital gain boosts that sound thin on phone speakers and laptop headphones",
+      "to": "Selectable symmetric hyperbolic-tangent tape glue (odd harmonics) or asymmetric triode clipping (rich even + odd harmonics)"
+    },
+    {
+      "aspect": "Built-In DC-Blocker HPF vs. Unfiltered Asymmetric Distortion",
+      "from": "Asymmetric waveshaping that introduces sub-audible DC offset and steals headroom from downstream limiters",
+      "to": "Automatic 20 Hz first-order DC-blocking high-pass filter on Tube Asymmetric mode to keep waveforms centered and clean"
+    },
+    {
+      "aspect": "Parallel Dry/Wet Mix & Output Trim vs. 100%-Wet Destructive Drive",
+      "from": "Over-saturated tracks where transient snap disappears under heavy harmonic drive",
+      "to": "Dedicated 0–100% parallel dry/wet blend and -12 to +6 dB output trim for level-matched A/B mastering polish"
+    }
+  ],
+  "pitfalls": [
+    "Use Output Trim (-0.5 to -3.0 dB) when driving Tube Asymmetric mode hard so you evaluate true harmonic warmth rather than a simple volume jump.",
+    "Enable 4× oversampling on high-drive Tube Asymmetric settings to keep upper-midrange vocal clarity free of aliasing haze.",
+    "Dial Parallel Dry/Wet Mix between 40% and 75% on acoustic instruments or dialogue to retain natural transient air alongside analog density.",
+    "Use the Bypass button for instant bit-identical A/B comparison before exporting your final video master."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Project in ClipSafe Editor (/editor)",
+      "text": "Drop your video or audio clip onto the timeline and open the Audio Mixer panel—zero server uploads required."
+    },
+    {
+      "name": "Choose Master Tape Clip or Warm Tube Maximizer",
+      "text": "Expand Mastering Soft-Clipper & Crest Sculptor and click either Master Tape Clip or Warm Tube Maximizer."
+    },
+    {
+      "name": "Shape Asymmetry Bias, Knee & Dry/Wet Mix",
+      "text": "Fine-tune Asymmetry Bias (0–100%), Knee Softness, 2×/4× Oversampling, and Parallel Dry/Wet Mix while watching the Warmth telemetry badge."
+    },
+    {
+      "name": "Export Your Warmed Master Locally",
+      "text": "Render your video or audio offline with safe bounded FFmpeg soft-clipping and true-peak ceiling protection."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does Tube Asymmetric mode include a DC-blocking high-pass filter?",
+      "answer": "Asymmetric clipping compresses positive and negative half-cycles differently, which creates a slight zero-frequency DC offset. ClipSafe's 20 Hz DC-blocker removes that offset automatically to preserve full headroom."
+    },
+    {
+      "question": "What is the sonic difference between Tape Tanh and Tube Asymmetric?",
+      "answer": "Tape Tanh produces symmetric odd-order harmonics that tighten bass and glue mixes together, while Tube Asymmetric adds warm even-order 2nd harmonics that make voices and guitars sound fuller."
+    },
+    {
+      "question": "Can I blend dry and soft-clipped audio in parallel?",
+      "answer": "Yes. Use the Parallel Dry/Wet Mix slider (0–100%) to dial in subtle New York-style harmonic density while keeping original micro-transients intact."
+    },
+    {
+      "question": "Does ClipSafe work completely offline for sensitive client projects?",
+      "answer": "Yes. Once loaded, ClipSafe processes all audio and video inside your browser sandbox with zero external network uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/guides/audio-mastering-soft-clipper-oversampled-crest-factor-offline-browser"
+  ]
+}

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 888 static SEO/AEO routes (203 tools across 15 categories + 676 local workflow guides)
+Prerendered Coverage: 892 static SEO/AEO routes (203 tools across 15 categories + 680 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2838,6 +2838,22 @@ Open ClipSafe's Volume Normalize tool (/app/volume-normalize), drop your video o
 ### Add Smooth Audio Fade In & Fade Out Curves to Video Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-fade-in-out-linear-exponential-curve-presets-offline-browser
 Open ClipSafe's Audio Fade In / Out tool (/app/audio-fade), drop your video or audio clip, and choose Quick 0.5s, Smooth 1.5s, Cinematic 3s, or Fade Out Only. ClipSafe builds an exact FFmpeg afade chain with linear, exponential, or logarithmic curves while preserving your video stream—100% locally in your browser.
+
+### Master Audio With Oversampled Soft-Clipper & Crest-Factor Sculptor Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-mastering-soft-clipper-oversampled-crest-factor-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Mastering Soft-Clipper & Crest Sculptor panel inside the Audio Mixer, and select Broadcast Polish (Cubic Soft-Knee, -1.0 dBTP, +3.5 dB drive, 2× oversampling) or Drum Transient Shave (Hard Brickwall, -0.3 dBTP, 85% stereo link). ClipSafe shaves transient peaks locally with anti-alias oversampling and strict <= 0.99 peak safety—100% offline.
+
+### Add Analog Tape Tanh & Asymmetric Tube Soft-Clipping to Video Audio Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-tape-tube-asymmetric-soft-clipping-ceiling-offline-browser
+In ClipSafe's Studio Editor (/editor), open the Audio Mixer and expand Mastering Soft-Clipper & Crest Sculptor. Click Master Tape Clip (Tape Tanh saturation, -0.5 dBTP ceiling, +5.0 dB drive) for cohesive odd-harmonic glue, or Warm Tube Maximizer (Tube Asymmetric clipping with 20 Hz DC-blocker HPF, 35% bias, 4× oversampling) for rich even-harmonic warmth—100% locally in your browser.
+
+### Compress Video & Podcast Audio With Studio Vocal & Broadcast Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-compressor-vocal-podcast-broadcast-presets-offline-browser
+Open ClipSafe's Audio Compressor tool (/app/compressor), drop your video or audio file, and pick one of 4 studio presets: Vocal Leveler (3.5:1), Podcast Broadcast (5:1), Gentle Master (2:1), or Punchy Limiter (8:1). ClipSafe applies FFmpeg acompressor with calibrated threshold, attack, release, and makeup gain while copying your video stream losslessly—100% locally in your browser.
+
+### Sculpt Video & Voice Audio With 5-Band Equalizer Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-5-band-equalizer-voice-clarity-warm-radio-presets-offline-browser
+Open ClipSafe's 5-Band Equalizer tool (/app/equalizer), drop your video or audio file, and click one of 4 studio curves: Voice Clarity (cuts 60 Hz/230 Hz mud, boosts 3.5 kHz presence), Bass & Sparkle (V-Shape), Warm Radio (rich 60–230 Hz chest tone), or Flat Neutral. ClipSafe runs five chained FFmpeg parametric equalizer bands locally with lossless video stream copy—100% offline.
 
 ## Complete Tool Catalog (203 Tools)
 
