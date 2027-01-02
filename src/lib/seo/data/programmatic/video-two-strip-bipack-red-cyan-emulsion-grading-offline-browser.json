@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-two-strip-bipack-red-cyan-emulsion-grading-offline-browser",
+  "routeType": "guides",
+  "slug": "video-two-strip-bipack-red-cyan-emulsion-grading-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/sepia",
+  "secondaryCtaLabel": "Open Sepia Tone Tool",
+  "title": "Grade Video With Two-Strip Bi-Pack Red-Cyan Emulsion Presets Offline | ClipSafe",
+  "description": "Emulate 1920s–1930s two-strip Technicolor and Cinecolor bi-pack red-vermilion & cyan-teal subtractive dye matrices locally in your browser with zero uploads.",
+  "h1": "Grade Video With Two-Strip Bi-Pack Red-Cyan Emulsion Presets Offline",
+  "subtitle": "Separate panchromatic red-orange and orthochromatic blue-green records with imbibition dye bleed and silver-halide density roll-off in ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Two-Strip Bi-Pack Red-Cyan Emulsion & Silver-Halide Density panel in Video Scopes, and select Two-Strip Vermilion & Teal or Warm Amber & Cyan Emulsion. Dial Red-Cyan Dye Density (0–100%), Silver-Halide Density, Warm/Cool Balance, and Dye-Bleed Softness with live telemetry badges, Record Split inspection, and 100% local offline FFmpeg export.",
+  "sourceFormat": "Period Cinema, Music Videos, Documentary Reels, or Editorial B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Two-Strip Bi-Pack Red-Cyan Emulsion Graded MP4 or WebM Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "True Panchromatic/Orthochromatic Record Separation vs. Generic Teal-Orange LUT",
+      "from": "Static LUTs that simply push shadows blue and skin orange without modeling two-strip red-orange and blue-green spectral blindness",
+      "to": "Physically modeled two-strip bi-pack record separation with subtractive vermilion-cyan dye matrices and lateral imbibition dye-bleed softness"
+    },
+    {
+      "aspect": "Diagnostic Record Split View & Live Telemetry vs. Blind Sliders",
+      "from": "Guessing how much red vs. cyan separation and silver density is being applied to skin tones and skies",
+      "to": "Instant Record Split diagnostic view (left = red record, right = green-cyan record) paired with Dye Sep, D-Max, Kelvin Balance, Bleed, and Gate EV badges"
+    },
+    {
+      "aspect": "100% Browser-Local Processing vs. Cloud Film-Grading Subscriptions",
+      "from": "Uploading unreleased footage to cloud servers with recurring fees, render queues, and watermarks",
+      "to": "Zero-upload client-side processing with deterministic 35mm emulsion grain and bounded FFmpeg filtergraph parity"
+    }
+  ],
+  "pitfalls": [
+    "Pushing Red-Cyan Dye Density above 88% on neon-saturated footage can clip skin highlights; keep Two-Strip Vermilion & Teal near 75–85% for luminous period portraits.",
+    "Enable the Record Split diagnostic toggle to verify highlight separation between the panchromatic red record and orthochromatic cyan record before final export.",
+    "Pair Dye-Bleed Softness (25–40%) with subtle Optical Gate Vignette (25–35%) to replicate authentic 1928–1934 imbibition contact-print halation.",
+    "For quick single-clip warm antique toning without opening the multi-track timeline, try ClipSafe's standalone Sepia Tone tool (/app/sepia)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV footage onto the local timeline—your media never leaves your device."
+    },
+    {
+      "name": "Expand the Two-Strip Bi-Pack Red-Cyan Emulsion Panel",
+      "text": "Open Video Scopes and expand Two-Strip Bi-Pack Red-Cyan Emulsion & Silver-Halide Density, then click Two-Strip Vermilion & Teal or Warm Amber & Cyan Emulsion."
+    },
+    {
+      "name": "Tune Dye Density, Silver-Halide Roll-Off & Dye Bleed",
+      "text": "Adjust Red-Cyan Dye Density, Silver-Halide Density, Warm/Cool Balance, and Dye-Bleed Softness while checking Record Split and telemetry badges."
+    },
+    {
+      "name": "Export Offline With FFmpeg Filtergraph Parity",
+      "text": "Render your graded sequence locally in WebAssembly with zero uploads and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does two-strip bi-pack film differ from 3-strip Technicolor?",
+      "answer": "Two-strip bi-pack photography exposed two strips face-to-face—an orthochromatic blue-green front record and a panchromatic red-orange rear record—creating signature vermilion reds, lush teal-cyan greens, and warm amber highlights."
+    },
+    {
+      "question": "What does the Record Split diagnostic toggle show?",
+      "answer": "Record Split divides the frame down the center so the left half visualizes the panchromatic red-record density and the right half visualizes the orthochromatic green-cyan record density."
+    },
+    {
+      "question": "Can I blend the two-strip look subtly over modern digital footage?",
+      "answer": "Yes. Use the Dry / Wet Mix slider (0–100%) to dial anywhere from a subtle vintage period tint to a full 100% two-strip archival emulsion."
+    },
+    {
+      "question": "Are my video files uploaded to a server when applying two-strip grading?",
+      "answer": "Never. All optical record separation, real-time previews, and FFmpeg exports run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/sepia",
+    "/guides/video-silver-halide-density-cinecolor-vintage-print-offline-browser"
+  ]
+}

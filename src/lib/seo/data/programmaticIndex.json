@@ -7918,5 +7918,49 @@
     "subtitle": "Switch between VHS Subtle, Cyberpunk, Arcade CRT, and Corrupted Signal with live RGB shift, static noise, and scanline telemetry in ClipSafe (/app/glitch).",
     "sourceFormat": "Music Videos, Gaming Intros, Sci-Fi Trailers, Synthwave Reels, or Social Hooks (MP4, MOV, WebM, MKV)",
     "targetFormat": "RGB Glitch / Cyberpunk / CRT Scanline MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-two-strip-bipack-red-cyan-emulsion-grading-offline-browser",
+    "routeType": "guides",
+    "slug": "video-two-strip-bipack-red-cyan-emulsion-grading-offline-browser",
+    "title": "Grade Video With Two-Strip Bi-Pack Red-Cyan Emulsion Presets Offline | ClipSafe",
+    "description": "Emulate 1920s–1930s two-strip Technicolor and Cinecolor bi-pack red-vermilion & cyan-teal subtractive dye matrices locally in your browser with zero uploads.",
+    "h1": "Grade Video With Two-Strip Bi-Pack Red-Cyan Emulsion Presets Offline",
+    "subtitle": "Separate panchromatic red-orange and orthochromatic blue-green records with imbibition dye bleed and silver-halide density roll-off in ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Period Cinema, Music Videos, Documentary Reels, or Editorial B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Two-Strip Bi-Pack Red-Cyan Emulsion Graded MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-silver-halide-density-cinecolor-vintage-print-offline-browser",
+    "routeType": "guides",
+    "slug": "video-silver-halide-density-cinecolor-vintage-print-offline-browser",
+    "title": "Emulate Cinecolor Bi-Pack & Silver-Halide Archival Print Density Offline | ClipSafe",
+    "description": "Recreate 1930s Cinecolor bi-pack iron-toned cyan skies, silver-halide H&D shoulder/toe density roll-off, and optical gate vignette locally in your browser—zero uploads.",
+    "h1": "Emulate Cinecolor Bi-Pack & Silver-Halide Archival Print Density Offline",
+    "subtitle": "Sculpt silver-halide D-max shoulder/toe compression, deterministic 35mm emulsion grain, and classic gate corner falloff in ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Narrative Indie Films, Archival Restorations, Trailers, or Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cinecolor Bi-Pack & Silver-Halide Archival Graded MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-sepia-tone-daguerreotype-parchment-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-sepia-tone-daguerreotype-parchment-presets-offline-browser",
+    "title": "Apply Sepia Tone, Daguerreotype & Soft Parchment Video Presets Offline | ClipSafe",
+    "description": "Transform video with one-click Warm Nostalgia, Classic Antique, Deep Daguerreotype, and Soft Parchment sepia presets using real color-matrix blending locally in your browser.",
+    "h1": "Apply Sepia Tone, Daguerreotype & Soft Parchment Video Presets Offline",
+    "subtitle": "Pick from 4 studio sepia presets with live intensity/contrast telemetry and zero-upload FFmpeg colorchannelmixer rendering in ClipSafe (/app/sepia).",
+    "sourceFormat": "Wedding Highlights, Historical Documentaries, Travel Vlogs, or Flashback Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Sepia-Toned Antique MP4, WebM, or MOV Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-invert-negative-xray-high-contrast-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-invert-negative-xray-high-contrast-presets-offline-browser",
+    "title": "Invert Video Colors With Negative & X-Ray Monochrome Presets Offline | ClipSafe",
+    "description": "Create Classic Negative, High-Contrast Negative, X-Ray Monochrome, and Soft Film Negative video looks locally in your browser using FFmpeg negate with zero uploads.",
+    "h1": "Invert Video Colors With Negative & X-Ray Monochrome Presets Offline",
+    "subtitle": "Switch between full RGB color-negative inversion and radiographic X-Ray monochrome presets with live preview and status telemetry in ClipSafe (/app/invert).",
+    "sourceFormat": "Music Videos, Sci-Fi Intros, Medical Explainers, or Darkroom Negative Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Color-Inverted or X-Ray Monochrome Negative MP4, WebM, or MOV Video (100% Offline)"
   }
 ]

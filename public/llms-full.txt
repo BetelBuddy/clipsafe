@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 932 static SEO/AEO routes (203 tools across 15 categories + 720 local workflow guides)
+Prerendered Coverage: 936 static SEO/AEO routes (203 tools across 15 categories + 724 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -3014,6 +3014,22 @@ Open ClipSafe's Pixelate / Mosaic tool (/app/pixelate), drop any MP4, MOV, WebM,
 ### Add RGB Glitch, Cyberpunk Chromatic Shift & CRT Scanlines Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-rgb-glitch-crt-scanlines-cyberpunk-presets-offline-browser
 Open ClipSafe's RGB Glitch & CRT tool (/app/glitch), drop any MP4, MOV, WebM, or MKV clip, and pick one of 4 studio presets: VHS Subtle (5 px shift + scanlines), Cyberpunk (14 px neon RGB split + 1.25× contrast), Arcade CRT (8 px crisp phosphor drift), or Corrupted Signal (28 px heavy channel tear). All rgbashift, static noise, and CRT scanline filters render locally via FFmpeg.wasm with zero uploads.
+
+### Grade Video With Two-Strip Bi-Pack Red-Cyan Emulsion Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-two-strip-bipack-red-cyan-emulsion-grading-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Two-Strip Bi-Pack Red-Cyan Emulsion & Silver-Halide Density panel in Video Scopes, and select Two-Strip Vermilion & Teal or Warm Amber & Cyan Emulsion. Dial Red-Cyan Dye Density (0–100%), Silver-Halide Density, Warm/Cool Balance, and Dye-Bleed Softness with live telemetry badges, Record Split inspection, and 100% local offline FFmpeg export.
+
+### Emulate Cinecolor Bi-Pack & Silver-Halide Archival Print Density Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-silver-halide-density-cinecolor-vintage-print-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Two-Strip Bi-Pack Red-Cyan Emulsion & Silver-Halide Density panel inside Video Scopes, and click Cinecolor 1930s Bi-Pack or Silver-Halide Archival Print. Refine Silver-Halide Density (0–100%), Optical Gate Vignette, Emulsion Grain, and Warm/Cool Balance with live D-Max and Gate EV telemetry badges and 100% offline local export.
+
+### Apply Sepia Tone, Daguerreotype & Soft Parchment Video Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-sepia-tone-daguerreotype-parchment-presets-offline-browser
+Open ClipSafe's standalone Sepia Tone tool (/app/sepia), drop your video file, and click one of 4 calibrated studio presets—Warm Nostalgia (45% blend), Classic Antique (85% blend), Deep Daguerreotype (100% blend, 1.30× contrast), or Soft Parchment (65% blend, 0.90× contrast). Fine-tune Sepia Intensity and Contrast with live CSS preview and export offline with zero uploads.
+
+### Invert Video Colors With Negative & X-Ray Monochrome Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-invert-negative-xray-high-contrast-presets-offline-browser
+Open ClipSafe's standalone Invert / Negative tool (/app/invert), load your clip locally, and click Classic Negative (1.00×), High-Contrast Negative (1.40×), X-Ray Monochrome (grayscale negate, 1.25×), or Soft Film Negative (0.85×). Fine-tune Invert Mode, Contrast (0.60–1.80×), and CRF quality with real-time CSS preview and 100% offline FFmpeg.wasm export.
 
 ## Complete Tool Catalog (203 Tools)
 

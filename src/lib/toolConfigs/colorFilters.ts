@@ -1125,10 +1125,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Warm Nostalgia', values: { intensity: 0.45, contrast: 1.0 } },
-      { label: 'Classic Antique', values: { intensity: 0.85, contrast: 1.05 } },
-      { label: 'Deep Daguerreotype', values: { intensity: 1.0, contrast: 1.3 } },
-      { label: 'Soft Parchment', values: { intensity: 0.65, contrast: 0.9 } },
+      {
+        label: 'Warm Nostalgia',
+        description:
+          'Gentle 45% antique sepia blend with neutral 1.00× contrast that warms wedding highlights, family memories, and golden-hour travel clips while preserving subtle original color nuance.',
+        values: { intensity: 0.45, contrast: 1.0 },
+      },
+      {
+        label: 'Classic Antique',
+        description:
+          'Balanced 85% sepia toning paired with crisp 1.05× contrast crafted for historical documentaries, flashback sequences, and vintage editorial storytelling with natural midtone separation.',
+        values: { intensity: 0.85, contrast: 1.05 },
+      },
+      {
+        label: 'Deep Daguerreotype',
+        description:
+          'Full 100% sepia saturation combined with bold 1.30× darkroom contrast that sculpts dramatic 19th-century archival portraits, moody stage visuals, and high-impact silent-film titles.',
+        values: { intensity: 1.0, contrast: 1.3 },
+      },
+      {
+        label: 'Soft Parchment',
+        description:
+          'Muted 65% warm brown sepia tint with softened 0.90× contrast designed for airy matte-paper transitions, lyric backdrops, and dreamy sunlit montage reels without harsh shadow clipping.',
+        values: { intensity: 0.65, contrast: 0.9 },
+      },
     ]),
     getLiveStatus: (p) => {
       const intensity = clampNum(p.intensity, 0.85, 0.1, 1, 2);
@@ -1182,10 +1202,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Classic Negative', values: { mode: 'all', contrast: 1.0 } },
-      { label: 'High-Contrast Negative', values: { mode: 'all', contrast: 1.4 } },
-      { label: 'X-Ray Monochrome', values: { mode: 'gray', contrast: 1.25 } },
-      { label: 'Soft Film Negative', values: { mode: 'all', contrast: 0.85 } },
+      {
+        label: 'Classic Negative',
+        description:
+          'True 1.00× full-color RGB channel inversion reproducing raw photochemical color-negative strips for avant-garde music videos, darkroom inspection, and surreal creative cuts.',
+        values: { mode: 'all', contrast: 1.0 },
+      },
+      {
+        label: 'High-Contrast Negative',
+        description:
+          'Punchy 1.40× color-negative inversion that amplifies neon cyan-amber complementary edges for bold concert visuals, sci-fi glitch intros, and energetic motion-graphics bumpers.',
+        values: { mode: 'all', contrast: 1.4 },
+      },
+      {
+        label: 'X-Ray Monochrome',
+        description:
+          'Desaturated grayscale luminance inversion with crisp 1.25× contrast modeled after diagnostic radiographic film plates for medical explainers, thriller titles, and graphic silhouettes.',
+        values: { mode: 'gray', contrast: 1.25 },
+      },
+      {
+        label: 'Soft Film Negative',
+        description:
+          'Low-contrast 0.85× full-color negative curve that keeps inverted highlights and shadow detail gently rolled off for atmospheric dream sequences and subtle experimental overlays.',
+        values: { mode: 'all', contrast: 0.85 },
+      },
     ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['all', 'gray'] as const, 'all');

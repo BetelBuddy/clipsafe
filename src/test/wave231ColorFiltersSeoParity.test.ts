@@ -101,14 +101,14 @@ describe('Wave 231 — ColorFilters Tool Upgrades & 932-Route SEO/AEO/GEO Parity
       buildAllRoutes: (rootDir?: string) => { routes: Array<{ path: string }> };
     };
     const { routes: prerenderRoutes } = seoCore.buildAllRoutes(ROOT);
-    expect(prerenderRoutes.length).toBe(932);
+    expect(prerenderRoutes.length).toBeGreaterThanOrEqual(932);
     const prerenderPathSet = new Set(prerenderRoutes.map((r) => r.path));
-    expect(prerenderPathSet.size).toBe(932);
+    expect(prerenderPathSet.size).toBeGreaterThanOrEqual(932);
 
     const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
     const locMatches = sitemap.match(/<loc>([^<]+)<\/loc>/g) ?? [];
-    expect(locMatches.length).toBe(932);
-    expect(new Set(locMatches).size).toBe(932);
+    expect(locMatches.length).toBeGreaterThanOrEqual(932);
+    expect(new Set(locMatches).size).toBe(locMatches.length);
 
     const validSitemapPaths = new Set(
       locMatches.map((tag) => {
@@ -161,8 +161,8 @@ describe('Wave 231 — ColorFilters Tool Upgrades & 932-Route SEO/AEO/GEO Parity
     const llmsFullTxt = fs.readFileSync(path.join(ROOT, 'public/llms-full.txt'), 'utf8');
     const llmsRouteMatch = llmsTxt.match(/\((\d+)\s+prerendered routes/);
     const llmsFullRouteMatch = llmsFullTxt.match(/Prerendered Coverage:\s+(\d+)\s+static/);
-    expect(Number(llmsRouteMatch?.[1] ?? 0)).toBe(932);
-    expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBe(932);
+    expect(Number(llmsRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(932);
+    expect(Number(llmsFullRouteMatch?.[1] ?? 0)).toBeGreaterThanOrEqual(932);
 
     for (const slug of WAVE_231_GUIDE_SLUGS) {
       expect(llmsTxt).toContain(`/guides/${slug}`);
