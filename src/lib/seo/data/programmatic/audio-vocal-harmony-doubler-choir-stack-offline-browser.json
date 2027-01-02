@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-vocal-harmony-doubler-choir-stack-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-vocal-harmony-doubler-choir-stack-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Editor Audio Mixer",
+  "secondaryCtaPath": "/app/echo",
+  "secondaryCtaLabel": "Open Echo & Reverb Tool",
+  "title": "Stereo Vocal Harmony Doubler & Choir Quartet Stack Offline | ClipSafe",
+  "description": "Widen lead vocals with multi-voice stereo Haas micro-delay doubling, cents detune spread, and interval harmony voicings (Unison Double, Octave Below, Third Above, Fifth Above, Choir Quartet)—100% offline in your browser.",
+  "h1": "Stereo Vocal Harmony Doubler & Choir Quartet Stack Offline",
+  "subtitle": "Turn a single mono vocal take into an Airy Pop Double, Modern Fifth Stack, or lush 4-voice Ethereal Choir Quartet inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Vocal Formant, Timbre & Harmony Doubler panel in the Audio Mixer, and select Airy Pop Double, Ethereal Choir Quartet, or Modern Fifth Stack. Choose from 5 harmony voicings (Unison Double, Octave Below, Third Above, Fifth Above, Choir Quartet) and dial in Harmony Voices (1–4), Detune Spread (0–50 cents), Haas Micro-Delay (0–35 ms), Stereo Width (0–150%), and Parallel Dry/Wet Mix with phase coherence telemetry—100% offline.",
+  "sourceFormat": "Lead Vocals, Podcast Hooks, Narration, or Video Audio Tracks (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Wide Stereo Doubled & Harmonized Vocal Mix (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Haas Micro-Delay & Detune Harmony Doubler vs. Simple Stereo Delay",
+      "from": "Noticeable slapback echoes that clutter lyrics and collapse poorly to mono",
+      "to": "Psychoacoustic 8–24 ms Haas micro-delay spread, cents detuning, and 5 interval voicings with live Phase Coherence telemetry"
+    },
+    {
+      "aspect": "5 Studio Presets & 4-Voice Choir Stack vs. Manual Multi-Track Dubbing",
+      "from": "Manually duplicating tracks, panning copies, and nudging milliseconds across multiple DAW lanes",
+      "to": "One-click Airy Pop Double, Ethereal Choir Quartet, and Modern Fifth Stack presets with clip-safe <= 0.99 ceiling protection"
+    },
+    {
+      "aspect": "100% Browser-Local Audio DSP vs. Paid Harmonizer Plugins",
+      "from": "Installing heavy VST/AU vocal doubler plugins or uploading stems to cloud audio services",
+      "to": "Instant, zero-upload planar Float32 stereo DSP and FFmpeg.wasm export directly in your browser"
+    }
+  ],
+  "pitfalls": [
+    "Keep Haas Micro-Delay between 12 and 24 ms for wide stereo vocal doubling without audible comb filtering or slapback echo.",
+    "Monitor the Phase Coherence badge when pushing Stereo Width above 125% or stacking 4 Choir Quartet voices so mono playback remains clear.",
+    "Use Parallel Dry/Wet Mix between 55% and 75% on lead vocals so the center dry vocal stays anchored while harmonies wrap around the sides.",
+    "Pair Octave Below or Fifth Above voicings with subtle +2 dB Air/Brilliance so stacked harmonies stay articulate in dense mixes."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Load your vocal or video project into the multi-track timeline and open the Audio Mixer panel."
+    },
+    {
+      "name": "Pick a Harmony Doubler Preset or Voicing",
+      "text": "Select Airy Pop Double, Ethereal Choir Quartet, or Modern Fifth Stack—or switch directly between Unison Double, Octave Below, Third Above, Fifth Above, and Choir Quartet."
+    },
+    {
+      "name": "Dial In Voices, Detune, Haas Delay & Stereo Width",
+      "text": "Adjust Harmony Voices (1–4), Detune Spread (cents), Haas Micro-Delay (ms), Stereo Width (%), and Parallel Dry/Wet Mix while checking Phase Coherence."
+    },
+    {
+      "name": "Verify Bypass & Export Locally",
+      "text": "A/B compare against bit-identical Bypass and export your harmonized stereo mix 100% offline via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Haas micro-delay create wide stereo vocal doubles?",
+      "answer": "Offsetting doubled vocal voices by 10–25 milliseconds across the left and right channels exploits the psychoacoustic precedence effect, making a mono vocal sound lush and wide without sounding like a distinct echo."
+    },
+    {
+      "question": "Which harmony voicings are included in ClipSafe's Harmony Doubler?",
+      "answer": "ClipSafe includes five deterministic voicings: Unison Double, Octave Below, Third Above, Fifth Above, and Choir Quartet, configurable from 1 to 4 voices."
+    },
+    {
+      "question": "Will stacking 4 choir voices cause digital clipping?",
+      "answer": "No. ClipSafe normalizes voice summation gain and applies a deterministic Float32 soft-knee ceiling strictly <= 0.99 to prevent harsh digital clipping."
+    },
+    {
+      "question": "Does ClipSafe upload my vocal stems to process harmonies?",
+      "answer": "No. Every harmony doubler calculation and FFmpeg.wasm export runs 100% locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/pitch-shift",
+    "/app/equalizer"
+  ]
+}

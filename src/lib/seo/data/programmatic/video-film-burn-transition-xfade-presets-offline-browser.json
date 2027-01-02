@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-film-burn-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-film-burn-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/film-burn-transition",
+  "ctaLabel": "Open Film Burn Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Multi-Track Studio Editor",
+  "title": "Add Film Burn Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create warm overexposed analog FFmpeg xfade=fadegrays film-burn transitions between two clips or single-clip flash intros with 4 studio presets (16mm Flash Burn 0.4s, Vintage Kodak Reel 1.0s, Emulsion Melt 2.0s, Vertical Shorts 0.5s)—100% offline.",
+  "h1": "Add Film Burn Video Transitions With Studio Presets Offline",
+  "subtitle": "Blend two scenes with an analog overexposed film-burn flash—or add a warm 16mm light-leak intro to a single clip—using calibrated studio presets, live telemetry, and zero uploads.",
+  "directAnswer": "Open ClipSafe's Film Burn Transition tool (/app/film-burn-transition), drop one video clip (for a single-clip warm film-burn intro) or two clips (for a true 2-clip FFmpeg xfade=fadegrays film-burn transition), and pick from 4 studio presets: Snappy 16mm Flash Burn (0.4s), Vintage Kodak Reel Burn (1.0s), Cinematic Slow Emulsion Melt (2.0s), or Vertical Shorts Light-Leak Burn (0.5s). Export locally with zero uploads.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With Warm Analog FFmpeg xfade=fadegrays Film Burn Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Warm Analog Film Burn vs. Standard Digital Cross Dissolve",
+      "from": "Generic neutral crossfades that feel sterile on music videos, travel vlogs, and retro montages",
+      "to": "Overexposed warm amber and crimson-gold film-burn dissolves that evoke 16mm and Super 8 splice flashes"
+    },
+    {
+      "aspect": "4 Calibrated Film-Burn Presets vs. Hunting for Stock Overlay Packs",
+      "from": "Downloading heavy stock light-leak overlays, setting screen blend modes, and aligning clips manually",
+      "to": "One-click 16mm Flash Burn (0.4s), Vintage Kodak Reel (1.0s), Slow Emulsion Melt (2.0s), and Vertical Shorts (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "100% Offline Browser FFmpeg.wasm vs. Cloud Editors",
+      "from": "Uploading raw footage to cloud video apps with export queues and paywalled transitions",
+      "to": "Instant browser-local WebAssembly rendering up to 1080p Full HD with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Snappy 16mm Flash Burn (0.4s) on musical downbeats, skate edits, and high-energy highlight cuts.",
+    "Pick Vintage Kodak Reel Burn (1.0s) with its golden #f59e0b tone for travel vlogs, wedding films, and nostalgic recaps.",
+    "Choose Vertical Shorts Light-Leak Burn (0.5s) for native 9:16 TikTok outfit transitions, Instagram Reels, and YouTube Shorts.",
+    "Confirm Single-Clip Intro vs. 2-Clip xfade mode, duration pace, warm canvas hex color, resolution, and CRF in the live status bar before rendering."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Film Burn Transition (/app/film-burn-transition)",
+      "text": "Load your first video clip locally in your browser; optionally add a second clip for a true 2-clip FFmpeg xfade=fadegrays film-burn transition."
+    },
+    {
+      "name": "Select One of the 4 Studio Presets",
+      "text": "Click Snappy 16mm Flash Burn (0.4s), Vintage Kodak Reel Burn (1.0s), Cinematic Slow Emulsion Melt (2.0s), or Vertical Shorts Light-Leak Burn (0.5s)."
+    },
+    {
+      "name": "Verify Offset, Warm Canvas Color & Live Telemetry",
+      "text": "Review the live status bar for clip mode, transition pace, resolution, amber/crimson canvas hex color, and CRF quality."
+    },
+    {
+      "name": "Render & Save 100% Offline",
+      "text": "Process the FFmpeg xfade=fadegrays filtergraph locally in WebAssembly and download your watermark-free video."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I apply Film Burn Transition to a single clip without a second video?",
+      "answer": "Yes. With one clip loaded, ClipSafe animates a warm overexposed film-burn intro from your chosen amber or crimson canvas color while preserving the clip's original audio."
+    },
+    {
+      "question": "Does Film Burn Transition handle clips with different frame rates or sizes?",
+      "answer": "Yes. ClipSafe automatically scales, pads to preserve aspect ratio, and normalizes both clips to 30 fps yuv420p at 720p, 1080p, or 9:16 Vertical before running xfade=fadegrays."
+    },
+    {
+      "question": "Which preset is best for slow flashbacks or indie cinema montages?",
+      "answer": "Cinematic Slow Emulsion Melt (2.0s) renders at 1080p Full HD (CRF 18) with a deep crimson-amber #b45309 tone for deliberate analog emulsion dissolves."
+    },
+    {
+      "question": "Does ClipSafe upload my footage to render the film burn?",
+      "answer": "Never. All FFmpeg.wasm film-burn rendering runs 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/film-burn-transition",
+    "/app/iris-out-transition",
+    "/app/clock-wipe-transition",
+    "/editor"
+  ]
+}

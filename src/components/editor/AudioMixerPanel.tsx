@@ -506,6 +506,19 @@ import {
   type AudioAcousticWorldizerMode,
   type AudioAcousticWorldizerPresetId,
 } from '@/lib/audioAcousticWorldizerEngine';
+import {
+  AUDIO_FORMANT_TIMBRE_MORPHER_PRESETS,
+  AUDIO_HARMONY_VOICINGS,
+  calculatePsychoacousticMetrics,
+  createBypassAudioFormantTimbreMorpherConfig,
+  getAudioFormantTimbreMorpherPresetById,
+  getAudioHarmonyVoicingLabel,
+  sanitizeAudioFormantTimbreMorpherConfig,
+  summarizeAudioFormantTimbreMorpherConfig,
+  type AudioFormantTimbreMorpherConfig,
+  type AudioFormantTimbreMorpherPresetId,
+  type AudioHarmonyVoicing,
+} from '@/lib/audioFormantTimbreMorpherEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -699,6 +712,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioAcousticWorldizerConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Psychoacoustic Vocal Formant Shifter, Timbre Morpher & Harmony Doubler config updates. */
+  onAudioFormantTimbreMorpherChange?: (
+    config: Readonly<AudioFormantTimbreMorpherConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -747,6 +765,7 @@ export function AudioMixerPanel({
   onAudioAnalogConsoleGlueChange,
   onAudioTransientEnvelopeShaperChange,
   onAudioAcousticWorldizerChange,
+  onAudioFormantTimbreMorpherChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -3401,6 +3420,83 @@ export function AudioMixerPanel({
 
   const handleResetAudioAcousticWorldizerConfig = () => {
     commitAudioAcousticWorldizerConfig(createBypassAudioAcousticWorldizerConfig(), null);
+  };
+
+  const [audioFormantTimbreExpanded, setAudioFormantTimbreExpanded] =
+    useState<boolean>(true);
+  const [audioFormantTimbrePresetId, setAudioFormantTimbrePresetId] =
+    useState<AudioFormantTimbreMorpherPresetId | null>(null);
+  const [audioFormantTimbreConfig, setAudioFormantTimbreConfig] = useState<
+    Readonly<AudioFormantTimbreMorpherConfig>
+  >(() => createBypassAudioFormantTimbreMorpherConfig());
+
+  const audioFormantTimbreSummary = useMemo(
+    () => summarizeAudioFormantTimbreMorpherConfig(audioFormantTimbreConfig),
+    [audioFormantTimbreConfig],
+  );
+
+  const audioFormantTimbreMetrics = useMemo(
+    () => calculatePsychoacousticMetrics(audioFormantTimbreConfig),
+    [audioFormantTimbreConfig],
+  );
+
+  const commitAudioFormantTimbreConfig = (
+    nextConfig: Partial<AudioFormantTimbreMorpherConfig>,
+    nextPresetId: AudioFormantTimbreMorpherPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioFormantTimbreMorpherConfig(nextConfig);
+    setAudioFormantTimbrePresetId(nextPresetId);
+    setAudioFormantTimbreConfig(sanitized);
+    onAudioFormantTimbreMorpherChange?.(
+      sanitized,
+      summarizeAudioFormantTimbreMorpherConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioFormantTimbrePreset = (
+    presetId: AudioFormantTimbreMorpherPresetId,
+  ) => {
+    const preset = getAudioFormantTimbreMorpherPresetById(presetId);
+    if (!preset) return;
+    commitAudioFormantTimbreConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioFormantHarmonyVoicing = (harmonyVoicing: AudioHarmonyVoicing) => {
+    const nextMix =
+      audioFormantTimbreConfig.dryWetMix <= 0 ? 70 : audioFormantTimbreConfig.dryWetMix;
+    commitAudioFormantTimbreConfig(
+      {
+        ...audioFormantTimbreConfig,
+        harmonyVoicing,
+        enabled: true,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioFormantTimbreConfig = (
+    patch: Partial<AudioFormantTimbreMorpherConfig>,
+  ) => {
+    const nextMix =
+      patch.dryWetMix !== undefined
+        ? patch.dryWetMix
+        : audioFormantTimbreConfig.dryWetMix <= 0
+          ? 70
+          : audioFormantTimbreConfig.dryWetMix;
+    commitAudioFormantTimbreConfig(
+      {
+        ...audioFormantTimbreConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioFormantTimbreConfig = () => {
+    commitAudioFormantTimbreConfig(createBypassAudioFormantTimbreMorpherConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -13889,6 +13985,420 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioAcousticWorldizerSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 127: Audio Psychoacoustic Vocal Formant Shifter, Timbre Morpher & Harmony Doubler */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-formant-timbre-morpher-panel"
+        aria-label="Audio Vocal Formant Shifter, Timbre Morpher & Harmony Doubler"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={audioFormantTimbreExpanded}
+              data-testid="audio-formant-timbre-morpher-toggle"
+              onClick={() => setAudioFormantTimbreExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioFormantTimbreExpanded ? '▾' : '▸'} Vocal Formant, Timbre &amp; Harmony Doubler
+            </Button>
+            <Badge
+              variant={
+                audioFormantTimbreConfig.enabled && audioFormantTimbreConfig.dryWetMix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioFormantTimbreConfig.enabled && audioFormantTimbreConfig.dryWetMix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-formant-timbre-morpher-reset"
+              onClick={handleResetAudioFormantTimbreConfig}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {audioFormantTimbreExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Vocal Formant & Harmony studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_FORMANT_TIMBRE_MORPHER_PRESETS.map((preset) => {
+                const active = audioFormantTimbrePresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-formant-timbre-morpher-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioFormantTimbrePreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Harmony doubler voicing"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_HARMONY_VOICINGS.map((voicing) => {
+                const active =
+                  audioFormantTimbreConfig.enabled &&
+                  audioFormantTimbreConfig.harmonyVoicing === voicing;
+                return (
+                  <Button
+                    key={voicing}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-formant-timbre-morpher-voicing-${voicing}`}
+                    onClick={() => handleSelectAudioFormantHarmonyVoicing(voicing)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioHarmonyVoicingLabel(voicing)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Formant Shift (st)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioFormantTimbreConfig.formantShiftSemitones >= 0 ? '+' : ''}
+                    {audioFormantTimbreConfig.formantShiftSemitones.toFixed(1)} st
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Formant Shift (st)"
+                  data-testid="audio-formant-timbre-morpher-formant-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioFormantTimbreConfig.formantShiftSemitones]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ formantShiftSemitones: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Gender / Character Morph (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioFormantTimbreConfig.genderMorphPct >= 0 ? '+' : ''}
+                    {Math.round(audioFormantTimbreConfig.genderMorphPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Gender / Character Morph (%)"
+                  data-testid="audio-formant-timbre-morpher-gender-slider"
+                  min={-100}
+                  max={100}
+                  step={1}
+                  value={[audioFormantTimbreConfig.genderMorphPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ genderMorphPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Chest / Warmth (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioFormantTimbreConfig.chestWarmthDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Chest / Warmth (dB)"
+                  data-testid="audio-formant-timbre-morpher-chest-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioFormantTimbreConfig.chestWarmthDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ chestWarmthDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Nasal / Presence (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioFormantTimbreConfig.nasalPresenceDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Nasal / Presence (dB)"
+                  data-testid="audio-formant-timbre-morpher-nasal-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioFormantTimbreConfig.nasalPresenceDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ nasalPresenceDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Air / Brilliance (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioFormantTimbreConfig.airBrillianceDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Air / Brilliance (dB)"
+                  data-testid="audio-formant-timbre-morpher-air-slider"
+                  min={-12}
+                  max={12}
+                  step={0.5}
+                  value={[audioFormantTimbreConfig.airBrillianceDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ airBrillianceDb: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Breathiness Blend (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioFormantTimbreConfig.breathinessPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Breathiness Blend (%)"
+                  data-testid="audio-formant-timbre-morpher-breathiness-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioFormantTimbreConfig.breathinessPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ breathinessPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Harmonic Saturation (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioFormantTimbreConfig.harmonicSaturationPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Harmonic Saturation (%)"
+                  data-testid="audio-formant-timbre-morpher-saturation-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioFormantTimbreConfig.harmonicSaturationPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ harmonicSaturationPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Harmony Voices
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioFormantTimbreConfig.voiceCount}v
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Harmony Doubler Voice Count"
+                  data-testid="audio-formant-timbre-morpher-voices-slider"
+                  min={1}
+                  max={4}
+                  step={1}
+                  value={[audioFormantTimbreConfig.voiceCount]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ voiceCount: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Detune Spread (cents)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioFormantTimbreConfig.detuneCents)} ct
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Harmony Doubler Detune Spread (cents)"
+                  data-testid="audio-formant-timbre-morpher-detune-slider"
+                  min={0}
+                  max={50}
+                  step={1}
+                  value={[audioFormantTimbreConfig.detuneCents]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ detuneCents: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Haas Micro-Delay (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioFormantTimbreConfig.haasDelayMs)} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Harmony Doubler Haas Micro-Delay (ms)"
+                  data-testid="audio-formant-timbre-morpher-haas-slider"
+                  min={0}
+                  max={35}
+                  step={1}
+                  value={[audioFormantTimbreConfig.haasDelayMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ haasDelayMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Width (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioFormantTimbreConfig.stereoWidthPct)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Harmony Doubler Stereo Width (%)"
+                  data-testid="audio-formant-timbre-morpher-width-slider"
+                  min={0}
+                  max={150}
+                  step={1}
+                  value={[audioFormantTimbreConfig.stereoWidthPct]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ stereoWidthPct: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Parallel Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioFormantTimbreConfig.dryWetMix)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Vocal Formant Parallel Dry/Wet Mix (%)"
+                  data-testid="audio-formant-timbre-morpher-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[audioFormantTimbreConfig.dryWetMix]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioFormantTimbreConfig({ dryWetMix: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <HStack align="center" wrap="wrap" gap={1.5}>
+              <Badge
+                variant="neutral"
+                label={`VTL ${audioFormantTimbreMetrics.vocalTractLengthCm.toFixed(1)} cm`}
+              />
+              <Badge
+                variant="neutral"
+                label={`Coherence ${Math.round(audioFormantTimbreMetrics.phaseCoherenceScore)}%`}
+              />
+              <Badge
+                variant={
+                  audioFormantTimbreMetrics.peakRiskLevel === 'high' ? 'warning' : 'neutral'
+                }
+                label={`Peak Risk +${audioFormantTimbreMetrics.headroomPeakRiskDb.toFixed(1)} dB`}
+              />
+            </HStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-formant-timbre-morpher-status"
+              className="text-3xs font-mono"
+            >
+              {audioFormantTimbreSummary}
             </Text>
           </VStack>
         )}

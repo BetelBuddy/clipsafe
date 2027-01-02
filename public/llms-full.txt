@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 840 static SEO/AEO routes (203 tools across 15 categories + 628 local workflow guides)
+Prerendered Coverage: 844 static SEO/AEO routes (203 tools across 15 categories + 632 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2646,6 +2646,22 @@ Open ClipSafe's Clock Wipe Transition tool (/app/clock-wipe-transition), load on
 ### Add Iris In Video Transitions With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-iris-in-transition-xfade-presets-offline-browser
 Open ClipSafe's Iris In Transition tool (/app/iris-in-transition), drop one video clip (for a single-clip expanding iris intro) or two clips (for a true 2-clip FFmpeg xfade=circleopen transition), and select from 4 studio presets: Snappy Pinhole Open (0.4s), Studio Aperture Reveal (1.0s), Classic Film Iris Open (2.0s), or Vertical Shorts Iris Open (0.5s). Export locally with zero uploads.
+
+### Vocal Formant Shifter & Timbre Morpher Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-vocal-formant-shifter-timbre-morpher-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Vocal Formant, Timbre & Harmony Doubler panel in the Audio Mixer, and select Broadcast Baritone or Character Formant Morph. Adjust Formant Shift (-12 to +12 st decoupled from pitch), Gender / Character Morph (-100% to +100%), Chest/Warmth, Nasal/Presence, Air/Brilliance, Breathiness Blend, and Harmonic Saturation with real-time vocal tract length (cm) telemetry—100% offline.
+
+### Stereo Vocal Harmony Doubler & Choir Quartet Stack Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vocal-harmony-doubler-choir-stack-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Vocal Formant, Timbre & Harmony Doubler panel in the Audio Mixer, and select Airy Pop Double, Ethereal Choir Quartet, or Modern Fifth Stack. Choose from 5 harmony voicings (Unison Double, Octave Below, Third Above, Fifth Above, Choir Quartet) and dial in Harmony Voices (1–4), Detune Spread (0–50 cents), Haas Micro-Delay (0–35 ms), Stereo Width (0–150%), and Parallel Dry/Wet Mix with phase coherence telemetry—100% offline.
+
+### Add Iris Out Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-iris-out-transition-xfade-presets-offline-browser
+Open ClipSafe's Iris Out Transition tool (/app/iris-out-transition), drop one video clip (for a single-clip closing iris outro) or two clips (for a true 2-clip FFmpeg xfade=circleclose transition), and choose from 4 studio presets: Snappy Iris Snap-Close (0.4s), Studio Vignette Close (1.0s), Classic Silent-Film Iris Close (2.0s), or Vertical Reels Iris Close (0.5s). Export locally with zero uploads.
+
+### Add Film Burn Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-film-burn-transition-xfade-presets-offline-browser
+Open ClipSafe's Film Burn Transition tool (/app/film-burn-transition), drop one video clip (for a single-clip warm film-burn intro) or two clips (for a true 2-clip FFmpeg xfade=fadegrays film-burn transition), and pick from 4 studio presets: Snappy 16mm Flash Burn (0.4s), Vintage Kodak Reel Burn (1.0s), Cinematic Slow Emulsion Melt (2.0s), or Vertical Shorts Light-Leak Burn (0.5s). Export locally with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

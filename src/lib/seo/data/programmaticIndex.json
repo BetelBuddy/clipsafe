@@ -6906,5 +6906,49 @@
     "subtitle": "Open your scene with a classic expanding circular iris reveal between two clips—or animate a single-clip pinhole intro—with calibrated studio presets, live telemetry, and zero uploads.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Expanding FFmpeg xfade=circleopen Iris In Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vocal-formant-shifter-timbre-morpher-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vocal-formant-shifter-timbre-morpher-offline-browser",
+    "title": "Vocal Formant Shifter & Timbre Morpher Offline in Browser | ClipSafe",
+    "description": "Shift vocal formants independently of pitch, morph apparent vocal tract length and gender character, and sculpt chest warmth, nasal presence, air brilliance, and breathiness locally in your browser—100% offline.",
+    "h1": "Vocal Formant Shifter & Timbre Morpher Offline in Browser",
+    "subtitle": "Reshape vocal tract length, broadcast baritone warmth, and character timbre without chipmunk pitch artifacts inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Dialogue, Podcasts, Voiceovers, Singing Vocals, or Video Audio Tracks (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Formant-Shifted & Timbre-Morphed Studio Vocal Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-vocal-harmony-doubler-choir-stack-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vocal-harmony-doubler-choir-stack-offline-browser",
+    "title": "Stereo Vocal Harmony Doubler & Choir Quartet Stack Offline | ClipSafe",
+    "description": "Widen lead vocals with multi-voice stereo Haas micro-delay doubling, cents detune spread, and interval harmony voicings (Unison Double, Octave Below, Third Above, Fifth Above, Choir Quartet)—100% offline in your browser.",
+    "h1": "Stereo Vocal Harmony Doubler & Choir Quartet Stack Offline",
+    "subtitle": "Turn a single mono vocal take into an Airy Pop Double, Modern Fifth Stack, or lush 4-voice Ethereal Choir Quartet inside ClipSafe's Studio Editor (/editor)—zero uploads and zero plugins.",
+    "sourceFormat": "Lead Vocals, Podcast Hooks, Narration, or Video Audio Tracks (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Wide Stereo Doubled & Harmonized Vocal Mix (100% Offline)"
+  },
+  {
+    "path": "/guides/video-iris-out-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-iris-out-transition-xfade-presets-offline-browser",
+    "title": "Add Iris Out Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create closing circular FFmpeg xfade=circleclose iris-out transitions between two clips or single-clip vignette closes with 4 studio presets (Snappy Iris Snap-Close 0.4s, Studio Vignette 1.0s, Silent-Film Iris 2.0s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Iris Out Video Transitions With Studio Presets Offline",
+    "subtitle": "Close your scene with a classic shrinking circular iris-out transition between two clips—or animate a nostalgic single-clip outro—with calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Closing FFmpeg xfade=circleclose Iris Out Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-film-burn-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-film-burn-transition-xfade-presets-offline-browser",
+    "title": "Add Film Burn Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create warm overexposed analog FFmpeg xfade=fadegrays film-burn transitions between two clips or single-clip flash intros with 4 studio presets (16mm Flash Burn 0.4s, Vintage Kodak Reel 1.0s, Emulsion Melt 2.0s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Film Burn Video Transitions With Studio Presets Offline",
+    "subtitle": "Blend two scenes with an analog overexposed film-burn flash—or add a warm 16mm light-leak intro to a single clip—using calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Warm Analog FFmpeg xfade=fadegrays Film Burn Transition (100% Offline)"
   }
 ]

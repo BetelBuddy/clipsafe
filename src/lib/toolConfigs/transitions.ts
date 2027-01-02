@@ -409,6 +409,60 @@ const IRIS_IN_PRESETS = freezeToolPresets([
   },
 ]);
 
+const IRIS_OUT_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Iris Snap-Close (0.4s)',
+    description:
+      'Rapid 0.4s closing circular iris-out cut at 1080p Full HD (CRF 18) for comedic punchlines, snappy chapter exits, and energetic vlog outros.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Vignette Close (1.0s)',
+    description:
+      'Balanced 1.0s circular iris-out close at 1080p Full HD (CRF 19) for storytelling segment wrap-ups, tutorials, and clean episode sign-offs.',
+    values: { duration: 1.0, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Classic Silent-Film Iris Close (2.0s)',
+    description:
+      'Deliberate 2.0s theatrical closing iris-out at 1080p (CRF 18) with deep charcoal canvas for nostalgic cinema endings and documentary epilogues.',
+    values: { duration: 2.0, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Iris Close (0.5s)',
+    description:
+      'Crisp 0.5s 9:16 vertical closing iris-out (720×1280, CRF 20) tuned for TikTok endings, Instagram Reels cliffhangers, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const FILM_BURN_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy 16mm Flash Burn (0.4s)',
+    description:
+      'Punchy 0.4s overexposed film-burn cut at 1080p Full HD (CRF 18) with warm amber flash canvas for music videos, skate edits, and beat drops.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#ff7a1a', crf: 18 },
+  },
+  {
+    label: 'Vintage Kodak Reel Burn (1.0s)',
+    description:
+      'Balanced 1.0s analog film-burn dissolve at 1080p Full HD (CRF 19) with golden light-leak warmth for travel vlogs, wedding films, and recaps.',
+    values: { duration: 1.0, offset: 3.5, resolution: '1920x1080', bgColor: '#f59e0b', crf: 19 },
+  },
+  {
+    label: 'Cinematic Slow Emulsion Melt (2.0s)',
+    description:
+      'Extended 2.0s theatrical film-burn transition at 1080p (CRF 18) with deep crimson-amber tone for indie cinema flashbacks and archival montages.',
+    values: { duration: 2.0, offset: 4, resolution: '1920x1080', bgColor: '#b45309', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Light-Leak Burn (0.5s)',
+    description:
+      'Energetic 0.5s 9:16 vertical warm film-burn flash (720×1280, CRF 20) built for TikTok outfit transitions, Instagram Reels, and Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#ff7a1a', crf: 20 },
+  },
+]);
+
 const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
   ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
@@ -424,6 +478,8 @@ const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['CircleWipeTransitionTool', CIRCLE_WIPE_PRESETS],
   ['ClockWipeTransitionTool', CLOCK_WIPE_PRESETS],
   ['IrisInTransitionTool', IRIS_IN_PRESETS],
+  ['IrisOutTransitionTool', IRIS_OUT_PRESETS],
+  ['FilmBurnTransitionTool', FILM_BURN_PRESETS],
 ]);
 
 const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
@@ -444,6 +500,8 @@ const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
   ['CircleWipeTransitionTool', { variantLabel: 'Circle Wipe', defaultColor: '#000000' }],
   ['ClockWipeTransitionTool', { variantLabel: 'Clock Wipe', defaultColor: '#000000' }],
   ['IrisInTransitionTool', { variantLabel: 'Iris In', defaultColor: '#000000' }],
+  ['IrisOutTransitionTool', { variantLabel: 'Iris Out', defaultColor: '#000000' }],
+  ['FilmBurnTransitionTool', { variantLabel: 'Film Burn', defaultColor: '#ff7a1a' }],
 ]);
 
 function formatFadeTransitionLiveStatus(
