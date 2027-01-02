@@ -4495,6 +4495,30 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/audio-bbd-dimension-chorus-ensemble-compander-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/audio-bbd-clock-noise-mono-safe-stereo-widening-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-tilt-shift-miniature-diorama-focus-band-presets-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-temporal-motion-blur-shutter-light-trails-presets-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://clipsafe-edit.vercel.app/app/trim</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>

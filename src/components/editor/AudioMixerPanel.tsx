@@ -544,6 +544,7 @@ import type { AudioFletcherMunsonContourConfig } from '@/lib/audioFletcherMunson
 import type { AudioOptoLevelingAmpConfig } from '@/lib/audioOptoLevelingAmpEngine';
 import type { AudioPultecProgramEqConfig } from '@/lib/audioPultecProgramEqEngine';
 import type { AudioVariMuBusCompressorConfig } from '@/lib/audioVariMuBusCompressorEngine';
+import type { AudioBbdDimensionChorusConfig } from '@/lib/audioBbdDimensionChorusEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -616,6 +617,12 @@ const LazyAudioPultecProgramEqPanel = lazy(() =>
 const LazyAudioVariMuBusCompressorPanel = lazy(() =>
   import('./AudioVariMuBusCompressorPanel').then((mod) => ({
     default: mod.AudioVariMuBusCompressorPanel,
+  })),
+);
+
+const LazyAudioBbdDimensionChorusPanel = lazy(() =>
+  import('./AudioBbdDimensionChorusPanel').then((mod) => ({
+    default: mod.AudioBbdDimensionChorusPanel,
   })),
 );
 
@@ -879,6 +886,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioVariMuBusCompressorConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Analog BBD Bucket-Brigade Ensemble Dimension Chorus & Clock-Noise Compander config updates. */
+  onAudioBbdDimensionChorusChange?: (
+    config: Readonly<AudioBbdDimensionChorusConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -941,6 +953,7 @@ export function AudioMixerPanel({
   onAudioOptoLevelingAmpChange,
   onAudioPultecProgramEqChange,
   onAudioVariMuBusCompressorChange,
+  onAudioBbdDimensionChorusChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -15090,6 +15103,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioVariMuBusCompressorPanel
           onAudioVariMuBusCompressorChange={onAudioVariMuBusCompressorChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioBbdDimensionChorusPanel
+          onAudioBbdDimensionChorusChange={onAudioBbdDimensionChorusChange}
         />
       </Suspense>
 

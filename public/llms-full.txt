@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 952 static SEO/AEO routes (203 tools across 15 categories + 740 local workflow guides)
+Prerendered Coverage: 956 static SEO/AEO routes (203 tools across 15 categories + 744 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -3094,6 +3094,22 @@ Open ClipSafe's Solarize tool (/app/solarize), load your video locally, and pick
 ### Create Spotify-Style Duotone Two-Color Video Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-duotone-spotify-poster-two-color-presets-offline-browser
 Open ClipSafe's Duotone tool (/app/duotone), drop in your video, and pick Cyber Neon, Sunset Poster, Emerald Gold, or Crimson Print (or switch to Indigo & Pink). ClipSafe desaturates to clean luminance, applies tunable Tonal Contrast (0.8×–2.0×), and maps shadows and highlights to two contrasting inks via FFmpeg colorbalance 100% offline in your browser.
+
+### Add Analog BBD Dimension Chorus & Ensemble Width Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-bbd-dimension-chorus-ensemble-compander-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Analog BBD Ensemble Dimension Chorus. Choose Dimension Mode 1–4, Vocal Wide Silk, or Broadcast Mono-Safe to model authentic 512–4096 stage bucket-brigade delay windows, anti-aliasing Nyquist roll-off, and NE570 compander pre/de-emphasis 100% locally in your browser with zero uploads.
+
+### Mono-Safe BBD Stereo Widening & Clock-Noise Companding Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-bbd-clock-noise-mono-safe-stereo-widening-offline-browser
+In ClipSafe Studio Editor (/editor), open the Audio Mixer's Analog BBD Ensemble Dimension Chorus and select Broadcast Mono-Safe or Vocal Wide Silk. Raise Mono Low-Cut to 220–280 Hz and Compander Emphasis to 80%+ to keep sub-bass and vocal fundamentals mono-compatible with low comb-filter risk and ultra-clean clock-noise suppression—100% offline in your browser.
+
+### Create Tilt-Shift Miniature Diorama Video Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-tilt-shift-miniature-diorama-focus-band-presets-offline-browser
+Open ClipSafe's Tilt Shift Miniature tool (/app/tilt-shift), drop your MP4, MOV, or WebM clip, and pick one of four calibrated presets—City Diorama, Toy Town Strong, Subtle Shallow DOF, or Horizon Focus. ClipSafe uses Gaussian blur bands and toy saturation boosting locally via FFmpeg.wasm with live status telemetry and zero uploads.
+
+### Add Cinematic Motion Blur & Neon Light Trails to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-temporal-motion-blur-shutter-light-trails-presets-offline-browser
+Open ClipSafe's Temporal Motion Blur tool (/app/motion-blur), load your clip locally, and pick Cinematic Shutter (4-frame tmix), Silky Long Trail (8-frame tmix), Neon Light Trails (tblend lighten), or Dreamy Screen Glow (tblend screen). ClipSafe renders smooth temporal trails in your browser via FFmpeg.wasm with live telemetry and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

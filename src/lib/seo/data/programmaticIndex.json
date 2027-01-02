@@ -8138,5 +8138,49 @@
     "subtitle": "Transform everyday footage into bold graphic-design poster visuals with four studio Duotone presets in ClipSafe (/app/duotone)—zero uploads and zero watermarks.",
     "sourceFormat": "Music Promos, Social Reels, Podcast Clips, Event Recaps, or Brand Teasers (MP4, MOV, WebM, MKV)",
     "targetFormat": "Duotone Two-Color Poster-Style MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-bbd-dimension-chorus-ensemble-compander-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-bbd-dimension-chorus-ensemble-compander-offline-browser",
+    "title": "Add Analog BBD Dimension Chorus & Ensemble Width Offline | ClipSafe",
+    "description": "Widen vocals, synths, and stereo stems with ClipSafe's pure zero-dependency Analog BBD Bucket-Brigade Ensemble Dimension Chorus and NE570 compander—100% offline.",
+    "h1": "Add Analog BBD Dimension Chorus & Ensemble Width Offline",
+    "subtitle": "Shape lush SDD-320 Dimension Modes 1–4, 3-phase tri-chorus ensembles, and MN3007 bucket-brigade warmth directly in ClipSafe Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Stereo Vocals, Guitars, Synthesizers, Podcasts, or Music Stems (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Analog BBD Dimension-Widened Stereo Audio & Video With Soft-Knee Headroom (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-bbd-clock-noise-mono-safe-stereo-widening-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-bbd-clock-noise-mono-safe-stereo-widening-offline-browser",
+    "title": "Mono-Safe BBD Stereo Widening & Clock-Noise Companding Offline | ClipSafe",
+    "description": "Widen broadcast dialogue, hooks, and stereo stems without mono comb-filtering using ClipSafe's mono-safe BBD crossover, phase correlation telemetry, and compander—100% offline.",
+    "h1": "Mono-Safe BBD Stereo Widening & Clock-Noise Companding Offline",
+    "subtitle": "Monitor live L/R phase correlation, mono-sum comb-filter risk, and compander clock-noise suppression in ClipSafe Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Broadcast Dialogue, Lead Vocals, YouTube Voiceovers, Podcasts, or Stereo Beds (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Broadcast Mono-Safe Widened Stereo Audio & Video With Clean Compander Floor (100% Offline)"
+  },
+  {
+    "path": "/guides/video-tilt-shift-miniature-diorama-focus-band-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-tilt-shift-miniature-diorama-focus-band-presets-offline-browser",
+    "title": "Create Tilt-Shift Miniature Diorama Video Presets Offline | ClipSafe",
+    "description": "Turn drone skylines, traffic timelapses, and street scenes into miniature toy dioramas with four calibrated Tilt-Shift presets in ClipSafe—100% offline in your browser.",
+    "h1": "Create Tilt-Shift Miniature Diorama Video Presets Offline",
+    "subtitle": "Keep a tack-sharp horizontal focus slice while smoothly blurring foreground and sky with City Diorama, Toy Town Strong, Subtle Shallow DOF, and Horizon Focus (/app/tilt-shift).",
+    "sourceFormat": "Drone Skylines, City Traffic Timelapses, Stadium Shots, or Landscape Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Tilt-Shift Miniature Diorama MP4 or WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-temporal-motion-blur-shutter-light-trails-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-temporal-motion-blur-shutter-light-trails-presets-offline-browser",
+    "title": "Add Cinematic Motion Blur & Neon Light Trails to Video Offline | ClipSafe",
+    "description": "Smooth choppy high-shutter action footage or paint dreamy neon light trails with four calibrated Temporal Motion Blur presets (tmix & tblend) in ClipSafe—100% offline.",
+    "h1": "Add Cinematic Motion Blur & Neon Light Trails to Video Offline",
+    "subtitle": "Blend consecutive frames locally via FFmpeg tmix and tblend with Cinematic Shutter, Silky Long Trail, Neon Light Trails, and Dreamy Screen Glow presets (/app/motion-blur).",
+    "sourceFormat": "Action Cam Clips, Drone Pans, Night Traffic, Gameplay, or Music Video Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Temporally Motion-Blurred or Light-Trailed MP4/WebM Video (100% Offline)"
   }
 ]

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-bbd-dimension-chorus-ensemble-compander-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-bbd-dimension-chorus-ensemble-compander-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Open Stereo Widen Tool",
+  "title": "Add Analog BBD Dimension Chorus & Ensemble Width Offline | ClipSafe",
+  "description": "Widen vocals, synths, and stereo stems with ClipSafe's pure zero-dependency Analog BBD Bucket-Brigade Ensemble Dimension Chorus and NE570 compander—100% offline.",
+  "h1": "Add Analog BBD Dimension Chorus & Ensemble Width Offline",
+  "subtitle": "Shape lush SDD-320 Dimension Modes 1–4, 3-phase tri-chorus ensembles, and MN3007 bucket-brigade warmth directly in ClipSafe Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Analog BBD Ensemble Dimension Chorus. Choose Dimension Mode 1–4, Vocal Wide Silk, or Broadcast Mono-Safe to model authentic 512–4096 stage bucket-brigade delay windows, anti-aliasing Nyquist roll-off, and NE570 compander pre/de-emphasis 100% locally in your browser with zero uploads.",
+  "sourceFormat": "Stereo Vocals, Guitars, Synthesizers, Podcasts, or Music Stems (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Analog BBD Dimension-Widened Stereo Audio & Video With Soft-Knee Headroom (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Analog BBD Bucket-Brigade Modeling vs. Generic Digital Chorus",
+      "from": "Sterile digital chorus plugins add metallic pitch warble and harsh high-frequency sheen without natural bandwidth roll-off",
+      "to": "Selectable 512–4096 BBD stages and clock-rate Nyquist reconstruction filter deliver warm, creamy SDD-320/CE-1 analog dimension"
+    },
+    {
+      "aspect": "NE570 Compander Pre/De-Emphasis vs. Uncompanded Delay Noise",
+      "from": "Long vintage delay lines accumulate gritty clock hiss and lose transient crispness when blended into vocal stems",
+      "to": "Matched compander pre/de-emphasis suppresses BBD clock noise by up to 18 dB while keeping vocal articulation silky"
+    },
+    {
+      "aspect": "100% Offline Browser DSP vs. Cloud Audio Processing",
+      "from": "Uploading unreleased music mixes, client voiceovers, and video stems to external cloud audio servers",
+      "to": "Deterministic planar Float32 stereo DSP with FFmpeg filtergraph parity running completely on your local device"
+    }
+  ],
+  "pitfalls": [
+    "Keep Mono Low-Cut at 140–280 Hz when widening full mixes or lead vocals so kick drums and vocal fundamentals stay centered in mono.",
+    "Watch the Comb Risk and Phase Correlation badges—if you need guaranteed mono folddown on mobile speakers, switch to Broadcast Mono-Safe or Dimension Mode 1.",
+    "Lower BBD clock rates (24–40 kHz) darken the anti-aliasing Nyquist cutoff for lush lo-fi warmth, while 68–84 kHz preserves airy vocal silk.",
+    "Need quick single-file stereo widening outside the multi-track editor? Try ClipSafe's standalone Stereo Widen tool (/app/stereo-widen)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Media in ClipSafe Studio Editor (/editor)",
+      "text": "Open your video or audio files locally in your browser and expand the docked Audio Mixer panel."
+    },
+    {
+      "name": "Expand Analog BBD Ensemble Dimension Chorus",
+      "text": "Pick Dimension Mode 1, Mode 2, Mode 3, Dimension Mode 4 Ensemble, Vocal Wide Silk, or Broadcast Mono-Safe."
+    },
+    {
+      "name": "Dial BBD Stages, Clock Rate & LFO Sweep",
+      "text": "Select 512–4096 BBD stages and tune Clock Rate, LFO Rate/Depth, and Stereo Spread while checking the BBD Delay ms and Nyquist kHz badges."
+    },
+    {
+      "name": "Balance Compander, Mono Low-Cut & Export Locally",
+      "text": "Set Compander Emphasis, Mono Low-Cut crossover, and Dry/Wet Mix, then export offline via FFmpeg.wasm with zero server uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What is a BBD (Bucket-Brigade Device) dimension chorus?",
+      "answer": "A Bucket-Brigade Device passes analog audio through a chain of 512 to 4096 sample-and-hold capacitor stages driven by an ultrasonic clock. Famous units like the Roland Dimension D SDD-320 and Boss CE-1 use BBD chips to create wide, smooth stereo motion without obvious pitch vibrato."
+    },
+    {
+      "question": "How does the BBD clock rate affect tone and delay time?",
+      "answer": "Delay window equals stages divided by twice the clock rate. Lowering the clock rate lengthens the delay window and lowers the anti-aliasing Nyquist cutoff for darker, warmer vintage chorus, while higher clock rates yield tighter, brighter sheen."
+    },
+    {
+      "question": "Does ClipSafe prevent clipping and mono phase cancellation?",
+      "answer": "Yes. Every wet output sample passes through a mono-safe low-cut crossover and a soft-knee Float32 ceiling strictly <= 0.99, with live Phase Correlation and Comb Risk telemetry badges."
+    },
+    {
+      "question": "Are my audio or video files uploaded to a server?",
+      "answer": "Never. All BBD stereo DSP, telemetry badges, and FFmpeg.wasm exports run 100% locally inside your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/guides/audio-bbd-clock-noise-mono-safe-stereo-widening-offline-browser"
+  ]
+}

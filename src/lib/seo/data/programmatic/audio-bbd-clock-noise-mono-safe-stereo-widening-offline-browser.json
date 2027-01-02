@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-bbd-clock-noise-mono-safe-stereo-widening-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-bbd-clock-noise-mono-safe-stereo-widening-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/echo",
+  "secondaryCtaLabel": "Open Audio Echo Tool",
+  "title": "Mono-Safe BBD Stereo Widening & Clock-Noise Companding Offline | ClipSafe",
+  "description": "Widen broadcast dialogue, hooks, and stereo stems without mono comb-filtering using ClipSafe's mono-safe BBD crossover, phase correlation telemetry, and compander—100% offline.",
+  "h1": "Mono-Safe BBD Stereo Widening & Clock-Noise Companding Offline",
+  "subtitle": "Monitor live L/R phase correlation, mono-sum comb-filter risk, and compander clock-noise suppression in ClipSafe Studio Editor (/editor)—zero uploads.",
+  "directAnswer": "In ClipSafe Studio Editor (/editor), open the Audio Mixer's Analog BBD Ensemble Dimension Chorus and select Broadcast Mono-Safe or Vocal Wide Silk. Raise Mono Low-Cut to 220–280 Hz and Compander Emphasis to 80%+ to keep sub-bass and vocal fundamentals mono-compatible with low comb-filter risk and ultra-clean clock-noise suppression—100% offline in your browser.",
+  "sourceFormat": "Broadcast Dialogue, Lead Vocals, YouTube Voiceovers, Podcasts, or Stereo Beds (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Broadcast Mono-Safe Widened Stereo Audio & Video With Clean Compander Floor (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Mono-Anchored Low-Cut Crossover vs. Full-Band Stereo Widening",
+      "from": "Full-band widening smears kick drums and vocal chest resonance, causing hollow phase cancellation on phones and mono TVs",
+      "to": "Anchoring frequencies below 240–280 Hz in dry mono preserves punch and dialogue clarity while widening only upper harmonics"
+    },
+    {
+      "aspect": "Live Phase Correlation & Comb-Risk Badges vs. Blind Widening",
+      "from": "Guessing whether a chorus or stereo spreader will collapse when summed to mono on social feeds",
+      "to": "Instant phase correlation (-1 to +1) and Low/Moderate/High comb-filter risk badges validate broadcast safety in real time"
+    },
+    {
+      "aspect": "Zero-Upload Browser Processing vs. Cloud Mastering Tools",
+      "from": "Sending private interviews, unreleased podcasts, and client edits to third-party servers",
+      "to": "100% client-side deterministic Float32 DSP and FFmpeg.wasm export with zero cloud uploads"
+    }
+  ],
+  "pitfalls": [
+    "Avoid setting Mix above 45% on lead narration; 28–36% dry/wet delivers lush stereo width without detaching the voice from center.",
+    "Check the Corr badge after raising Stereo Spread above 80%—values above +0.72 ensure low comb-filter risk during mono folddown.",
+    "Increase Compander Emphasis (75–90%) when using 2048 or 4096 BBD stages to keep analog clock-noise floor well below -95 dBFS.",
+    "Looking for a standalone rhythmic echo effect for a single clip? Try ClipSafe's Audio Echo tool (/app/echo)."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Audio or Video in ClipSafe (/editor)",
+      "text": "Drop your clip onto the multi-track timeline locally in your browser and open the Audio Mixer."
+    },
+    {
+      "name": "Select Broadcast Mono-Safe or Vocal Wide Silk",
+      "text": "Expand Analog BBD Ensemble Dimension Chorus and activate Broadcast Mono-Safe for dialogue or Vocal Wide Silk for sung hooks."
+    },
+    {
+      "name": "Verify Mono Low-Cut, Corr & Comb Risk Badges",
+      "text": "Tune Mono Low-Cut (200–280 Hz) and Compander Emphasis (80%+) until Phase Correlation stays >= +0.72 with Low comb risk."
+    },
+    {
+      "name": "Export Locally With FFmpeg Parity",
+      "text": "Render your broadcast-safe stereo video or audio offline in your browser with automatic 0.99 soft-knee headroom protection."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why does stereo chorus sometimes sound hollow in mono?",
+      "answer": "Delayed and phase-inverted stereo copies cancel each other at regular notch frequencies (comb filtering) when summed to mono. Keeping low frequencies dry below a 240–280 Hz crossover and limiting wet mix prevents hollow folddown."
+    },
+    {
+      "question": "What does the Compander Emphasis control do in a BBD chorus?",
+      "answer": "Just like the NE570 compander in vintage analog BBD hardware, it applies pre-emphasis and dynamic compression before the bucket-brigade stages and matched de-emphasis afterward, suppressing perceived BBD clock noise by up to 18 dB."
+    },
+    {
+      "question": "What phase correlation score is safe for broadcast and mobile playback?",
+      "answer": "A phase correlation score of +0.72 or higher (shown with a green Low comb risk badge in ClipSafe) translates cleanly to smartphones, smart speakers, and mono broadcast transmitters."
+    },
+    {
+      "question": "Does ClipSafe upload my audio files to any server?",
+      "answer": "No. Every sample of audio processing and FFmpeg export happens 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/guides/audio-bbd-dimension-chorus-ensemble-compander-offline-browser"
+  ]
+}
