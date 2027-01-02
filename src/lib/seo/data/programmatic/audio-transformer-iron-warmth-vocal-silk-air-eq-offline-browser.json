@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-transformer-iron-warmth-vocal-silk-air-eq-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-transformer-iron-warmth-vocal-silk-air-eq-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/bass-boost",
+  "secondaryCtaLabel": "Open Bass Boost Tool",
+  "title": "Add Transformer Iron Warmth & Vocal Silk Air EQ Offline in Browser | ClipSafe",
+  "description": "Warm sterile digital voiceovers and stereo buses with ClipSafe's push-pull tube/transformer iron hysteresis saturation and silky 10–16 kHz passive bell EQ—zero uploads.",
+  "h1": "Add Transformer Iron Warmth & Vocal Silk Air EQ Offline in Browser",
+  "subtitle": "Sculpt magnetic iron core hysteresis warmth, 12 kHz broadcast vocal air, and smooth 20 kHz top-end roll-off locally in ClipSafe (/editor).",
+  "directAnswer": "In ClipSafe's Studio Editor (/editor), open the Audio Mixer panel and expand Passive Pultec Program EQ & Iron. Choose Broadcast Vocal Silk or Warm Transformer Glue to pair broad 10–12 kHz resonant air lift and gentle 10–20 kHz top-end attenuation with push-pull tube and transformer iron hysteresis saturation—processed 100% locally in your browser with zero cloud uploads.",
+  "sourceFormat": "Podcasts, Narrations, Acoustic Recordings, YouTube Commentary, or Stereo Mixes (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "Warm Analog-Voiced Stereo Audio & Video With Vocal Silk Presence (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Transformer Iron Magnetic Hysteresis vs. Harsh Hard-Clip Distortion",
+      "from": "Digital overdrive plugins that add brittle upper-mid fizz when pushed for warmth",
+      "to": "Low-frequency magnetic flux hysteresis coupled with soft push-pull tanh saturation for rich analog density"
+    },
+    {
+      "aspect": "Broad Vocal Silk Bell (Q 0.65) vs. Narrow Sibilant Boosts",
+      "from": "Steep digital treble boosts that exaggerate 'S' and 'T' consonants on condenser microphones",
+      "to": "Musical broad-Q resonant air boost at 12 kHz balanced by a 20 kHz passive attenuation shelf"
+    },
+    {
+      "aspect": "Parallel Dry/Wet Mix Control vs. All-or-Nothing Print",
+      "from": "Over-saturating dialogue tracks with no way to restore natural transient clarity",
+      "to": "Continuous 0–100% parallel dry/wet blend with bit-identical bypass at 0%"
+    }
+  ],
+  "pitfalls": [
+    "Keep Transformer Iron Saturation between 20% and 40% on spoken dialogue for subtle harmonic glue, reserving 60–80% for Warm Transformer Glue on drums or synth beds.",
+    "Always pair a +3 to +4 dB 12 kHz vocal boost with at least -1.0 to -1.5 dB HF Atten at 20 kHz to keep bright condenser mics silky instead of piercing.",
+    "Use Parallel Dry/Wet Mix around 75–90% on dense music mixes to preserve crisp transient punch alongside rich transformer iron body.",
+    "Need quick standalone low-end enhancement on a single clip? Use ClipSafe's Bass Boost tool (/app/bass-boost)."
+  ],
+  "howTo": [
+    {
+      "name": "Load Audio or Video in ClipSafe Studio Editor (/editor)",
+      "text": "Import your tracks locally in the browser and open the Audio Mixer panel."
+    },
+    {
+      "name": "Select Broadcast Vocal Silk or Warm Transformer Glue",
+      "text": "Expand Passive Pultec Program EQ & Iron and click either preset to load vocal-silk or iron-warmth curves."
+    },
+    {
+      "name": "Tune HF Air Bell, Passive Shelf Roll-Off & Iron Saturation",
+      "text": "Adjust HF Boost (8–16 kHz), Bandwidth Q, HF Atten (10–20 kHz), and Transformer Iron Saturation (0–100%) while reading live telemetry badges."
+    },
+    {
+      "name": "Trim Output Level & Export Locally",
+      "text": "Match perceived loudness with Output Trim (-12 to +6 dB) and Dry/Wet Mix, then export offline via FFmpeg.wasm."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does transformer iron saturation differ from standard tape saturation?",
+      "answer": "Transformer iron saturation introduces low-frequency magnetic core hysteresis that gently thickens sub-160 Hz fundamentals and blends smooth push-pull odd and subtle even harmonics without dulling mid-band articulation."
+    },
+    {
+      "question": "Which HF frequency works best for airy podcast and YouTube vocals?",
+      "answer": "10 kHz or 12 kHz with a broad Bandwidth Q (0.65–0.75) adds open studio sheen above the harsh 5–7 kHz sibilance zone, especially when paired with gentle 20 kHz passive shelf attenuation."
+    },
+    {
+      "question": "Does setting Parallel Dry/Wet Mix to 0% guarantee bit-identical bypass?",
+      "answer": "Yes. When disabled or when Mix is 0%, the engine returns an exact bit-identical copy of the input stereo buffers and emits 'anull' for FFmpeg."
+    },
+    {
+      "question": "Can I use Transformer Iron Warmth offline without an account?",
+      "answer": "Yes. ClipSafe requires no account, no subscription, and zero server uploads—everything runs locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/bass-boost",
+    "/guides/audio-pultec-passive-program-eq-low-end-trick-offline-browser"
+  ]
+}

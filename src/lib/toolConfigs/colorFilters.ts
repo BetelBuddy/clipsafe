@@ -1271,10 +1271,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Warm Sunset', values: { rs: 0.15, gs: 0.03, bs: -0.15, rm: 0.12, gm: 0.02, bm: -0.1 } },
-      { label: 'Cool Moonlight', values: { rs: -0.12, gs: 0, bs: 0.2, rm: -0.08, gm: 0.02, bm: 0.14 } },
-      { label: 'Matrix Green', values: { rs: -0.1, gs: 0.18, bs: -0.1, rm: -0.05, gm: 0.12, bm: -0.05 } },
-      { label: 'Teal & Orange', values: { rs: -0.14, gs: 0.02, bs: 0.16, rm: 0.16, gm: 0.04, bm: -0.12 } },
+      {
+        label: 'Warm Sunset',
+        description:
+          'Golden-hour shadow (+0.15 R / -0.15 B) and midtone (+0.12 R / -0.10 B) warmth tailored for travel vlogs, outdoor portraits, and nostalgic golden-hour b-roll.',
+        values: { rs: 0.15, gs: 0.03, bs: -0.15, rm: 0.12, gm: 0.02, bm: -0.1 },
+      },
+      {
+        label: 'Cool Moonlight',
+        description:
+          'Crisp nocturnal shadow (-0.12 R / +0.20 B) and midtone (-0.08 R / +0.14 B) slate-blue balance crafted for night exteriors, moody sci-fi scenes, and winter reels.',
+        values: { rs: -0.12, gs: 0, bs: 0.2, rm: -0.08, gm: 0.02, bm: 0.14 },
+      },
+      {
+        label: 'Matrix Green',
+        description:
+          'Stylized emerald-green shadow (+0.18 G) and midtone (+0.12 G) cyberpunk cast built for tech explainers, arcade edits, thriller trailers, and industrial music videos.',
+        values: { rs: -0.1, gs: 0.18, bs: -0.1, rm: -0.05, gm: 0.12, bm: -0.05 },
+      },
+      {
+        label: 'Teal & Orange',
+        description:
+          'Blockbuster complementary grade pairing cool teal shadows (-0.14 R / +0.16 B) with warm amber skin-tone midtones (+0.16 R / -0.12 B) for high-impact cinema trailers.',
+        values: { rs: -0.14, gs: 0.02, bs: 0.16, rm: 0.16, gm: 0.04, bm: -0.12 },
+      },
     ]),
     getLiveStatus: (p) => {
       const rs = clampNum(p.rs, 0, -0.5, 0.5, 2);
@@ -1323,10 +1343,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Warm Shift', values: { angle: 20, saturation: 1.15 } },
-      { label: 'Cool Teal', values: { angle: -35, saturation: 1.1 } },
-      { label: 'Cyber Neon', values: { angle: 120, saturation: 1.6 } },
-      { label: 'Color Invert', values: { angle: 180, saturation: 1.0 } },
+      {
+        label: 'Warm Shift',
+        description:
+          'Subtle +20° golden color-wheel rotation with 115% saturation lift to warm up cool indoor lighting, lifestyle footage, and sunlit product showcases without clipping.',
+        values: { angle: 20, saturation: 1.15 },
+      },
+      {
+        label: 'Cool Teal',
+        description:
+          'Measured -35° cyan-teal hue rotation with 110% saturation boost designed for sleek automotive reels, architectural b-roll, and crisp tech product demos.',
+        values: { angle: -35, saturation: 1.1 },
+      },
+      {
+        label: 'Cyber Neon',
+        description:
+          'Bold +120° triadic spectrum shift paired with vivid 160% saturation punch for synthwave music videos, gaming highlights, and surreal motion-graphics backdrops.',
+        values: { angle: 120, saturation: 1.6 },
+      },
+      {
+        label: 'Color Invert',
+        description:
+          'Full 180° opposite-wheel complementary hue flip at neutral 100% saturation for psychedelic transitions, experimental art loops, and eye-catching title cards.',
+        values: { angle: 180, saturation: 1.0 },
+      },
     ]),
     getLiveStatus: (p) => {
       const angle = clampNum(p.angle, 45, -180, 180, 0);

@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-color-balance-teal-orange-sunset-moonlight-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-color-balance-teal-orange-sunset-moonlight-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/color-balance",
+  "ctaLabel": "Open Color Balance Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Color Balance Video With Teal & Orange, Sunset & Moonlight Presets Offline | ClipSafe",
+  "description": "Grade video shadows and midtones independently with Warm Sunset, Cool Moonlight, Matrix Green, and Teal & Orange presets locally in your browser—100% offline.",
+  "h1": "Color Balance Video With Teal & Orange, Sunset & Moonlight Presets Offline",
+  "subtitle": "Fine-tune Shadow and Midtone RGB balance with 4 studio presets, live cast telemetry, and zero-upload FFmpeg colorbalance rendering in ClipSafe (/app/color-balance).",
+  "directAnswer": "Open ClipSafe's Color Balance tool (/app/color-balance), drop your video locally in the browser, and click Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange—or dial independent Shadow and Midtone Red/Green/Blue sliders. ClipSafe displays live cast telemetry and renders your graded video locally via FFmpeg.wasm colorbalance with zero cloud uploads.",
+  "sourceFormat": "Travel Vlogs, Cinema Trailers, Night Exteriors, Sci-Fi Clips, or Interviews (MP4, MOV, WebM, MKV)",
+  "targetFormat": "RGB Shadow/Midtone Color-Balanced MP4, WebM, or MOV Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Independent Shadow & Midtone RGB Control vs. Single Temperature Slider",
+      "from": "Global warmth sliders tint dark shadows and skin tones identically, creating muddy casts",
+      "to": "Separate Shadow (rs/gs/bs) and Midtone (rm/gm/bm) RGB channels enable true Teal & Orange separation"
+    },
+    {
+      "aspect": "One-Click Studio Presets vs. Trial-and-Error Color Wheels",
+      "from": "Spending minutes guessing balanced complementary RGB offsets for sunset or moonlight scenes",
+      "to": "4 deeply frozen studio presets (Warm Sunset, Cool Moonlight, Matrix Green, Teal & Orange) ready in one click"
+    },
+    {
+      "aspect": "100% Local FFmpeg.wasm Grading vs. Cloud Color Grading Platforms",
+      "from": "Uploading multi-gigabyte camera originals to third-party web servers",
+      "to": "Private client-side FFmpeg colorbalance processing with selectable CRF quality and format"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Shadow Red and Midtone Red above +0.25 simultaneously on already-warm indoor tungsten footage, which can clip skin tones into orange.",
+    "For crisp Teal & Orange separation, keep shadows cool (negative Red, positive Blue) while lifting Midtone Red slightly so faces pop naturally against cool backgrounds.",
+    "Check the live status cast readout (Neutral, Teal & Orange, Warm Cast, Cool Cast, Green Tint) to confirm your manual tweaks match the intended mood.",
+    "Want multi-track timeline color grading with scopes and LUTs? Open ClipSafe's full Studio Editor (/editor)."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Color Balance (/app/color-balance)",
+      "text": "Select or drag-and-drop your MP4, MOV, WebM, or MKV clip directly into your browser."
+    },
+    {
+      "name": "Pick a Studio Color Balance Preset",
+      "text": "Choose Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange to apply calibrated shadow and midtone RGB offsets."
+    },
+    {
+      "name": "Fine-Tune Shadow & Midtone RGB Sliders",
+      "text": "Adjust Shadow Red/Green/Blue and Midtone Red/Green/Blue (-0.50 to +0.50) while monitoring live cast telemetry."
+    },
+    {
+      "name": "Select Quality CRF & Export Offline",
+      "text": "Choose your output quality and container format, then render locally via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe's Teal & Orange preset work?",
+      "answer": "It shifts shadows toward cool cyan-blue (-0.14 Red, +0.02 Green, +0.16 Blue) while warming midtones (+0.16 Red, +0.04 Green, -0.12 Blue) to create classic theatrical color contrast."
+    },
+    {
+      "question": "What FFmpeg filter powers the Color Balance tool?",
+      "answer": "ClipSafe uses FFmpeg's native colorbalance filter with bounded shadow (rs/gs/bs) and midtone (rm/gm/bm) parameters and automatic even-dimension scaling."
+    },
+    {
+      "question": "Can I combine Cool Moonlight with lower CRF for high-bitrate night exports?",
+      "answer": "Yes. Lowering CRF toward 16–18 preserves subtle blue-hour shadow gradients and minimizes banding in dark sky areas."
+    },
+    {
+      "question": "Does ClipSafe upload my video files when color balancing?",
+      "answer": "No. All color-balance previews and FFmpeg.wasm exports happen 100% locally on your device."
+    }
+  ],
+  "relatedPaths": [
+    "/app/color-balance",
+    "/editor",
+    "/guides/video-hue-shift-color-wheel-cyber-neon-presets-offline-browser"
+  ]
+}

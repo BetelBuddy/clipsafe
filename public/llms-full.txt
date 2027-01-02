@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 936 static SEO/AEO routes (203 tools across 15 categories + 724 local workflow guides)
+Prerendered Coverage: 940 static SEO/AEO routes (203 tools across 15 categories + 728 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -3030,6 +3030,22 @@ Open ClipSafe's standalone Sepia Tone tool (/app/sepia), drop your video file, a
 ### Invert Video Colors With Negative & X-Ray Monochrome Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-invert-negative-xray-high-contrast-presets-offline-browser
 Open ClipSafe's standalone Invert / Negative tool (/app/invert), load your clip locally, and click Classic Negative (1.00×), High-Contrast Negative (1.40×), X-Ray Monochrome (grayscale negate, 1.25×), or Soft Film Negative (0.85×). Fine-tune Invert Mode, Contrast (0.60–1.80×), and CRF quality with real-time CSS preview and 100% offline FFmpeg.wasm export.
+
+### Shape Stereo Audio With Passive Pultec Program EQ & Low-End Trick Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-pultec-passive-program-eq-low-end-trick-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Audio Mixer panel, and enable Passive Pultec Program EQ & Iron. Pick Mastering Low-End Trick, Broadcast Vocal Silk, Warm Transformer Glue, or Classic EQP-1A Smile to apply simultaneous low-frequency shelf boost and offset upper-bass attenuation, resonant high-frequency bell air, and push-pull transformer iron saturation completely offline in your browser.
+
+### Add Transformer Iron Warmth & Vocal Silk Air EQ Offline in Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-transformer-iron-warmth-vocal-silk-air-eq-offline-browser
+In ClipSafe's Studio Editor (/editor), open the Audio Mixer panel and expand Passive Pultec Program EQ & Iron. Choose Broadcast Vocal Silk or Warm Transformer Glue to pair broad 10–12 kHz resonant air lift and gentle 10–20 kHz top-end attenuation with push-pull tube and transformer iron hysteresis saturation—processed 100% locally in your browser with zero cloud uploads.
+
+### Color Balance Video With Teal & Orange, Sunset & Moonlight Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-color-balance-teal-orange-sunset-moonlight-presets-offline-browser
+Open ClipSafe's Color Balance tool (/app/color-balance), drop your video locally in the browser, and click Warm Sunset, Cool Moonlight, Matrix Green, or Teal & Orange—or dial independent Shadow and Midtone Red/Green/Blue sliders. ClipSafe displays live cast telemetry and renders your graded video locally via FFmpeg.wasm colorbalance with zero cloud uploads.
+
+### Shift Video Hue & Color Wheel With Cyber Neon & Teal Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-hue-shift-color-wheel-cyber-neon-presets-offline-browser
+Open ClipSafe's Hue Shift tool (/app/hue-shift), load your video locally in the browser, and select Warm Shift, Cool Teal, Cyber Neon, or Color Invert—or scrub Hue Rotation (-180° to +180°) and Saturation (0% to 250%) with real-time preview. ClipSafe exports your hue-shifted video offline via FFmpeg.wasm with zero cloud uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

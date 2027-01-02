@@ -542,6 +542,7 @@ import type { AudioImpulseDeclickRestorerConfig } from '@/lib/audioImpulseDeclic
 import type { AudioAzimuthPhaseAlignConfig } from '@/lib/audioAzimuthPhaseAlignEngine';
 import type { AudioFletcherMunsonContourConfig } from '@/lib/audioFletcherMunsonContourEngine';
 import type { AudioOptoLevelingAmpConfig } from '@/lib/audioOptoLevelingAmpEngine';
+import type { AudioPultecProgramEqConfig } from '@/lib/audioPultecProgramEqEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -602,6 +603,12 @@ const LazyAudioFletcherMunsonContourPanel = lazy(() =>
 const LazyAudioOptoLevelingAmpPanel = lazy(() =>
   import('./AudioOptoLevelingAmpPanel').then((mod) => ({
     default: mod.AudioOptoLevelingAmpPanel,
+  })),
+);
+
+const LazyAudioPultecProgramEqPanel = lazy(() =>
+  import('./AudioPultecProgramEqPanel').then((mod) => ({
+    default: mod.AudioPultecProgramEqPanel,
   })),
 );
 
@@ -855,6 +862,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioOptoLevelingAmpConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo Passive Pultec-Style Dual-Band Boost/Attenuate Program EQ & Transformer Iron Saturation config updates. */
+  onAudioPultecProgramEqChange?: (
+    config: Readonly<AudioPultecProgramEqConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -915,6 +927,7 @@ export function AudioMixerPanel({
   onAudioAzimuthPhaseAlignChange,
   onAudioFletcherMunsonContourChange,
   onAudioOptoLevelingAmpChange,
+  onAudioPultecProgramEqChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -15048,6 +15061,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioOptoLevelingAmpPanel
           onAudioOptoLevelingAmpChange={onAudioOptoLevelingAmpChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioPultecProgramEqPanel
+          onAudioPultecProgramEqChange={onAudioPultecProgramEqChange}
         />
       </Suspense>
 

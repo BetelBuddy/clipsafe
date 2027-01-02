@@ -7962,5 +7962,49 @@
     "subtitle": "Switch between full RGB color-negative inversion and radiographic X-Ray monochrome presets with live preview and status telemetry in ClipSafe (/app/invert).",
     "sourceFormat": "Music Videos, Sci-Fi Intros, Medical Explainers, or Darkroom Negative Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Color-Inverted or X-Ray Monochrome Negative MP4, WebM, or MOV Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-pultec-passive-program-eq-low-end-trick-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-pultec-passive-program-eq-low-end-trick-offline-browser",
+    "title": "Shape Stereo Audio With Passive Pultec Program EQ & Low-End Trick Offline | ClipSafe",
+    "description": "Use ClipSafe's passive Pultec-style dual-band boost/attenuate program EQ to apply the classic low-end trick, resonant high-band silk boost, and iron warmth—100% offline.",
+    "h1": "Shape Stereo Audio With Passive Pultec Program EQ & Low-End Trick Offline",
+    "subtitle": "Combine simultaneous LF boost and offset attenuation, resonant HF bell lift, independent HF shelf cut, and transformer iron saturation in ClipSafe (/editor).",
+    "sourceFormat": "Stereo Mix Buses, Broadcast Dialogue, Podcasts, Voiceovers, or Music Stems (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Program-EQ Sculpted Stereo Audio & Video With Pultec Low-End Punch (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-transformer-iron-warmth-vocal-silk-air-eq-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-transformer-iron-warmth-vocal-silk-air-eq-offline-browser",
+    "title": "Add Transformer Iron Warmth & Vocal Silk Air EQ Offline in Browser | ClipSafe",
+    "description": "Warm sterile digital voiceovers and stereo buses with ClipSafe's push-pull tube/transformer iron hysteresis saturation and silky 10–16 kHz passive bell EQ—zero uploads.",
+    "h1": "Add Transformer Iron Warmth & Vocal Silk Air EQ Offline in Browser",
+    "subtitle": "Sculpt magnetic iron core hysteresis warmth, 12 kHz broadcast vocal air, and smooth 20 kHz top-end roll-off locally in ClipSafe (/editor).",
+    "sourceFormat": "Podcasts, Narrations, Acoustic Recordings, YouTube Commentary, or Stereo Mixes (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Warm Analog-Voiced Stereo Audio & Video With Vocal Silk Presence (100% Offline)"
+  },
+  {
+    "path": "/guides/video-color-balance-teal-orange-sunset-moonlight-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-color-balance-teal-orange-sunset-moonlight-presets-offline-browser",
+    "title": "Color Balance Video With Teal & Orange, Sunset & Moonlight Presets Offline | ClipSafe",
+    "description": "Grade video shadows and midtones independently with Warm Sunset, Cool Moonlight, Matrix Green, and Teal & Orange presets locally in your browser—100% offline.",
+    "h1": "Color Balance Video With Teal & Orange, Sunset & Moonlight Presets Offline",
+    "subtitle": "Fine-tune Shadow and Midtone RGB balance with 4 studio presets, live cast telemetry, and zero-upload FFmpeg colorbalance rendering in ClipSafe (/app/color-balance).",
+    "sourceFormat": "Travel Vlogs, Cinema Trailers, Night Exteriors, Sci-Fi Clips, or Interviews (MP4, MOV, WebM, MKV)",
+    "targetFormat": "RGB Shadow/Midtone Color-Balanced MP4, WebM, or MOV Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-hue-shift-color-wheel-cyber-neon-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-hue-shift-color-wheel-cyber-neon-presets-offline-browser",
+    "title": "Shift Video Hue & Color Wheel With Cyber Neon & Teal Presets Offline | ClipSafe",
+    "description": "Rotate video hues by any degree (-180° to +180°) and boost saturation using Warm Shift, Cool Teal, Cyber Neon, and Color Invert presets locally in your browser—zero uploads.",
+    "h1": "Shift Video Hue & Color Wheel With Cyber Neon & Teal Presets Offline",
+    "subtitle": "Preview real-time color-wheel rotations and saturation adjustments with 4 studio presets and offline FFmpeg hue rendering in ClipSafe (/app/hue-shift).",
+    "sourceFormat": "Music Videos, Gaming Highlights, Synthwave Edits, Product Demos, or Title Cards (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Hue-Rotated & Saturation-Graded MP4, WebM, or MOV Video (100% Offline)"
   }
 ]
