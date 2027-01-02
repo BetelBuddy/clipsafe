@@ -557,6 +557,7 @@ import type { VideoHeatHazeRefractionConfig } from '@/lib/videoHeatHazeRefractio
 import type { VideoHalationBokehSwirlConfig } from '@/lib/videoHalationBokehSwirlEngine';
 import type { VideoInfraredThermalNightVisionConfig } from '@/lib/videoInfraredThermalNightVisionEngine';
 import type { VideoDarkroomCollodionToningConfig } from '@/lib/videoDarkroomCollodionToningEngine';
+import type { VideoDichroicPolarizerConfig } from '@/lib/videoDichroicPolarizerEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -580,6 +581,12 @@ const LazyVideoInfraredThermalNightVisionPanel = lazy(() =>
 const LazyVideoDarkroomCollodionToningPanel = lazy(() =>
   import('./VideoDarkroomCollodionToningPanel').then((mod) => ({
     default: mod.VideoDarkroomCollodionToningPanel,
+  })),
+);
+
+const LazyVideoDichroicPolarizerPanel = lazy(() =>
+  import('./VideoDichroicPolarizerPanel').then((mod) => ({
+    default: mod.VideoDichroicPolarizerPanel,
   })),
 );
 
@@ -814,6 +821,11 @@ export interface VideoScopesPanelProps {
     config: VideoDarkroomCollodionToningConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Dichroic Polarizer, Specular Glare Cut & Sky-Foliage Contrast settings change. */
+  onVideoDichroicPolarizerChange?: (
+    config: VideoDichroicPolarizerConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -964,6 +976,7 @@ export function VideoScopesPanel({
   onVideoHalationBokehSwirlChange,
   onVideoInfraredThermalNightVisionChange,
   onVideoDarkroomCollodionToningChange,
+  onVideoDichroicPolarizerChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16492,6 +16505,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoDarkroomCollodionToningPanel
           onVideoDarkroomCollodionToningChange={onVideoDarkroomCollodionToningChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoDichroicPolarizerPanel
+          onVideoDichroicPolarizerChange={onVideoDichroicPolarizerChange}
         />
       </Suspense>
 

@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 892 static SEO/AEO routes (203 tools across 15 categories + 680 local workflow guides)
+Prerendered Coverage: 896 static SEO/AEO routes (203 tools across 15 categories + 684 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2854,6 +2854,22 @@ Open ClipSafe's Audio Compressor tool (/app/compressor), drop your video or audi
 ### Sculpt Video & Voice Audio With 5-Band Equalizer Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-5-band-equalizer-voice-clarity-warm-radio-presets-offline-browser
 Open ClipSafe's 5-Band Equalizer tool (/app/equalizer), drop your video or audio file, and click one of 4 studio curves: Voice Clarity (cuts 60 Hz/230 Hz mud, boosts 3.5 kHz presence), Bass & Sparkle (V-Shape), Warm Radio (rich 60–230 Hz chest tone), or Flat Neutral. ClipSafe runs five chained FFmpeg parametric equalizer bands locally with lossless video stream copy—100% offline.
+
+### Cut Specular Water & Glass Glare With Optical Dichroic Polarizer Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-dichroic-polarizer-specular-glare-cut-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Optical Dichroic Polarizer, Glare Cut & Sky-Foliage Contrast panel inside Video Scopes, and choose Coastal Glare Cut or Linear Brewster mode. Dial Polarizer Rotation (0–180°), Specular Glare Cut, Optical Density Compensation (-2.5 to +1.0 EV), and Highlight Rolloff with live Malus % and Glare dB telemetry—100% locally in your browser with zero uploads.
+
+### Deepen Rayleigh Blue Skies & Foliage Chlorophyll Contrast Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-rayleigh-sky-deepening-foliage-chlorophyll-contrast-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand the Optical Dichroic Polarizer, Glare Cut & Sky-Foliage Contrast panel in Video Scopes, and select Alpine Rayleigh Sky, Rainforest Chlorophyll, or Golden Hour Dichroic. Balance Rayleigh Sky Deepening, Foliage Chlorophyll Contrast, Polarizer Rotation (0–180°), and Dry/Wet Mix with live Sky EV and Foliage % telemetry—100% offline in your browser.
+
+### Boost Video & Podcast Bass With Warm, Club & Sub-Bass Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-bass-boost-podcast-club-sub-bass-presets-offline-browser
+Open ClipSafe's Bass Boost tool (/app/bass-boost), drop your MP4, MOV, WebM, MP3, or WAV file, and choose one of 4 studio presets: Warm Podcast (+4 dB at 110 Hz), Punchy Music (+8 dB at 100 Hz), Club Punch (+10 dB at 90 Hz), or Sub Bass (+14 dB at 65 Hz). Fine-tune Bass Gain (-12 to +20 dB), Center Frequency (40–250 Hz), and Audio Bitrate—100% locally in your browser while copying the video stream losslessly.
+
+### Brighten Vocals & Tame Harshness With Treble Boost Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-treble-boost-vocal-presence-sparkle-air-presets-offline-browser
+Open ClipSafe's Treble Boost tool (/app/treble-boost), load your MP4, MOV, WebM, WAV, or MP3 file, and pick from 4 studio presets: Vocal Presence (+5 dB at 3.5 kHz), Podcast Clarity (+4 dB at 4.5 kHz), Sparkle & Air (+8 dB at 6 kHz), or Tame Harshness (-5 dB at 5 kHz). Customize Treble Gain (-12 to +18 dB), Shelf Frequency (2–10 kHz), and Audio Bitrate—100% offline while copying video losslessly.
 
 ## Complete Tool Catalog (203 Tools)
 

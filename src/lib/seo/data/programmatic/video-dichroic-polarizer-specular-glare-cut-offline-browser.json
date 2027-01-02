@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-dichroic-polarizer-specular-glare-cut-offline-browser",
+  "routeType": "guides",
+  "slug": "video-dichroic-polarizer-specular-glare-cut-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/exposure-fix",
+  "secondaryCtaLabel": "Open Exposure Fix Tool",
+  "title": "Cut Specular Water & Glass Glare With Optical Dichroic Polarizer Offline | ClipSafe",
+  "description": "Simulate circular CPL and 90° linear Brewster optical polarizers in your browser to cut harsh water and glass reflections with live Malus telemetry—100% offline.",
+  "h1": "Cut Specular Water & Glass Glare With Optical Dichroic Polarizer Offline",
+  "subtitle": "Suppress distracting surface reflections on oceans, windshields, and studio glass with rotation angle, optical density compensation, and highlight rolloff inside ClipSafe's Studio Editor (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Optical Dichroic Polarizer, Glare Cut & Sky-Foliage Contrast panel inside Video Scopes, and choose Coastal Glare Cut or Linear Brewster mode. Dial Polarizer Rotation (0–180°), Specular Glare Cut, Optical Density Compensation (-2.5 to +1.0 EV), and Highlight Rolloff with live Malus % and Glare dB telemetry—100% locally in your browser with zero uploads.",
+  "sourceFormat": "Outdoor Drone, Coastal Water, Automotive Windshield, or Travel Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Specular Glare-Cut Polarized Video With Verbatim Alpha (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Brewster Specular Masking vs. Global Contrast Crushing",
+      "from": "Global brightness and contrast drops that muddy shadow detail while leaving white surface glare intact",
+      "to": "Luminance-and-desaturation specular detection weighted by Malus's law angular coupling to suppress veiling glare and recover underlying chroma"
+    },
+    {
+      "aspect": "Filter-Factor Exposure Compensation & Soft Shoulder vs. Hard Clipping",
+      "from": "Harsh digital highlight clipping on sunlit waves and glass reflections",
+      "to": "Optical density EV compensation paired with a Reinhard-style highlight shoulder rolloff above 68% luminance"
+    },
+    {
+      "aspect": "Browser-Local Optical Polarizer vs. Cloud Grading & Paid Plugins",
+      "from": "Uploading multi-gigabyte drone clips or buying desktop optical filter packs",
+      "to": "Zero-upload client-side RGBA dichroic processing with 4 studio presets, deterministic output, and exact bit-identical bypass"
+    }
+  ],
+  "pitfalls": [
+    "Set Polarizer Rotation near 85°–95° in Linear Brewster mode to achieve peak Malus's law specular extinction on horizontal water and glass planes.",
+    "Pair strong Specular Glare Cut (75%–90%) with modest Optical Density Compensation (-0.25 to -0.45 EV) so shadows remain open while highlights settle.",
+    "Keep Highlight Rolloff between 40% and 65% on high-contrast sunlit surf or car windshields to avoid flat gray specular patches.",
+    "Use the Bypass toggle to A/B check skin tones and midtone saturation against your original camera source before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—all processing stays 100% on your device."
+    },
+    {
+      "name": "Expand Optical Dichroic Polarizer, Glare Cut & Sky-Foliage Contrast",
+      "text": "Open the Video Scopes dock and expand the Optical Dichroic Polarizer panel."
+    },
+    {
+      "name": "Select Coastal Glare Cut or Linear Brewster Mode",
+      "text": "Click Coastal Glare Cut, then fine-tune Polarizer Rotation, Specular Glare Cut, Optical Density EV, and Highlight Rolloff."
+    },
+    {
+      "name": "Verify Malus & Glare Telemetry & Export Offline",
+      "text": "Check the live Malus %, Glare dB, Sky EV, and Foliage % badges, then export locally with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Polarizer Rotation (0–180°) change the glare-cut effect?",
+      "answer": "It models Malus's law angular coupling so 0° and 180° apply minimal orthogonal filtering while rotating toward 90° reaches peak Brewster specular reflection suppression."
+    },
+    {
+      "question": "When should I use Linear Brewster instead of Circular CPL?",
+      "answer": "Linear Brewster applies a steeper specular extinction slope ideal for bright ocean surf, lakes, and glass storefronts, while Circular CPL balances glare cut with deep Rayleigh skies."
+    },
+    {
+      "question": "Does the optical polarizer engine alter alpha transparency or mutate source frames?",
+      "answer": "No. The pure zero-dependency RGBA engine is non-mutating, preserves alpha channels verbatim, and produces an exact bit-identical copy whenever bypassed."
+    },
+    {
+      "question": "Are my drone or camera videos uploaded to any server?",
+      "answer": "Never. ClipSafe runs 100% locally in your browser with zero cloud uploads, zero accounts, and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/exposure-fix",
+    "/guides/video-rayleigh-sky-deepening-foliage-chlorophyll-contrast-offline-browser"
+  ]
+}

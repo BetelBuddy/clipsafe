@@ -374,10 +374,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Warm Podcast (+4 dB)', values: { gain: 4, freq: 110 } },
-      { label: 'Punchy Music (+8 dB)', values: { gain: 8, freq: 100 } },
-      { label: 'Club Punch (+10 dB)', values: { gain: 10, freq: 90 } },
-      { label: 'Sub Bass (+14 dB)', values: { gain: 14, freq: 65 } },
+      {
+        label: 'Warm Podcast (+4 dB)',
+        description:
+          'Subtle +4 dB low-shelf warmth centered at 110 Hz that enriches thin spoken-word microphones without muddying dialogue.',
+        values: { gain: 4, freq: 110 },
+      },
+      {
+        label: 'Punchy Music (+8 dB)',
+        description:
+          'Balanced +8 dB bass shelf at 100 Hz adding tight kick-drum weight and musical low-end body for vlogs and music videos.',
+        values: { gain: 8, freq: 100 },
+      },
+      {
+        label: 'Club Punch (+10 dB)',
+        description:
+          'Energetic +10 dB dancefloor low-end lift at 90 Hz designed for EDM edits, sports highlights, and high-impact reels.',
+        values: { gain: 10, freq: 90 },
+      },
+      {
+        label: 'Sub Bass (+14 dB)',
+        description:
+          'Deep +14 dB sub-octave rumble focused at 65 Hz delivering cinema-trailer and subwoofer chest thump while copying video.',
+        values: { gain: 14, freq: 65 },
+      },
     ]),
     getLiveStatus: (p) => {
       const gain = sanitizeNumber(p.gain, 8, -12, 20);
@@ -413,10 +433,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Vocal Presence (+5 dB)', values: { gain: 5, freq: 3500 } },
-      { label: 'Podcast Clarity (+4 dB)', values: { gain: 4, freq: 4500 } },
-      { label: 'Sparkle & Air (+8 dB)', values: { gain: 8, freq: 6000 } },
-      { label: 'Tame Harshness (-5 dB)', values: { gain: -5, freq: 5000 } },
+      {
+        label: 'Vocal Presence (+5 dB)',
+        description:
+          'Focused +5 dB presence shelf at 3.5 kHz that brings muffled consonants and speaking voices forward over background beds.',
+        values: { gain: 5, freq: 3500 },
+      },
+      {
+        label: 'Podcast Clarity (+4 dB)',
+        description:
+          'Clean +4 dB upper-midrange lift at 4.5 kHz restoring studio condenser crispness to lapel mics and remote interviews.',
+        values: { gain: 4, freq: 4500 },
+      },
+      {
+        label: 'Sparkle & Air (+8 dB)',
+        description:
+          'Silky +8 dB high-frequency air shelf at 6 kHz adding acoustic shimmer, cymbal sheen, and hi-fi sheen to music mixes.',
+        values: { gain: 8, freq: 6000 },
+      },
+      {
+        label: 'Tame Harshness (-5 dB)',
+        description:
+          'Gentle -5 dB high-shelf attenuation at 5 kHz smoothing piercing sibilance, brittle room reflections, and tinny phone mics.',
+        values: { gain: -5, freq: 5000 },
+      },
     ]),
     getLiveStatus: (p) => {
       const gain = sanitizeNumber(p.gain, 6, -12, 18);

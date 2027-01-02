@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-rayleigh-sky-deepening-foliage-chlorophyll-contrast-offline-browser",
+  "routeType": "guides",
+  "slug": "video-rayleigh-sky-deepening-foliage-chlorophyll-contrast-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/color-balance",
+  "secondaryCtaLabel": "Open Color Balance Tool",
+  "title": "Deepen Rayleigh Blue Skies & Foliage Chlorophyll Contrast Offline | ClipSafe",
+  "description": "Transform washed-out daylight landscapes with Circular CPL Rayleigh sky deepening, Foliage Enhancing chlorophyll contrast, and Warm Gold-N-Blue dichroic presets—100% offline.",
+  "h1": "Deepen Rayleigh Blue Skies & Foliage Chlorophyll Contrast Offline",
+  "subtitle": "Carve rich cobalt skies, lush emerald forest canopies, and warm golden-hour dichroic reflections inside ClipSafe's Studio Editor (/editor) with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), expand the Optical Dichroic Polarizer, Glare Cut & Sky-Foliage Contrast panel in Video Scopes, and select Alpine Rayleigh Sky, Rainforest Chlorophyll, or Golden Hour Dichroic. Balance Rayleigh Sky Deepening, Foliage Chlorophyll Contrast, Polarizer Rotation (0–180°), and Dry/Wet Mix with live Sky EV and Foliage % telemetry—100% offline in your browser.",
+  "sourceFormat": "Landscape, Hiking, Real Estate, Nature Documentary, or Travel Video (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Polarized Deep-Sky & Chlorophyll-Separated Landscape Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Rayleigh Sky-Blue Deepening vs. Global Saturation Sliders",
+      "from": "Oversaturated skin tones and neon artifacts when cranking global saturation to rescue pale daytime skies",
+      "to": "Selective blue-excess Rayleigh sky darkening that enriches cobalt skies and cloud contrast while leaving neutral subjects clean"
+    },
+    {
+      "aspect": "Botanical Foliage Chlorophyll Separation vs. Muddy Green Casts",
+      "from": "Washed-out waxy leaf reflections that make forests look flat and hazy under midday sun",
+      "to": "Green-excess chlorophyll polarizer stripping leaf sheen while separating deep emerald greens from warm sunlit earth and bark"
+    },
+    {
+      "aspect": "Warm Gold-N-Blue Dichroic Retarder vs. Basic Split Toning",
+      "from": "Uniform tint overlays that contaminate blue skies with yellow casts",
+      "to": "Singh-Ray style dichroic retardation that warms polarized non-blue mid-highlights into amber gold while holding deep cobalt skies"
+    }
+  ],
+  "pitfalls": [
+    "Avoid pushing Rayleigh Sky Deepening past 85% on ultra-wide drone shots where natural atmospheric haze already creates a strong sky gradient.",
+    "Use Rainforest Chlorophyll mode with Foliage Chlorophyll Contrast at 75%–90% to remove waxy sheen from wet leaves without clipping shadow greens.",
+    "Dial Dry / Wet Mix to 80%–92% in Golden Hour Dichroic mode to keep natural skin-tone fidelity alongside warm amber reflections.",
+    "Inspect the Sky EV and Foliage % telemetry badges alongside Video Scopes histograms to ensure cloud highlights stay safely below clipping."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Video Editor (/editor)",
+      "text": "Load your landscape or travel video locally in the browser with zero uploads."
+    },
+    {
+      "name": "Expand Optical Dichroic Polarizer in Video Scopes",
+      "text": "Open the Video Scopes panel and expand Optical Dichroic Polarizer, Glare Cut & Sky-Foliage Contrast."
+    },
+    {
+      "name": "Pick Alpine Rayleigh Sky, Rainforest Chlorophyll, or Golden Hour Dichroic",
+      "text": "Apply a studio preset, then refine Rayleigh Sky Deepening, Foliage Chlorophyll Contrast, and Highlight Rolloff."
+    },
+    {
+      "name": "Review Telemetry & Export Locally",
+      "text": "Compare with Bypass, verify bounded FFmpeg filtergraph parity, and export offline with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Rayleigh Sky Deepening avoid tinting white clouds blue?",
+      "answer": "It gates its blue-channel darkening and cobalt enrichment on blue-excess chroma, so neutral white clouds remain clean while pale blue sky patches deepen naturally."
+    },
+    {
+      "question": "What does the Warm Gold-N-Blue dichroic mode simulate?",
+      "answer": "It emulates classic gold-and-blue optical dichroic retarders by shifting polarized non-blue mid-highlights toward warm amber gold while preserving deep cobalt skies."
+    },
+    {
+      "question": "Can I combine Sky Deepening and Foliage Contrast in one pass?",
+      "answer": "Yes. Both selectors operate independently in a single deterministic RGBA pass and map cleanly to bounded FFmpeg eq and colorbalance filtergraphs."
+    },
+    {
+      "question": "Is ClipSafe completely free and offline for landscape color grading?",
+      "answer": "Yes. Every optical grading pass runs 100% client-side in your browser with no account, no cloud queue, and no watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/color-balance",
+    "/guides/video-dichroic-polarizer-specular-glare-cut-offline-browser"
+  ]
+}

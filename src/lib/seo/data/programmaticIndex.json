@@ -7478,5 +7478,49 @@
     "subtitle": "Shape 60 Hz sub-bass, 230 Hz warmth, 1 kHz midrange, 3.5 kHz presence, and 12 kHz air without re-encoding video using ClipSafe's 5-Band Equalizer (/app/equalizer)—zero uploads.",
     "sourceFormat": "Interviews, Podcasts, Tutorials, Music Videos, or Screen Recordings (MP4, MOV, WebM, WAV, MP3)",
     "targetFormat": "5-Band Equalized Audio & Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-dichroic-polarizer-specular-glare-cut-offline-browser",
+    "routeType": "guides",
+    "slug": "video-dichroic-polarizer-specular-glare-cut-offline-browser",
+    "title": "Cut Specular Water & Glass Glare With Optical Dichroic Polarizer Offline | ClipSafe",
+    "description": "Simulate circular CPL and 90° linear Brewster optical polarizers in your browser to cut harsh water and glass reflections with live Malus telemetry—100% offline.",
+    "h1": "Cut Specular Water & Glass Glare With Optical Dichroic Polarizer Offline",
+    "subtitle": "Suppress distracting surface reflections on oceans, windshields, and studio glass with rotation angle, optical density compensation, and highlight rolloff inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Outdoor Drone, Coastal Water, Automotive Windshield, or Travel Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Specular Glare-Cut Polarized Video With Verbatim Alpha (100% Offline)"
+  },
+  {
+    "path": "/guides/video-rayleigh-sky-deepening-foliage-chlorophyll-contrast-offline-browser",
+    "routeType": "guides",
+    "slug": "video-rayleigh-sky-deepening-foliage-chlorophyll-contrast-offline-browser",
+    "title": "Deepen Rayleigh Blue Skies & Foliage Chlorophyll Contrast Offline | ClipSafe",
+    "description": "Transform washed-out daylight landscapes with Circular CPL Rayleigh sky deepening, Foliage Enhancing chlorophyll contrast, and Warm Gold-N-Blue dichroic presets—100% offline.",
+    "h1": "Deepen Rayleigh Blue Skies & Foliage Chlorophyll Contrast Offline",
+    "subtitle": "Carve rich cobalt skies, lush emerald forest canopies, and warm golden-hour dichroic reflections inside ClipSafe's Studio Editor (/editor) with zero uploads.",
+    "sourceFormat": "Landscape, Hiking, Real Estate, Nature Documentary, or Travel Video (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Polarized Deep-Sky & Chlorophyll-Separated Landscape Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-bass-boost-podcast-club-sub-bass-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-bass-boost-podcast-club-sub-bass-presets-offline-browser",
+    "title": "Boost Video & Podcast Bass With Warm, Club & Sub-Bass Presets Offline | ClipSafe",
+    "description": "Add low-end warmth or deep sub-bass punch using 4 curated Bass Boost presets—Warm Podcast, Punchy Music, Club Punch, and Sub Bass—100% offline with stream-copied video.",
+    "h1": "Boost Video & Podcast Bass With Warm, Club & Sub-Bass Presets Offline",
+    "subtitle": "Enhance thin voice recordings, music videos, and cinema trailers without re-encoding video using ClipSafe's Bass Boost tool (/app/bass-boost)—zero uploads and zero watermarks.",
+    "sourceFormat": "Podcasts, YouTube Vlogs, Music Videos, Sports Highlights, or Voiceovers (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Bass-Enhanced Audio & Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-treble-boost-vocal-presence-sparkle-air-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-treble-boost-vocal-presence-sparkle-air-presets-offline-browser",
+    "title": "Brighten Vocals & Tame Harshness With Treble Boost Presets Offline | ClipSafe",
+    "description": "Restore crisp vocal presence, podcast clarity, and hi-fi air—or smooth harsh sibilance—using 4 curated Treble Boost presets 100% offline with stream-copied video.",
+    "h1": "Brighten Vocals & Tame Harshness With Treble Boost Presets Offline",
+    "subtitle": "Lift muffled dialogue, add 6 kHz acoustic sparkle, or soften brittle phone mics without re-encoding video using ClipSafe's Treble Boost tool (/app/treble-boost)—zero uploads.",
+    "sourceFormat": "Interviews, Podcasts, Tutorials, Acoustic Music, or Screen Recordings (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Treble-Sculpted Audio & Stream-Copied Video (100% Offline)"
   }
 ]
