@@ -455,10 +455,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Light Clean', values: { method: 'hqdn3d', lumaSpatial: 2, chromaSpatial: 1.5, lumaTemporal: 3 } },
-      { label: 'Balanced 3D', values: { method: 'hqdn3d', lumaSpatial: 4, chromaSpatial: 3, lumaTemporal: 6 } },
-      { label: 'Heavy Low-Light', values: { method: 'hqdn3d', lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 } },
-      { label: 'Studio NL-Means', values: { method: 'nlmeans', lumaSpatial: 5 } },
+      {
+        label: 'Light Clean',
+        description:
+          'Gentle 3D spatial-temporal hqdn3d pass (2/1.5/3) that lifts mild ISO shimmer from well-lit DSLR and mirrorless footage while preserving crisp skin and fabric texture.',
+        values: { method: 'hqdn3d', lumaSpatial: 2, chromaSpatial: 1.5, lumaTemporal: 3 },
+      },
+      {
+        label: 'Balanced 3D',
+        description:
+          'Versatile everyday hqdn3d denoising (4/3/6) tuned for indoor interviews, screen-plus-webcam recordings, and slightly compressed 1080p/4K social clips.',
+        values: { method: 'hqdn3d', lumaSpatial: 4, chromaSpatial: 3, lumaTemporal: 6 },
+      },
+      {
+        label: 'Heavy Low-Light',
+        description:
+          'Aggressive spatial-temporal hqdn3d cleanup (9/7/12) designed to rescue high-ISO night video, dark venue shoots, and noisy smartphone clips without cloud uploads.',
+        values: { method: 'hqdn3d', lumaSpatial: 9, chromaSpatial: 7, lumaTemporal: 12 },
+      },
+      {
+        label: 'Studio NL-Means',
+        description:
+          'High-precision Non-Local Means patch-matching denoiser (strength 6.0) that removes stubborn chroma blotches and sensor grain while retaining fine architectural edges.',
+        values: { method: 'nlmeans', lumaSpatial: 5 },
+      },
     ]),
     getLiveStatus: (p) => {
       const method = sanitizeOption(p.method, ['hqdn3d', 'nlmeans'] as const, 'hqdn3d');
@@ -506,10 +526,30 @@ export const COLOR_FILTERS_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Film', values: { angle: 0.35, mode: 'forward' } },
-      { label: 'Cinema Focus', values: { angle: 0.6, mode: 'forward' } },
-      { label: 'Dramatic', values: { angle: 0.85, mode: 'forward' } },
-      { label: 'Bright Halo', values: { angle: 0.5, mode: 'backward' } },
+      {
+        label: 'Subtle Film',
+        description:
+          'Natural 0.35 rad forward corner falloff modeled after vintage prime glass to softly frame talking-head interviews and documentary shots without darkening shadows.',
+        values: { angle: 0.35, mode: 'forward' },
+      },
+      {
+        label: 'Cinema Focus',
+        description:
+          'Balanced 0.60 rad theatrical vignette that draws viewer attention toward the center subject in narrative scenes, product reels, and graded b-roll sequences.',
+        values: { angle: 0.6, mode: 'forward' },
+      },
+      {
+        label: 'Dramatic',
+        description:
+          'Deep 0.85 rad spotlight-style corner darkening crafted for moody noir sequences, stage performances, music videos, and high-contrast dramatic reveals.',
+        values: { angle: 0.85, mode: 'forward' },
+      },
+      {
+        label: 'Bright Halo',
+        description:
+          'Reverse 0.50 rad backward vignette that gently lifts outer frame edges into an airy white halo for dream sequences, wedding highlights, and nostalgic promos.',
+        values: { angle: 0.5, mode: 'backward' },
+      },
     ]),
     getLiveStatus: (p) => {
       const angle = clampNum(p.angle, 0.5, 0.1, 1.4, 2);

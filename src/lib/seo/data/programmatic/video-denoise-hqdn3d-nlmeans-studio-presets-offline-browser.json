@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-denoise-hqdn3d-nlmeans-studio-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-denoise-hqdn3d-nlmeans-studio-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/denoise",
+  "ctaLabel": "Open Denoise Video Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Denoise Low-Light Video With hqdn3d & NL-Means Studio Presets Offline | ClipSafe",
+  "description": "Clean high-ISO sensor noise and compression grain using 4 calibrated studio presets—Light Clean, Balanced 3D, Heavy Low-Light, and Studio NL-Means—100% offline in your browser.",
+  "h1": "Denoise Low-Light Video With hqdn3d & NL-Means Studio Presets Offline",
+  "subtitle": "Remove luminance grain and chroma blotches cleanly with fast 3D spatial-temporal hqdn3d or high-precision Non-Local Means in ClipSafe (/app/denoise).",
+  "directAnswer": "Open ClipSafe's Denoise Video tool (/app/denoise), drop your noisy MP4, MOV, or WebM clip, and select one of 4 studio presets: Light Clean (2/1.5/3 hqdn3d), Balanced 3D (4/3/6 hqdn3d), Heavy Low-Light (9/7/12 hqdn3d), or Studio NL-Means (strength 6.0 patch-matching). Inspect the live status telemetry readout and export locally via FFmpeg.wasm with zero uploads.",
+  "sourceFormat": "High-ISO Night Video, Indoor Interviews, Webcam Clips, Action Cams, or Smartphone Footage (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Clean Denoised MP4/WebM Video With Even-Dimension Safety (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Denoise Presets vs. Plastic Over-Smoothed Footage",
+      "from": "Cranking generic blur sliders that erase skin pores, hair detail, and architectural textures",
+      "to": "Purpose-built Light Clean, Balanced 3D, Heavy Low-Light, and Studio NL-Means presets tuned for real camera sensor noise"
+    },
+    {
+      "aspect": "Fast 3D hqdn3d + Precision Non-Local Means vs. Single Fixed Filter",
+      "from": "Being forced to choose between blurry spatial smoothing or painfully slow cloud queues",
+      "to": "Use fast spatial-temporal hqdn3d for everyday clips or switch to Non-Local Means (nlmeans) when edge preservation is critical"
+    },
+    {
+      "aspect": "100% Offline Browser Processing vs. Cloud AI Denoisers",
+      "from": "Uploading gigabytes of private client footage to paid cloud servers with per-minute credit fees",
+      "to": "Zero-upload FFmpeg.wasm denoising right on your own computer with zero accounts and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Start with Light Clean or Balanced 3D on talking-head interviews so temporal smoothing removes ISO flicker without creating ghosting during fast hand gestures.",
+    "Reserve Heavy Low-Light (9/7/12 hqdn3d) for genuinely noisy night shoots or dark concert clips where chroma speckle dominates shadows.",
+    "Switch to Studio NL-Means when cleaning stubborn color blotches on static architecture or product shots where sharp edges matter most.",
+    "Pair denoising with a slight CRF 18–20 quality setting so H.264 compression does not re-introduce blocking artifacts in smooth gradients."
+  ],
+  "howTo": [
+    {
+      "name": "Drop Your Noisy Clip Into ClipSafe Denoise (/app/denoise)",
+      "text": "Load your MP4, MOV, or WebM file directly in /app/denoise—no files are ever uploaded to a server."
+    },
+    {
+      "name": "Pick a Calibrated Studio Denoise Preset",
+      "text": "Click Light Clean, Balanced 3D, Heavy Low-Light, or Studio NL-Means to configure the optimal algorithm and spatial/temporal strength."
+    },
+    {
+      "name": "Fine-Tune Luma, Chroma & Temporal Sliders",
+      "text": "Adjust Spatial Luma Denoise, Spatial Chroma Denoise, and Temporal Smoothness while confirming the live status telemetry readout."
+    },
+    {
+      "name": "Export Your Clean Video Locally",
+      "text": "Click export to process locally with FFmpeg.wasm and download your denoised, watermark-free clip."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "When should I use hqdn3d vs. Non-Local Means (nlmeans) in /app/denoise?",
+      "answer": "Use hqdn3d for fast, smooth spatial-temporal denoising on interviews and everyday footage; choose nlmeans (Studio NL-Means) for higher-precision patch matching that preserves fine edges."
+    },
+    {
+      "question": "Does ClipSafe's Denoise Video tool support high-ISO smartphone and webcam clips?",
+      "answer": "Yes. Balanced 3D and Heavy Low-Light target both luma grain and color chroma blotches common in small-sensor smartphone and webcam recordings."
+    },
+    {
+      "question": "Will my denoised video keep compatible even dimensions for playback?",
+      "answer": "Yes. ClipSafe automatically wraps the denoise filtergraph with even-dimension safety so exported MP4 and WebM files play smoothly across all devices."
+    },
+    {
+      "question": "Are my private videos uploaded to any server during denoising?",
+      "answer": "Never. Everything runs 100% offline inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/denoise",
+    "/editor",
+    "/guides/video-vignette-cinema-focus-bright-halo-presets-offline-browser"
+  ]
+}

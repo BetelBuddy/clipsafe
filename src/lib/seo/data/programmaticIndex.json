@@ -7742,5 +7742,49 @@
     "subtitle": "Recover fine micro-contrast in screen recordings, soft camera clips, and archival footage with selectable 3×3, 5×5, and 7×7 luma unsharp kernels in ClipSafe (/app/sharpen).",
     "sourceFormat": "Soft Camera Footage, Screen Recordings, Compressed Web Clips, or Upscaled Archives (MP4, MOV, WebM, MKV)",
     "targetFormat": "Luma-Sharpened High-Clarity MP4/WebM Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-catadioptric-mirror-lens-donut-bokeh-offline-browser",
+    "routeType": "guides",
+    "slug": "video-catadioptric-mirror-lens-donut-bokeh-offline-browser",
+    "title": "Add Catadioptric Mirror-Lens Donut Bokeh to Video Offline | ClipSafe",
+    "description": "Emulate 500mm f/8 reflex mirror-lens hollow donut bokeh rings, secondary-mirror central obstruction, and specular highlight sparkle—100% offline in your browser.",
+    "h1": "Add Catadioptric Mirror-Lens Donut Bokeh to Video Offline",
+    "subtitle": "Create authentic hollow annular bokeh rings with Reflex 500mm f/8 and Macro Donut Sparkle optical presets inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "Cinema Footage, Night City Lights, Music Videos, Nature Clips, or Macro Reels (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Catadioptric Donut Bokeh Video With Verbatim Alpha & Deterministic Export (100% Offline)"
+  },
+  {
+    "path": "/guides/video-telephoto-mirror-lens-vignette-vintage-mto-offline-browser",
+    "routeType": "guides",
+    "slug": "video-telephoto-mirror-lens-vignette-vintage-mto-offline-browser",
+    "title": "Emulate Vintage MTO 1000mm Mirror-Lens Vignette & Telephoto Glow Offline | ClipSafe",
+    "description": "Recreate vintage Russian MTO Maksutov-Cassegrain mirror-lens vignetting, atmospheric telephoto compression, and warm/cool veiling flare—100% offline in your browser.",
+    "h1": "Emulate Vintage MTO 1000mm Mirror-Lens Vignette & Telephoto Glow Offline",
+    "subtitle": "Shape authentic cosine-fourth corner falloff, subtle veiling flare, and narrative telephoto compression with Vintage MTO 1000mm and Cinema Tele Mirror presets in ClipSafe (/editor).",
+    "sourceFormat": "Narrative Cinema, Wildlife, Travel Reels, Music Videos, or Retro Short Films (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Vintage Mirror-Lens Telephoto Graded Video (100% Local Export)"
+  },
+  {
+    "path": "/guides/video-denoise-hqdn3d-nlmeans-studio-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-denoise-hqdn3d-nlmeans-studio-presets-offline-browser",
+    "title": "Denoise Low-Light Video With hqdn3d & NL-Means Studio Presets Offline | ClipSafe",
+    "description": "Clean high-ISO sensor noise and compression grain using 4 calibrated studio presets—Light Clean, Balanced 3D, Heavy Low-Light, and Studio NL-Means—100% offline in your browser.",
+    "h1": "Denoise Low-Light Video With hqdn3d & NL-Means Studio Presets Offline",
+    "subtitle": "Remove luminance grain and chroma blotches cleanly with fast 3D spatial-temporal hqdn3d or high-precision Non-Local Means in ClipSafe (/app/denoise).",
+    "sourceFormat": "High-ISO Night Video, Indoor Interviews, Webcam Clips, Action Cams, or Smartphone Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Clean Denoised MP4/WebM Video With Even-Dimension Safety (100% Offline)"
+  },
+  {
+    "path": "/guides/video-vignette-cinema-focus-bright-halo-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-vignette-cinema-focus-bright-halo-presets-offline-browser",
+    "title": "Add Cinematic Video Vignette & Bright Halo Presets Offline | ClipSafe",
+    "description": "Frame subjects with 4 calibrated video vignette presets—Subtle Film (0.35 rad), Cinema Focus (0.60 rad), Dramatic (0.85 rad), and Bright Halo (0.50 rad reverse)—100% offline in your browser.",
+    "h1": "Add Cinematic Video Vignette & Bright Halo Presets Offline",
+    "subtitle": "Guide viewer attention with classic darkened cinema edges or airy reverse bright-halo framing using FFmpeg vignette presets in ClipSafe (/app/vignette).",
+    "sourceFormat": "Interviews, Product Reels, Wedding Highlights, Documentary Shots, or Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cinematic Vignetted MP4/WebM Video (100% Offline)"
   }
 ]

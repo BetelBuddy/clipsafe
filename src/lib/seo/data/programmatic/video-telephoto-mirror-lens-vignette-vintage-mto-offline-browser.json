@@ -1,0 +1,81 @@
+{
+  "path": "/guides/video-telephoto-mirror-lens-vignette-vintage-mto-offline-browser",
+  "routeType": "guides",
+  "slug": "video-telephoto-mirror-lens-vignette-vintage-mto-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/vignette",
+  "secondaryCtaLabel": "Open Vignette Video Tool",
+  "title": "Emulate Vintage MTO 1000mm Mirror-Lens Vignette & Telephoto Glow Offline | ClipSafe",
+  "description": "Recreate vintage Russian MTO Maksutov-Cassegrain mirror-lens vignetting, atmospheric telephoto compression, and warm/cool veiling flare—100% offline in your browser.",
+  "h1": "Emulate Vintage MTO 1000mm Mirror-Lens Vignette & Telephoto Glow Offline",
+  "subtitle": "Shape authentic cosine-fourth corner falloff, subtle veiling flare, and narrative telephoto compression with Vintage MTO 1000mm and Cinema Tele Mirror presets in ClipSafe (/editor).",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Optical Catadioptric Donut Bokeh & Mirror Lens inside Video Scopes, and select Vintage MTO 1000mm or Cinema Tele Mirror. Dial Mirror Vignette (0–100%), Telephoto Compression (0–100%), and Warm / Cool Flare Balance (-50 to +50) while monitoring live EV corner falloff telemetry—100% offline with zero uploads.",
+  "sourceFormat": "Narrative Cinema, Wildlife, Travel Reels, Music Videos, or Retro Short Films (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Vintage Mirror-Lens Telephoto Graded Video (100% Local Export)",
+  "comparison": [
+    {
+      "aspect": "Cosine-Fourth Mirror Vignette + Veiling Flare vs. Harsh Black Borders",
+      "from": "Artificial circular black masks that crush corner shadows without telephoto atmospheric depth",
+      "to": "Mode-calibrated cosine-fourth mirror falloff paired with subtle telephoto micro-contrast compression and warm/cool veiling flare"
+    },
+    {
+      "aspect": "4 Optical Modes vs. Single Static LUT",
+      "from": "Baked LUTs that clip highlights and cannot adapt to different focal aesthetics",
+      "to": "Switch between Reflex 500mm Donut, Macro Mirror Ring, Vintage Russian MTO, and Cinema Telephoto Glow with soft highlight roll-off"
+    },
+    {
+      "aspect": "Deterministic Offline Telemetry vs. Unpredictable Cloud Filters",
+      "from": "Opaque cloud filters that alter contrast unpredictably across exports",
+      "to": "Live HUD telemetry reporting Ring Radius (px), Obstruction (%), Corner Falloff (-EV), and Telephoto Compression (%) locally"
+    }
+  ],
+  "pitfalls": [
+    "Pair Vintage MTO 1000mm's warm amber flare (+15 to +25) with backlit golden-hour footage for authentic Maksutov-Cassegrain veiling glow.",
+    "Use Cinema Tele Mirror with slight cool flare balance (-10 to -15) when grading night cityscapes or moody neon scenes.",
+    "Watch the Falloff (-EV) badge so corner vignetting stays natural (0.6–1.6 EV) without crushing edge details on dark shots.",
+    "For quick standalone corner vignetting without donut bokeh or telephoto compression, jump directly to ClipSafe's /app/vignette tool."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Clip in ClipSafe Studio Editor (/editor)",
+      "text": "Open /editor and add your video clip to the local multi-track timeline with zero cloud uploads."
+    },
+    {
+      "name": "Select Vintage MTO 1000mm or Cinema Tele Mirror",
+      "text": "Expand Optical Catadioptric Donut Bokeh & Mirror Lens in the Video Scopes panel and click Vintage MTO 1000mm or Cinema Tele Mirror."
+    },
+    {
+      "name": "Sculpt Vignette, Telephoto Compression & Flare Balance",
+      "text": "Fine-tune Mirror Vignette, Telephoto Compression, and Warm / Cool Flare Balance while checking live EV stop-loss telemetry."
+    },
+    {
+      "name": "Export Your Graded Telephoto Master Offline",
+      "text": "Render locally in your browser with deterministic bounded FFmpeg filtergraph parity and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What makes the Vintage Russian MTO mode different from Cinema Telephoto Glow?",
+      "answer": "Vintage Russian MTO emulates classic Maksutov-Cassegrain optics with warmer amber veiling lift, gentler micro-contrast roll-off, and deeper corner falloff, while Cinema Telephoto Glow keeps flare cooler and cleaner."
+    },
+    {
+      "question": "How is mirror-lens corner falloff measured in the panel?",
+      "answer": "The live telemetry HUD displays estimated corner light falloff in photographic EV stops (0.00 to 2.80 EV) weighted by mode, vignette strength, and Dry / Wet Mix."
+    },
+    {
+      "question": "Can I combine telephoto vignette with subtle donut bokeh?",
+      "answer": "Yes. Both the annular highlight kernel and radial mirror-lens vignette operate together in one non-mutating pass with soft highlight shoulder roll-off."
+    },
+    {
+      "question": "Is my video processed privately without server uploads?",
+      "answer": "Yes. Every optical frame calculation and export runs 100% client-side in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/vignette",
+    "/guides/video-catadioptric-mirror-lens-donut-bokeh-offline-browser"
+  ]
+}

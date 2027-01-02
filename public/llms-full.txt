@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 916 static SEO/AEO routes (203 tools across 15 categories + 704 local workflow guides)
+Prerendered Coverage: 920 static SEO/AEO routes (203 tools across 15 categories + 708 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2950,6 +2950,22 @@ Open ClipSafe's Blur Video tool (/app/blur), drop your MP4, MOV, or WebM clip, a
 ### Sharpen Video With Unsharp Mask Kernel Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-sharpen-unsharp-mask-kernel-studio-presets-offline-browser
 Open ClipSafe's Sharpen Video tool (/app/sharpen), load your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Subtle Clarity (0.5, 3×3), Crisp Web (0.9, 3×3), Punchy (1.8, 5×5), or Ultra Detail (2.8, 7×7). ClipSafe runs luma-only FFmpeg unsharp masking with chroma untouched to prevent color-fringe halos, 100% offline in your browser with zero uploads.
+
+### Add Catadioptric Mirror-Lens Donut Bokeh to Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-catadioptric-mirror-lens-donut-bokeh-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand Video Scopes & Optical Grading, and enable Optical Catadioptric Donut Bokeh & Mirror Lens. Choose Reflex 500mm f/8 or Macro Donut Sparkle to generate deterministic hollow annular highlight rings with adjustable Donut Bokeh Radius (0–16 px), Mirror Obstruction (20–75%), and Highlight Threshold—100% locally in your browser with zero uploads.
+
+### Emulate Vintage MTO 1000mm Mirror-Lens Vignette & Telephoto Glow Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-telephoto-mirror-lens-vignette-vintage-mto-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Optical Catadioptric Donut Bokeh & Mirror Lens inside Video Scopes, and select Vintage MTO 1000mm or Cinema Tele Mirror. Dial Mirror Vignette (0–100%), Telephoto Compression (0–100%), and Warm / Cool Flare Balance (-50 to +50) while monitoring live EV corner falloff telemetry—100% offline with zero uploads.
+
+### Denoise Low-Light Video With hqdn3d & NL-Means Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-denoise-hqdn3d-nlmeans-studio-presets-offline-browser
+Open ClipSafe's Denoise Video tool (/app/denoise), drop your noisy MP4, MOV, or WebM clip, and select one of 4 studio presets: Light Clean (2/1.5/3 hqdn3d), Balanced 3D (4/3/6 hqdn3d), Heavy Low-Light (9/7/12 hqdn3d), or Studio NL-Means (strength 6.0 patch-matching). Inspect the live status telemetry readout and export locally via FFmpeg.wasm with zero uploads.
+
+### Add Cinematic Video Vignette & Bright Halo Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-vignette-cinema-focus-bright-halo-presets-offline-browser
+Open ClipSafe's Vignette tool (/app/vignette), drop your MP4, MOV, or WebM clip, and pick one of 4 studio presets: Subtle Film (0.35 rad forward), Cinema Focus (0.60 rad forward), Dramatic (0.85 rad forward), or Bright Halo (0.50 rad backward). Check the live status readout for angle and mode, then export locally via FFmpeg.wasm with zero uploads and zero watermarks.
 
 ## Complete Tool Catalog (203 Tools)
 

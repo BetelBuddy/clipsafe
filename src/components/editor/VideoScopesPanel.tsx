@@ -560,6 +560,7 @@ import type { VideoDarkroomCollodionToningConfig } from '@/lib/videoDarkroomColl
 import type { VideoDichroicPolarizerConfig } from '@/lib/videoDichroicPolarizerEngine';
 import type { VideoBiColorGelLightingConfig } from '@/lib/videoBiColorGelLightingEngine';
 import type { VideoAnaglyphDepthParallaxConfig } from '@/lib/videoAnaglyphDepthParallaxEngine';
+import type { VideoCatadioptricMirrorLensConfig } from '@/lib/videoCatadioptricMirrorLensEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -601,6 +602,12 @@ const LazyVideoBiColorGelLightingPanel = lazy(() =>
 const LazyVideoAnaglyphDepthParallaxPanel = lazy(() =>
   import('./VideoAnaglyphDepthParallaxPanel').then((mod) => ({
     default: mod.VideoAnaglyphDepthParallaxPanel,
+  })),
+);
+
+const LazyVideoCatadioptricMirrorLensPanel = lazy(() =>
+  import('./VideoCatadioptricMirrorLensPanel').then((mod) => ({
+    default: mod.VideoCatadioptricMirrorLensPanel,
   })),
 );
 
@@ -850,6 +857,11 @@ export interface VideoScopesPanelProps {
     config: VideoAnaglyphDepthParallaxConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Catadioptric Donut Bokeh, Mirror-Lens Vignette & Telephoto Compression settings change. */
+  onVideoCatadioptricMirrorLensChange?: (
+    config: VideoCatadioptricMirrorLensConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -1003,6 +1015,7 @@ export function VideoScopesPanel({
   onVideoDichroicPolarizerChange,
   onVideoBiColorGelLightingChange,
   onVideoAnaglyphDepthParallaxChange,
+  onVideoCatadioptricMirrorLensChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16555,6 +16568,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoAnaglyphDepthParallaxPanel
           onVideoAnaglyphDepthParallaxChange={onVideoAnaglyphDepthParallaxChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoCatadioptricMirrorLensPanel
+          onVideoCatadioptricMirrorLensChange={onVideoCatadioptricMirrorLensChange}
         />
       </Suspense>
 
