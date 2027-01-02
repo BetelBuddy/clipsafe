@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 848 static SEO/AEO routes (203 tools across 15 categories + 636 local workflow guides)
+Prerendered Coverage: 852 static SEO/AEO routes (203 tools across 15 categories + 640 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2678,6 +2678,22 @@ Open ClipSafe's Glitch Transition Tool (/app/glitch-transition), drop 1 or 2 vid
 ### Add Whip Pan Video Transitions With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-whip-pan-transition-xfade-presets-offline-browser
 Open ClipSafe's Whip Pan Transition Tool (/app/whip-pan-transition), load 1 or 2 video clips, and pick from 4 studio presets: Turbo Camera Whip (0.4s), Studio Swish Pan (0.8s), Cinematic Anamorphic Blur Sweep (1.8s), or Vertical Shorts Whip Cut (0.5s). Customize duration, start offset, resolution, and CRF completely offline via FFmpeg xfade=hblur.
+
+### Add Rhythmic Stereo Ping-Pong Delay to Video Audio Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-rhythmic-ping-pong-delay-stereo-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), open the Audio Mixer panel, and expand Rhythmic Ping-Pong Delay & Ducking Echo. Select Cinematic Ping-Pong or Tight Broadcast Slapback, then dial in Tempo BPM, Delay Time (20–1200 ms), Feedback (capped safely at 88%), High-Cut Damping, and Stereo Spread—all processed locally in your browser with zero uploads.
+
+### Ducked Vocal Echo & Dotted-8th Tape Delay Offline in Your Browser
+URL: https://clipsafe-edit.vercel.app/guides/audio-ducked-vocal-echo-tape-delay-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), open the Audio Mixer panel, and expand Rhythmic Ping-Pong Delay & Ducking Echo. Click Podcast Ducked Echo for automatic sidechain envelope ducking that suppresses wet tails during active speech, or pick Vintage Dotted-8th Tape for tempo-synced dotted-eighth repeats with warm DC-blocked tanh saturation and high-cut damping—100% offline.
+
+### Add Zoom In Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-zoom-in-transition-xfade-presets-offline-browser
+Open ClipSafe's Zoom In Transition Tool (/app/zoom-in-transition), drop 1 or 2 video clips, and select one of 4 studio presets: Snappy Punch-In Zoom (0.4s), Studio Subject Dive (0.9s), Cinematic Slow Push-In (1.8s), or Vertical Reels Zoom Pop (0.5s). Fine-tune duration, start offset, output resolution, canvas color, and CRF quality completely offline via FFmpeg xfade=zoomin.
+
+### Add Zoom Out Video Transitions With Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-zoom-out-transition-xfade-presets-offline-browser
+Open ClipSafe's Zoom Out Transition Tool (/app/zoom-out-transition), drop 1 or 2 video clips, and pick one of 4 studio presets: Snappy Pull-Back Cut (0.4s), Studio Wide Reveal (0.9s), Cinematic Epilogue Pull-Out (1.8s), or Vertical Shorts Zoom Out (0.5s). Fine-tune duration, transition start offset, resolution, canvas color, and CRF quality completely offline via FFmpeg xfade=squeezeh.
 
 ## Complete Tool Catalog (203 Tools)
 

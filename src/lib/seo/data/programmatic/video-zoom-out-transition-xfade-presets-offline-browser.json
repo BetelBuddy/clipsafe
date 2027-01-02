@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-zoom-out-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-zoom-out-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/zoom-out-transition",
+  "ctaLabel": "Open Zoom Out Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Zoom Out Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create smooth FFmpeg xfade=squeezeh zoom-out dissolve transitions between two clips or single-clip pull-back reveals with 4 studio presets (Snappy Pull-Back 0.4s, Studio Wide Reveal 0.9s, Cinematic Epilogue 1.8s, Vertical Shorts 0.5s)—100% offline.",
+  "h1": "Add Zoom Out Video Transitions With Studio Presets Offline",
+  "subtitle": "Pull back smoothly from one scene into the next—or add a clean zoom-out reveal to a single clip—using calibrated studio presets, live telemetry, and zero uploads.",
+  "directAnswer": "Open ClipSafe's Zoom Out Transition Tool (/app/zoom-out-transition), drop 1 or 2 video clips, and pick one of 4 studio presets: Snappy Pull-Back Cut (0.4s), Studio Wide Reveal (0.9s), Cinematic Epilogue Pull-Out (1.8s), or Vertical Shorts Zoom Out (0.5s). Fine-tune duration, transition start offset, resolution, canvas color, and CRF quality completely offline via FFmpeg xfade=squeezeh.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With FFmpeg xfade=squeezeh Zoom Out Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Zoom-Out Presets vs. Manual Scale Animation",
+      "from": "Dialing in transition duration, aspect padding, and CRF quality from scratch on every edit",
+      "to": "One-click Snappy Pull-Back Cut (0.4s), Studio Wide Reveal (0.9s), Cinematic Epilogue Pull-Out (1.8s), and Vertical Shorts Zoom Out (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "2-Clip xfade=squeezeh & Single-Clip Mode vs. Complex Timeline Setup",
+      "from": "Pre-composing mismatched video resolutions before applying a squeeze/zoom-out transition",
+      "to": "Automatic resolution normalization, aspect-preserving padding, and native FFmpeg xfade=squeezeh blending in seconds"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm vs. Cloud Video Converters",
+      "from": "Uploading client footage to third-party servers with slow queues and watermarked outputs",
+      "to": "Private on-device encoding directly in your browser with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use Snappy Pull-Back Cut (0.4s) for comedy punchlines and rapid scene resets, or Studio Wide Reveal (0.9s) for clean course chapter wraps.",
+    "Ensure Transition Start Time (Offset) leaves enough remaining footage in Clip 1 to cover the entire Transition Duration.",
+    "Select Vertical Shorts Zoom Out (0.5s) for 9:16 TikTok, Instagram Reels, and YouTube Shorts so portrait video exports at native 720×1280.",
+    "Keep CRF at 18–19 for widescreen 1080p documentary epilogues to preserve fine texture detail during the squeeze dissolve."
+  ],
+  "howTo": [
+    {
+      "name": "Load 1 or 2 Clips in the Zoom Out Transition Tool (/app/zoom-out-transition)",
+      "text": "Drop your primary clip (and an optional second clip for a true 2-clip xfade) directly into your browser."
+    },
+    {
+      "name": "Select a Studio Zoom-Out Preset",
+      "text": "Click Snappy Pull-Back Cut (0.4s), Studio Wide Reveal (0.9s), Cinematic Epilogue Pull-Out (1.8s), or Vertical Shorts Zoom Out (0.5s)."
+    },
+    {
+      "name": "Confirm Timing & Live Telemetry",
+      "text": "Fine-tune Transition Duration, Start Offset, Output Resolution, and CRF while checking the live telemetry status."
+    },
+    {
+      "name": "Export Locally With Zero Watermarks",
+      "text": "Render completely offline with FFmpeg.wasm and download your zoom-out transitioned MP4 or WebM."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Does the Zoom Out Transition work on a single video clip?",
+      "answer": "Yes. Without a second clip, ClipSafe generates an animated solid-canvas zoom-out intro into your clip while keeping your original audio."
+    },
+    {
+      "question": "Which FFmpeg filter powers ClipSafe's Zoom Out Transition?",
+      "answer": "ClipSafe uses FFmpeg's native xfade=transition=squeezeh filter with automatic resolution scaling, aspect-safe padding, and yuv420p output."
+    },
+    {
+      "question": "Which preset should I choose for vertical social videos?",
+      "answer": "Choose Vertical Shorts Zoom Out (0.5s), configured for 9:16 (720×1280) output, snappy 0.5s pacing, and CRF 20 quality."
+    },
+    {
+      "question": "Are my videos uploaded to the cloud when using this tool?",
+      "answer": "No. All processing happens 100% locally in your browser via FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/zoom-out-transition",
+    "/app/zoom-in-transition",
+    "/app/cross-zoom-transition",
+    "/editor"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-zoom-in-transition-xfade-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-zoom-in-transition-xfade-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/zoom-in-transition",
+  "ctaLabel": "Open Zoom In Transition Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Add Zoom In Video Transitions With Studio Presets Offline | ClipSafe",
+  "description": "Create punchy FFmpeg xfade=zoomin transitions between two clips or animated zoom-in intros with 4 studio presets (Snappy Punch-In 0.4s, Studio Subject Dive 0.9s, Cinematic Push-In 1.8s, Vertical Reels 0.5s)—100% offline.",
+  "h1": "Add Zoom In Video Transitions With Studio Presets Offline",
+  "subtitle": "Connect two scenes with a dynamic punch-in zoom transition—or open a single clip with a smooth zoom-in reveal—using calibrated studio presets, live telemetry, and zero uploads.",
+  "directAnswer": "Open ClipSafe's Zoom In Transition Tool (/app/zoom-in-transition), drop 1 or 2 video clips, and select one of 4 studio presets: Snappy Punch-In Zoom (0.4s), Studio Subject Dive (0.9s), Cinematic Slow Push-In (1.8s), or Vertical Reels Zoom Pop (0.5s). Fine-tune duration, start offset, output resolution, canvas color, and CRF quality completely offline via FFmpeg xfade=zoomin.",
+  "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With FFmpeg xfade=zoomin Transition (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Zoom-In Presets vs. Manual Keyframing",
+      "from": "Manually animating scale curves and anchor points across two clips on every edit",
+      "to": "One-click Snappy Punch-In Zoom (0.4s), Studio Subject Dive (0.9s), Cinematic Slow Push-In (1.8s), and Vertical Reels Zoom Pop (0.5s) presets with live status telemetry"
+    },
+    {
+      "aspect": "2-Clip xfade=zoomin & Single-Clip Intro Support vs. Heavy Desktop NLEs",
+      "from": "Normalizing mismatched clip resolutions and frame rates by hand before applying transitions",
+      "to": "Automatic aspect-safe scaling, padding, 30 fps normalization, and FFmpeg xfade=zoomin blending in seconds"
+    },
+    {
+      "aspect": "100% Browser-Local FFmpeg.wasm vs. Cloud Transition Editors",
+      "from": "Uploading raw footage to remote servers with slow render queues and forced watermarks",
+      "to": "Private on-device encoding in your browser with zero uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Keep Transition Duration around 0.4s–0.5s for energetic YouTube hooks, gaming edits, and beat-synced reels so the zoom punch lands cleanly on the beat.",
+    "Set Transition Start Time (Offset) at least 0.5s before Clip 1 ends so the two clips have full overlap during the xfade=zoomin window.",
+    "Pick Vertical Reels Zoom Pop (0.5s) for 9:16 TikTok, Instagram Reels, and YouTube Shorts to lock 720×1280 portrait framing without black sidebars.",
+    "Use CRF 18–19 on detailed subjects so high-motion zoom frames remain crisp without blockiness."
+  ],
+  "howTo": [
+    {
+      "name": "Load 1 or 2 Clips in the Zoom In Transition Tool (/app/zoom-in-transition)",
+      "text": "Drop your primary video clip (and an optional second clip for a true 2-clip xfade) directly into your browser."
+    },
+    {
+      "name": "Choose a Studio Zoom-In Preset",
+      "text": "Click Snappy Punch-In Zoom (0.4s), Studio Subject Dive (0.9s), Cinematic Slow Push-In (1.8s), or Vertical Reels Zoom Pop (0.5s)."
+    },
+    {
+      "name": "Verify Timing & Live Telemetry",
+      "text": "Review Transition Duration, Start Offset, Output Resolution, and CRF in the live telemetry readout."
+    },
+    {
+      "name": "Render & Download Offline",
+      "text": "Encode locally via FFmpeg.wasm and save your zoom-in transitioned MP4 or WebM with zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I apply a Zoom In Transition to a single video clip?",
+      "answer": "Yes. When only one clip is loaded, ClipSafe creates an animated solid-canvas zoom-in reveal into your clip while keeping your original audio track."
+    },
+    {
+      "question": "Which FFmpeg filter powers ClipSafe's Zoom In Transition?",
+      "answer": "ClipSafe uses FFmpeg's native xfade=transition=zoomin filter paired with automatic resolution scaling, aspect-safe padding, and yuv420p compatibility."
+    },
+    {
+      "question": "Which preset is best for 9:16 TikTok and Instagram Reels?",
+      "answer": "Use Vertical Reels Zoom Pop (0.5s), which sets 720×1280 vertical output, snappy 0.5s pacing, and crisp CRF 20 encoding."
+    },
+    {
+      "question": "Are my video files uploaded anywhere during rendering?",
+      "answer": "No. Everything runs 100% locally in your browser using FFmpeg.wasm with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/zoom-in-transition",
+    "/app/zoom-out-transition",
+    "/app/cross-zoom-transition",
+    "/editor"
+  ]
+}

@@ -519,6 +519,19 @@ import {
   type AudioFormantTimbreMorpherPresetId,
   type AudioHarmonyVoicing,
 } from '@/lib/audioFormantTimbreMorpherEngine';
+import {
+  AUDIO_RHYTHMIC_DUCKING_DELAY_MODES,
+  AUDIO_RHYTHMIC_DUCKING_DELAY_PRESETS,
+  analyzeAudioRhythmicDuckingDelayTelemetry,
+  createBypassAudioRhythmicDuckingDelayConfig,
+  getAudioRhythmicDuckingDelayModeLabel,
+  getAudioRhythmicDuckingDelayPresetById,
+  sanitizeAudioRhythmicDuckingDelayConfig,
+  summarizeAudioRhythmicDuckingDelayConfig,
+  type AudioRhythmicDuckingDelayConfig,
+  type AudioRhythmicDuckingDelayMode,
+  type AudioRhythmicDuckingDelayPresetId,
+} from '@/lib/audioRhythmicDuckingDelayEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -717,6 +730,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioFormantTimbreMorpherConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Multi-Tap Rhythmic Stereo Ping-Pong Delay, Ducking Echo & Tape Feedback config updates. */
+  onAudioRhythmicDuckingDelayChange?: (
+    config: Readonly<AudioRhythmicDuckingDelayConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -766,6 +784,7 @@ export function AudioMixerPanel({
   onAudioTransientEnvelopeShaperChange,
   onAudioAcousticWorldizerChange,
   onAudioFormantTimbreMorpherChange,
+  onAudioRhythmicDuckingDelayChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -3497,6 +3516,82 @@ export function AudioMixerPanel({
 
   const handleResetAudioFormantTimbreConfig = () => {
     commitAudioFormantTimbreConfig(createBypassAudioFormantTimbreMorpherConfig(), null);
+  };
+
+  const [audioRhythmicDelayExpanded, setAudioRhythmicDelayExpanded] = useState<boolean>(false);
+  const [audioRhythmicDelayPresetId, setAudioRhythmicDelayPresetId] =
+    useState<AudioRhythmicDuckingDelayPresetId | null>(null);
+  const [audioRhythmicDelayConfig, setAudioRhythmicDelayConfig] = useState<
+    Readonly<AudioRhythmicDuckingDelayConfig>
+  >(() => createBypassAudioRhythmicDuckingDelayConfig());
+
+  const audioRhythmicDelaySummary = useMemo(
+    () => summarizeAudioRhythmicDuckingDelayConfig(audioRhythmicDelayConfig),
+    [audioRhythmicDelayConfig],
+  );
+
+  const audioRhythmicDelayTelemetry = useMemo(
+    () => analyzeAudioRhythmicDuckingDelayTelemetry(audioRhythmicDelayConfig),
+    [audioRhythmicDelayConfig],
+  );
+
+  const commitAudioRhythmicDelayConfig = (
+    nextConfig: Partial<AudioRhythmicDuckingDelayConfig>,
+    nextPresetId: AudioRhythmicDuckingDelayPresetId | null,
+  ) => {
+    const sanitized = sanitizeAudioRhythmicDuckingDelayConfig(nextConfig);
+    setAudioRhythmicDelayPresetId(nextPresetId);
+    setAudioRhythmicDelayConfig(sanitized);
+    onAudioRhythmicDuckingDelayChange?.(
+      sanitized,
+      summarizeAudioRhythmicDuckingDelayConfig(sanitized),
+    );
+  };
+
+  const handleSelectAudioRhythmicDelayPreset = (
+    presetId: AudioRhythmicDuckingDelayPresetId,
+  ) => {
+    const preset = getAudioRhythmicDuckingDelayPresetById(presetId);
+    if (!preset) return;
+    commitAudioRhythmicDelayConfig(preset.config, preset.id);
+  };
+
+  const handleSelectAudioRhythmicDelayMode = (mode: AudioRhythmicDuckingDelayMode) => {
+    const nextMix =
+      audioRhythmicDelayConfig.dryWetMix <= 0 ? 0.35 : audioRhythmicDelayConfig.dryWetMix;
+    commitAudioRhythmicDelayConfig(
+      {
+        ...audioRhythmicDelayConfig,
+        mode,
+        enabled: true,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleUpdateAudioRhythmicDelayConfig = (
+    patch: Partial<AudioRhythmicDuckingDelayConfig>,
+  ) => {
+    const nextMix =
+      patch.dryWetMix !== undefined
+        ? patch.dryWetMix
+        : audioRhythmicDelayConfig.dryWetMix <= 0
+          ? 0.35
+          : audioRhythmicDelayConfig.dryWetMix;
+    commitAudioRhythmicDelayConfig(
+      {
+        ...audioRhythmicDelayConfig,
+        ...patch,
+        enabled: nextMix > 0,
+        dryWetMix: nextMix,
+      },
+      null,
+    );
+  };
+
+  const handleResetAudioRhythmicDelayConfig = () => {
+    commitAudioRhythmicDelayConfig(createBypassAudioRhythmicDuckingDelayConfig(), null);
   };
 
   const activeEqPreset = useMemo(() => getParametricEqPreset(eqPresetId), [eqPresetId]);
@@ -14399,6 +14494,348 @@ export function AudioMixerPanel({
               className="text-3xs font-mono"
             >
               {audioFormantTimbreSummary}
+            </Text>
+          </VStack>
+        )}
+      </VStack>
+
+      <Divider variant="subtle" />
+
+      {/* Pro-NLE Phase 129: Audio Broadcast Multi-Tap Rhythmic Stereo Ping-Pong Delay, Ducking Echo & Tape Feedback */}
+      <VStack
+        gap={1.5}
+        data-testid="audio-rhythmic-ducking-delay-panel"
+        aria-label="Audio Broadcast Multi-Tap Rhythmic Stereo Ping-Pong Delay, Ducking Echo & Tape Feedback"
+      >
+        <HStack align="center" justify="between" wrap="wrap" gap={1.5}>
+          <HStack align="center" gap={1.5}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-expanded={audioRhythmicDelayExpanded}
+              data-testid="audio-rhythmic-ducking-delay-toggle"
+              onClick={() => setAudioRhythmicDelayExpanded((prev) => !prev)}
+              className="h-6 px-1.5 text-3xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              {audioRhythmicDelayExpanded ? '▾' : '▸'} Rhythmic Ping-Pong Delay &amp; Ducking Echo
+            </Button>
+            <Badge
+              variant={
+                audioRhythmicDelayConfig.enabled && audioRhythmicDelayConfig.dryWetMix > 0
+                  ? 'success'
+                  : 'neutral'
+              }
+              label={
+                audioRhythmicDelayConfig.enabled && audioRhythmicDelayConfig.dryWetMix > 0
+                  ? 'Active'
+                  : 'Bypass'
+              }
+            />
+          </HStack>
+          <HStack align="center" gap={1}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              data-testid="audio-rhythmic-ducking-delay-reset"
+              onClick={handleResetAudioRhythmicDelayConfig}
+              className="h-6 px-2 text-3xs text-muted-foreground hover:text-foreground"
+            >
+              Bypass
+            </Button>
+          </HStack>
+        </HStack>
+
+        {audioRhythmicDelayExpanded && (
+          <VStack gap={1.5}>
+            <HStack
+              role="group"
+              aria-label="Rhythmic Ducking Delay studio presets"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_RHYTHMIC_DUCKING_DELAY_PRESETS.map((preset) => {
+                const active = audioRhythmicDelayPresetId === preset.id;
+                return (
+                  <Button
+                    key={preset.id}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-rhythmic-ducking-delay-preset-${preset.id}`}
+                    onClick={() => handleSelectAudioRhythmicDelayPreset(preset.id)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {preset.label}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <HStack
+              role="group"
+              aria-label="Rhythmic delay operating mode"
+              align="center"
+              wrap="wrap"
+              gap={1}
+            >
+              {AUDIO_RHYTHMIC_DUCKING_DELAY_MODES.map((mode) => {
+                const active =
+                  audioRhythmicDelayConfig.enabled && audioRhythmicDelayConfig.mode === mode;
+                return (
+                  <Button
+                    key={mode}
+                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    data-testid={`audio-rhythmic-ducking-delay-mode-${mode}`}
+                    onClick={() => handleSelectAudioRhythmicDelayMode(mode)}
+                    className="h-6 px-2 text-3xs"
+                  >
+                    {getAudioRhythmicDuckingDelayModeLabel(mode)}
+                  </Button>
+                );
+              })}
+            </HStack>
+
+            <VStack gap={1.5}>
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Tempo (BPM)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioRhythmicDelayConfig.tempoBpm)} BPM
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Tempo (BPM)"
+                  data-testid="audio-rhythmic-ducking-delay-tempo-slider"
+                  min={40}
+                  max={240}
+                  step={1}
+                  value={[audioRhythmicDelayConfig.tempoBpm]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ tempoBpm: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Delay Time (ms)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioRhythmicDelayConfig.delayTimeMs)} ms
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Time (ms)"
+                  data-testid="audio-rhythmic-ducking-delay-time-slider"
+                  min={20}
+                  max={1200}
+                  step={5}
+                  value={[audioRhythmicDelayConfig.delayTimeMs]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ delayTimeMs: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Feedback (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioRhythmicDelayConfig.feedback * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Feedback (%)"
+                  data-testid="audio-rhythmic-ducking-delay-feedback-slider"
+                  min={0}
+                  max={88}
+                  step={1}
+                  value={[Math.round(audioRhythmicDelayConfig.feedback * 100)]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ feedback: value / 100 });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Ducking Amount (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioRhythmicDelayConfig.duckingAmount * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Sidechain Ducking Amount (%)"
+                  data-testid="audio-rhythmic-ducking-delay-ducking-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[Math.round(audioRhythmicDelayConfig.duckingAmount * 100)]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ duckingAmount: value / 100 });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    High-Cut Damping (Hz)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {audioRhythmicDelayConfig.highCutHz >= 1000
+                      ? `${(audioRhythmicDelayConfig.highCutHz / 1000).toFixed(1)} kHz`
+                      : `${audioRhythmicDelayConfig.highCutHz} Hz`}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay High-Cut Damping (Hz)"
+                  data-testid="audio-rhythmic-ducking-delay-highcut-slider"
+                  min={800}
+                  max={16000}
+                  step={100}
+                  value={[audioRhythmicDelayConfig.highCutHz]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ highCutHz: value });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Stereo Spread (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioRhythmicDelayConfig.stereoSpread * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Stereo Spread (%)"
+                  data-testid="audio-rhythmic-ducking-delay-spread-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[Math.round(audioRhythmicDelayConfig.stereoSpread * 100)]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ stereoSpread: value / 100 });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Tape Warmth (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioRhythmicDelayConfig.tapeWarmth * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Tape Warmth (%)"
+                  data-testid="audio-rhythmic-ducking-delay-warmth-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[Math.round(audioRhythmicDelayConfig.tapeWarmth * 100)]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ tapeWarmth: value / 100 });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Parallel Dry/Wet Mix (%)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {Math.round(audioRhythmicDelayConfig.dryWetMix * 100)}%
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Parallel Dry/Wet Mix (%)"
+                  data-testid="audio-rhythmic-ducking-delay-mix-slider"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[Math.round(audioRhythmicDelayConfig.dryWetMix * 100)]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ dryWetMix: value / 100 });
+                  }}
+                />
+              </VStack>
+
+              <VStack gap={0.5}>
+                <HStack align="center" justify="between" gap={1}>
+                  <Text as="span" className="text-3xs text-muted-foreground">
+                    Output Trim (dB)
+                  </Text>
+                  <Text as="span" className="text-3xs font-mono text-muted-foreground">
+                    {formatDb(audioRhythmicDelayConfig.outputTrimDb)}
+                  </Text>
+                </HStack>
+                <Slider
+                  aria-label="Rhythmic Delay Output Trim (dB)"
+                  data-testid="audio-rhythmic-ducking-delay-trim-slider"
+                  min={-12}
+                  max={6}
+                  step={0.5}
+                  value={[audioRhythmicDelayConfig.outputTrimDb]}
+                  onValueChange={([value]) => {
+                    if (value !== undefined)
+                      handleUpdateAudioRhythmicDelayConfig({ outputTrimDb: value });
+                  }}
+                />
+              </VStack>
+            </VStack>
+
+            <HStack align="center" wrap="wrap" gap={1.5}>
+              <Badge
+                variant="neutral"
+                label={`Tap ${Math.round(audioRhythmicDelayTelemetry.effectivePrimaryDelayMs)} ms`}
+              />
+              <Badge
+                variant="neutral"
+                label={`Tail ${audioRhythmicDelayTelemetry.estimatedTailSeconds.toFixed(1)} s`}
+              />
+              <Badge
+                variant="neutral"
+                label={`Duck ${audioRhythmicDelayTelemetry.maxDuckingDepthDb.toFixed(1)} dB`}
+              />
+            </HStack>
+
+            <Text
+              as="p"
+              color="secondary"
+              aria-live="polite"
+              data-testid="audio-rhythmic-ducking-delay-status"
+              className="text-3xs font-mono"
+            >
+              {audioRhythmicDelaySummary}
             </Text>
           </VStack>
         )}

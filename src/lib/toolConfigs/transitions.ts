@@ -517,6 +517,60 @@ const WHIP_PAN_TRANSITION_PRESETS = freezeToolPresets([
   },
 ]);
 
+const ZOOM_IN_TRANSITION_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Punch-In Zoom (0.4s)',
+    description:
+      'High-impact 0.4s punchy zoom-in cut at 1080p Full HD (CRF 18) for energetic YouTube hooks, gaming highlights, and beat-synced reels.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Subject Dive (0.9s)',
+    description:
+      'Balanced 0.9s smooth zoom-in transition at 1080p Full HD (CRF 19) for tutorials, product showcases, and dynamic storytelling cuts.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Slow Push-In (1.8s)',
+    description:
+      'Deliberate 1.8s theatrical zoom-in sweep at 1080p (CRF 18) with deep obsidian canvas for trailers, short films, and dramatic reveals.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Reels Zoom Pop (0.5s)',
+    description:
+      'Crisp 0.5s 9:16 vertical zoom-in transition (720×1280, CRF 20) tuned for TikTok transitions, Instagram Reels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
+const ZOOM_OUT_TRANSITION_PRESETS = freezeToolPresets([
+  {
+    label: 'Snappy Pull-Back Cut (0.4s)',
+    description:
+      'Fast 0.4s horizontal squeeze zoom-out cut at 1080p Full HD (CRF 18) for rapid scene resets, comedy punchlines, and energetic vlogs.',
+    values: { duration: 0.4, offset: 3, resolution: '1920x1080', bgColor: '#000000', crf: 18 },
+  },
+  {
+    label: 'Studio Wide Reveal (0.9s)',
+    description:
+      'Balanced 0.9s smooth zoom-out dissolve at 1080p Full HD (CRF 19) for course chapter wraps, brand intros, and B-roll pull-backs.',
+    values: { duration: 0.9, offset: 3.5, resolution: '1920x1080', bgColor: '#000000', crf: 19 },
+  },
+  {
+    label: 'Cinematic Epilogue Pull-Out (1.8s)',
+    description:
+      'Deliberate 1.8s theatrical zoom-out dissolve at 1080p (CRF 18) with deep charcoal canvas for documentary closers and travel reels.',
+    values: { duration: 1.8, offset: 4, resolution: '1920x1080', bgColor: '#09090b', crf: 18 },
+  },
+  {
+    label: 'Vertical Shorts Zoom Out (0.5s)',
+    description:
+      'Punchy 0.5s 9:16 vertical zoom-out transition (720×1280, CRF 20) crafted for TikTok before/after reveals, Reels, and YouTube Shorts.',
+    values: { duration: 0.5, offset: 2.5, resolution: '720x1280', bgColor: '#000000', crf: 20 },
+  },
+]);
+
 const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FadeBlackTransitionTool', FADE_BLACK_PRESETS],
   ['FadeWhiteTransitionTool', FADE_WHITE_PRESETS],
@@ -536,6 +590,8 @@ const UPGRADED_TRANSITION_PRESETS: ReadonlyMap<string, ToolPreset[]> = new Map([
   ['FilmBurnTransitionTool', FILM_BURN_PRESETS],
   ['GlitchTransitionTool', GLITCH_TRANSITION_PRESETS],
   ['WhipPanTransitionTool', WHIP_PAN_TRANSITION_PRESETS],
+  ['ZoomInTransitionTool', ZOOM_IN_TRANSITION_PRESETS],
+  ['ZoomOutTransitionTool', ZOOM_OUT_TRANSITION_PRESETS],
 ]);
 
 const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
@@ -560,6 +616,8 @@ const UPGRADED_TRANSITION_STATUS_META: ReadonlyMap<
   ['FilmBurnTransitionTool', { variantLabel: 'Film Burn', defaultColor: '#ff7a1a' }],
   ['GlitchTransitionTool', { variantLabel: 'Glitch', defaultColor: '#09090b' }],
   ['WhipPanTransitionTool', { variantLabel: 'Whip Pan', defaultColor: '#000000' }],
+  ['ZoomInTransitionTool', { variantLabel: 'Zoom In', defaultColor: '#000000' }],
+  ['ZoomOutTransitionTool', { variantLabel: 'Zoom Out', defaultColor: '#000000' }],
 ]);
 
 function formatFadeTransitionLiveStatus(

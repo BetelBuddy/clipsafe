@@ -6994,5 +6994,49 @@
     "subtitle": "Connect two scenes with a seamless high-speed camera whip-pan blur—or add a dynamic horizontal swish intro to a single clip—with calibrated studio presets, live telemetry, and zero uploads.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With Horizontal Blur FFmpeg xfade=hblur Whip Pan Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-rhythmic-ping-pong-delay-stereo-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-rhythmic-ping-pong-delay-stereo-offline-browser",
+    "title": "Add Rhythmic Stereo Ping-Pong Delay to Video Audio Offline | ClipSafe",
+    "description": "Create alternating L/R rhythmic stereo ping-pong delay bounces with cross-channel feedback, high-cut damping, and tight broadcast slapback directly in your browser—100% offline with zero uploads.",
+    "h1": "Add Rhythmic Stereo Ping-Pong Delay to Video Audio Offline",
+    "subtitle": "Bounce vocals, synth stabs, and broadcast stingers across the stereo field inside ClipSafe's Studio Editor (/editor) using deterministic multi-tap ping-pong delay, high-cut feedback damping, and zero uploads.",
+    "sourceFormat": "Dialogue, Vocals, Podcasts, Music Stems, or Video Clips (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Wide Rhythmic Stereo Ping-Pong Delayed Audio & Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-ducked-vocal-echo-tape-delay-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-ducked-vocal-echo-tape-delay-offline-browser",
+    "title": "Ducked Vocal Echo & Dotted-8th Tape Delay Offline in Browser | ClipSafe",
+    "description": "Apply dialogue-sidechained ducking vocal echo and tempo-synced dotted-eighth analog tape feedback delay with DC-blocked tanh warmth—100% offline in your browser with zero uploads.",
+    "h1": "Ducked Vocal Echo & Dotted-8th Tape Delay Offline in Your Browser",
+    "subtitle": "Keep spoken dialogue crystal clear while delay tails bloom naturally in pauses—or lock in warm dotted-eighth tape repeats—inside ClipSafe's Studio Editor (/editor) with zero uploads.",
+    "sourceFormat": "Podcast Dialogue, Vocal Tracks, YouTube Narration, or Music Video Audio (MP4, MOV, WAV, MP3)",
+    "targetFormat": "Sidechain-Ducked Vocal Echo & Dotted-8th Tape Delay Mix (100% Offline)"
+  },
+  {
+    "path": "/guides/video-zoom-in-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-zoom-in-transition-xfade-presets-offline-browser",
+    "title": "Add Zoom In Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create punchy FFmpeg xfade=zoomin transitions between two clips or animated zoom-in intros with 4 studio presets (Snappy Punch-In 0.4s, Studio Subject Dive 0.9s, Cinematic Push-In 1.8s, Vertical Reels 0.5s)—100% offline.",
+    "h1": "Add Zoom In Video Transitions With Studio Presets Offline",
+    "subtitle": "Connect two scenes with a dynamic punch-in zoom transition—or open a single clip with a smooth zoom-in reveal—using calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With FFmpeg xfade=zoomin Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-zoom-out-transition-xfade-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-zoom-out-transition-xfade-presets-offline-browser",
+    "title": "Add Zoom Out Video Transitions With Studio Presets Offline | ClipSafe",
+    "description": "Create smooth FFmpeg xfade=squeezeh zoom-out dissolve transitions between two clips or single-clip pull-back reveals with 4 studio presets (Snappy Pull-Back 0.4s, Studio Wide Reveal 0.9s, Cinematic Epilogue 1.8s, Vertical Shorts 0.5s)—100% offline.",
+    "h1": "Add Zoom Out Video Transitions With Studio Presets Offline",
+    "subtitle": "Pull back smoothly from one scene into the next—or add a clean zoom-out reveal to a single clip—using calibrated studio presets, live telemetry, and zero uploads.",
+    "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With FFmpeg xfade=squeezeh Zoom Out Transition (100% Offline)"
   }
 ]

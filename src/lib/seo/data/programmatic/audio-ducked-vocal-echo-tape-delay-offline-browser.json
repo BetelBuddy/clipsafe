@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-ducked-vocal-echo-tape-delay-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-ducked-vocal-echo-tape-delay-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/audio-delay",
+  "secondaryCtaLabel": "Open Audio Sync & Delay Tool",
+  "title": "Ducked Vocal Echo & Dotted-8th Tape Delay Offline in Browser | ClipSafe",
+  "description": "Apply dialogue-sidechained ducking vocal echo and tempo-synced dotted-eighth analog tape feedback delay with DC-blocked tanh warmth—100% offline in your browser with zero uploads.",
+  "h1": "Ducked Vocal Echo & Dotted-8th Tape Delay Offline in Your Browser",
+  "subtitle": "Keep spoken dialogue crystal clear while delay tails bloom naturally in pauses—or lock in warm dotted-eighth tape repeats—inside ClipSafe's Studio Editor (/editor) with zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Video Editor (/editor), open the Audio Mixer panel, and expand Rhythmic Ping-Pong Delay & Ducking Echo. Click Podcast Ducked Echo for automatic sidechain envelope ducking that suppresses wet tails during active speech, or pick Vintage Dotted-8th Tape for tempo-synced dotted-eighth repeats with warm DC-blocked tanh saturation and high-cut damping—100% offline.",
+  "sourceFormat": "Podcast Dialogue, Vocal Tracks, YouTube Narration, or Music Video Audio (MP4, MOV, WAV, MP3)",
+  "targetFormat": "Sidechain-Ducked Vocal Echo & Dotted-8th Tape Delay Mix (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Sidechain Ducked Vocal Echo vs. Always-On Delay",
+      "from": "Static echoes colliding with every spoken word and destroying speech intelligibility",
+      "to": "Fast-attack, smooth-release RMS envelope ducking that attenuates wet tails while speaking and blooms cleanly in pauses"
+    },
+    {
+      "aspect": "Dotted-8th Tempo Sync & Tape Warmth vs. Sterile Digital Repeats",
+      "from": "Manually calculating dotted-eighth milliseconds and fighting harsh digital feedback",
+      "to": "Automatic BPM-synced dotted-eighth taps with one-pole high-cut damping and DC-blocked tanh tape saturation"
+    },
+    {
+      "aspect": "Zero-Upload Browser Processing vs. Heavy DAW Plugins",
+      "from": "Wiring sidechain buses and third-party delay plugins in paid desktop DAWs",
+      "to": "One-click studio presets and real-time telemetry directly in your browser with zero installs or uploads"
+    }
+  ],
+  "pitfalls": [
+    "Set Ducking Amount to 65%–85% on podcasts and narration so active speech stays razor-sharp while phrase endings bloom smoothly.",
+    "Match Tempo (BPM) to your background music track when using Dotted-8th Tape mode so the rhythmic delay locks naturally to the groove.",
+    "Lower High-Cut Damping to 3.0–4.5 kHz with 50%–70% Tape Warmth for authentic dark vintage analog tape decay.",
+    "Trim Output Trim (dB) slightly (-0.5 to -1.5 dB) when combining high feedback and heavy tape warmth to keep extra master headroom."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Dialogue or Vocal Clip into ClipSafe (/editor)",
+      "text": "Drag your video or audio file into the browser timeline with zero cloud uploads."
+    },
+    {
+      "name": "Select Podcast Ducked Echo or Vintage Dotted-8th Tape",
+      "text": "In the Audio Mixer panel, expand Rhythmic Ping-Pong Delay & Ducking Echo and click a studio preset."
+    },
+    {
+      "name": "Dial In Sidechain Ducking, High-Cut & Tape Warmth",
+      "text": "Fine-tune Ducking Amount, Tempo BPM, Feedback, High-Cut Damping, and Tape Warmth while monitoring the Duck dB telemetry badge."
+    },
+    {
+      "name": "Export Offline With Zero Watermarks",
+      "text": "Render locally via FFmpeg.wasm with built-in 0.99 limiter protection and save your polished mix."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does Ducked Vocal Echo keep dialogue intelligible?",
+      "answer": "An RMS envelope follower tracks the dry voice level with a fast attack and smooth release, automatically turning down the wet delay signal while you speak and letting the echo tail bloom during pauses."
+    },
+    {
+      "question": "How is Dotted-8th delay time calculated from BPM?",
+      "answer": "A dotted-eighth note equals 0.75 of a quarter note, computed as (60000 / Tempo BPM) × 0.75 milliseconds—for example, 375 ms at 120 BPM."
+    },
+    {
+      "question": "What does Tape Warmth do in the feedback loop?",
+      "answer": "Tape Warmth applies gentle DC-blocked hyperbolic tangent (tanh) saturation inside the feedback path alongside high-cut low-pass damping so each repeat sounds progressively warmer and rounder."
+    },
+    {
+      "question": "Is my audio processed privately on my device?",
+      "answer": "Yes. ClipSafe runs 100% locally in your browser with zero server uploads and no account required."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/echo",
+    "/app/audio-delay",
+    "/app/stereo-widen"
+  ]
+}
