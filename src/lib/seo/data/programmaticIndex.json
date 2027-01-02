@@ -7522,5 +7522,49 @@
     "subtitle": "Lift muffled dialogue, add 6 kHz acoustic sparkle, or soften brittle phone mics without re-encoding video using ClipSafe's Treble Boost tool (/app/treble-boost)—zero uploads.",
     "sourceFormat": "Interviews, Podcasts, Tutorials, Acoustic Music, or Screen Recordings (MP4, MOV, WebM, WAV, MP3)",
     "targetFormat": "Treble-Sculpted Audio & Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-declipper-cubic-hermite-peak-interpolation-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-declipper-cubic-hermite-peak-interpolation-offline-browser",
+    "title": "Repair Clipped Audio With Cubic Hermite Peak Interpolation Offline | ClipSafe",
+    "description": "Detect flat-topped digital clipping runs and reconstruct natural waveform peaks with cubic Hermite interpolation, harmonic de-harshing, and makeup headroom—100% offline.",
+    "h1": "Repair Clipped Audio With Cubic Hermite Peak Interpolation Offline",
+    "subtitle": "Restore distorted field recordings, wireless mics, and over-driven mixes inside ClipSafe's Studio Editor (/editor) Audio Mixer with deterministic Float32 DSP and zero uploads.",
+    "sourceFormat": "Clipped Field Audio, Camera Preamp Overs, Podcasts, Interviews, or Concert Recordings (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "De-Clipped Peak-Restored Stereo Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-lavalier-podcast-distorted-transient-restorer-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-lavalier-podcast-distorted-transient-restorer-offline-browser",
+    "title": "Rescue Distorted Lavalier, Podcast & Concert Audio Transients Offline | ClipSafe",
+    "description": "Save shouted podcast laughs, overloaded wireless lavaliers, and crushed live-concert snares with Broadcast Dialogue De-Clip and Music Transient Rebuild presets—100% offline.",
+    "h1": "Rescue Distorted Lavalier, Podcast & Concert Audio Transients Offline",
+    "subtitle": "Unclip overloaded speech and musical transients in ClipSafe's Studio Editor (/editor) with speech-tuned harmonic de-harshing and stereo-linked restoration.",
+    "sourceFormat": "Wireless Lavalier Clips, Podcast Mics, Live Concert Cameras, or Vlog Audio (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Clean Unclipped Speech & Restored Transient Audio (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-visualizer-waveform-spectrum-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-visualizer-waveform-spectrum-presets-offline-browser",
+    "title": "Create Podcast Waveforms & Music Spectrum Videos Offline | ClipSafe",
+    "description": "Turn podcasts, beats, and voiceovers into animated 16:9 waveforms, 1080p frequency spectrums, square social audiograms, or static PNG banners—100% offline in your browser.",
+    "h1": "Create Podcast Waveforms & Music Spectrum Videos Offline",
+    "subtitle": "Generate crisp FFmpeg showwaves, showfreqs, and showwavespic visuals with 4 curated presets inside ClipSafe's Audio Visualizer (/app/audio-visualizer)—zero uploads and zero watermarks.",
+    "sourceFormat": "Podcasts, Voiceovers, Beats, Music Tracks, or Interviews (MP3, WAV, AAC, FLAC, MP4, MOV)",
+    "targetFormat": "Animated Waveform/Spectrum MP4 Video or Static Waveform PNG (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-speed-tempo-pitch-preserved-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-speed-tempo-pitch-preserved-presets-offline-browser",
+    "title": "Change Audio Speed & Tempo Without Pitch Shift Offline | ClipSafe",
+    "description": "Speed up podcasts and lectures (1.25×, 1.5×, 2×) or slow down music to 0.5× for transcription using chained FFmpeg atempo pitch preservation—100% offline in your browser.",
+    "h1": "Change Audio Speed & Tempo Without Pitch Shift Offline",
+    "subtitle": "Adjust playback tempo from 0.25× to 4× while keeping natural vocal pitch intact using ClipSafe's Audio Speed / Tempo tool (/app/audio-speed)—zero uploads and stream-copied video.",
+    "sourceFormat": "Podcasts, Recorded Lectures, Audiobooks, Voice Memos, or Music Practice Tracks (MP3, WAV, M4A, MP4, MOV)",
+    "targetFormat": "Pitch-Preserved Tempo-Adjusted Audio (100% Offline)"
   }
 ]

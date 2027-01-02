@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-declipper-cubic-hermite-peak-interpolation-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-declipper-cubic-hermite-peak-interpolation-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/loudnorm",
+  "secondaryCtaLabel": "Open Loudness Normalize (EBU R128)",
+  "title": "Repair Clipped Audio With Cubic Hermite Peak Interpolation Offline | ClipSafe",
+  "description": "Detect flat-topped digital clipping runs and reconstruct natural waveform peaks with cubic Hermite interpolation, harmonic de-harshing, and makeup headroom—100% offline.",
+  "h1": "Repair Clipped Audio With Cubic Hermite Peak Interpolation Offline",
+  "subtitle": "Restore distorted field recordings, wireless mics, and over-driven mixes inside ClipSafe's Studio Editor (/editor) Audio Mixer with deterministic Float32 DSP and zero uploads.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the De-Clipper & Peak Restorer panel inside the Audio Mixer, and select Lavalier Field Rescue (Cubic Spline Repair, -1.0 dB threshold, 88% interpolation, -4.0 dB headroom) or Gentle Broadcast Unclip (Soft Peak Unclip, -0.3 dB threshold). ClipSafe detects flat-topped clipped runs, interpolates smooth cubic Hermite peak arcs, softens upper-harmonic clipping grit, and caps output safely at <= 0.99—100% offline.",
+  "sourceFormat": "Clipped Field Audio, Camera Preamp Overs, Podcasts, Interviews, or Concert Recordings (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "De-Clipped Peak-Restored Stereo Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Cubic Hermite Peak Interpolation vs. Simple Volume Reduction",
+      "from": "Turning down a clipped track leaves the flat-topped square-wave shelf and harsh odd-harmonic crackle completely intact",
+      "to": "Boundary-slope cubic Hermite spline reconstruction that rebuilds the missing waveform arc across each flat-topped clipped run"
+    },
+    {
+      "aspect": "Makeup Headroom Attenuation vs. Re-Clipping Restored Peaks",
+      "from": "Interpolating peaks above 0 dBFS without lowering gain immediately hard-clips the restored crest all over again",
+      "to": "Coordinated -12 to 0 dB makeup headroom attenuation plus strict <= 0.99 Float32 ceiling safety so reconstructed peaks breathe cleanly"
+    },
+    {
+      "aspect": "Targeted Clip-Zone De-Harshing vs. Global Dull Low-Pass",
+      "from": "Blanket treble cutting muddies clean dialogue passages while trying to hide occasional clipping crackles",
+      "to": "Clip-zone-weighted harmonic de-harshing that targets brittle distortion edges while preserving airy presence on unclipped speech"
+    }
+  ],
+  "pitfalls": [
+    "Set Clip Detection Threshold just below the flat-topped ceiling (-0.8 to -1.5 dB for hard-clipped camera preamps, or -0.3 dB for gently over-driven stems).",
+    "Always pair Peak Interpolation Strength above 70% with -3.0 to -5.0 dB Makeup Headroom Attenuation so rebuilt transient peaks do not hit the ceiling again.",
+    "Keep Stereo Link between 75% and 95% on stereo mixes and dual-mic interviews to prevent uneven left/right transient recovery.",
+    "Check the live Runs, Clipped Samples, and Recovered +dB telemetry badges before exporting with FFmpeg adeclip + alimiter."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Studio Editor (/editor)",
+      "text": "Import your clipped video or stereo audio recording locally and open the Audio Mixer panel."
+    },
+    {
+      "name": "Expand De-Clipper & Peak Restorer",
+      "text": "Click the De-Clipper & Peak Restorer header to reveal the 4 studio presets, 4 restoration modes, and live telemetry badges."
+    },
+    {
+      "name": "Choose a Preset or Dial Threshold & Interpolation",
+      "text": "Apply Lavalier Field Rescue or Gentle Broadcast Unclip, then fine-tune Clip Detection Threshold (-6 to 0 dB), Interpolation Strength, De-Harsh Filter, and Makeup Headroom."
+    },
+    {
+      "name": "Verify Headroom Telemetry & Export Offline",
+      "text": "Confirm recovered peak headroom and safe <= 0.99 output level, then export locally with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can a de-clipper fix audio that was already recorded with digital clipping?",
+      "answer": "Yes. While permanently flattened samples cannot be recovered verbatim, cubic Hermite peak interpolation estimates the original crest from surrounding unclipped slopes and dramatically reduces harsh clipping buzz."
+    },
+    {
+      "question": "Why does the Audio De-Clipper include Makeup Headroom Attenuation?",
+      "answer": "Reconstructing clipped waveform peaks increases peak amplitude above the clipped plateau. Attenuating makeup headroom by -2 to -5 dB gives those rebuilt crests room to sit cleanly below 0 dBFS."
+    },
+    {
+      "question": "Does the De-Clipper support exact bit-identical bypass?",
+      "answer": "Yes. When bypassed or when Dry/Wet Mix is 0%, the engine returns an exact non-mutating copy of your stereo buffers and emits FFmpeg 'anull'."
+    },
+    {
+      "question": "Is my private interview or field recording uploaded anywhere?",
+      "answer": "Never. ClipSafe executes all Float32 DSP and FFmpeg.wasm processing 100% locally in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/loudnorm",
+    "/guides/audio-mastering-soft-clipper-oversampled-crest-factor-offline-browser"
+  ]
+}

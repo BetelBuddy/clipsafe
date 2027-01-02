@@ -561,10 +561,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       QUALITY_CRF_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Podcast Waveform (16:9)', values: { mode: 'showwaves', width: 1280, height: 400, color: '#3b82f6' } },
-      { label: 'Music Spectrum (1080p)', values: { mode: 'showfreqs', width: 1920, height: 600, color: '#ec4899' } },
-      { label: 'Square Social Wave', values: { mode: 'showwaves', width: 1080, height: 1080, color: '#10b981' } },
-      { label: 'Static Waveform PNG', values: { mode: 'showwavespic', width: 1600, height: 320, color: '#f59e0b' } },
+      {
+        label: 'Podcast Waveform (16:9)',
+        description:
+          'Widescreen 1280×400 animated cobalt waveform bar tailored for YouTube podcasts, voiceovers, and audiogram video embeds.',
+        values: { mode: 'showwaves', width: 1280, height: 400, color: '#3b82f6' },
+      },
+      {
+        label: 'Music Spectrum (1080p)',
+        description:
+          'Full-HD 1920×600 logarithmic frequency-spectrum analyzer in vivid magenta built for electronic tracks, beats, and DJ sets.',
+        values: { mode: 'showfreqs', width: 1920, height: 600, color: '#ec4899' },
+      },
+      {
+        label: 'Square Social Wave',
+        description:
+          'Square 1080×1080 emerald animated waveform formatted for Instagram, LinkedIn, and TikTok audiogram teasers with audio.',
+        values: { mode: 'showwaves', width: 1080, height: 1080, color: '#10b981' },
+      },
+      {
+        label: 'Static Waveform PNG',
+        description:
+          'High-resolution 1600×320 amber waveform banner exported as a single transparent-ready PNG for thumbnails and show notes.',
+        values: { mode: 'showwavespic', width: 1600, height: 320, color: '#f59e0b' },
+      },
     ]),
     getLiveStatus: (p) => {
       const mode = p.mode === 'showfreqs' || p.mode === 'showwavespic' ? p.mode : 'showwaves';
@@ -616,10 +636,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: '0.5× Half Speed', values: { tempo: 0.5 } },
-      { label: '1.25× Podcast Fast', values: { tempo: 1.25 } },
-      { label: '1.5× Study / Lecture', values: { tempo: 1.5 } },
-      { label: '2× Double', values: { tempo: 2 } },
+      {
+        label: '0.5× Half Speed',
+        description:
+          'Smooth 0.5× slow-motion audio playback with chained atempo pitch preservation for music transcription and language study.',
+        values: { tempo: 0.5 },
+      },
+      {
+        label: '1.25× Podcast Fast',
+        description:
+          'Natural 1.25× brisk spoken-word tempo that trims 20% off long podcasts and interviews without chipmunk vocal distortion.',
+        values: { tempo: 1.25 },
+      },
+      {
+        label: '1.5× Study / Lecture',
+        description:
+          'Focused 1.5× lecture and audiobook speedup preserving crisp consonant intelligibility while copying video streams untouched.',
+        values: { tempo: 1.5 },
+      },
+      {
+        label: '2× Double',
+        description:
+          'Rapid 2.0× double-time review tempo for skimming long webinars, meetings, and voice memos with original vocal pitch intact.',
+        values: { tempo: 2 },
+      },
     ]),
     getLiveStatus: (p, ctx) => {
       const tempo = sanitizeNumber(p.tempo, 1.25, 0.25, 4);

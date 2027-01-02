@@ -537,6 +537,7 @@ import type { AudioRotarySpeakerCabinetConfig } from '@/lib/audioRotarySpeakerCa
 import type { AudioAnalogVocoderBankConfig } from '@/lib/audioAnalogVocoderBankEngine';
 import type { AudioTapeDelaySpringMatrixConfig } from '@/lib/audioTapeDelaySpringMatrixEngine';
 import type { AudioMasteringSoftClipperConfig } from '@/lib/audioMasteringSoftClipperEngine';
+import type { AudioDeclipperRestorerConfig } from '@/lib/audioDeclipperRestorerEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -567,6 +568,12 @@ const LazyAudioTapeDelaySpringMatrixPanel = lazy(() =>
 const LazyAudioMasteringSoftClipperPanel = lazy(() =>
   import('./AudioMasteringSoftClipperPanel').then((mod) => ({
     default: mod.AudioMasteringSoftClipperPanel,
+  })),
+);
+
+const LazyAudioDeclipperRestorerPanel = lazy(() =>
+  import('./AudioDeclipperRestorerPanel').then((mod) => ({
+    default: mod.AudioDeclipperRestorerPanel,
   })),
 );
 
@@ -795,6 +802,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioMasteringSoftClipperConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Stereo De-Clipper, Peak Interpolator & Distorted Transient Restorer config updates. */
+  onAudioDeclipperRestorerChange?: (
+    config: Readonly<AudioDeclipperRestorerConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -850,6 +862,7 @@ export function AudioMixerPanel({
   onAudioAnalogVocoderBankChange,
   onAudioTapeDelaySpringMatrixChange,
   onAudioMasteringSoftClipperChange,
+  onAudioDeclipperRestorerChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14943,6 +14956,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioMasteringSoftClipperPanel
           onAudioMasteringSoftClipperChange={onAudioMasteringSoftClipperChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioDeclipperRestorerPanel
+          onAudioDeclipperRestorerChange={onAudioDeclipperRestorerChange}
         />
       </Suspense>
 

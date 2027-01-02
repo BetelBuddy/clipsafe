@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 896 static SEO/AEO routes (203 tools across 15 categories + 684 local workflow guides)
+Prerendered Coverage: 900 static SEO/AEO routes (203 tools across 15 categories + 688 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2870,6 +2870,22 @@ Open ClipSafe's Bass Boost tool (/app/bass-boost), drop your MP4, MOV, WebM, MP3
 ### Brighten Vocals & Tame Harshness With Treble Boost Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-treble-boost-vocal-presence-sparkle-air-presets-offline-browser
 Open ClipSafe's Treble Boost tool (/app/treble-boost), load your MP4, MOV, WebM, WAV, or MP3 file, and pick from 4 studio presets: Vocal Presence (+5 dB at 3.5 kHz), Podcast Clarity (+4 dB at 4.5 kHz), Sparkle & Air (+8 dB at 6 kHz), or Tame Harshness (-5 dB at 5 kHz). Customize Treble Gain (-12 to +18 dB), Shelf Frequency (2–10 kHz), and Audio Bitrate—100% offline while copying video losslessly.
+
+### Repair Clipped Audio With Cubic Hermite Peak Interpolation Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-declipper-cubic-hermite-peak-interpolation-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the De-Clipper & Peak Restorer panel inside the Audio Mixer, and select Lavalier Field Rescue (Cubic Spline Repair, -1.0 dB threshold, 88% interpolation, -4.0 dB headroom) or Gentle Broadcast Unclip (Soft Peak Unclip, -0.3 dB threshold). ClipSafe detects flat-topped clipped runs, interpolates smooth cubic Hermite peak arcs, softens upper-harmonic clipping grit, and caps output safely at <= 0.99—100% offline.
+
+### Rescue Distorted Lavalier, Podcast & Concert Audio Transients Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-lavalier-podcast-distorted-transient-restorer-offline-browser
+Load your distorted interview, podcast, or concert clip into ClipSafe's Studio Editor (/editor), expand De-Clipper & Peak Restorer inside the Audio Mixer, and select Podcast Mic De-Clip (Broadcast Dialogue, -0.8 dB threshold, 60% de-harsh) or Concert Transient Rebuild (Music Transient Rebuild, -1.5 dB threshold, 92% interpolation, -5.0 dB headroom). ClipSafe restores clipped transients locally with zero uploads.
+
+### Create Podcast Waveforms & Music Spectrum Videos Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-visualizer-waveform-spectrum-presets-offline-browser
+Open ClipSafe's Audio Visualizer (/app/audio-visualizer), drop your MP3, WAV, or video file locally, and pick one of 4 studio presets: Podcast Waveform (16:9) (1280×400 cobalt), Music Spectrum (1080p) (1920×600 magenta logarithmic bars), Square Social Wave (1080×1080 emerald), or Static Waveform PNG (1600×320 amber). ClipSafe renders your MP4 audiogram or PNG waveform banner 100% offline in your browser.
+
+### Change Audio Speed & Tempo Without Pitch Shift Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-speed-tempo-pitch-preserved-presets-offline-browser
+Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), load your audio or video file locally, and choose one of 4 curated tempo presets: 0.5× Half Speed (music transcription & language study), 1.25× Podcast Fast (brisk spoken word), 1.5× Study / Lecture (audiobooks & courses), or 2× Double (fast review). ClipSafe chains FFmpeg atempo filters automatically to preserve original pitch 100% offline.
 
 ## Complete Tool Catalog (203 Tools)
 

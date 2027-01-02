@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-speed-tempo-pitch-preserved-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-speed-tempo-pitch-preserved-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-speed",
+  "ctaLabel": "Open Audio Speed / Tempo",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Change Audio Speed & Tempo Without Pitch Shift Offline | ClipSafe",
+  "description": "Speed up podcasts and lectures (1.25×, 1.5×, 2×) or slow down music to 0.5× for transcription using chained FFmpeg atempo pitch preservation—100% offline in your browser.",
+  "h1": "Change Audio Speed & Tempo Without Pitch Shift Offline",
+  "subtitle": "Adjust playback tempo from 0.25× to 4× while keeping natural vocal pitch intact using ClipSafe's Audio Speed / Tempo tool (/app/audio-speed)—zero uploads and stream-copied video.",
+  "directAnswer": "Open ClipSafe's Audio Speed / Tempo tool (/app/audio-speed), load your audio or video file locally, and choose one of 4 curated tempo presets: 0.5× Half Speed (music transcription & language study), 1.25× Podcast Fast (brisk spoken word), 1.5× Study / Lecture (audiobooks & courses), or 2× Double (fast review). ClipSafe chains FFmpeg atempo filters automatically to preserve original pitch 100% offline.",
+  "sourceFormat": "Podcasts, Recorded Lectures, Audiobooks, Voice Memos, or Music Practice Tracks (MP3, WAV, M4A, MP4, MOV)",
+  "targetFormat": "Pitch-Preserved Tempo-Adjusted Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Chained atempo Pitch Preservation vs. Naive Sample-Rate Speedup",
+      "from": "Speeding up audio by raising sample rate turns voices into unnatural chipmunks and shifts musical keys out of tune",
+      "to": "Automatic chained FFmpeg atempo stages (0.25× to 4×) that change playback duration while keeping vocal timbre and musical pitch accurate"
+    },
+    {
+      "aspect": "Live Output Duration Estimation vs. Trial-and-Error Exports",
+      "from": "Guessing how long a 45-minute lecture or podcast will be after speeding it up",
+      "to": "Real-time live status readout showing exact tempo profile, pitch-preserved status, estimated output duration, and audio bitrate quality"
+    },
+    {
+      "aspect": "100% Local Browser Processing vs. Cloud Audio Speed Changers",
+      "from": "Uploading private meeting recordings, audiobooks, or unreleased music demos to remote websites",
+      "to": "Instant on-device FFmpeg.wasm processing with zero uploads, zero file-size paywalls, and video stream copy"
+    }
+  ],
+  "pitfalls": [
+    "Use 1.25× Podcast Fast for conversational interviews so voices remain relaxed and natural while trimming 20% off total runtime.",
+    "Choose 0.5× Half Speed when transcribing fast guitar solos, drum fills, or foreign-language phrases without dropping the pitch an octave.",
+    "Select 192k or 320k audio bitrate when slowing down music tracks so time-stretching artifacts stay minimal.",
+    "Remember that Audio Speed / Tempo changes audio duration while copying video streams—use Video Speed if you want video and audio sped up together."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Audio Speed / Tempo (/app/audio-speed)",
+      "text": "Launch the standalone Audio Speed / Tempo tool directly in your browser with zero login."
+    },
+    {
+      "name": "Load Your Audio or Video Track Locally",
+      "text": "Drop an MP3, WAV, M4A, or MP4 file from your device into ClipSafe."
+    },
+    {
+      "name": "Select a Tempo Preset or Drag the Slider",
+      "text": "Click 0.5× Half Speed, 1.25× Podcast Fast, 1.5× Study / Lecture, or 2× Double—or dial any tempo from 0.25× to 4×—and check the live output duration readout."
+    },
+    {
+      "name": "Process & Download Offline",
+      "text": "Export your pitch-preserved tempo-adjusted audio locally with zero uploads or watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe support 0.25× and 4× tempo when FFmpeg atempo is limited to 0.5–2.0?",
+      "answer": "ClipSafe automatically chains multiple atempo filters (for example atempo=2.0,atempo=2.0 for 4× or atempo=0.5,atempo=0.5 for 0.25×) so extreme speed changes stay pitch-accurate."
+    },
+    {
+      "question": "Will speeding up a podcast to 1.5× make the host sound like a chipmunk?",
+      "answer": "No. The chained atempo algorithm performs time-scale modification without shifting pitch, keeping speaking voices clear and natural."
+    },
+    {
+      "question": "Can I see the expected output duration before processing?",
+      "answer": "Yes. Once your file loads, the live status bar calculates and displays the estimated output length alongside the tempo profile and bitrate."
+    },
+    {
+      "question": "Are my lectures or voice memos uploaded to any server?",
+      "answer": "Never. Everything runs 100% offline inside your browser using FFmpeg.wasm."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-speed",
+    "/editor",
+    "/guides/audio-treble-boost-vocal-presence-sparkle-air-presets-offline-browser"
+  ]
+}

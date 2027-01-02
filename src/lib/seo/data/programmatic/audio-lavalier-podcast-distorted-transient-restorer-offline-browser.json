@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-lavalier-podcast-distorted-transient-restorer-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-lavalier-podcast-distorted-transient-restorer-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/compressor",
+  "secondaryCtaLabel": "Open Audio Compressor",
+  "title": "Rescue Distorted Lavalier, Podcast & Concert Audio Transients Offline | ClipSafe",
+  "description": "Save shouted podcast laughs, overloaded wireless lavaliers, and crushed live-concert snares with Broadcast Dialogue De-Clip and Music Transient Rebuild presets—100% offline.",
+  "h1": "Rescue Distorted Lavalier, Podcast & Concert Audio Transients Offline",
+  "subtitle": "Unclip overloaded speech and musical transients in ClipSafe's Studio Editor (/editor) with speech-tuned harmonic de-harshing and stereo-linked restoration.",
+  "directAnswer": "Load your distorted interview, podcast, or concert clip into ClipSafe's Studio Editor (/editor), expand De-Clipper & Peak Restorer inside the Audio Mixer, and select Podcast Mic De-Clip (Broadcast Dialogue, -0.8 dB threshold, 60% de-harsh) or Concert Transient Rebuild (Music Transient Rebuild, -1.5 dB threshold, 92% interpolation, -5.0 dB headroom). ClipSafe restores clipped transients locally with zero uploads.",
+  "sourceFormat": "Wireless Lavalier Clips, Podcast Mics, Live Concert Cameras, or Vlog Audio (MP4, MOV, WebM, WAV, MP3)",
+  "targetFormat": "Clean Unclipped Speech & Restored Transient Audio (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Broadcast Dialogue De-Clip vs. Music Transient Rebuild",
+      "from": "One-size-fits-all de-clipping either leaves sibilant vocal grit behind or dulls snappy snare and brass attacks",
+      "to": "Dedicated Broadcast Dialogue mode (5.6 kHz vocal de-harshing) and Music Transient Rebuild mode (high-curvature Hermite overshoot up to 1.85×)"
+    },
+    {
+      "aspect": "Parallel Dry/Wet Blend vs. All-or-Nothing Repair",
+      "from": "Heavy 100% restoration on mildly clipped music can occasionally feel over-smoothed compared to the original take",
+      "to": "Continuous 0–100% parallel Dry/Wet mix letting you dial in natural transient bite while removing flat-top crackle"
+    },
+    {
+      "aspect": "Browser-Local Field Rescue vs. Cloud AI Audio Repair",
+      "from": "Uploading confidential client interviews or unreleased concert footage to paid cloud audio-repair services",
+      "to": "Instant, deterministic on-device Float32 peak interpolation and FFmpeg adeclip export with 100% privacy"
+    }
+  ],
+  "pitfalls": [
+    "For wireless lavalier transmitters that hard-limit slightly below 0 dBFS, lower Clip Detection Threshold to -1.0 dB or -1.5 dB so flat-topped runs are caught accurately.",
+    "Increase Harmonic De-Harsh Filter to 55–65% on clipped speech to smooth brittle consonant crackle around 5–7 kHz.",
+    "Use Concert Transient Rebuild with -5.0 dB Makeup Headroom Attenuation when restoring heavily slammed phone-recorded live music.",
+    "Follow de-clipping with gentle vocal compression or EBU R128 loudness normalization to achieve consistent broadcast levels."
+  ],
+  "howTo": [
+    {
+      "name": "Import Distorted Audio Into ClipSafe (/editor)",
+      "text": "Drop your overloaded lavalier, podcast, or concert video file into the local Studio Editor timeline."
+    },
+    {
+      "name": "Open De-Clipper & Peak Restorer in Audio Mixer",
+      "text": "Expand the De-Clipper & Peak Restorer panel inside the Audio Mixer to access presets and restoration modes."
+    },
+    {
+      "name": "Select Podcast Mic De-Clip or Concert Transient Rebuild",
+      "text": "Choose the matching preset and refine Threshold, De-Harsh Filter, Stereo Link, and Parallel Dry/Wet Mix."
+    },
+    {
+      "name": "Export Clean Restored Audio Offline",
+      "text": "Check the live telemetry badges and export your rescued audio track locally in your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Which preset works best for a clipped wireless lavalier mic?",
+      "answer": "Start with Lavalier Field Rescue (-1.0 dB threshold, 88% interpolation, 55% de-harsh, -4.0 dB headroom) or Podcast Mic De-Clip if you need stronger vocal de-harshing on shouted syllables."
+    },
+    {
+      "question": "How does Concert Transient Rebuild differ from Soft Peak Unclip?",
+      "answer": "Concert Transient Rebuild uses higher slope gain and parabolic arch overshoot to restore crushed percussion and brass peaks, while Soft Peak Unclip applies conservative curvature for lightly over-driven broadcast stems."
+    },
+    {
+      "question": "Does Stereo Link preserve stereo imaging on concert recordings?",
+      "answer": "Yes. Stereo Link couples left and right clipped-run detection so off-center instruments recover symmetrically without shifting the stereo stage."
+    },
+    {
+      "question": "Does ClipSafe work completely offline after loading?",
+      "answer": "Yes. All restoration math runs locally in Float32 buffers and FFmpeg.wasm with zero cloud uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/compressor",
+    "/guides/audio-compressor-vocal-podcast-broadcast-presets-offline-browser"
+  ]
+}
