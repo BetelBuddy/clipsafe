@@ -7346,5 +7346,49 @@
     "subtitle": "Lift muddy shadows or pull back hot outdoor highlights with calibrated EV stops inside ClipSafe's Exposure Fix tool (/app/exposure-fix)—zero uploads and zero watermarks.",
     "sourceFormat": "Underexposed Low-Light, Backlit, or Overexposed Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Exposure-Corrected & Shadow-Recovered Video (MP4, WebM, MOV — 100% Offline)"
+  },
+  {
+    "path": "/guides/audio-multi-head-tape-delay-matrix-wow-flutter-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-multi-head-tape-delay-matrix-wow-flutter-offline-browser",
+    "title": "Add Multi-Head Analog Tape Delay Matrix & Wow/Flutter Drift Offline | ClipSafe",
+    "description": "Sculpt classic 3-head RE-201 space echo repeats with tempo-synced 1/4, dotted-1/8, and triplet divisions, wow/flutter pitch drift, oxide saturation, and HF roll-off—100% offline in your browser.",
+    "h1": "Add Multi-Head Analog Tape Delay Matrix & Wow/Flutter Drift Offline",
+    "subtitle": "Dial vintage 3-head tape delay feedback, warm magnetic saturation, and deterministic wow/flutter inside ClipSafe's Studio Editor (/editor)—zero cloud uploads and zero plugins.",
+    "sourceFormat": "Vocals, Guitars, Synths, Sound Design, or Video Audio Tracks (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "Multi-Head Analog Tape Delay Stereo Audio & Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-spring-reverb-tank-ms-echo-ducking-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-spring-reverb-tank-ms-echo-ducking-offline-browser",
+    "title": "Add 3-Spring Reverb Tank Diffusion & Mid/Side Echo Ducking Offline | ClipSafe",
+    "description": "Combine vintage 3-spring reverb tank drip and dwell with Mid/Side stereo ping-pong width and dry-keyed sidechain echo ducking for crystal-clear broadcast vocals—100% offline.",
+    "h1": "Add 3-Spring Reverb Tank Diffusion & Mid/Side Echo Ducking Offline",
+    "subtitle": "Keep dialogue razor-sharp while wrapping pauses in lush 3-spring reverb and wide M/S ping-pong echoes inside ClipSafe's Studio Editor (/editor)—zero uploads and zero watermarks.",
+    "sourceFormat": "Broadcast Narration, Podcasts, Lead Vocals, Guitars, or Video Tracks (MP4, MOV, WAV, MP3, WebM)",
+    "targetFormat": "3-Spring Diffused & M/S Ducked Stereo Audio & Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-echo-reverb-slapback-hall-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-echo-reverb-slapback-hall-presets-offline-browser",
+    "title": "Add Slapback Studio, Room & Hall Echo Presets to Video Audio Offline | ClipSafe",
+    "description": "Apply one-click Slapback Studio, Medium Room, Large Hall, and Canyon Repeat echo presets to any video or audio file with live telemetry and stream-copied video—100% offline.",
+    "h1": "Add Slapback Studio, Room & Hall Echo Presets to Video Audio Offline",
+    "subtitle": "Enhance vocals, trailers, and podcasts with calibrated delay, decay, and output mix presets using ClipSafe's Echo & Reverb tool (/app/echo)—zero uploads and zero watermarks.",
+    "sourceFormat": "Podcasts, Vocals, Trailers, Sound Effects, or Video Files (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "Echo & Spatial Reverb Audio / Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser",
+    "title": "Normalize Video & Audio to EBU R128 LUFS Broadcast Presets Offline | ClipSafe",
+    "description": "Hit exact -14 LUFS YouTube/Spotify, -16 LUFS Podcast, -23 LUFS Broadcast EBU R128, or -11 LUFS Loud Social targets with true-peak ceiling protection and LRA control—100% offline.",
+    "h1": "Normalize Video & Audio to EBU R128 LUFS Broadcast Presets Offline",
+    "subtitle": "Deliver broadcast-compliant ITU-R BS.1770 loudness with true-peak safety and 4 curated presets using ClipSafe's Loudness Normalize tool (/app/loudnorm)—zero uploads and zero watermarks.",
+    "sourceFormat": "Broadcast Deliverables, Podcasts, YouTube Videos, or Social Reels (MP4, MOV, WebM, WAV, MP3)",
+    "targetFormat": "EBU R128 / LUFS Normalized Audio & Stream-Copied Video (100% Offline)"
   }
 ]

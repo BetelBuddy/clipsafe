@@ -1,0 +1,82 @@
+{
+  "path": "/guides/audio-spring-reverb-tank-ms-echo-ducking-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-spring-reverb-tank-ms-echo-ducking-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/stereo-widen",
+  "secondaryCtaLabel": "Open Stereo Widen Tool",
+  "title": "Add 3-Spring Reverb Tank Diffusion & Mid/Side Echo Ducking Offline | ClipSafe",
+  "description": "Combine vintage 3-spring reverb tank drip and dwell with Mid/Side stereo ping-pong width and dry-keyed sidechain echo ducking for crystal-clear broadcast vocals—100% offline.",
+  "h1": "Add 3-Spring Reverb Tank Diffusion & Mid/Side Echo Ducking Offline",
+  "subtitle": "Keep dialogue razor-sharp while wrapping pauses in lush 3-spring reverb and wide M/S ping-pong echoes inside ClipSafe's Studio Editor (/editor)—zero uploads and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand Audio Mixer, open Tape Delay Matrix, Spring Tank & M/S Ducking, and choose Vintage 3-Spring Drip or Broadcast M/S Duck. Adjust 3-Spring Tank Mix (0–100%), Spring Drip & Dwell (0–100%), M/S Echo Ducking Threshold (-48 to 0 dBFS), and Stereo Ping-Pong Width (0–200%) completely offline in your browser.",
+  "sourceFormat": "Broadcast Narration, Podcasts, Lead Vocals, Guitars, or Video Tracks (MP4, MOV, WAV, MP3, WebM)",
+  "targetFormat": "3-Spring Diffused & M/S Ducked Stereo Audio & Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Dry-Keyed M/S Echo Ducking vs. Uncontrolled Wet Trails",
+      "from": "Constant reverb and delay tails washing over spoken syllables and ruining dialogue intelligibility",
+      "to": "Automatic sidechain envelope ducking that pulls wet tails down during speech and blooms them cleanly in natural pauses"
+    },
+    {
+      "aspect": "3-Spring Tank Dispersion vs. Flat Algorithmic Reverb",
+      "from": "Lifeless metallic digital tails without vintage character or surf drip",
+      "to": "Three mutually prime spring delay lines with dispersive drip modulation and dwell control for authentic hardware spring warmth"
+    },
+    {
+      "aspect": "Mid/Side Ping-Pong Width vs. Narrow Center Echoes",
+      "from": "Wet repeats stacking directly on top of center-panned dialogue and causing muddy buildup",
+      "to": "Adjustable Mid/Side stereo width (0–200%) that pushes ping-pong echoes to the outer edges while keeping the center vocal focused"
+    }
+  ],
+  "pitfalls": [
+    "Set M/S Echo Ducking Threshold around -28 dBFS to -22 dBFS for narration so wet tails duck immediately on every word and swell smoothly at sentence endings.",
+    "Push Stereo Ping-Pong Width to 150%–175% in Broadcast M/S Duck mode to clear the center channel for lead vocals and voiceovers.",
+    "Keep 3-Spring Tank Mix around 15%–25% for subtle dialogue air, or raise it above 65% with 70% Dwell for vintage surf and dub textures.",
+    "Monitor the live Ducking (dB) and Spring Tank Decay (s) badges to keep spatial tails balanced before exporting."
+  ],
+  "howTo": [
+    {
+      "name": "Import Your Vocal or Video Clip into ClipSafe Studio Editor (/editor)",
+      "text": "Drag your MP4, MOV, WAV, or MP3 file into the browser timeline with zero cloud uploads."
+    },
+    {
+      "name": "Select Vintage 3-Spring Drip or Broadcast M/S Duck",
+      "text": "Open Audio Mixer, expand Tape Delay Matrix, Spring Tank & M/S Ducking, and activate Vintage 3-Spring Drip or Broadcast M/S Duck."
+    },
+    {
+      "name": "Balance Spring Dwell, Ducking Threshold & M/S Ping-Pong Width",
+      "text": "Dial 3-Spring Tank Mix, Spring Drip & Dwell, M/S Ducking Threshold, and Stereo Ping-Pong Width until dialogue stays upfront and tails bloom cleanly."
+    },
+    {
+      "name": "Export Your Master Locally",
+      "text": "Render the processed audio or video locally via FFmpeg.wasm with zero watermarks and zero file size uploads."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why use Mid/Side echo ducking on voiceovers and lead vocals?",
+      "answer": "Sidechain echo ducking automatically attenuates the wet delay and spring reverb whenever the dry voice is active, then releases the tail in the gaps between phrases—delivering lush space with 100% broadcast intelligibility."
+    },
+    {
+      "question": "What does Spring Drip & Dwell control?",
+      "answer": "Spring Dwell controls how hard the input drives the 3-spring reverb tank and how long its metallic dispersive tail rings out, recreating classic tube-driven spring reverb splash."
+    },
+    {
+      "question": "Does widening Stereo Ping-Pong Width cause mono phase cancellation?",
+      "answer": "No. The Mid/Side matrix scales only the wet echo and spring return while preserving the dry stereo image, and output peaks are protected by a 0.99 soft-knee ceiling."
+    },
+    {
+      "question": "Does this work completely offline without uploading audio?",
+      "answer": "Yes. All Float32 DSP and FFmpeg.wasm rendering run 100% client-side in your browser."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/stereo-widen",
+    "/app/echo",
+    "/guides/audio-multi-head-tape-delay-matrix-wow-flutter-offline-browser"
+  ]
+}

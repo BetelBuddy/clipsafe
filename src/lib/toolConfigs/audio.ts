@@ -225,10 +225,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'YouTube / Spotify (-14 LUFS)', values: { target: -14, tp: -1, lra: 9 } },
-      { label: 'Podcast (-16 LUFS)', values: { target: -16, tp: -1.5, lra: 11 } },
-      { label: 'Broadcast EBU R128 (-23 LUFS)', values: { target: -23, tp: -1, lra: 11 } },
-      { label: 'Loud Social (-11 LUFS · -1 dBTP)', values: { target: -11, tp: -1, lra: 8 } },
+      {
+        label: 'YouTube / Spotify (-14 LUFS)',
+        description:
+          'Balanced -14 LUFS streaming target with -1.0 dBTP true-peak ceiling and 9 LU loudness range for YouTube and Spotify.',
+        values: { target: -14, tp: -1, lra: 9 },
+      },
+      {
+        label: 'Podcast (-16 LUFS)',
+        description:
+          'Broadcast-clean -16 LUFS spoken-word loudness with -1.5 dBTP headroom and natural 11 LU dynamic range for Apple Podcasts.',
+        values: { target: -16, tp: -1.5, lra: 11 },
+      },
+      {
+        label: 'Broadcast EBU R128 (-23 LUFS)',
+        description:
+          'Strict EBU R128 / ITU-R BS.1770 television standard at -23 LUFS integrated loudness, -1.0 dBTP ceiling, and 11 LU range.',
+        values: { target: -23, tp: -1, lra: 11 },
+      },
+      {
+        label: 'Loud Social (-11 LUFS · -1 dBTP)',
+        description:
+          'High-impact -11 LUFS social feed master with tight 8 LU dynamic range and -1.0 dBTP true-peak limiting for Reels and Shorts.',
+        values: { target: -11, tp: -1, lra: 8 },
+      },
     ]),
     getLiveStatus: (p) => {
       const target = sanitizeNumber(p.target, -16, -28, -9);
@@ -395,10 +415,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Slapback Studio', values: { delay: 120, decay: 0.35, outGain: 0.85 } },
-      { label: 'Medium Room', values: { delay: 250, decay: 0.45, outGain: 0.85 } },
-      { label: 'Large Hall', values: { delay: 450, decay: 0.55, outGain: 0.85 } },
-      { label: 'Canyon Repeat', values: { delay: 900, decay: 0.7, outGain: 0.9 } },
+      {
+        label: 'Slapback Studio',
+        description:
+          'Tight 120 ms vintage rockabilly and vocal-booth slapback delay with controlled 35% decay and 85% output blend.',
+        values: { delay: 120, decay: 0.35, outGain: 0.85 },
+      },
+      {
+        label: 'Medium Room',
+        description:
+          'Natural 250 ms studio live-room reflection with 45% echo tail decay for dialogue depth and acoustic guitar ambience.',
+        values: { delay: 250, decay: 0.45, outGain: 0.85 },
+      },
+      {
+        label: 'Large Hall',
+        description:
+          'Expansive 450 ms concert-hall spatial echo with lush 55% decay tail tailored for cinematic trailers and choirs.',
+        values: { delay: 450, decay: 0.55, outGain: 0.85 },
+      },
+      {
+        label: 'Canyon Repeat',
+        description:
+          'Dramatic 900 ms wide canyon repeat echo with long 70% feedback decay and 90% wet projection for atmospheric sound design.',
+        values: { delay: 900, decay: 0.7, outGain: 0.9 },
+      },
     ]),
     getLiveStatus: (p) => {
       const delay = Math.round(sanitizeNumber(p.delay, 350, 50, 1500));

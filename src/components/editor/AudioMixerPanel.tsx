@@ -535,6 +535,7 @@ import {
 import type { AudioVinylRiaaMasteringConfig } from '@/lib/audioVinylRiaaMasteringEngine';
 import type { AudioRotarySpeakerCabinetConfig } from '@/lib/audioRotarySpeakerCabinetEngine';
 import type { AudioAnalogVocoderBankConfig } from '@/lib/audioAnalogVocoderBankEngine';
+import type { AudioTapeDelaySpringMatrixConfig } from '@/lib/audioTapeDelaySpringMatrixEngine';
 import { useEditorStore } from '@/stores/editorStore';
 import { cn } from '@/lib/utils';
 
@@ -553,6 +554,12 @@ const LazyAudioRotarySpeakerCabinetPanel = lazy(() =>
 const LazyAudioAnalogVocoderBankPanel = lazy(() =>
   import('./AudioAnalogVocoderBankPanel').then((mod) => ({
     default: mod.AudioAnalogVocoderBankPanel,
+  })),
+);
+
+const LazyAudioTapeDelaySpringMatrixPanel = lazy(() =>
+  import('./AudioTapeDelaySpringMatrixPanel').then((mod) => ({
+    default: mod.AudioTapeDelaySpringMatrixPanel,
   })),
 );
 
@@ -771,6 +778,11 @@ export interface AudioMixerPanelProps {
     config: Readonly<AudioAnalogVocoderBankConfig>,
     summary: string,
   ) => void;
+  /** Optional callback fired when Audio Broadcast Mastering Tape Delay Matrix, Spring Tank Diffusion & Mid/Side Echo Ducking config updates. */
+  onAudioTapeDelaySpringMatrixChange?: (
+    config: Readonly<AudioTapeDelaySpringMatrixConfig>,
+    summary: string,
+  ) => void;
   className?: string;
 }
 
@@ -824,6 +836,7 @@ export function AudioMixerPanel({
   onAudioVinylRiaaMasteringChange,
   onAudioRotarySpeakerCabinetChange,
   onAudioAnalogVocoderBankChange,
+  onAudioTapeDelaySpringMatrixChange,
   className,
 }: AudioMixerPanelProps) {
   const {
@@ -14901,6 +14914,14 @@ export function AudioMixerPanel({
       <Suspense fallback={null}>
         <LazyAudioAnalogVocoderBankPanel
           onAudioAnalogVocoderBankChange={onAudioAnalogVocoderBankChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyAudioTapeDelaySpringMatrixPanel
+          onAudioTapeDelaySpringMatrixChange={onAudioTapeDelaySpringMatrixChange}
         />
       </Suspense>
 

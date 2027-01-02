@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 880 static SEO/AEO routes (203 tools across 15 categories + 668 local workflow guides)
+Prerendered Coverage: 884 static SEO/AEO routes (203 tools across 15 categories + 672 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2806,6 +2806,22 @@ Open ClipSafe's HDR to SDR Tone Map tool (/app/hdr-to-sdr), drop your washed-out
 ### Fix Dark or Overexposed Video With EV Stops & Shadow Recovery Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-exposure-fix-ev-shadow-recovery-presets-offline-browser
 Open ClipSafe's Exposure Fix tool (/app/exposure-fix), load your dark or overexposed video locally, and choose one of 4 studio presets—Shadow Lift (+0.7 EV), Low-Light Rescue (+1.5 EV), Highlight Tame (-0.8 EV), or Balanced Daylight (+0.3 EV). Refine Exposure Compensation (-2.5 to +2.5 EV), Shadow Recovery Gamma (0.50–2.00), and Contrast while watching live EV and gamma telemetry, then export 100% offline.
+
+### Add Multi-Head Analog Tape Delay Matrix & Wow/Flutter Drift Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-multi-head-tape-delay-matrix-wow-flutter-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Audio Mixer, open Tape Delay Matrix, Spring Tank & M/S Ducking, and choose Space Echo Dotted-1/8 or Dub Master Triplet. Lock repeats to 1/4 Note, Dotted 1/8, 1/8 Triplet, or Free ms (40–220 BPM), then shape Tape Feedback, Wow & Flutter Pitch Drift, Tape Head Saturation, and HF Roll-Off (1.5–16 kHz) 100% locally in your browser.
+
+### Add 3-Spring Reverb Tank Diffusion & Mid/Side Echo Ducking Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-spring-reverb-tank-ms-echo-ducking-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Audio Mixer, open Tape Delay Matrix, Spring Tank & M/S Ducking, and choose Vintage 3-Spring Drip or Broadcast M/S Duck. Adjust 3-Spring Tank Mix (0–100%), Spring Drip & Dwell (0–100%), M/S Echo Ducking Threshold (-48 to 0 dBFS), and Stereo Ping-Pong Width (0–200%) completely offline in your browser.
+
+### Add Slapback Studio, Room & Hall Echo Presets to Video Audio Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-echo-reverb-slapback-hall-presets-offline-browser
+Open ClipSafe's Echo & Reverb tool (/app/echo), load any MP4, MOV, WebM, WAV, or MP3 file, and pick from 4 studio presets: Slapback Studio (120 ms), Medium Room (250 ms), Large Hall (450 ms), or Canyon Repeat (900 ms). Fine-tune Echo Delay (50–1500 ms), Echo Decay (10%–90%), Output Mix, and audio bitrate (128k–320k) while copying the video stream losslessly offline.
+
+### Normalize Video & Audio to EBU R128 LUFS Broadcast Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-ebu-r128-loudnorm-lufs-broadcast-presets-offline-browser
+Open ClipSafe's Loudness Normalize (EBU R128) tool (/app/loudnorm), drop any MP4, MOV, WebM, WAV, or MP3 file, and select YouTube / Spotify (-14 LUFS), Podcast (-16 LUFS), Broadcast EBU R128 (-23 LUFS), or Loud Social (-11 LUFS · -1 dBTP). Fine-tune Integrated Loudness (-28 to -9 LUFS), Max True Peak (-4 to -0.5 dBTP), and Loudness Range (4–20 LU) 100% locally in your browser.
 
 ## Complete Tool Catalog (203 Tools)
 
