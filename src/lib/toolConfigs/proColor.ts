@@ -121,6 +121,27 @@ const KODACHROME_GRAIN_LABELS: ReadonlyMap<string, string> = new Map([
   ['textured', 'Documentary Grain'],
 ]);
 
+const RGB_PARADE_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['overlay', 'PiP Overlay'],
+  ['fullscreen', 'Full-Screen RGB Parade'],
+]);
+
+const RGB_PARADE_SIZE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['360x200', 'Compact (360×200)'],
+  ['540x300', 'Large (540×300)'],
+]);
+
+const VECTORSCOPE_MODE_LABELS: ReadonlyMap<string, string> = new Map([
+  ['color3', 'Color 3 (Vivid)'],
+  ['color2', 'Color 2 (Balanced)'],
+  ['gray', 'Grayscale Trace'],
+]);
+
+const VECTORSCOPE_LAYOUT_LABELS: ReadonlyMap<string, string> = new Map([
+  ['overlay', 'Corner Overlay (260×260)'],
+  ['fullscreen', 'Full-Screen (512×512)'],
+]);
+
 const ACES_ROLLOFF_LABELS: ReadonlyMap<string, string> = new Map([
   ['soft', 'Soft Highlight Compression'],
   ['filmic', 'ACES Filmic Roll-Off'],
@@ -836,28 +857,40 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'PiP Compact (360×200)', values: { layout: 'overlay', opacity: '360x200', crf: 22 } },
-      { label: 'PiP Large (540×300)', values: { layout: 'overlay', opacity: '540x300', crf: 19 } },
-      { label: 'Full-Screen Parade (CRF 18)', values: { layout: 'fullscreen', opacity: '540x300', crf: 18 } },
-      { label: 'Quick Review Overlay (CRF 25)', values: { layout: 'overlay', opacity: '360x200', crf: 25 } },
+      {
+        label: 'PiP Compact (360×200)',
+        description:
+          'Corner picture-in-picture RGB parade overlay for live channel balance checks without obstructing the main frame.',
+        values: { layout: 'overlay', opacity: '360x200', crf: 22 },
+      },
+      {
+        label: 'PiP Large (540×300)',
+        description:
+          'Expanded high-detail RGB parade overlay for spotting subtle shadow tints and highlight channel clipping.',
+        values: { layout: 'overlay', opacity: '540x300', crf: 19 },
+      },
+      {
+        label: 'Full-Screen Parade (CRF 18)',
+        description:
+          'Dedicated full-frame RGB parade scope export at near-lossless CRF 18 for colorist QC and grading sign-off.',
+        values: { layout: 'fullscreen', opacity: '540x300', crf: 18 },
+      },
+      {
+        label: 'Quick Review Overlay (CRF 25)',
+        description:
+          'Lightweight compact parade burn-in at fast CRF 25 for quick client review dailies and social checks.',
+        values: { layout: 'overlay', opacity: '360x200', crf: 25 },
+      },
     ]),
     getLiveStatus: (p) => {
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
       const scopeSize = sanitizeOption(p.opacity, ['360x200', '540x300'] as const, '360x200');
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const layoutLabels: ReadonlyMap<string, string> = new Map([
-        ['overlay', 'PiP Overlay'],
-        ['fullscreen', 'Full-Screen RGB Parade'],
-      ]);
-      const sizeLabels: ReadonlyMap<string, string> = new Map([
-        ['360x200', 'Compact (360×200)'],
-        ['540x300', 'Large (540×300)'],
-      ]);
-      const layoutLabel = layoutLabels.get(layout) ?? 'PiP Overlay';
+      const layoutLabel = RGB_PARADE_LAYOUT_LABELS.get(layout) ?? 'PiP Overlay';
       const sizeLabel =
         layout === 'fullscreen'
           ? 'Full Frame'
-          : (sizeLabels.get(scopeSize) ?? 'Compact (360×200)');
+          : (RGB_PARADE_SIZE_LABELS.get(scopeSize) ?? 'Compact (360×200)');
       return `RGB Parade Scope · ${layoutLabel} · ${sizeLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {
@@ -891,26 +924,37 @@ export const PRO_COLOR_CONFIGS: Record<string, FilterToolConfig> = {
       OUTPUT_FORMAT_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Vivid Corner Overlay', values: { mode: 'color3', layout: 'overlay', crf: 22 } },
-      { label: 'Balanced Corner Overlay', values: { mode: 'color2', layout: 'overlay', crf: 19 } },
-      { label: 'Full-Screen Vivid Scope', values: { mode: 'color3', layout: 'fullscreen', crf: 18 } },
-      { label: 'Grayscale Trace Full-Screen', values: { mode: 'gray', layout: 'fullscreen', crf: 19 } },
+      {
+        label: 'Vivid Corner Overlay',
+        description:
+          'Vivid Color 3 chrominance vectorscope pinned to the corner for instant skin-tone I-line and hue checks.',
+        values: { mode: 'color3', layout: 'overlay', crf: 22 },
+      },
+      {
+        label: 'Balanced Corner Overlay',
+        description:
+          'Balanced Color 2 vectorscope corner overlay at CRF 19 for clean broadcast saturation verification.',
+        values: { mode: 'color2', layout: 'overlay', crf: 19 },
+      },
+      {
+        label: 'Full-Screen Vivid Scope',
+        description:
+          'Full 512×512 Color 3 vectorscope export at CRF 18 for dedicated chroma gamut and color-matching analysis.',
+        values: { mode: 'color3', layout: 'fullscreen', crf: 18 },
+      },
+      {
+        label: 'Grayscale Trace Full-Screen',
+        description:
+          'High-contrast monochrome vectorscope trace showing raw pixel density distribution across the hue wheel.',
+        values: { mode: 'gray', layout: 'fullscreen', crf: 19 },
+      },
     ]),
     getLiveStatus: (p) => {
       const mode = sanitizeOption(p.mode, ['color3', 'color2', 'gray'] as const, 'color3');
       const layout = sanitizeOption(p.layout, ['overlay', 'fullscreen'] as const, 'overlay');
       const crf = Math.round(clampNum(p.crf, 20, 14, 35, 0));
-      const modeLabels: ReadonlyMap<string, string> = new Map([
-        ['color3', 'Color 3 (Vivid)'],
-        ['color2', 'Color 2 (Balanced)'],
-        ['gray', 'Grayscale Trace'],
-      ]);
-      const layoutLabels: ReadonlyMap<string, string> = new Map([
-        ['overlay', 'Corner Overlay (260×260)'],
-        ['fullscreen', 'Full-Screen (512×512)'],
-      ]);
-      const modeLabel = modeLabels.get(mode) ?? 'Color 3 (Vivid)';
-      const layoutLabel = layoutLabels.get(layout) ?? 'Corner Overlay (260×260)';
+      const modeLabel = VECTORSCOPE_MODE_LABELS.get(mode) ?? 'Color 3 (Vivid)';
+      const layoutLabel = VECTORSCOPE_LAYOUT_LABELS.get(layout) ?? 'Corner Overlay (260×260)';
       return `Vectorscope · ${modeLabel} · ${layoutLabel} · Quality CRF ${crf}`;
     },
     buildArgs: (p, ext) => {

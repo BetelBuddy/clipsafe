@@ -3895,6 +3895,30 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-cinema-starburst-diffraction-aperture-glare-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-optical-cross-screen-flare-prism-diffraction-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-rgb-parade-scope-color-balance-presets-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://clipsafe-edit.vercel.app/guides/video-broadcast-vectorscope-skin-tone-presets-offline-browser</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://clipsafe-edit.vercel.app/app/trim</loc>
     <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>

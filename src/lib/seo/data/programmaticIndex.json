@@ -7038,5 +7038,49 @@
     "subtitle": "Pull back smoothly from one scene into the next—or add a clean zoom-out reveal to a single clip—using calibrated studio presets, live telemetry, and zero uploads.",
     "sourceFormat": "Single Video Clip or Two Video Clips (MP4, MOV, WebM, MKV)",
     "targetFormat": "Video With FFmpeg xfade=squeezeh Zoom Out Transition (100% Offline)"
+  },
+  {
+    "path": "/guides/video-cinema-starburst-diffraction-aperture-glare-offline-browser",
+    "routeType": "guides",
+    "slug": "video-cinema-starburst-diffraction-aperture-glare-offline-browser",
+    "title": "Add Cinema Starburst Diffraction & Specular Aperture Glare Offline | ClipSafe",
+    "description": "Create 4-, 6-, and 8-blade cinema starburst diffraction spikes, stopped-down iris sunstars, and warm specular aperture glare on bright highlights—100% offline in your browser.",
+    "h1": "Add Cinema Starburst Diffraction & Specular Aperture Glare Offline",
+    "subtitle": "Turn streetlights, stage rigs, and golden-hour sun reflections into authentic prime-lens aperture starbursts inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+    "sourceFormat": "Night Cityscapes, Concert Footage, Music Videos, or Sunlit B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Cinema Starburst Diffraction & Specular Aperture Glare Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-optical-cross-screen-flare-prism-diffraction-offline-browser",
+    "routeType": "guides",
+    "slug": "video-optical-cross-screen-flare-prism-diffraction-offline-browser",
+    "title": "Optical Cross-Screen Flare & Prism Rainbow Diffraction Video Offline | ClipSafe",
+    "description": "Add anamorphic 4-point cross-screen streaks and spectral RGB prism rainbow diffraction rays to concert, neon, and music-video highlights—100% offline in your browser.",
+    "h1": "Optical Cross-Screen Flare & Prism Rainbow Diffraction Video Offline",
+    "subtitle": "Emulate physical cross-screen glass filters and spectral diffraction gratings with cool anamorphic streaks or vivid rainbow rays inside ClipSafe's Studio Editor (/editor)—zero uploads.",
+    "sourceFormat": "Music Videos, Concert Stages, Neon Street Footage, or Jewelry B-Roll (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Optical Cross-Screen Flare & Prism Rainbow Diffraction Video (100% Offline)"
+  },
+  {
+    "path": "/guides/video-rgb-parade-scope-color-balance-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-rgb-parade-scope-color-balance-presets-offline-browser",
+    "title": "Render RGB Parade Color Scope Overlays & QC Exports Offline | ClipSafe",
+    "description": "Burn in picture-in-picture or full-screen FFmpeg RGB parade scopes onto any video with 4 studio presets (PiP Compact 360×200, PiP Large 540×300, Full-Screen Parade CRF 18, Quick Review Overlay)—100% offline.",
+    "h1": "Render RGB Parade Color Scope Overlays & QC Exports Offline",
+    "subtitle": "Verify white balance, shadow color casts, and highlight channel clipping with baked-in RGB Parade scope overlays or full-frame QC exports in ClipSafe (/app/rgb-parade)—zero uploads.",
+    "sourceFormat": "Graded Masters, Log Camera Clips, Tutorials, or Color QC Dailies (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With PiP or Full-Screen RGB Parade Scope (100% Offline)"
+  },
+  {
+    "path": "/guides/video-broadcast-vectorscope-skin-tone-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "video-broadcast-vectorscope-skin-tone-presets-offline-browser",
+    "title": "Render Broadcast Color Vectorscope Overlays & Skin-Tone QC Offline | ClipSafe",
+    "description": "Burn in corner or full-screen 512×512 FFmpeg chrominance vectorscopes with 4 studio presets (Vivid Corner Overlay, Balanced Corner Overlay, Full-Screen Vivid Scope, Grayscale Trace Full-Screen)—100% offline.",
+    "h1": "Render Broadcast Color Vectorscope Overlays & Skin-Tone QC Offline",
+    "subtitle": "Audit hue accuracy, broadcast chroma saturation limits, and natural skin-tone I-line alignment with 4 one-click Vectorscope presets in ClipSafe (/app/vectorscope)—zero uploads.",
+    "sourceFormat": "Interviews, Narrative Cinema, Commercials, or Color Grading Demos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Video With Broadcast Corner or Full-Screen Vectorscope (100% Offline)"
   }
 ]

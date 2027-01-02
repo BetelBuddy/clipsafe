@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 852 static SEO/AEO routes (203 tools across 15 categories + 640 local workflow guides)
+Prerendered Coverage: 856 static SEO/AEO routes (203 tools across 15 categories + 644 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2694,6 +2694,22 @@ Open ClipSafe's Zoom In Transition Tool (/app/zoom-in-transition), drop 1 or 2 v
 ### Add Zoom Out Video Transitions With Studio Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/video-zoom-out-transition-xfade-presets-offline-browser
 Open ClipSafe's Zoom Out Transition Tool (/app/zoom-out-transition), drop 1 or 2 video clips, and pick one of 4 studio presets: Snappy Pull-Back Cut (0.4s), Studio Wide Reveal (0.9s), Cinematic Epilogue Pull-Out (1.8s), or Vertical Shorts Zoom Out (0.5s). Fine-tune duration, transition start offset, resolution, canvas color, and CRF quality completely offline via FFmpeg xfade=squeezeh.
+
+### Add Cinema Starburst Diffraction & Specular Aperture Glare Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-cinema-starburst-diffraction-aperture-glare-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand the Cinema Starburst & Aperture Glare panel inside Video Scopes, and select Cinema 6-Point Gold, Anamorphic Cross Streak, Vintage 8-Blade Tungsten, or Prism Rainbow Sparkle. Dial Highlight Threshold (40–98%), Glare Intensity, Ray Length (4–48 px), Blades (4, 6, or 8), Aperture Rotation (0–90°), Optical Warmth, and Dry/Wet Mix completely offline with zero uploads.
+
+### Optical Cross-Screen Flare & Prism Rainbow Diffraction Video Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-optical-cross-screen-flare-prism-diffraction-offline-browser
+Open ClipSafe's Studio Editor (/editor), expand Cinema Starburst & Aperture Glare in Video Scopes, and choose Anamorphic Cross Streak (4-point horizontal-biased cross-screen flare) or Prism Rainbow Sparkle (high-dispersion spectral RGB diffraction). Adjust Chromatic Spread (0–100%), Ray Length (4–48 px), Optical Warmth (-50 to +50), and Dry/Wet Mix locally in your browser with zero uploads.
+
+### Render RGB Parade Color Scope Overlays & QC Exports Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-rgb-parade-scope-color-balance-presets-offline-browser
+Open ClipSafe's RGB Parade Scope tool (/app/rgb-parade), load your video, and click one of 4 studio presets: PiP Compact (360×200), PiP Large (540×300), Full-Screen Parade (CRF 18), or Quick Review Overlay (CRF 25). ClipSafe renders an FFmpeg histogram=display_mode=parade:components=7 scope locally in your browser with live ReadonlyMap telemetry and zero uploads.
+
+### Render Broadcast Color Vectorscope Overlays & Skin-Tone QC Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-broadcast-vectorscope-skin-tone-presets-offline-browser
+Open ClipSafe's Vectorscope tool (/app/vectorscope), load your footage, and select Vivid Corner Overlay, Balanced Corner Overlay, Full-Screen Vivid Scope, or Grayscale Trace Full-Screen. ClipSafe renders an FFmpeg chrominance vectorscope (Color 3, Color 2, or Grayscale trace) completely offline in your browser with live ReadonlyMap telemetry and zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 

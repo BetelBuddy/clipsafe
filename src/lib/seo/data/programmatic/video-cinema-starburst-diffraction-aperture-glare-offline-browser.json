@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-cinema-starburst-diffraction-aperture-glare-offline-browser",
+  "routeType": "guides",
+  "slug": "video-cinema-starburst-diffraction-aperture-glare-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/editor",
+  "ctaLabel": "Open Studio Video Editor",
+  "secondaryCtaPath": "/app/chromatic-aberration",
+  "secondaryCtaLabel": "Open Chromatic Aberration Tool",
+  "title": "Add Cinema Starburst Diffraction & Specular Aperture Glare Offline | ClipSafe",
+  "description": "Create 4-, 6-, and 8-blade cinema starburst diffraction spikes, stopped-down iris sunstars, and warm specular aperture glare on bright highlights—100% offline in your browser.",
+  "h1": "Add Cinema Starburst Diffraction & Specular Aperture Glare Offline",
+  "subtitle": "Turn streetlights, stage rigs, and golden-hour sun reflections into authentic prime-lens aperture starbursts inside ClipSafe's Studio Editor (/editor)—zero uploads, zero plugins, and zero watermarks.",
+  "directAnswer": "Open ClipSafe's Studio Editor (/editor), expand the Cinema Starburst & Aperture Glare panel inside Video Scopes, and select Cinema 6-Point Gold, Anamorphic Cross Streak, Vintage 8-Blade Tungsten, or Prism Rainbow Sparkle. Dial Highlight Threshold (40–98%), Glare Intensity, Ray Length (4–48 px), Blades (4, 6, or 8), Aperture Rotation (0–90°), Optical Warmth, and Dry/Wet Mix completely offline with zero uploads.",
+  "sourceFormat": "Night Cityscapes, Concert Footage, Music Videos, or Sunlit B-Roll (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Cinema Starburst Diffraction & Specular Aperture Glare Video (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Rec.709 Specular Peak Detection vs. Full-Frame Glow Filters",
+      "from": "Flat screen-blend glow overlays that wash out shadows and haze over midtone skin detail",
+      "to": "Rec.709 luma threshold gating that casts diffraction spikes exclusively from true specular light sources with soft shoulder roll-off"
+    },
+    {
+      "aspect": "4/6/8 Iris Blade Geometry vs. Static PNG Flare Stickers",
+      "from": "Manually keyframing baked star PNG overlays frame-by-frame across moving camera pans",
+      "to": "Deterministic per-pixel aperture ray casting along 4, 6, or 8 evenly spaced blade angles that tracks every moving practical light automatically"
+    },
+    {
+      "aspect": "100% Browser-Local Rendering vs. Paid Cloud VFX Plugins",
+      "from": "Uploading high-bitrate camera masters to cloud VFX platforms with per-minute fees and watermarks",
+      "to": "Zero-upload local processing with bounded FFmpeg.wasm split/lutrgb/gblur/blend/eq export and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Set Highlight Threshold between 74% and 86% on daylight exteriors so starbursts trigger only on direct sun glints and chrome reflections rather than bright sky.",
+    "Match Blades (4, 6, or 8) to your lens aesthetic: 6-blade primes deliver classic cinema sunstars while 8-blade vintage irises create denser tungsten sparkle.",
+    "Use Aperture Rotation (15°–30°) to tilt diffraction rays off the strict horizontal/vertical axes for a more organic cinema-lens look.",
+    "Pair subtle positive Optical Warmth (+15 to +26) with 75%–88% Dry/Wet Mix so specular spikes blend naturally without clipping above 255."
+  ],
+  "howTo": [
+    {
+      "name": "Load Your Footage in ClipSafe Studio Editor (/editor)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip onto the timeline—every frame stays 100% local on your machine."
+    },
+    {
+      "name": "Open Video Scopes & Pick a Starburst Preset",
+      "text": "Expand the Cinema Starburst & Aperture Glare panel and click Cinema 6-Point Gold, Anamorphic Cross Streak, Vintage 8-Blade Tungsten, or Prism Rainbow Sparkle."
+    },
+    {
+      "name": "Sculpt Threshold, Blades, Ray Length & Warmth",
+      "text": "Tune Highlight Threshold, Blade Count (4/6/8), Ray Length (4–48 px), Aperture Rotation, and Optical Warmth while watching live status feedback."
+    },
+    {
+      "name": "Export Offline With Zero Uploads",
+      "text": "Render your finished master locally via FFmpeg.wasm with zero accounts, zero cloud queues, and zero watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does ClipSafe detect where to cast aperture starburst rays?",
+      "answer": "ClipSafe evaluates Rec.709 luminance per pixel and casts deterministic directional diffraction rays only from specular highlights exceeding your Highlight Threshold (40%–98%)."
+    },
+    {
+      "question": "Will strong starburst glare clip bright highlights to harsh white blocks?",
+      "answer": "No. The engine applies a smooth exponential soft-shoulder roll-off above 216/255 so intense specular intersections stay strictly bounded at or below 255 while preserving alpha verbatim."
+    },
+    {
+      "question": "What is the difference between 4-, 6-, and 8-blade starburst modes?",
+      "answer": "4-blade mode produces a bold cross-screen flare ideal for anamorphic looks, 6-blade produces classic prime-lens cinema sunstars, and 8-blade replicates stopped-down vintage tungsten irises."
+    },
+    {
+      "question": "Does ClipSafe upload my video when applying starburst diffraction?",
+      "answer": "No. Both real-time RGBA preview processing and FFmpeg.wasm export run 100% locally inside your browser with zero server uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/editor",
+    "/app/chromatic-aberration",
+    "/app/vignette",
+    "/app/rgb-parade"
+  ]
+}

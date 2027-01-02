@@ -551,6 +551,8 @@ import {
   type VideoOpticalPrismCausticsMode,
   type VideoOpticalPrismCausticsPresetId,
 } from '@/lib/videoOpticalPrismCausticsEngine';
+import { VideoStarburstApertureGlarePanel } from './VideoStarburstApertureGlarePanel';
+import type { VideoStarburstApertureGlareConfig } from '@/lib/videoStarburstApertureGlareEngine';
 import { cn } from '@/lib/utils';
 
 export interface VideoScopesPanelProps {
@@ -759,6 +761,11 @@ export interface VideoScopesPanelProps {
     config: VideoOpticalPrismCausticsConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Cinema Starburst Diffraction, Optical Cross-Screen Flare & Specular Aperture Glare settings change. */
+  onVideoStarburstApertureGlareChange?: (
+    config: VideoStarburstApertureGlareConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -904,6 +911,7 @@ export function VideoScopesPanel({
   onVideoSplitDiopterFocusChange,
   onVideoDayForNightChange,
   onVideoOpticalPrismCausticsChange,
+  onVideoStarburstApertureGlareChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16396,6 +16404,12 @@ export function VideoScopesPanel({
           </VStack>
         )}
       </VStack>
+
+      <Divider variant="subtle" />
+
+      <VideoStarburstApertureGlarePanel
+        onVideoStarburstApertureGlareChange={onVideoStarburstApertureGlareChange}
+      />
 
       <Divider variant="subtle" />
 

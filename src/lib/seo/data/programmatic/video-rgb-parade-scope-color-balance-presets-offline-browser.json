@@ -1,0 +1,82 @@
+{
+  "path": "/guides/video-rgb-parade-scope-color-balance-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "video-rgb-parade-scope-color-balance-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/rgb-parade",
+  "ctaLabel": "Open RGB Parade Scope Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Render RGB Parade Color Scope Overlays & QC Exports Offline | ClipSafe",
+  "description": "Burn in picture-in-picture or full-screen FFmpeg RGB parade scopes onto any video with 4 studio presets (PiP Compact 360×200, PiP Large 540×300, Full-Screen Parade CRF 18, Quick Review Overlay)—100% offline.",
+  "h1": "Render RGB Parade Color Scope Overlays & QC Exports Offline",
+  "subtitle": "Verify white balance, shadow color casts, and highlight channel clipping with baked-in RGB Parade scope overlays or full-frame QC exports in ClipSafe (/app/rgb-parade)—zero uploads.",
+  "directAnswer": "Open ClipSafe's RGB Parade Scope tool (/app/rgb-parade), load your video, and click one of 4 studio presets: PiP Compact (360×200), PiP Large (540×300), Full-Screen Parade (CRF 18), or Quick Review Overlay (CRF 25). ClipSafe renders an FFmpeg histogram=display_mode=parade:components=7 scope locally in your browser with live ReadonlyMap telemetry and zero uploads.",
+  "sourceFormat": "Graded Masters, Log Camera Clips, Tutorials, or Color QC Dailies (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Video With PiP or Full-Screen RGB Parade Scope (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "4 Calibrated Studio Presets vs. Manual FFmpeg Filtergraph Flags",
+      "from": "Typing complex split/histogram/scale/overlay FFmpeg commands by hand to burn in a corner scope",
+      "to": "One-click PiP Compact, PiP Large, Full-Screen Parade (CRF 18), and Quick Review Overlay presets with live status telemetry"
+    },
+    {
+      "aspect": "Separate R, G, B Channel Parades vs. Luma-Only Waveforms",
+      "from": "Spotting exposure brightness without seeing whether shadows lean blue or highlights clip red",
+      "to": "Side-by-side Red, Green, and Blue parade traces that immediately expose white-balance drift and single-channel clipping"
+    },
+    {
+      "aspect": "100% Browser-Local QC Rendering vs. Cloud Review Platforms",
+      "from": "Uploading unreleased client masters to external web QC tools with size caps",
+      "to": "Private, offline FFmpeg.wasm processing directly on your device with zero uploads and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "Use PiP Compact (360×200) for color-grading tutorials so viewers see both the picture and live RGB channel alignment.",
+    "Switch to Full-Screen Parade (CRF 18) when auditing subtle shadow tint or broadcast-safe highlight ceilings at maximum clarity.",
+    "Look for identical bottom floors across R, G, and B parades on neutral black backdrops—an elevated blue floor indicates cool shadow cast.",
+    "Choose Quick Review Overlay (CRF 25) for fast, lightweight dailies when sharing color checks over chat or email."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe RGB Parade Scope (/app/rgb-parade)",
+      "text": "Drop your MP4, MOV, WebM, or MKV clip into the browser—processing stays 100% local."
+    },
+    {
+      "name": "Pick One of 4 Studio Scope Presets",
+      "text": "Click PiP Compact (360×200), PiP Large (540×300), Full-Screen Parade (CRF 18), or Quick Review Overlay (CRF 25)."
+    },
+    {
+      "name": "Verify Layout, Scale & CRF in Live Telemetry",
+      "text": "Confirm your layout, overlay dimensions, and quality CRF in the live status readout before rendering."
+    },
+    {
+      "name": "Export Locally With Zero Uploads",
+      "text": "Download your RGB parade overlay or full-screen scope video directly from your browser."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "What does an RGB Parade scope show that a standard waveform cannot?",
+      "answer": "An RGB Parade splits luminance into separate side-by-side Red, Green, and Blue traces, making color casts, white-balance errors, and individual channel clipping instantly visible."
+    },
+    {
+      "question": "What resolution are the PiP RGB Parade overlays?",
+      "answer": "You can choose Compact (360×200) or Large (540×300) corner overlays, or switch to Full-Screen RGB Parade for dedicated frame-filling QC."
+    },
+    {
+      "question": "Does ClipSafe preserve even pixel dimensions on export?",
+      "answer": "Yes. Every RGB Parade export enforces even pixel dimensions for universal H.264/MP4 playback compatibility across browsers and NLEs."
+    },
+    {
+      "question": "Are my video files uploaded to a server to generate the RGB Parade?",
+      "answer": "No. ClipSafe executes FFmpeg.wasm completely locally in your browser with zero uploads."
+    }
+  ],
+  "relatedPaths": [
+    "/app/rgb-parade",
+    "/app/vectorscope",
+    "/app/waveform-monitor",
+    "/editor"
+  ]
+}
