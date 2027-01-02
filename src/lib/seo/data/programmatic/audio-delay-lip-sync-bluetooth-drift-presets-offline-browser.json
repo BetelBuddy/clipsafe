@@ -1,0 +1,81 @@
+{
+  "path": "/guides/audio-delay-lip-sync-bluetooth-drift-presets-offline-browser",
+  "routeType": "guides",
+  "slug": "audio-delay-lip-sync-bluetooth-drift-presets-offline-browser",
+  "toolKind": "cta",
+  "ctaPath": "/app/audio-delay",
+  "ctaLabel": "Open Audio Sync / Delay Tool",
+  "secondaryCtaPath": "/editor",
+  "secondaryCtaLabel": "Open Studio Video Editor",
+  "title": "Fix Audio Lip-Sync Drift & Bluetooth Delay With Presets Offline | ClipSafe",
+  "description": "Shift video audio earlier or later from -2000 ms to +2000 ms using 4 studio lip-sync presets (Bluetooth Sync, Subtle Advance, Slight Delay, Heavy Drift)—100% offline in your browser.",
+  "h1": "Fix Audio Lip-Sync Drift & Bluetooth Delay With Presets Offline",
+  "subtitle": "Correct out-of-sync wireless headset recordings, capture cards, and external recorders with lossless video stream copy in ClipSafe (/app/audio-delay).",
+  "directAnswer": "Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), load your video locally, and pick one of 4 studio presets—Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms). Fine-tune the millisecond offset (-2000 to +2000 ms) using FFmpeg adelay or atrim with lossless video stream copy—100% offline in your browser with zero uploads.",
+  "sourceFormat": "Screen Recordings, Bluetooth Mic Vlogs, Capture-Card Gameplay, or Multi-Cam Interviews (MP4, MOV, WebM, MKV)",
+  "targetFormat": "Lip-Synced Video With Lossless Video Stream Copy (100% Offline)",
+  "comparison": [
+    {
+      "aspect": "Millisecond FFmpeg adelay / atrim vs. Timeline Trial-and-Error",
+      "from": "Manually unlinking and nudging audio tracks frame-by-frame in a heavy desktop NLE",
+      "to": "Exact 25 ms step slider (-2000 to +2000 ms) with one-click Bluetooth (-200 ms) and drift presets plus live direction telemetry"
+    },
+    {
+      "aspect": "Lossless Video Stream Copy vs. Slow Full Re-Render",
+      "from": "Waiting minutes to re-encode 1080p/4K video frames just to shift audio timing by 150 ms",
+      "to": "Instant audio-only offset processing preserving original video quality bit-for-bit"
+    },
+    {
+      "aspect": "Private Local Browser Sync vs. Cloud Sync Fixers",
+      "from": "Uploading long screen recordings or private meetings to third-party servers",
+      "to": "100% browser-side FFmpeg.wasm processing with zero file uploads, zero accounts, and zero watermarks"
+    }
+  ],
+  "pitfalls": [
+    "If you hear speech AFTER the speaker's lips move (classic Bluetooth latency), use a negative offset (-100 ms to -250 ms) to advance the audio earlier.",
+    "If you hear speech BEFORE the lips move, use a positive offset (+100 ms to +300 ms) to delay the audio track.",
+    "Test on a crisp plosive consonant ('P', 'B') or clap transient so you can lock lip-sync accuracy within ±25 ms.",
+    "If sync gradually drifts further apart from start to finish of a long recording, check for variable frame rate (VFR) rather than a constant offset."
+  ],
+  "howTo": [
+    {
+      "name": "Open ClipSafe Audio Sync / Delay (/app/audio-delay)",
+      "text": "Select your out-of-sync MP4, MOV, WebM, or MKV file locally—your recording stays strictly on your device."
+    },
+    {
+      "name": "Select a Lip-Sync Studio Preset",
+      "text": "Start with Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms)."
+    },
+    {
+      "name": "Fine-Tune Millisecond Offset & Bitrate",
+      "text": "Adjust the Audio Offset slider in 25 ms increments and review the live status readout showing Advance vs. Delay direction."
+    },
+    {
+      "name": "Export Synced Video Offline",
+      "text": "Process locally with lossless video stream copy and download your lip-synced video immediately."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should I use a positive or negative offset for Bluetooth mic lag?",
+      "answer": "Use a negative offset (such as the Bluetooth Sync -200 ms preset). Wireless Bluetooth mics typically record audio late, so advancing the audio earlier brings speech back in sync with lip movement."
+    },
+    {
+      "question": "How does ClipSafe shift audio forward vs. backward?",
+      "answer": "Positive offsets apply FFmpeg's `adelay` filter across all audio channels, while negative offsets trim the leading milliseconds with `atrim` and reset timestamps via `asetpts=PTS-STARTPTS`."
+    },
+    {
+      "question": "Will fixing audio sync degrade my video resolution or sharpness?",
+      "answer": "No. ClipSafe copies the video stream losslessly (`-c:v copy`) and only shifts the audio track, keeping your original video quality untouched."
+    },
+    {
+      "question": "Are my recordings uploaded to the cloud?",
+      "answer": "Never. All FFmpeg.wasm sync processing runs 100% locally in your browser with zero uploads and zero watermarks."
+    }
+  ],
+  "relatedPaths": [
+    "/app/audio-delay",
+    "/editor",
+    "/guides/audio-vocal-de-esser-sibilance-studio-presets-offline-browser"
+  ]
+}

@@ -7654,5 +7654,49 @@
     "subtitle": "Apply Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB) FFmpeg agate presets in ClipSafe (/app/noise-gate).",
     "sourceFormat": "Podcasts, YouTube Voiceovers, Zoom Recordings, Gaming Streams, or Field Interviews (MP4, MOV, WebM, MP3, WAV)",
     "targetFormat": "Noise-Gated Video or Audio With Lossless Video Copy (100% Offline)"
+  },
+  {
+    "path": "/guides/video-anaglyph-3d-depth-parallax-convergence-offline-browser",
+    "routeType": "guides",
+    "slug": "video-anaglyph-3d-depth-parallax-convergence-offline-browser",
+    "title": "Convert 2D Video to Dubois Red-Cyan Anaglyph 3D Depth Offline | ClipSafe",
+    "description": "Generate deterministic Dubois red-cyan and half-color stereo anaglyph 3D video with parallax convergence, ghost suppression, and diagnostic depth-map preview—100% offline in your browser.",
+    "h1": "Convert 2D Video to Dubois Red-Cyan Anaglyph 3D Depth Offline",
+    "subtitle": "Sculpt cinema-grade Dubois 3D or Retro Red-Cyan Pop stereo disparity with smooth edge clamping and zero retinal rivalry inside ClipSafe's Studio Editor (/editor).",
+    "sourceFormat": "2D Cinema, Vlog, Music Video, Title Sequence, or Motion Graphics Footage (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Stereo Anaglyph 3D Video With Verbatim Alpha & Smooth Stereo Window (100% Offline)"
+  },
+  {
+    "path": "/guides/video-lenticular-3d-relief-amber-blue-colorcode-offline-browser",
+    "routeType": "guides",
+    "slug": "video-lenticular-3d-relief-amber-blue-colorcode-offline-browser",
+    "title": "Create ColorCode Amber-Blue 3D & Lenticular Parallax Relief Offline | ClipSafe",
+    "description": "Style full-color amber-blue ColorCode 3D footage and glasses-free lenticular parallax relief with depth contrast, chromatic balance, and edge clamping—100% offline in your browser.",
+    "h1": "Create ColorCode Amber-Blue 3D & Lenticular Parallax Relief Offline",
+    "subtitle": "Preserve natural skin tones with Amber-Blue ColorCode 3D or add subtle glasses-free Lenticular Depth relief for titles and product reels inside ClipSafe (/editor).",
+    "sourceFormat": "Product Reels, Portraits, Broadcast Cinema, Motion Titles, or Music Videos (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Amber-Blue ColorCode 3D or Lenticular Parallax Relief Video (100% Local Export)"
+  },
+  {
+    "path": "/guides/audio-vocal-de-esser-sibilance-studio-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-vocal-de-esser-sibilance-studio-presets-offline-browser",
+    "title": "Remove Harsh Vocal Sibilance With De-Esser Studio Presets Offline | ClipSafe",
+    "description": "Tame piercing 'S' and 'Sh' vocal sibilance between 4.5 kHz and 9.5 kHz using 4 studio De-Esser presets with lossless video stream copy—100% offline in your browser.",
+    "h1": "Remove Harsh Vocal Sibilance With De-Esser Studio Presets Offline",
+    "subtitle": "Apply Subtle Broadcast (6.4 kHz), Male Voice (5.8 kHz), Female Voice (7.2 kHz), or Heavy Sibilance (6.5 kHz) targeted bell EQ cuts in ClipSafe (/app/de-esser).",
+    "sourceFormat": "Podcasts, YouTube Voiceovers, Interviews, Condenser Vocals, or Lavalier Clips (MP4, MOV, WebM, MP3, WAV)",
+    "targetFormat": "De-Essed Broadcast Audio or Lossless Stream-Copied Video (100% Offline)"
+  },
+  {
+    "path": "/guides/audio-delay-lip-sync-bluetooth-drift-presets-offline-browser",
+    "routeType": "guides",
+    "slug": "audio-delay-lip-sync-bluetooth-drift-presets-offline-browser",
+    "title": "Fix Audio Lip-Sync Drift & Bluetooth Delay With Presets Offline | ClipSafe",
+    "description": "Shift video audio earlier or later from -2000 ms to +2000 ms using 4 studio lip-sync presets (Bluetooth Sync, Subtle Advance, Slight Delay, Heavy Drift)—100% offline in your browser.",
+    "h1": "Fix Audio Lip-Sync Drift & Bluetooth Delay With Presets Offline",
+    "subtitle": "Correct out-of-sync wireless headset recordings, capture cards, and external recorders with lossless video stream copy in ClipSafe (/app/audio-delay).",
+    "sourceFormat": "Screen Recordings, Bluetooth Mic Vlogs, Capture-Card Gameplay, or Multi-Cam Interviews (MP4, MOV, WebM, MKV)",
+    "targetFormat": "Lip-Synced Video With Lossless Video Stream Copy (100% Offline)"
   }
 ]

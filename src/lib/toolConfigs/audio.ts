@@ -1100,10 +1100,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Subtle Broadcast (6.4 kHz)', values: { freq: 6400, reduction: -4, qWidth: 2.4 } },
-      { label: 'Male Voice (5.8 kHz)', values: { freq: 5800, reduction: -6, qWidth: 2.0 } },
-      { label: 'Female Voice (7.2 kHz)', values: { freq: 7200, reduction: -6, qWidth: 2.2 } },
-      { label: 'Heavy Sibilance (6.5 kHz)', values: { freq: 6500, reduction: -11, qWidth: 1.6 } },
+      {
+        label: 'Subtle Broadcast (6.4 kHz)',
+        description:
+          'Gentle -4 dB narrow-Q attenuation centered at 6.4 kHz that polishes harsh consonant sibilance on podcast and news dialogue while keeping vocal air intact.',
+        values: { freq: 6400, reduction: -4, qWidth: 2.4 },
+      },
+      {
+        label: 'Male Voice (5.8 kHz)',
+        description:
+          'Targeted -6 dB bell cut at 5.8 kHz tailored to lower-pitched baritone and tenor sibilance peaks from close-miked condenser or lavalier microphones.',
+        values: { freq: 5800, reduction: -6, qWidth: 2.0 },
+      },
+      {
+        label: 'Female Voice (7.2 kHz)',
+        description:
+          'Focused -6 dB high-band notch at 7.2 kHz calibrated for soprano and alto "S" and "Sh" transients without dulling natural vocal presence.',
+        values: { freq: 7200, reduction: -6, qWidth: 2.2 },
+      },
+      {
+        label: 'Heavy Sibilance (6.5 kHz)',
+        description:
+          'Deep -11 dB wider-Q attenuation at 6.5 kHz built to rescue piercing smartphone, lapel, or overly bright vocal recordings with severe sibilant hiss.',
+        values: { freq: 6500, reduction: -11, qWidth: 1.6 },
+      },
     ]),
     getLiveStatus: (p) => {
       const freq = Math.round(sanitizeNumber(p.freq, 6800, 4500, 9500));
@@ -1140,10 +1160,30 @@ export const AUDIO_CONFIGS: Record<string, FilterToolConfig> = {
       AUDIO_BITRATE_PARAM,
     ],
     presets: freezeToolPresets([
-      { label: 'Bluetooth Sync (-200 ms)', values: { delayMs: -200 } },
-      { label: 'Subtle Advance (-100 ms)', values: { delayMs: -100 } },
-      { label: 'Slight Delay (+100 ms)', values: { delayMs: 100 } },
-      { label: 'Heavy Drift (+300 ms)', values: { delayMs: 300 } },
+      {
+        label: 'Bluetooth Sync (-200 ms)',
+        description:
+          'Advances audio earlier by 200 ms to compensate for classic wireless Bluetooth earbud or headset latency in screen captures and vlogs.',
+        values: { delayMs: -200 },
+      },
+      {
+        label: 'Subtle Advance (-100 ms)',
+        description:
+          'Nudges audio track 100 ms earlier via precise FFmpeg atrim to tighten minor camera-mic lag or USB capture-card lip-sync offset.',
+        values: { delayMs: -100 },
+      },
+      {
+        label: 'Slight Delay (+100 ms)',
+        description:
+          'Delays audio playback by 100 ms across all channels using FFmpeg adelay when dialogue arrives slightly ahead of lip movement.',
+        values: { delayMs: 100 },
+      },
+      {
+        label: 'Heavy Drift (+300 ms)',
+        description:
+          'Applies a 300 ms positive audio delay to realign severely out-of-sync external recorder tracks, livestreams, and multi-camera exports.',
+        values: { delayMs: 300 },
+      },
     ]),
     getLiveStatus: (p) => {
       const d = Math.round(sanitizeNumber(p.delayMs, 250, -2000, 2000));

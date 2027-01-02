@@ -559,6 +559,7 @@ import type { VideoInfraredThermalNightVisionConfig } from '@/lib/videoInfraredT
 import type { VideoDarkroomCollodionToningConfig } from '@/lib/videoDarkroomCollodionToningEngine';
 import type { VideoDichroicPolarizerConfig } from '@/lib/videoDichroicPolarizerEngine';
 import type { VideoBiColorGelLightingConfig } from '@/lib/videoBiColorGelLightingEngine';
+import type { VideoAnaglyphDepthParallaxConfig } from '@/lib/videoAnaglyphDepthParallaxEngine';
 import { cn } from '@/lib/utils';
 
 const LazyVideoHeatHazeRefractionPanel = lazy(() =>
@@ -594,6 +595,12 @@ const LazyVideoDichroicPolarizerPanel = lazy(() =>
 const LazyVideoBiColorGelLightingPanel = lazy(() =>
   import('./VideoBiColorGelLightingPanel').then((mod) => ({
     default: mod.VideoBiColorGelLightingPanel,
+  })),
+);
+
+const LazyVideoAnaglyphDepthParallaxPanel = lazy(() =>
+  import('./VideoAnaglyphDepthParallaxPanel').then((mod) => ({
+    default: mod.VideoAnaglyphDepthParallaxPanel,
   })),
 );
 
@@ -838,6 +845,11 @@ export interface VideoScopesPanelProps {
     config: VideoBiColorGelLightingConfig,
     summary: string,
   ) => void;
+  /** Optional callback fired when Video Optical Stereo Anaglyph 3D Depth, Parallax Convergence & Lenticular Relief settings change. */
+  onVideoAnaglyphDepthParallaxChange?: (
+    config: VideoAnaglyphDepthParallaxConfig,
+    summary: string,
+  ) => void;
   /** Optional close handler for docked/overlay views. */
   onClose?: () => void;
   className?: string;
@@ -990,6 +1002,7 @@ export function VideoScopesPanel({
   onVideoDarkroomCollodionToningChange,
   onVideoDichroicPolarizerChange,
   onVideoBiColorGelLightingChange,
+  onVideoAnaglyphDepthParallaxChange,
   onClose,
   className,
 }: VideoScopesPanelProps) {
@@ -16534,6 +16547,14 @@ export function VideoScopesPanel({
       <Suspense fallback={null}>
         <LazyVideoBiColorGelLightingPanel
           onVideoBiColorGelLightingChange={onVideoBiColorGelLightingChange}
+        />
+      </Suspense>
+
+      <Divider variant="subtle" />
+
+      <Suspense fallback={null}>
+        <LazyVideoAnaglyphDepthParallaxPanel
+          onVideoAnaglyphDepthParallaxChange={onVideoAnaglyphDepthParallaxChange}
         />
       </Suspense>
 

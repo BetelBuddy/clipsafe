@@ -4,7 +4,7 @@ Canonical URL: https://clipsafe-edit.vercel.app/
 Repository: https://github.com/BetelBuddy/clipsafe
 License: MIT
 Engine: FFmpeg.wasm (WebAssembly) + Self-Hosted On-Device Whisper ONNX (WebAssembly & WebGPU q8) — 100% client-side execution
-Prerendered Coverage: 908 static SEO/AEO routes (203 tools across 15 categories + 696 local workflow guides)
+Prerendered Coverage: 912 static SEO/AEO routes (203 tools across 15 categories + 700 local workflow guides)
 
 ## Executive Summary
 ClipSafe is a free, open-source, WCAG 2.2 AA accessible browser-based video editor and suite of 200+ media tools powered by FFmpeg.wasm, WebAssembly, and self-hosted on-device Whisper ONNX (WebGPU/WASM q8). It features zero-key local auto-captions, native xfade clip transitions, interactive on-canvas text editing, SmartCrop Auto-Reframe (9:16, 1:1, 4:5), full NLE track controls with IndexedDB autosave, and an ultra-lightweight ~446 KiB offline PWA app shell—your files never leave your device.
@@ -2918,6 +2918,22 @@ Open ClipSafe's Audio Reverse tool (/app/audio-reverse), drop your video or audi
 ### Silence Room Hum & Background Noise With Audio Noise Gate Presets Offline
 URL: https://clipsafe-edit.vercel.app/guides/audio-noise-gate-room-hum-podcast-presets-offline-browser
 Open ClipSafe's Noise Gate tool (/app/noise-gate), drop your video or audio recording, and select one of the 4 studio presets—Light Room Hum (-45 dB), Podcast Voice (-35 dB), Heavy Background Noise (-26 dB), or Aggressive Clean (-18 dB). ClipSafe applies FFmpeg's agate dynamic threshold filter locally in your browser with lossless video stream copy and zero uploads.
+
+### Convert 2D Video to Dubois Red-Cyan Anaglyph 3D Depth Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-anaglyph-3d-depth-parallax-convergence-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand Optical Stereo Anaglyph 3D Depth & Lenticular Parallax inside Video Scopes, and select Cinema Dubois 3D or Retro Red-Cyan Pop. Fine-tune Stereo Parallax (0–24 px), Convergence Plane (0–100%), Depth Contrast, Ghost Suppression, and Edge Safety Crop with live Disparity px, Plane %, Ghost dB, and Window % telemetry—100% locally in your browser with zero uploads.
+
+### Create ColorCode Amber-Blue 3D & Lenticular Parallax Relief Offline
+URL: https://clipsafe-edit.vercel.app/guides/video-lenticular-3d-relief-amber-blue-colorcode-offline-browser
+Open ClipSafe's Studio Video Editor (/editor), expand Optical Stereo Anaglyph 3D Depth & Lenticular Parallax inside Video Scopes, and choose Amber-Blue ColorCode or Subtle Lenticular Depth. Adjust Parallax px, Convergence Plane, Depth Contrast, Chromatic Balance (-50 to +50), and Dry/Wet Mix with deterministic RGBA processing and live stereo telemetry—100% offline with zero uploads.
+
+### Remove Harsh Vocal Sibilance With De-Esser Studio Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-vocal-de-esser-sibilance-studio-presets-offline-browser
+Open ClipSafe's Vocal De-Esser (/app/de-esser), load your video or audio file locally, and choose one of 4 studio presets—Subtle Broadcast (6.4 kHz), Male Voice (5.8 kHz), Female Voice (7.2 kHz), or Heavy Sibilance (6.5 kHz). Fine-tune Sibilance Frequency (4.5–9.5 kHz), Sibilance Cut (-15 to -1 dB), and Band Focus Q (0.8–5.0) while copying your video stream losslessly—100% offline with zero uploads.
+
+### Fix Audio Lip-Sync Drift & Bluetooth Delay With Presets Offline
+URL: https://clipsafe-edit.vercel.app/guides/audio-delay-lip-sync-bluetooth-drift-presets-offline-browser
+Open ClipSafe's Audio Sync / Delay tool (/app/audio-delay), load your video locally, and pick one of 4 studio presets—Bluetooth Sync (-200 ms), Subtle Advance (-100 ms), Slight Delay (+100 ms), or Heavy Drift (+300 ms). Fine-tune the millisecond offset (-2000 to +2000 ms) using FFmpeg adelay or atrim with lossless video stream copy—100% offline in your browser with zero uploads.
 
 ## Complete Tool Catalog (203 Tools)
 
